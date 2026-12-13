@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <FleckDef ParentName="FleckBase_Thrown">
+    <defName>YJZ_Fleck_GraceGlint</defName><altitudeLayer>MoteOverhead</altitudeLayer>
+    <fadeInTime>0.025</fadeInTime><solidTime>0.065</solidTime><fadeOutTime>0.22</fadeOutTime>
+    <graphicData><texPath>Yunjianzi/Mingsheng/GraceGlint</texPath><shaderType>MoteGlow</shaderType><renderInstanced>true</renderInstanced></graphicData>
+  </FleckDef>
+  <FleckDef ParentName="FleckBase_Thrown">
+    <defName>YJZ_Fleck_GraceHalo</defName><altitudeLayer>MoteOverhead</altitudeLayer>
+    <fadeInTime>0.055</fadeInTime><solidTime>0.065</solidTime><fadeOutTime>0.26</fadeOutTime>
+    <graphicData><texPath>Yunjianzi/Mingsheng/GraceHalo</texPath><shaderType>MoteGlow</shaderType><renderInstanced>true</renderInstanced></graphicData>
+  </FleckDef>
+  <FleckDef ParentName="FleckBase_Thrown">
+    <defName>YJZ_Fleck_GraceTwin</defName><altitudeLayer>MoteOverhead</altitudeLayer>
+    <fadeInTime>0.015</fadeInTime><solidTime>0.065</solidTime><fadeOutTime>0.19</fadeOutTime>
+    <graphicData><texPath>Yunjianzi/Mingsheng/GraceTwin</texPath><shaderType>MoteGlow</shaderType><renderInstanced>true</renderInstanced></graphicData>
+  </FleckDef>
+  <FleckDef ParentName="FleckBase_Thrown">
+    <defName>YJZ_Fleck_WaterSpray</defName><altitudeLayer>MoteOverhead</altitudeLayer>
+    <fadeInTime>0.025</fadeInTime><solidTime>0.075</solidTime><fadeOutTime>0.20</fadeOutTime>
+    <graphicData><texPath>Yunjianzi/Lianyan/Spray</texPath><shaderType>Mote</shaderType><renderInstanced>true</renderInstanced></graphicData>
+  </FleckDef>
+  <FleckDef ParentName="FleckBase_Thrown">
+    <defName>YJZ_Fleck_TidePearl</defName><altitudeLayer>MoteOverhead</altitudeLayer>
+    <fadeInTime>0.045</fadeInTime><solidTime>0.12</solidTime><fadeOutTime>0.25</fadeOutTime>
+    <graphicData><texPath>Yunjianzi/Lianyan/Spray</texPath><shaderType>MoteGlow</shaderType><color>(177,246,255)</color><renderInstanced>true</renderInstanced></graphicData>
+  </FleckDef>
+  <FleckDef ParentName="FleckBase_Thrown">
+    <defName>YJZ_Fleck_TideFoam</defName><altitudeLayer>MoteOverhead</altitudeLayer>
+    <fadeInTime>0.035</fadeInTime><solidTime>0.10</solidTime><fadeOutTime>0.38</fadeOutTime><growthRate>0.6</growthRate>
+    <graphicData><texPath>Yunjianzi/Lianyan/RippleCrescent</texPath><shaderType>Mote</shaderType><renderInstanced>true</renderInstanced></graphicData>
+  </FleckDef>
+</Defs>

@@ -1,0 +1,11 @@
+{
+  "tool": "built-in image_gen",
+  "rangedAurora": {
+    "prompt": "Use case: precise-object-edit. Edit target image 1 is a four-view armor concept sheet. Supporting style input image 2 is the translucent cyan and violet aurora cloth with white flowing cloud swirls. Change ONLY the CLOAK FABRIC in all four views of image 1 to this aurora cloud fabric. Preserve the ivory gold teal metal armor, armor silhouette and all plates, four-view layout, gray backdrop, Chinese headings, front/back labels. Left two figures are the mid-tier 玄翎灵卫: SHORT HALF CAPE ending at waist, restrained cyan-blue-violet translucent霞光, clear white cloud flow patterns. Right two figures 九霄天将: majestic FULL LENGTH cape, richer purple to cyan aurora gradients, ethereal layered translucent cloth, stronger flowing cloud motifs. Keep recognizable cloth drape and crisp dark outlines in Milira RimWorld handdrawn cel-shaded sprite style, not photoreal. Both FRONT VIEWS must be exactly bilaterally symmetrical in construction. Backs clearly different from fronts. Do not change white shoulder armor or armor plates into aurora. No external bloom cloud surrounding figures, no added weapons, no character bodies or faces. Preserve correct short versus long cape tier distinction. This is a design preview, not final packed texture.",
+    "output": "ranged-cloaks-aurora-proposal.png"
+  },
+  "shieldSide": {
+    "prompt": "Make a corrected SIDE-VIEW sprite of this fictional physical tower shield for a 2D game. The reference is its FRONT view. Show the same shield as a rigid, mildly convex plate seen from a 35-degree angle to its front, with the left edge receding and a visible THICK gold/dark-teal rim on the right edge. Preserve the substantial broad shield face: width at least 55 percent of its height, NOT an edge-on narrow leaf. Central spine must be straight, raised layers rigid, NO inward bending or curling, NO crescent shape, NO wavy silhouette. Preserve ivory overlapping plates, gold accents and turquoise central gem. The shield is rigid armor, not cloth. Entire single shield isolated upright on true transparent background, no halo, no glow or shadow outside its black physical outline. No text or other objects. Flat cel-shaded 2D sprite style matching reference.",
+    "output": "Tianjiang-shield-side.png"
+  }
+}

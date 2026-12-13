@@ -10,6 +10,14 @@ namespace Yunjianzi
         {
             absorbed = false;
             int now = Find.TickManager.TicksGame;
+#if NET10_0_OR_GREATER
+            if (TryGuard(dinfo, now))
+            {
+                absorbed = true;
+                dinfo.SetAmount(0f);
+                return;
+            }
+#endif
             if (dinfo.Def == null || dinfo.Amount <= 0f || shield <= 0f ||
                 ShieldMax <= 0f || now < shieldBrokenUntil) return;
 
@@ -30,7 +38,7 @@ namespace Yunjianzi
             // melee tool metadata, as Milira Imperium's deflector does.
             bool melee = dinfo.Tool != null || dinfo.WeaponBodyPartGroup != null ||
                 dinfo.WeaponLinkedHediff != null || dinfo.Weapon?.IsMeleeWeapon == true;
-            float cost = emp ? shield : darkMatter ? (melee ? 50f : 10f) : (melee ? 300f : 50f);
+            float cost = emp ? shield : darkMatter ? (melee ? 50f : 20f) : (melee ? 300f : 50f);
             shield = Mathf.Max(0f, shield - cost);
 
             // A deflection is a whole hit, including the hit that depletes the

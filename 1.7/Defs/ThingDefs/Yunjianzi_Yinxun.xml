@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <DamageDef ParentName="CutBase">
+    <defName>YJZ_WindCut</defName><label>巽风</label><workerClass>DamageWorker_Cut</workerClass>
+    <armorCategory>Sharp</armorCategory><hediff>Cut</hediff><hediffSolid>Crack</hediffSolid>
+    <deathMessage>{0}倒在风刃之下。</deathMessage>
+  </DamageDef>
+  <DamageDef ParentName="CutBase">
+    <defName>YJZ_WindReprisal</defName><label>铎鸣反刃</label><workerClass>DamageWorker_Cut</workerClass>
+    <armorCategory>Sharp</armorCategory><hediff>Cut</hediff><hediffSolid>Crack</hediffSolid>
+    <deathMessage>{0}倒在风刃之下。</deathMessage>
+  </DamageDef>
+  <HediffDef>
+    <defName>YJZ_WindWard</defName><label>风入袂</label><description>横剑截击后的余风，最多吸收20点伤害。</description>
+    <hediffClass>HediffWithComps</hediffClass><isBad>false</isBad><initialSeverity>1</initialSeverity><maxSeverity>20</maxSeverity>
+    <comps><li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>180</disappearsAfterTicks></li></comps>
+  </HediffDef>
+  <HediffDef>
+    <defName>YJZ_WindBind</defName><label>风缚</label><description>候风铎循伤拘束该敌，使其步履迟缓，瞄准受阻。</description>
+    <hediffClass>HediffWithComps</hediffClass><isBad>true</isBad><initialSeverity>1</initialSeverity><maxSeverity>2</maxSeverity>
+    <stages><li><label>缠足</label><statFactors><MoveSpeed>0.7</MoveSpeed><AimingDelayFactor>1.15</AimingDelayFactor></statFactors></li><li><minSeverity>1.5</minSeverity><label>深缚</label><statFactors><MoveSpeed>0.55</MoveSpeed><AimingDelayFactor>1.35</AimingDelayFactor></statFactors></li></stages>
+    <comps><li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>180</disappearsAfterTicks></li></comps>
+  </HediffDef>
+  <SoundDef>
+    <defName>YJZ_WindBellRing</defName><context>MapOnly</context><maxSimultaneous>3</maxSimultaneous>
+    <subSounds><li><onCamera>false</onCamera><volumeRange>22~27</volumeRange><distRange>1~28</distRange>
+      <grains><li Class="AudioGrain_Clip"><clipPath>Yunjianzi/WindBell</clipPath></li></grains>
+    </li></subSounds>
+  </SoundDef>
+</Defs>

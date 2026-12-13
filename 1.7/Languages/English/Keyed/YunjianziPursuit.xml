@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+﻿<?xml version='1.0' encoding='utf-8'?>
 <LanguageData>
   <YJZ_Story_EarlyWarningTitle>旧敌的目光</YJZ_Story_EarlyWarningTitle>
   <YJZ_Story_EarlyWarning>近日，诛邪在静置时也会发出轻鸣。云间子辨认出了前代记录过的征兆。
@@ -65,27 +65,27 @@
 新一代传人接过诛邪后，它便跟了上来。对于这个决定，它没有留下更多解释。</YJZ_Story_Companion>
   <YJZ_Story_Node0>云间子感应到一处魔神节点。晦暗的力量盘踞于此，仍与界外相连。
 
-须前往此地，击溃节点，并守至残余联系彻底消散。魔神不会任其被毁，受它驱使的敌人将不断前来阻挠。</YJZ_Story_Node0>
+须前往此地，攻击节点引出守军。节点半毁时，其守护首领将携第二波邪物降临；击败它们后方可彻底斩断连接。</YJZ_Story_Node0>
   <YJZ_Story_Node1>云间子感应到一处魔神节点。晦暗的力量盘踞于此，仍与界外相连。
 
-须前往此地，击溃节点，并守至残余联系彻底消散。魔神不会任其被毁，受它驱使的敌人将不断前来阻挠。</YJZ_Story_Node1>
+须前往此地，攻击节点引出守军。节点半毁时，其守护首领将携第二波邪物降临；击败它们后方可彻底斩断连接。</YJZ_Story_Node1>
   <YJZ_Story_Node2>云间子在天外辨认出一处魔神节点。此地的联系更为深重，隐约有庞大的意志从另一端压来。
 
-须抵达节点所在之处，逐层击溃其形体，守至联系断尽。受魔神力量维系的实体能够在真空中行动，此战仍需谨慎准备。</YJZ_Story_Node2>
+须抵达节点所在之处，先解除第一波袭击，再击至半毁引出第二波与守护首领。受魔神力量维系的实体能够在真空中行动，此战仍需谨慎准备。</YJZ_Story_Node2>
   <YJZ_Story_Node3>云间子在天外辨认出一处魔神节点。此地的联系更为深重，隐约有庞大的意志从另一端压来。
 
-须抵达节点所在之处，逐层击溃其形体，守至联系断尽。受魔神力量维系的实体能够在真空中行动，此战仍需谨慎准备。</YJZ_Story_Node3>
+须抵达节点所在之处，先解除第一波袭击，再击至半毁引出第二波与守护首领。受魔神力量维系的实体能够在真空中行动，此战仍需谨慎准备。</YJZ_Story_Node3>
   <YJZ_Story_Node4>云间子在天外辨认出一处魔神节点。此地的联系更为深重，隐约有庞大的意志从另一端压来。
 
-须抵达节点所在之处，逐层击溃其形体，守至联系断尽。受魔神力量维系的实体能够在真空中行动，此战仍需谨慎准备。</YJZ_Story_Node4>
+须抵达节点所在之处，先解除第一波袭击，再击至半毁引出第二波与守护首领。受魔神力量维系的实体能够在真空中行动，此战仍需谨慎准备。</YJZ_Story_Node4>
   <YJZ_Story_RevealTitle>暗中之引</YJZ_Story_RevealTitle>
   <YJZ_Story_SurfaceTask>云间子感应到一处魔神节点。晦暗的力量盘踞于此，仍与界外相连。
 
-须前往此地，击溃节点，并守至残余联系彻底消散。魔神不会任其被毁，受它驱使的敌人将不断前来阻挠。</YJZ_Story_SurfaceTask>
+须前往此地，攻击节点引出守军。节点半毁时，其守护首领将携第二波邪物降临；击败它们后方可彻底斩断连接。</YJZ_Story_SurfaceTask>
   <YJZ_Story_SpaceTitle>天外邪踪</YJZ_Story_SpaceTitle>
   <YJZ_Story_SpaceTask>云间子在天外辨认出一处魔神节点。此地的联系更为深重，隐约有庞大的意志从另一端压来。
 
-须抵达节点所在之处，逐层击溃其形体，守至联系断尽。受魔神力量维系的实体能够在真空中行动，此战仍需谨慎准备。</YJZ_Story_SpaceTask>
+须抵达节点所在之处，先解除第一波袭击，再击至半毁引出第二波与守护首领。受魔神力量维系的实体能够在真空中行动，此战仍需谨慎准备。</YJZ_Story_SpaceTask>
   <YJZ_Story_FinalTitle>此界无声</YJZ_Story_FinalTitle>
   <YJZ_Story_PhaseTitle>遁入虚无</YJZ_Story_PhaseTitle>
   <YJZ_Story_Phase>节点在剑下崩裂，余下的轮廓逐渐淡去，暂时无法触及。
@@ -97,5 +97,5 @@
   <YJZ_Story_Cleared>最后一缕邪气散尽，此处节点再无回应。
 
 云间子以神识探察，确认它与界外的联系已经断绝。远处仍有牵引传来，尚待继续追索。</YJZ_Story_Cleared>
-  <YJZ_Story_TaskInstructions>任务无失效期限。每层破坏后须守备三天，并解除全部增援威胁；最后一层同样需要完成守备。撤退整备保留进度。</YJZ_Story_TaskInstructions>
+  <YJZ_Story_TaskInstructions>任务无失效期限。首次攻击节点触发第一波袭击，清除后节点方可受伤；打至半损毁触发第二波，并在普通袭击预算之外额外召来一位守护首领。击败首领并解除第二波后，摧毁剩余节点即可完成。清场后无需额外守备等待，撤退整备保留进度。</YJZ_Story_TaskInstructions>
 </LanguageData>

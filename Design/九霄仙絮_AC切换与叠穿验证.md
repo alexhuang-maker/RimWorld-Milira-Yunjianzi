@@ -10,8 +10,7 @@
 ## 资源
 
 使用内置 image_gen，参考既有三垣秘仪斗 Spirit.png 和用户选中的 A/C 概念图。
-运行贴图：Content/Textures/Yunjianzi/Apparel/JiuxiaoXianxu/Styles/{A,C,Hidden}.png。
-三张均为 1280×1280 透明 PNG。生成结果直接复制，没有覆盖旧版本贴图。
+现行贴图位于 `Content/Textures/Yunjianzi/Apparel/JiuxiaoXianxu/Styles/Realm/`，按 A、C、Hidden 三种外观与 Cyan、Violet、Gold 三种境界配色组合。原先三张无境界后缀的单色图已移除。
 
 最终生成提示词结构：
 

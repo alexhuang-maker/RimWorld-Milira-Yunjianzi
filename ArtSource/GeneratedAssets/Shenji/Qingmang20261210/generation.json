@@ -1,0 +1,6 @@
+{
+  "Prompt": "Background removal for a fictional RimWorld video-game inventory illustration. Keep only the large fantasy jade item in the center of the reference, exactly as drawn with the short curved handle. Remove all text, beige backdrop and the small duplicate below. Output one unchanged illustrated object on genuinely transparent background, including transparency in the small enclosed loop beneath it. Preserve all existing ivory, teal, cyan and gold colors and dark outlines. No new design details. This is only a 2D game texture cutout.",
+  "Tool": "built-in image_gen",
+  "Reference": "approved-concept.png",
+  "PackingScript": "tools/Pack-QingmangTexture.ps1"
+}

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?><Patch>
+<Operation Class="PatchOperationAttributeAdd"><xpath>Defs/ThingDef[defName="Milira_Spear"]</xpath><attribute>Name</attribute><value>YJZ_SourceSpear</value></Operation>
+<Operation Class="PatchOperationAttributeAdd"><xpath>Defs/ThingDef[defName="Milian_KnightShield"]</xpath><attribute>Name</attribute><value>YJZ_SourceShield</value></Operation>
+<Operation Class="PatchOperationAdd"><xpath>Defs/AbilityDef[defName="Milira_Skill_Spear"]/comps/li[@Class="AncotLibrary.CompProperties_AbilityOnlyRace"]/races</xpath><value><li>YJZ_HolyGuardRace</li></value></Operation>
+</Patch>

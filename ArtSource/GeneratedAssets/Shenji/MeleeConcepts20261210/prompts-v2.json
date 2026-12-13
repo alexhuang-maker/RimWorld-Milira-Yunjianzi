@@ -1,0 +1,21 @@
+{
+  "tool": "built-in image_gen",
+  "status": "concept revision only; no runtime changes",
+  "jobs": [
+    {
+      "key": "lingwei-v2",
+      "refs": [
+        "ArtSource/GeneratedAssets/Shenji/MeleeConcepts20261210/Lingwei-concept.png"
+      ],
+      "prompt": "Edit this fantasy video-game concept sheet. Preserve the two armor drawings, shield drawing, all headings and layout exactly. Redesign ONLY the upright spear in the third column to feel mysterious and Chinese xianxia, rather than an ordinary medieval spear. Keep it recognizably a long thrusting spear with a straight slender jade shaft, never a staff or trident. Spearhead: a very slender translucent pale-jade central leaf blade with a luminous cyan vein and a simple ancient seal; two small disconnected ivory feather slivers hover closely alongside its base, connected visually by one slender incomplete cyan rune ring. Small quiet jade tassel-like stream of mist curls once below the socket without hiding the shaft. Shaft remains dark teal, add two or three widely spaced simple glowing talisman strokes, a pointed pale-jade butt cap. The magic is restrained and elegant because this is the middle tier; no giant halos or giant orbs, no heavy bloom, no large wings. Clean bold dark outlines and simple flat cel shaded blocks match the existing sheet, ivory/teal/gold palette. All parts fit wholly inside original spear column. DO NOT change armor or shield."
+    },
+    {
+      "key": "tianjiang-v2",
+      "refs": [
+        "ArtSource/GeneratedAssets/Shenji/MeleeConcepts20261210/Tianjiang-concept.png",
+        "Content/Textures/Yunjianzi/Apparel/Shenji/ShenjiArmor_Final_Female_south.png"
+      ],
+      "prompt": "Edit image 1 fantasy game melee equipment sheet; image 2 is a STYLE AND CAPE REFERENCE for the already-approved ranged counterpart. Keep the same title, labels, layout, shield design, core ivory-gold armored torso and dark teal joints. Two targeted edits. FIRST: give the highest-tier armor a strong '披霞' celestial aurora mantle, matching reference image 2. Replace the tiny rear waist ribbons with TWO broad long translucent flowing panels attached behind the shoulder pauldrons, cascading to calf level, gently drifting outward. Panels grade from violet at shoulder through blue into luminous turquoise at tips, with a few large curling cloud sigils within. The panels look like tangible thin translucent enchanted silk made of sunset clouds, not solid cloth and not bird wings or flames. FRONT view: visible outside the waist and legs on both sides, framing the armor; BACK view: flowing down each side of the central spine, leaving the distinctive dark segmented spine and back-plate structure clearly visible. Keep the melee reinforced shoulders and layered hip armor, but soften the long rigid skirt panels so the floating aurora drapery becomes prominent. No huge full-body aura. SECOND: redesign ONLY the long spear in third column into an unmistakable supreme xianxia spear, more divine and mysterious than a common lance. Long slender jade shaft, an elongated levitating translucent cyan-white jade spear blade suspended just above an open ivory-gold socket; two offset thin incomplete golden celestial rune rings encircle the blade base, three small ivory blade segments float beside the central point, and restrained cyan-violet wisps trail downward around the upper shaft. A few simple luminous vertical talisman marks on the shaft and elegant small jade butt spike. Clearly a LONG SPEAR with dominant single thrusting point, not an axe, trident, wizard staff, or giant scepter. Keep all spear parts inside its column. Preserve readable 2D inventory-asset shapes, crisp dark outlines, flat cel shading, minimal details; no photorealism, ornate visual noise, or excessive glow. Shield stays exactly as in image 1. Maintain visibly different front and back armor views."
+    }
+  ]
+}

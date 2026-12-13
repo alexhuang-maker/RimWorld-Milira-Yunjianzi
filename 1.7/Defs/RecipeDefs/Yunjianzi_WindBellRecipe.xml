@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <RecipeDef>
+    <defName>YJZ_Make_WindBell</defName><label>炼制候风铎</label><description>铸铎悬舌，编青绦以候八方之风。</description><jobString>正在炼制候风铎。</jobString>
+    <researchPrerequisite>YJZ_Research_WindBell</researchPrerequisite>
+    <workAmount>24000</workAmount><workSkill>Crafting</workSkill><workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <effectWorking>Smith</effectWorking><soundWorking>Recipe_Smith</soundWorking><skillRequirements><Crafting>12</Crafting></skillRequirements>
+    <ingredients>
+      <li><filter><thingDefs><li>Plasteel</li></thingDefs></filter><count>80</count></li>
+      <li><filter><thingDefs><li>Jade</li></thingDefs></filter><count>40</count></li>
+      <li><filter><thingDefs><li>Milira_SolarCrystal</li></thingDefs></filter><count>20</count></li>
+      <li><filter><thingDefs><li>ComponentSpacer</li></thingDefs></filter><count>4</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>Plasteel</li><li>Jade</li><li>Milira_SolarCrystal</li><li>ComponentSpacer</li></thingDefs></fixedIngredientFilter>
+    <products><YJZ_Apparel_WindBell>1</YJZ_Apparel_WindBell></products>
+    <recipeUsers><li>YJZ_Building_TalismanTable</li></recipeUsers>
+  </RecipeDef>
+</Defs>

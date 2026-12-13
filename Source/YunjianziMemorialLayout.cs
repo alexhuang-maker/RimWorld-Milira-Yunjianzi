@@ -79,8 +79,8 @@ namespace Yunjianzi
                 if(GenAdj.OccupiedRect(root+item.offset,item.rotation,item.def.size).Cells.Any(c=>c.GetEdifice(map)!=null))
                     throw new System.InvalidOperationException("Memorial furnishing overlaps at "+item.offset+": "+item.def.defName);
                 thing.SetFaction(Faction.OfPlayer);GenSpawn.Spawn(thing,root+item.offset,map,item.rotation);
-                // Supply placement enables only each shelf's assigned materials;
-                // ordinary shelf defaults would immediately draw ship supplies.
+                // Keep any storage furnishing disabled during generation;
+                // supplies are sealed in ruin crates, not exposed on shelves.
                 if(thing is Building_Storage storage)storage.GetStoreSettings().filter.SetDisallowAll();
             }
         }

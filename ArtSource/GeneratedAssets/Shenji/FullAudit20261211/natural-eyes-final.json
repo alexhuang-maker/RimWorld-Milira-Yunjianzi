@@ -1,0 +1,14 @@
+{
+  "tool": "built-in image_gen",
+  "prompts": [
+    {
+      "dir": "south",
+      "prompt": "Minimal precise recolor of this existing 2D Milira head. Change ONLY the PEACH/BROWN IRIS FILL INSIDE the existing eyes into jade turquoise with a small pale diamond pupil. Preserve EXACT original natural cute eye SHAPE, original height and width, original eyelids/black eyelashes, original white sclera. Do NOT make eyes narrow, do NOT make eyes larger, do NOT add a circular lens or border. Keep upper and lower eyelid silhouette pixel-for-pixel identical. Only the small colored iris area changes. All skin, mouth, ear fins, outlines, face proportions, canvas placement and transparency remain unchanged. Flat original mod style, simple and readable at game size. Transparent background."
+    },
+    {
+      "dir": "east",
+      "prompt": "Minimal precise recolor of this existing 2D Milira head. Change ONLY the PEACH/BROWN IRIS FILL INSIDE the existing eyes into jade turquoise with a small pale diamond pupil. Preserve EXACT original natural cute eye SHAPE, original height and width, original eyelids/black eyelashes, original white sclera. Do NOT make eyes narrow, do NOT make eyes larger, do NOT add a circular lens or border. Keep upper and lower eyelid silhouette pixel-for-pixel identical. Only the small colored iris area changes. All skin, mouth, ear fins, outlines, face proportions, canvas placement and transparency remain unchanged. Flat original mod style, simple and readable at game size. Transparent background."
+    }
+  ],
+  "packing": "Only the original peach iris pixels are replaced with generated jade iris artwork. Native eyelids, eye outline and white sclera remain pixel-identical. Spirit feathers are packed separately from approved feather designs."
+}

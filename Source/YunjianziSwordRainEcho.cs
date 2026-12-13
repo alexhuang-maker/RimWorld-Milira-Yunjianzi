@@ -119,7 +119,7 @@ namespace Yunjianzi
                 target.TakeDamage(new DamageInfo(DamageDefOf.Cut, SwordRainEchoMotion.DamagePerStroke(totalDamage),
                     .62f, (strokeTo - strokeFrom).AngleFlat(), owner));
                 PlaySlash(point, 2f);
-                SoundDefOf.BulletImpact_Ground.PlayOneShot(new TargetInfo(point.ToIntVec3(), Map));
+                ShadowAudio.RainImpact(point.ToIntVec3(), Map);
             }
         }
 

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 保留原物品和植入物标识供旧档迁移。两种战术芯片与灵术演算芯片共用头部槽。 -->
+  <MilianModification.MilianComponentDef Name="YJZ_ShenjiFittingBase" ParentName="MilianComponentBase_Head" Abstract="True">
+    <hiddenWhileUndiscovered>false</hiddenWhileUndiscovered>
+    <statBases><WorkToMake>8000</WorkToMake></statBases>
+    <costList Inherit="False">
+      <Milian_UniversalInterfaceUnit>1</Milian_UniversalInterfaceUnit>
+      <Milira_SunPlateSteel>30</Milira_SunPlateSteel>
+      <Milira_SolarCrystal>6</Milira_SolarCrystal>
+      <ComponentIndustrial>6</ComponentIndustrial>
+      <ComponentSpacer>2</ComponentSpacer>
+    </costList>
+    <milianComponent>
+      <bodyPart Inherit="False"><li>Milian_Brain</li></bodyPart>
+      <supportMilianKind Inherit="False"><li>YJZ_Shenji_Tianjiang</li></supportMilianKind>
+    </milianComponent>
+  </MilianModification.MilianComponentDef>
+
+  <MilianModification.MilianComponentDef ParentName="YJZ_ShenjiFittingBase">
+    <defName>YJZ_MilianFitting_Windstep</defName>
+    <label>踏云御阵芯片</label>
+    <description>九霄天将专用头部芯片。以近战武器近身击伤敌人时，凝出三道云罡。在接下来的 4 秒内，每道云罡可挡下一次敌人的攻击，并回复机体护盾上限的 3%。电磁脉冲不触发云罡。自发动起冷却 10 秒。</description>
+    <descriptionHyperlinks><HediffDef>YJZ_Hediff_Windstep</HediffDef></descriptionHyperlinks>
+    <graphicData><texPath>Yunjianzi/Items/Components/Windstep</texPath></graphicData>
+    <milianComponent><installHediff>YJZ_Hediff_Windstep</installHediff></milianComponent>
+  </MilianModification.MilianComponentDef>
+  <HediffDef ParentName="Milian_ImplantHediffBase">
+    <defName>YJZ_Hediff_Windstep</defName>
+    <label>踏云御阵芯片</label>
+    <hediffClass>Yunjianzi.Hediff_JiuxiaoTacticalChip</hediffClass>
+    <description>近身命中凝聚三道云罡，持续 4 秒。每次抵挡敌袭回复 3% 机体护盾，冷却 10 秒。</description>
+    <descriptionHyperlinks><ThingDef>YJZ_MilianFitting_Windstep</ThingDef></descriptionHyperlinks>
+    <spawnThingOnRemoved>YJZ_MilianFitting_Windstep</spawnThingOnRemoved>
+    <renderNodeProperties>
+      <li>
+        <debugLabel>YJZ_WindstepHalo</debugLabel>
+        <workerClass>Yunjianzi.PawnRenderNodeWorker_JiuxiaoHalo</workerClass>
+        <pawnType>Any</pawnType>
+        <texPath>Yunjianzi/Pawn/JiuxiaoChips/Windstep</texPath>
+        <shaderTypeDef>MoteGlow</shaderTypeDef>
+        <drawSize>(1,1)</drawSize>
+        <baseLayer>80</baseLayer>
+        <drawData>
+          <defaultData><offset>(0, 0, 0.48)</offset></defaultData>
+          <scale>1</scale>
+          <dataNorth><layer>-10</layer></dataNorth>
+        </drawData>
+        <parentTagDef>Body</parentTagDef>
+      </li>
+    </renderNodeProperties>
+  </HediffDef>
+
+  <MilianModification.MilianComponentDef ParentName="YJZ_ShenjiFittingBase">
+    <defName>YJZ_MilianFitting_Starseer</defName>
+    <label>观星定轨芯片</label>
+    <description>九霄天将专用头部芯片。4 秒内以远程武器连续击伤同一敌人三次，给目标和它周围 5 格内至多两名可见敌人刻下星印。受印者行动迟缓，承受来自全队的伤害提高。星印持续 6 秒，自发动起冷却 10 秒。切换目标重新计数。</description>
+    <descriptionHyperlinks><HediffDef>YJZ_Hediff_Starseer</HediffDef></descriptionHyperlinks>
+    <graphicData><texPath>Yunjianzi/Items/Components/Starseer</texPath></graphicData>
+    <milianComponent><installHediff>YJZ_Hediff_Starseer</installHediff></milianComponent>
+  </MilianModification.MilianComponentDef>
+  <HediffDef ParentName="Milian_ImplantHediffBase">
+    <defName>YJZ_Hediff_Starseer</defName>
+    <label>观星定轨芯片</label>
+    <hediffClass>Yunjianzi.Hediff_JiuxiaoTacticalChip</hediffClass>
+    <description>4 秒内远程连续击伤同一敌人三次，标记至多三名敌人。星印持续 6 秒，冷却 10 秒。</description>
+    <descriptionHyperlinks><ThingDef>YJZ_MilianFitting_Starseer</ThingDef></descriptionHyperlinks>
+    <spawnThingOnRemoved>YJZ_MilianFitting_Starseer</spawnThingOnRemoved>
+    <renderNodeProperties>
+      <li>
+        <debugLabel>YJZ_StarseerHalo</debugLabel>
+        <workerClass>Yunjianzi.PawnRenderNodeWorker_JiuxiaoHalo</workerClass>
+        <pawnType>Any</pawnType>
+        <texPath>Yunjianzi/Pawn/JiuxiaoChips/Starseer</texPath>
+        <shaderTypeDef>MoteGlow</shaderTypeDef>
+        <drawSize>(1,1)</drawSize>
+        <baseLayer>80</baseLayer>
+        <drawData>
+          <defaultData><offset>(0, 0, 0.48)</offset></defaultData>
+          <scale>1</scale>
+          <dataNorth><layer>-10</layer></dataNorth>
+        </drawData>
+        <parentTagDef>Body</parentTagDef>
+      </li>
+    </renderNodeProperties>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>YJZ_Hediff_JiuxiaoStarSeal</defName>
+    <label>定轨星印</label>
+    <description>星光显露破绽，移动速度降低 35%，受到的伤害增加 30%。再次受印只刷新持续时间。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>true</isBad><tendable>false</tendable><scenarioCanAdd>false</scenarioCanAdd>
+    <initialSeverity>1</initialSeverity>
+    <comps><li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>360</disappearsAfterTicks></li></comps>
+    <stages><li><statFactors><MoveSpeed>0.65</MoveSpeed><IncomingDamageFactor>1.30</IncomingDamageFactor></statFactors></li></stages>
+  </HediffDef>
+</Defs>

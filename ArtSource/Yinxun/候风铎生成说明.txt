@@ -1,0 +1,4 @@
+候风铎
+内置 ImageGen，透明背景。图标与三个穿戴朝向取自同一母图，按肩后位置缩放。
+
+Original RimWorld-style small Chinese cultivation game inventory sprite, one compact ancient bronze Chinese ritual wind bell (duo), loop at top, flared square rounded bronze skirt with visible clapper, two slender flowing pale celadon silk ribbons tied near the loop, slightly angled three-quarter view, dignified antique brushed bronze and restrained jade patina, broad hand-painted planes, clean dark warm silhouette outline, readable at 36px, contemporary indie colony game art, no pedestal, no glow cloud, no lettering, object isolated on genuine transparency.

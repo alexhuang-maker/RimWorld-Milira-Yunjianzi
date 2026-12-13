@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <HediffDef MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>YJZ_JellyBond</defName><label>浮母共生印</label>
+    <description>与缚生浮母相连的伴生个体。三枚紫白共生结与连线标明其身份。移动速度提高15%，承受伤害降低20%，近战伤害提高20%。</description>
+    <hediffClass>HediffWithComps</hediffClass><isBad>false</isBad><initialSeverity>1</initialSeverity><maxSeverity>1</maxSeverity>
+    <stages><li><statFactors><MoveSpeed>1.15</MoveSpeed><IncomingDamageFactor>0.8</IncomingDamageFactor><MeleeDamageFactor>1.2</MeleeDamageFactor></statFactors></li></stages>
+  </HediffDef>
+  <HediffDef MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>YJZ_JellyCollapse</defName><label>共生断绝</label>
+    <description>三只伴生邪物均已死亡。浮母永久失去悬浮和无敌能力，眩晕瘫倒，无法移动或行动。</description>
+    <hediffClass>HediffWithComps</hediffClass><isBad>true</isBad><initialSeverity>1</initialSeverity><maxSeverity>1</maxSeverity>
+    <canApplyDodChanceForCapacityChanges>false</canApplyDodChanceForCapacityChanges>
+    <stages><li><capMods><li><capacity>Moving</capacity><setMax>0</setMax></li><li><capacity>Consciousness</capacity><setMax>0.2</setMax></li><li><capacity>Manipulation</capacity><setMax>0</setMax></li></capMods></li></stages>
+  </HediffDef>
+  <PawnRenderTreeDef MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>YJZ_JellyfishRenderTree</defName>
+    <root Class="PawnRenderNodeProperties_Parent"><tagDef>Root</tagDef><children><li><tagDef>Body</tagDef><nodeClass>Yunjianzi.PawnRenderNode_Jellyfish</nodeClass><workerClass>Yunjianzi.PawnRenderNodeWorker_YunjianziEntity</workerClass><useRottenColor>false</useRottenColor></li></children></root>
+  </PawnRenderTreeDef>
+  <ThinkTreeDef MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>YJZ_JellyfishThink</defName><thinkRoot Class="ThinkNode_Priority"><subNodes><li Class="ThinkNode_Subtree"><treeDef>Despawned</treeDef></li><li Class="ThinkNode_Subtree"><treeDef>Downed</treeDef></li><li Class="Yunjianzi.JobGiver_YunjianziJellyfish" /></subNodes></thinkRoot>
+  </ThinkTreeDef>
+  <ThingDef ParentName="YJZ_EntityBase" MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>YJZ_Entity_Jellyfish</defName><label>缚生浮母</label>
+    <description>M级伴生邪物。水母状的本体始终悬浮且无敌，几乎没有攻击能力。它伴生三只被共生印强化的小邪物，每只独立从裂刃侍、负碑卫、钩肢猎、穿髓眸、缝心祟中随机产生，种类可重复。击杀全部三只后，浮母坠地眩晕、永久瘫痪并失去无敌；脆弱本体此时才可被击杀。</description>
+    <race><baseBodySize>1.4</baseBodySize><baseHealthScale>0.45</baseHealthScale><renderTree>YJZ_JellyfishRenderTree</renderTree><thinkTreeMain>YJZ_JellyfishThink</thinkTreeMain><canFlyInVacuum>true</canFlyInVacuum><flightSpeedFactor>1</flightSpeedFactor><flightStartChanceOnJobStart>1</flightStartChanceOnJobStart><canLeaveMapFlying>false</canLeaveMapFlying></race>
+    <statBases><MoveSpeed>2.6</MoveSpeed><MarketValue>14000</MarketValue><ArmorRating_Sharp>0</ArmorRating_Sharp><ArmorRating_Blunt>0</ArmorRating_Blunt><ArmorRating_Heat>0</ArmorRating_Heat><Flammability>0</Flammability><MaxFlightTime>1000000</MaxFlightTime><FlightCooldown>0</FlightCooldown></statBases>
+    <comps><li Class="Yunjianzi.CompProperties_YunjianziEntity"><role>9</role></li><li Class="Yunjianzi.CompProperties_Jellyfish" /></comps>
+    <tools Inherit="False" />
+  </ThingDef>
+  <PawnKindDef MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>YJZ_Entity_Jellyfish</defName><label>缚生浮母</label><race>YJZ_Entity_Jellyfish</race><combatPower>1400</combatPower><defaultFactionDef>Entities</defaultFactionDef>
+    <immuneToGameConditionEffects>true</immuneToGameConditionEffects><canStrip>false</canStrip><destroyGearOnDrop>true</destroyGearOnDrop><isBoss>false</isBoss><forceDeathOnDowned>false</forceDeathOnDowned><overrideDeathOnDownedChance>0</overrideDeathOnDownedChance>
+    <lifeStages><li><bodyGraphicData><texPath>Yunjianzi/Entities/Jellyfish</texPath><graphicClass>Yunjianzi.Graphic_YunjianziEntity</graphicClass><drawSize>3.8</drawSize><drawRotated>false</drawRotated><shaderType>Cutout</shaderType></bodyGraphicData></li></lifeStages>
+  </PawnKindDef>
+</Defs>

@@ -11,6 +11,21 @@ namespace Yunjianzi
     public class Building_YunjianziTombstone : Building
     {
         public const float AuraRadius=7;
+        public bool mirrored;
+        internal static bool MirroredAt(IntVec3 cell) => ((cell.x ^ cell.z) & 1) != 0;
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref mirrored,"yjz_mirrored",false);
+        }
+        public override void Print(SectionLayer layer)
+        {
+            var graphic=Graphic;
+            Verse.Graphic.TryGetTextureAtlasReplacementInfo(graphic.MatSingle,def.category.ToAtlasGroup(),mirrored,true,
+                out var material,out var uvs,out var vertexColor);
+            Printer_Plane.PrintPlane(layer,this.TrueCenter()+graphic.DrawOffset(Rot4.North),graphic.drawSize,material,0f,mirrored,uvs,
+                new Color32[]{vertexColor,vertexColor,vertexColor,vertexColor});
+        }
         public static Building_YunjianziTombstone Fall(Map map,IntVec3 cell,Pawn caster)
         {
             var rect=GenAdj.OccupiedRect(cell,Rot4.North,new IntVec2(2,2));
@@ -32,6 +47,7 @@ namespace Yunjianzi
             if(rect.Any(c=>!c.Standable(map) || !c.GetTerrain(map).affordances.Contains(TerrainAffordanceDefOf.Heavy)
                 || c.GetThingList(map).Any(t=>t.def.category==ThingCategory.Item || t is Building || t is Plant || t is Blueprint || t is Frame)))return null;
             var stone=(Building_YunjianziTombstone)ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("YJZ_EntityTombstone"));
+            stone.mirrored=MirroredAt(cell);
             stone.SetFaction(caster?.Faction ?? Faction.OfEntities);
             GenSpawn.Spawn(stone,cell,map,Rot4.North,WipeMode.VanishOrMoveAside);
             stone.RefreshAura();return stone;

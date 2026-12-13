@@ -19,12 +19,12 @@
     <graphicData><texPath>Yunjianzi/Entities/Effects/Tombstone</texPath><graphicClass>Graphic_Single</graphicClass><shaderType>Cutout</shaderType><drawSize>(3.4,3.4)</drawSize></graphicData>
   </ThingDef>
   <HediffDef MayRequire="Ludeon.RimWorld.Anomaly">
-    <defName>YJZ_TombstoneWeaken</defName><label>邪碑压制</label><hediffClass>HediffWithComps</hediffClass><isBad>true</isBad>
+    <defName>YJZ_TombstoneWeaken</defName><label>邪碑压制</label><description>葬星邪碑散发的恶意侵蚀身躯，使移动迟缓，承受的伤害增加。离开邪碑影响范围后迅速消退。</description><hediffClass>HediffWithComps</hediffClass><isBad>true</isBad>
     <comps><li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>60~60</disappearsAfterTicks></li><li Class="HediffCompProperties_DisappearsOnDeath" /></comps>
     <stages><li><statFactors><MoveSpeed>0.85</MoveSpeed><IncomingDamageFactor>1.15</IncomingDamageFactor></statFactors></li></stages>
   </HediffDef>
   <HediffDef MayRequire="Ludeon.RimWorld.Anomaly">
-    <defName>YJZ_TombstoneEmpower</defName><label>邪碑共鸣</label><hediffClass>HediffWithComps</hediffClass><isBad>false</isBad>
+    <defName>YJZ_TombstoneEmpower</defName><label>邪碑共鸣</label><description>实体与葬星邪碑共鸣，移动更加迅捷，承受的伤害减少。离开邪碑影响范围后迅速消退。</description><hediffClass>HediffWithComps</hediffClass><isBad>false</isBad>
     <comps><li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>60~60</disappearsAfterTicks></li><li Class="HediffCompProperties_DisappearsOnDeath" /></comps>
     <stages><li><statFactors><MoveSpeed>1.12</MoveSpeed><IncomingDamageFactor>0.85</IncomingDamageFactor></statFactors></li></stages>
   </HediffDef>

@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <JobDef>
-    <defName>YJZ_EquipTalisman</defName>
-    <driverClass>Yunjianzi.JobDriver_YunjianziEquipTalisman</driverClass>
-    <reportString>正在将TargetA收入阳符位。</reportString>
-    <playerInterruptible>true</playerInterruptible>
-  </JobDef>
-  <JobDef>
     <defName>YJZ_Meditate</defName>
     <driverClass>Yunjianzi.JobDriver_YunjianziMeditate</driverClass>
     <reportString>正在TargetB吐纳周天。</reportString>

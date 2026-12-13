@@ -30,14 +30,12 @@ namespace Yunjianzi
                 direction.y = 0f;
                 float heading = direction.sqrMagnitude > .001f
                     ? Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg : 0f;
-                // The old arcs spanned caster-to-target distance (at most 2.8 cells).
-                // Match that length; diagonal art occupies about 1.3 canvas widths.
+                // Both white brush sets are packed with a little clearance at the tips.
                 float span = Mathf.Clamp(direction.magnitude, 1.35f, 2.8f);
-                float artLength = variant == 0 || variant == 2 ? 1.3f : 1f;
+                float artLength = variant == 0 || variant == 2 ? 1.08f : .93f;
                 float size = span * (stage >= 5 ? 1.06f : 1f) / artLength;
                 FleckCreationData data = FleckMaker.GetDataStatic(impact, caster.Map, fleck, size);
-                // Modest emissive gain preserves the approved purple texture and alpha.
-                data.instanceColor = LightningPalette.TextureTint(stage);
+                data.instanceColor = Color.Lerp(LightningPalette.Edge(stage),LightningPalette.Core(stage),.22f);
                 // Graphic_Fleck selects its mirrored mesh for negative X scale.
                 // Share the same rotation within each pair to keep the left/right rake distinct.
                 data.exactScale = new Vector3(variant >= 2 ? -size : size, 1f, size);

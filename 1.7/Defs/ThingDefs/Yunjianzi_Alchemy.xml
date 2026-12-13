@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="BuildingBase">
+    <defName>YJZ_AlchemyFurnace</defName><label>炼丹炉</label>
+    <description>一炉青玉承丹火，三足镇其身。云间子筑基后悟得炉法，可立一座。于账单中择定丹方，备齐炉料，丹火便自行温养，到时出丹。</description>
+    <thingClass>Yunjianzi.Building_AlchemyFurnace</thingClass><tickerType>Normal</tickerType>
+    <size>(1,1)</size><rotatable>false</rotatable><passability>PassThroughOnly</passability><pathCost>35</pathCost>
+    <graphicData><texPath>Yunjianzi/Alchemy/Furnace</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,1)</drawSize><drawRotated>false</drawRotated></graphicData>
+    <statBases><MaxHitPoints>280</MaxHitPoints><WorkToBuild>2500</WorkToBuild><Mass>35</Mass><Beauty>8</Beauty><Flammability>0</Flammability><WorkTableWorkSpeedFactor>1</WorkTableWorkSpeedFactor><WorkTableEfficiencyFactor>1</WorkTableEfficiencyFactor></statBases>
+    <costList><Steel>40</Steel><Jade>12</Jade></costList>
+    <designationCategory>YJZ_QinglingJade</designationCategory>
+    <hasInteractionCell>true</hasInteractionCell><interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <inspectorTabs><li>ITab_Bills</li></inspectorTabs>
+    <placeWorkers><li>Yunjianzi.PlaceWorker_AlchemyFurnace</li><li>PlaceWorker_PreventInteractionSpotOverlap</li></placeWorkers>
+    <building><spawnedConceptLearnOpportunity>BillsTab</spawnedConceptLearnOpportunity><ai_chillDestination>false</ai_chillDestination></building>
+  </ThingDef>
+  <ThingDef Name="YJZ_AlchemyPillBase" ParentName="ResourceBase" Abstract="True">
+    <thingClass>ThingWithComps</thingClass><stackLimit>20</stackLimit><tradeability>None</tradeability><generateCommonality>0</generateCommonality>
+    <thingCategories><li>Manufactured</li></thingCategories>
+    <graphicData><graphicClass>Graphic_Single</graphicClass><drawSize>(0.55,0.55)</drawSize></graphicData>
+    <statBases><Mass>0.02</Mass><MaxHitPoints>60</MaxHitPoints><Flammability>0.2</Flammability></statBases>
+    <comps>
+      <li Class="CompProperties_Usable"><useJob>UseItem</useJob><useLabel>服下{0}</useLabel><useDuration>90</useDuration><showUseGizmo>true</showUseGizmo></li>
+      <li Class="CompProperties_UseEffect"><compClass>Yunjianzi.AlchemyPillEffect</compClass></li>
+    </comps>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_AlchemyPillBase"><defName>YJZ_LingqiPill</defName><label>灵气丹</label>
+    <description>日光果和素食之气凝于翠玉。每枚增加本境修为上限的百分之二，至少八十点，至本境圆满为止。</description>
+    <graphicData><texPath>Yunjianzi/Alchemy/Lingqi</texPath></graphicData><statBases><MarketValue>48</MarketValue></statBases>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_AlchemyPillBase"><defName>YJZ_DaoyuanPill</defName><label>道源丹</label>
+    <description>以金入玉，洗却所问之道。服后清去全部已选道途及其节点，可重选道途，并将当前灵力回满。境界、修为、主线与杂线仍在。</description>
+    <graphicData><texPath>Yunjianzi/Alchemy/Daoyuan</texPath></graphicData><statBases><MarketValue>180</MarketValue></statBases>
+  </ThingDef>
+</Defs>

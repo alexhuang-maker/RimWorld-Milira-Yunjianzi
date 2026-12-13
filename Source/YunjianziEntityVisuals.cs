@@ -53,30 +53,73 @@ namespace Yunjianzi
 
     public class PawnRenderNodeWorker_YunjianziEntity : PawnRenderNodeWorker_AnimalBody
     {
+        // AppendDrawRequests may run in parallel. Only select an already
+        // initialized surface there; Unity mesh writes belong to PreDraw.
+        public override void AppendDrawRequests(PawnRenderNode node,PawnDrawParms parms,List<PawnGraphicDrawRequest> requests)
+        {
+            var c=parms.pawn.TryGetComp<CompYunjianziEntity>();
+            if(c?.pose==null || !c.Active || parms.flags.FlagSet(PawnRenderFlags.Portrait))
+            {
+                // The entity atlas already contains a mirrored west material.
+                // Animal meshes flip west a second time, so use the unflipped
+                // east quad without changing the material's facing.
+                if(parms.facing==Rot4.West && node.PrimaryGraphic is Graphic_YunjianziEntity)
+                {
+                    var west=GetFinalizedMaterial(node,parms);
+                    var meshParms=parms;meshParms.facing=Rot4.East;
+                    var quad=node.GetMesh(meshParms);
+                    if(west!=null&&quad!=null)requests.Add(new PawnGraphicDrawRequest(node,quad,west));
+                }
+                else base.AppendDrawRequests(node,parms,requests);
+                return;
+            }
+            var mat=GetFinalizedMaterial(node,parms);
+            if(mat!=null)requests.Add(new PawnGraphicDrawRequest(node,c.pose.Surface,mat));
+        }
+        public override void PreDraw(PawnRenderNode node,Material mat,PawnDrawParms parms)
+        {
+            base.PreDraw(node,mat,parms);
+            if(parms.flags.FlagSet(PawnRenderFlags.Portrait))return;
+            var c=parms.pawn.TryGetComp<CompYunjianziEntity>();
+            if(c==null||!c.Active||(c.Role!=5&&!YunjianziEntityRules.IsBoss(c.Role)))return;
+            if(c.pose==null)
+            {
+                c.pose=new BossPose();
+                node.requestRecache=true;
+            }
+            c.pose.Update(c,parms.facing,node.PrimaryGraphic.drawSize);
+        }
         public override Vector3 OffsetFor(PawnRenderNode node,PawnDrawParms parms,out Vector3 pivot)
         {
             Vector3 result=base.OffsetFor(node,parms,out pivot);
             var c=parms.pawn.TryGetComp<CompYunjianziEntity>();
             if(c==null || !c.Active || parms.flags.FlagSet(PawnRenderFlags.Portrait))return result;
             int now=Find.TickManager.TicksGame;
+            if(c.Role==9&&parms.pawn.TryGetComp<CompJellyfish>()?.Airborne==true)result.z+=.07f*Mathf.Sin(now*.055f);
+            if(c.Role==3)
+                result.z+=.087f*Mathf.Sin(now*.068f+parms.pawn.thingIDNumber%17);
+            if(c.Role==6 || c.Role==7)
+            {
+                float phase=now*(c.Role==6?.071f:.049f)+parms.pawn.thingIDNumber%13;
+                result.z+=.036f*Mathf.Sin(phase);
+                if(c.windupUntil>now)result.z-=.15f*Mathf.Clamp01(1-(c.windupUntil-now)/60f);
+            }
             if(now<c.motionEnd)
             {
                 float t=(now-c.motionStart)/(float)Math.Max(1,c.motionEnd-c.motionStart);
-                result+=c.motionDirection*Mathf.Sin(t*Mathf.PI)*(c.Role==6?-.23f:.20f);
+                // Short impulse, longer recovery; keep stone bodies level.
+                float u=t<.24f?t/.24f:(1-t)/.76f;
+                result+=c.motionDirection*(u*u*(3-2*u))*(c.Role==6?-.23f:.20f);
             }
             return result;
         }
+        // Keep the authored ground line level. Whole-sprite rotation made the
+        // heavy stone bodies tilt off the ground during attacks; retain the
+        // positional lunge/recoil above instead.
         public override Quaternion RotationFor(PawnRenderNode node,PawnDrawParms parms)
-        {
-            var original=base.RotationFor(node,parms);var c=parms.pawn.TryGetComp<CompYunjianziEntity>();
-            if(c==null || !c.Active || parms.flags.FlagSet(PawnRenderFlags.Portrait))return original;
-            int now=Find.TickManager.TicksGame;
-            float angle=0;
-            if(now<c.motionEnd)angle=Mathf.Sin((now-c.motionStart)*Mathf.PI/Math.Max(1,c.motionEnd-c.motionStart))*(c.Role==5?14:7);
-            else if(c.windupUntil>now)angle=Mathf.Sin(now*.4f)*1.5f;
-            return original*Quaternion.AngleAxis(angle,Vector3.up);
-        }
+            => base.RotationFor(node,parms);
     }
+
     public static class EntityVisuals
     {
         public static readonly Material Red=SolidColorMaterials.SimpleSolidColorMaterial(new Color(.65f,.16f,.22f,.8f));
@@ -92,15 +135,6 @@ namespace Yunjianzi
                 shard.triangles=new[]{0,1,4,1,2,4,2,3,4};shard.RecalculateNormals();shard.RecalculateBounds();return shard;
             }
         }
-        public static void Ring(Vector3 center,float radius)
-        {
-            center.y=AltitudeLayer.MetaOverlays.AltitudeFor();
-            for(int i=0;i<28;i++)
-            {
-                float a=i*Mathf.PI*2/28,b=(i+1)*Mathf.PI*2/28;
-                GenDraw.DrawLineBetween(center+new Vector3(Mathf.Cos(a)*radius,0,Mathf.Sin(a)*radius),center+new Vector3(Mathf.Cos(b)*radius,0,Mathf.Sin(b)*radius),Red,.065f);
-            }
-        }
         public static void Pulse(Map map,Vector3 pos,float size)
         {
             if(map==null)return;
@@ -114,10 +148,11 @@ namespace Yunjianzi
         }
         public static void FallingStone(Vector3 target,float remaining)
         {
+            bool mirrored=Building_YunjianziTombstone.MirroredAt(target.ToIntVec3());
             target+=new Vector3(.5f,0,.5f+Mathf.Clamp01(remaining/45f)*6);
             target.y=AltitudeLayer.Projectile.AltitudeFor();
             var graphic=DefDatabase<ThingDef>.GetNamed("YJZ_EntityTombstone").graphicData.Graphic;
-            Graphics.DrawMesh(MeshPool.GridPlane(graphic.drawSize),target,Quaternion.identity,graphic.MatSingle,0);
+            Graphics.DrawMesh(mirrored?MeshPool.GridPlaneFlip(graphic.drawSize):MeshPool.GridPlane(graphic.drawSize),target,Quaternion.identity,graphic.MatSingle,0);
         }
         public static Vector3 Muzzle(Thing launcher,Vector3 fallback)
         {
@@ -144,9 +179,10 @@ namespace Yunjianzi
         struct Flash {public Vector3 pos;public float size;public int tick;}
         readonly List<Flash> flashes=new List<Flash>();
         public MapComponent_YunjianziEntityEffects(Map map):base(map){}
+        internal readonly List<Projectile_YunjianziFleshShell> shells=new List<Projectile_YunjianziFleshShell>();
         public void Add(Vector3 p,float size)
         {
-            if(flashes.Count>=200)flashes.RemoveAt(0);
+            if(flashes.Count>=64)flashes.RemoveAt(0);
             flashes.Add(new Flash{pos=p,size=size,tick=Find.TickManager.TicksGame});
         }
         public override void MapComponentTick()=>flashes.RemoveAll(f=>Find.TickManager.TicksGame-f.tick>26);
@@ -155,16 +191,12 @@ namespace Yunjianzi
             if(Find.CurrentMap!=map)return;
             int now=Find.TickManager.TicksGame;
             flashes.RemoveAll(f=>now-f.tick>26);
+            foreach(var shell in shells) shell.DrawLanding();
             foreach(var f in flashes)
             {
                 float t=Mathf.Clamp01((now-f.tick)/26f);
-                EntityVisuals.Ring(f.pos,f.size*(.25f+t));
-                for(int i=0;i<5;i++)
-                {
-                    float a=i*1.2566f;
-                    var p=f.pos+new Vector3(Mathf.Cos(a),0,Mathf.Sin(a))*t*f.size;
-                    EntityVisuals.Projectile(p,Quaternion.AngleAxis(i*72+t*180,Vector3.up),.35f*(1-t));
-                }
+                var cell=f.pos.ToIntVec3();
+                if(cell.InBounds(map)&&!cell.Fogged(map))BossVfx.Fracture(f.pos,f.size,t);
             }
         }
     }
@@ -172,7 +204,10 @@ namespace Yunjianzi
     {
         public override void Launch(Thing launcher,Vector3 origin,LocalTargetInfo usedTarget,LocalTargetInfo intendedTarget,ProjectileHitFlags hitFlags,bool preventFriendlyFire=false,Thing equipment=null,ThingDef targetCoverDef=null)
             =>base.Launch(launcher,EntityVisuals.Muzzle(launcher,origin),usedTarget,intendedTarget,hitFlags,preventFriendlyFire,equipment,targetCoverDef);
-        protected override void DrawAt(Vector3 drawLoc,bool flip=false)=>EntityVisuals.Projectile(ExactPosition,ExactRotation,.8f);
+        protected override void DrawAt(Vector3 drawLoc,bool flip=false){
+            BossVfx.EnemyTrail(ExactPosition,ExactRotation);
+            EntityVisuals.Projectile(ExactPosition,ExactRotation,.8f);
+        }
         protected override void Impact(Thing hitThing,bool blockedByShield=false)
         {EntityVisuals.Pulse(Map,ExactPosition,.6f);base.Impact(hitThing,blockedByShield);}
     }
@@ -180,7 +215,23 @@ namespace Yunjianzi
     {
         public override void Launch(Thing launcher,Vector3 origin,LocalTargetInfo usedTarget,LocalTargetInfo intendedTarget,ProjectileHitFlags hitFlags,bool preventFriendlyFire=false,Thing equipment=null,ThingDef targetCoverDef=null)
             =>base.Launch(launcher,EntityVisuals.Muzzle(launcher,origin),usedTarget,intendedTarget,hitFlags,preventFriendlyFire,equipment,targetCoverDef);
-        protected override void DrawAt(Vector3 drawLoc,bool flip=false)=>base.DrawAt(drawLoc,flip);
+        public override void SpawnSetup(Map map,bool respawningAfterLoad)
+        {
+            base.SpawnSetup(map,respawningAfterLoad);
+            map.GetComponent<MapComponent_YunjianziEntityEffects>().shells.Add(this);
+        }
+        public override void DeSpawn(DestroyMode mode=DestroyMode.Vanish)
+        {
+            Map?.GetComponent<MapComponent_YunjianziEntityEffects>().shells.Remove(this);
+            base.DeSpawn(mode);
+        }
+        internal void DrawLanding()
+        {
+            var cell=destination.ToIntVec3();
+            if(Spawned && cell.InBounds(Map) && !cell.Fogged(Map))
+                BossVfx.Warning(cell.ToVector3Shifted(),def.projectile.explosionRadius,DistanceCoveredFraction,6,true);
+        }
+
         protected override void Impact(Thing hitThing,bool blockedByShield=false)
         {if(!blockedByShield)EntityVisuals.Pulse(Map,ExactPosition,2.8f);base.Impact(hitThing,blockedByShield);}
     }

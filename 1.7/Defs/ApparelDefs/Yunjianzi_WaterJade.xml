@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="ApparelNoQualityBase">
+    <defName>YJZ_Apparel_WaterJade</defName><label>沧浪佩</label>
+    <description>腰侧的双鱼水纹玉佩。随浪护友，亦可召来水元素。水灵若在巡护中被击溃，会以最后一道归潮驱散近敌。</description>
+    <modExtensions><li Class="Yunjianzi.YunjianziDaoArtifactExtension"><daoPath>water</daoPath></li></modExtensions>
+    <techLevel>Ultra</techLevel><useHitPoints>false</useHitPoints><smeltable>false</smeltable><burnableByRecipe>false</burnableByRecipe>
+    <graphicData><texPath>Yunjianzi/Lianyan/Jade</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>0.8</drawSize></graphicData>
+    <statBases><Mass>0.4</Mass><DeteriorationRate>0</DeteriorationRate><Flammability>0</Flammability><MarketValue>16000</MarketValue></statBases>
+    <thingCategories><li>ApparelUtility</li></thingCategories><tradeability>None</tradeability>
+    <apparel>
+      <countsAsClothingForNudity>false</countsAsClothingForNudity><careIfWornByCorpse>false</careIfWornByCorpse><wearPerDay>0</wearPerDay>
+      <bodyPartGroups><li>Torso</li></bodyPartGroups><layers><li>YJZ_WaterJadeLayer</li></layers>
+
+      <wornGraphicData><renderUtilityAsPack>true</renderUtilityAsPack></wornGraphicData>
+      <renderNodeProperties><li><texPath>Yunjianzi/Lianyan/WornJade</texPath><nodeClass>Yunjianzi.HolyWornNode</nodeClass><workerClass>Yunjianzi.HolyWornWorker</workerClass><parentTagDef>ApparelBody</parentTagDef><baseLayer>39</baseLayer><pawnType>HumanlikeOnly</pawnType></li></renderNodeProperties>
+    </apparel>
+    <comps><li Class="Yunjianzi.CompProperties_WaterJade" /></comps>
+  </ThingDef>
+</Defs>

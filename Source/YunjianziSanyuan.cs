@@ -29,6 +29,7 @@ namespace Yunjianzi
         internal const float Capacity = 100f;
         internal const int SweepTicks = 48;
         internal const int SweepCount = 3;
+        internal const float ExtraSweepDegrees = 20f;
         internal static float Charge(float current, bool combined) => Mathf.Min(Capacity, current + (combined ? 10f : 4f));
         internal static float Feedback(float damage, bool combined) => Mathf.Min(20f, damage * .2f) + (combined ? 10f : 0f);
         internal static Vector3 Closest(Vector3 point, Vector3 start, Vector3 end)
@@ -55,6 +56,7 @@ namespace Yunjianzi
     public sealed class CompSanyuan : ThingComp
     {
         private float charge;
+        private bool automaticVolley = true;
         private int volleyAge = -1;
         private Vector3 origin, endpoint;
         private Map volleyMap;
@@ -114,7 +116,7 @@ namespace Yunjianzi
                 { volleyAge = -1; swept.Clear(); beamTrail.Clear(); }
                 else TickVolley();
             }
-            if (volleyAge < 0 && charge >= SanyuanRules.Capacity && now % 15 == 0) TryStartVolley();
+            if (automaticVolley && volleyAge < 0 && charge >= SanyuanRules.Capacity && now % 15 == 0) TryStartVolley();
             if (now % 60 != 0) return;
             for (int i = marked.Count - 1; i >= 0; i--)
                 if (markExpiry[i] <= now || !Enemy(marked[i])) { marked.RemoveAt(i); markExpiry.RemoveAt(i); }
@@ -143,8 +145,16 @@ namespace Yunjianzi
             if (targets.Length == 0) return; // Retain full charge until a valid enemy exists.
             Pawn target = targets.OrderByDescending(p => targets.Count(q => q.Position.DistanceTo(p.Position) <= 5f))
                 .ThenBy(p => p.Position.DistanceTo(Wearer.Position)).First();
+            FireAtCell(target.Position);
+        }
+
+        internal void FireAtCell(IntVec3 cell)
+        {
+            if (!Active || !Wearer.Awake() || Wearer.stances.stunner.Stunned || volleyAge >= 0 ||
+                charge < SanyuanRules.Capacity || !cell.InBounds(Wearer.Map) || cell.Fogged(Wearer.Map) ||
+                !cell.InHorDistOf(Wearer.Position, 28) || !GenSight.LineOfSight(Wearer.Position, cell, Wearer.Map)) return;
             origin = Wearer.Position.ToVector3Shifted();
-            Vector3 direction = target.Position.ToVector3Shifted() - origin; direction.y = 0;
+            Vector3 direction = cell.ToVector3Shifted() - origin; direction.y = 0;
             if (direction.sqrMagnitude < .1f) return;
             endpoint = origin + direction.normalized * Mathf.Min(30f, direction.magnitude + 6f);
             volleyMap = Wearer.Map; volleyAge = 0; charge = 0; swept.Clear(); beamTrail.Clear();
@@ -158,7 +168,13 @@ namespace Yunjianzi
             // The third ray's leading edge advances from the caster to the far
             // end. Damage, displacement and rendering all use this moving tip.
             if (pass == 2) return Vector3.Lerp(origin, endpoint, progress);
-            return endpoint + side * (pass == 0 ? 7f : -7f) * (1f - progress);
+            // Rotate the old ray without extending its reach. The first hit
+            // and visible frame are at 1/SweepTicks, then both return to aim.
+            float sign = pass == 0 ? 1f : -1f;
+            Vector3 ray = direction + side * (sign * 7f * (1f - progress));
+            float remaining = Mathf.Clamp01((1f - progress) * SanyuanRules.SweepTicks / (SanyuanRules.SweepTicks - 1f));
+            float angle = sign * SanyuanRules.ExtraSweepDegrees * Mathf.Deg2Rad * remaining;
+            return origin + ray * Mathf.Cos(angle) + new Vector3(-ray.z, 0f, ray.x) * Mathf.Sin(angle);
         }
 
         private Vector3 Clip(Vector3 start, Vector3 end)
@@ -174,9 +190,19 @@ namespace Yunjianzi
         {
             int pass = volleyAge / SanyuanRules.SweepTicks;
             int localAge = volleyAge % SanyuanRules.SweepTicks;
-            if (localAge == 0) { swept.Clear(); beamTrail.Clear(); }
-            if (beamTrail.Count >= 8) beamTrail.RemoveAt(0);
-            beamTrail.Add(Clip(origin, BeamEnd(pass, localAge / (float)SanyuanRules.SweepTicks)));
+            if (localAge == 0)
+            {
+                swept.Clear();beamTrail.Clear();
+                volleyMap.GetComponent<ElementMotion>().Play(SpellShape.Orrery,origin,2.3f+pass*.55f,2.3f+pass*.55f,
+                    SanyuanRules.SweepTicks,(endpoint-origin).AngleFlat()+pass*120f);
+            }
+            // Only the two lateral sweeps leave a fan. The final ray extends
+            // lengthwise and its previous tips can lie behind the emitter.
+            if (pass < 2)
+            {
+                if (beamTrail.Count >= 8) beamTrail.RemoveAt(0);
+                beamTrail.Add(Clip(origin, BeamEnd(pass, localAge / (float)SanyuanRules.SweepTicks)));
+            }
             if (localAge % 3 == 0 || localAge == SanyuanRules.SweepTicks - 1)
             {
                 float progress = (localAge + 1f) / SanyuanRules.SweepTicks;
@@ -226,13 +252,28 @@ namespace Yunjianzi
         }
         public override IEnumerable<Gizmo> CompGetWornGizmosExtra()
         {
-            yield return new Command_Action { defaultLabel = $"三垣秘仪斗 {charge:0}/100", defaultDesc = "神机命中反哺剑罡并充能；满充自动三段扫射。归墟印持续8秒，神机命中会向6格内同印敌人传递25%伤害。脱战10秒后每秒耗2灵力修复神机3点普通损伤。", action = () => { } };
+            var cmd = new Command_ElementCycle {
+                defaultLabel = $"三曜归墟 {charge:0}/100" + (automaticVolley ? "（自动）" : ""),
+                defaultDesc = "左键指定二十八格内的可见地点，消耗满充打出三段扫射。右键切换满充自动出击。",
+                icon = parent.def.uiIcon, Toggle = () => automaticVolley = !automaticVolley,
+                action = () => {
+                    var map = Wearer.Map;
+                    var target = TargetingParameters.ForCell();
+                    target.validator = t => Active && Wearer.Map == map && t.Cell != Wearer.Position && t.Cell.InBounds(map) &&
+                        !t.Cell.Fogged(map) && t.Cell.InHorDistOf(Wearer.Position, 28) && GenSight.LineOfSight(Wearer.Position, t.Cell, map);
+                    Find.Targeter.BeginTargeting(target, t => { if (Wearer?.Map == map) FireAtCell(t.Cell); });
+                }
+            };
+            if (!Active || !Wearer.Awake() || Wearer.stances.stunner.Stunned) cmd.Disable("需要清醒且能行动。");
+            else if (volleyAge >= 0 || charge < SanyuanRules.Capacity) cmd.Disable("需要充能达到100。");
+            yield return cmd;
         }
 
         public override void CompDrawWornExtras()
         {
             if (!Active) return;
             SanyuanAppearance.Draw(Wearer, charge, volleyAge >= 0);
+            BossVfx.SanyuanLights(Wearer,charge,volleyAge);
             foreach (var link in links)
             {
                 Vector3 a = link.Item1, b = link.Item2;
@@ -242,15 +283,15 @@ namespace Yunjianzi
             if (volleyAge >= 0 && volleyMap == Wearer.Map)
             {
                 int pass = volleyAge / SanyuanRules.SweepTicks;
-                Vector3 start = SanyuanAppearance.EmitterPosition(Wearer, pass);
-                Vector3 end = Clip(origin, BeamEnd(volleyAge / SanyuanRules.SweepTicks, (volleyAge % SanyuanRules.SweepTicks) / (float)SanyuanRules.SweepTicks));
-                start.y = end.y = AltitudeLayer.MoteOverhead.AltitudeFor();
-                SanyuanBeamVfx.Draw(start, end, pass, volleyAge % SanyuanRules.SweepTicks, beamTrail);
+                int age = volleyAge % SanyuanRules.SweepTicks;
+                var end = Clip(origin, BeamEnd(pass, age / (float)SanyuanRules.SweepTicks));
+                SanyuanBeamVfx.Draw(Wearer, end, endpoint - origin, pass, age, beamTrail);
             }
         }
 
         public override void PostExposeData()
         {
+            Scribe_Values.Look(ref automaticVolley, "sanyuanAutomaticVolley", true);
             Scribe_Values.Look(ref charge, "sanyuanCharge");
             Scribe_Values.Look(ref volleyAge, "sanyuanVolleyAge", -1);
             Scribe_Values.Look(ref origin, "sanyuanOrigin"); Scribe_Values.Look(ref endpoint, "sanyuanEndpoint");
@@ -272,14 +313,16 @@ namespace Yunjianzi
     internal static class SanyuanAppearance
     {
         private static Material Spirit, Glow;
+        private static readonly MaterialPropertyBlock block=new MaterialPropertyBlock();
         internal static Vector3 EmitterPosition(Pawn pawn, int pass)
         {
             float angle = (pass == 0 ? 210f : pass == 1 ? 330f : 90f) * Mathf.Deg2Rad;
             Vector3 center = pawn.DrawPos + pawn.Drawer.renderer.BaseHeadOffsetAt(pawn.Rotation);
             float width = pawn.Rotation.IsHorizontal ? .38f : 1f;
-            if (pawn.Rotation == Rot4.East) center.x -= .16f;
-            else if (pawn.Rotation == Rot4.West) center.x += .16f;
-            return center + new Vector3(Mathf.Cos(angle) * .4f * width, 0f, Mathf.Sin(angle) * .4f);
+            // The luminous sockets sit just outside the rim. Both the charging
+            // star and the first vertex of the beam use this exact position.
+            float offset = pawn.Rotation == Rot4.East ? -.16f : pawn.Rotation == Rot4.West ? .16f : 0f;
+            return center + new Vector3(offset + Mathf.Cos(angle) * .4f * width, 0f, Mathf.Sin(angle) * .4f) * 1.55f;
         }
         internal static void Draw(Pawn pawn, float charge, bool firing)
         {
@@ -302,7 +345,7 @@ namespace Yunjianzi
             // Keep the selected geometric silhouette steady; the light breathes inside it.
             var matrix = Matrix4x4.TRS(center, Quaternion.identity, new Vector3(size * width, 1f, size));
             Graphics.DrawMesh(MeshPool.plane10, matrix, Spirit, 0);
-            var block = new MaterialPropertyBlock();
+            block.Clear();
             block.SetColor("_Color", new Color(1f, .93f, .75f, firing ? .65f : .08f + charge * .002f));
             Graphics.DrawMesh(MeshPool.plane10, matrix, Glow, 0, null, 0, block);
         }

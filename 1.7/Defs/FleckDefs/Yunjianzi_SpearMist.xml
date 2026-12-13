@@ -1,0 +1,11 @@
+<Defs>
+  <FleckDef Name="YJZ_SpearVapourBase" ParentName="FleckBase_Thrown" Abstract="True">
+    <altitudeLayer>MoteOverhead</altitudeLayer><fadeInTime>0.015</fadeInTime><solidTime>0.07</solidTime><fadeOutTime>0.24</fadeOutTime>
+    <graphicData><shaderType>Mote</shaderType><renderInstanced>true</renderInstanced></graphicData>
+  </FleckDef>
+  <FleckDef ParentName="YJZ_SpearVapourBase"><defName>YJZ_SpearJadeMist</defName><graphicData><texPath>Yunjianzi/Effects/OpeningSpear/LingweiWake</texPath></graphicData></FleckDef>
+  <FleckDef ParentName="YJZ_SpearVapourBase"><defName>YJZ_SpearDawnMist</defName><graphicData><texPath>Yunjianzi/Effects/OpeningSpear/TianjiangWake</texPath></graphicData></FleckDef>
+  <FleckDef ParentName="YJZ_SpearVapourBase"><defName>YJZ_SpearGlint</defName>
+    <fadeInTime>0</fadeInTime><fadeOutTime>0.14</fadeOutTime><graphicData><texPath>Yunjianzi/Mingsheng/GraceGlint</texPath><shaderType>MoteGlow</shaderType></graphicData>
+  </FleckDef>
+</Defs>

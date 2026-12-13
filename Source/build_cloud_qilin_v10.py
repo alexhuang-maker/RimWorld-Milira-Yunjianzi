@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "ArtSource" / "GeneratedAssets" / "GroundDragonV10"
 SOURCE = ART / "CloudQilin_LongTailTurnaround_v10_chroma.png"
 SOUTH_SOURCE = ART / "CloudQilin_LongTailSouth_v10_chroma.png"
-OUT = ROOT / "Content" / "Textures" / "Yunjianzi" / "Pawn" / "SkyWyvern"
+OUT = ROOT / "1.6" / "Textures" / "Yunjianzi" / "Pawn" / "SkyWyvern"
 DIRECTIONS = ("south", "east", "north", "west")
 
 

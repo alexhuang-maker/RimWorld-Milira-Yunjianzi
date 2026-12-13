@@ -1,5 +1,9 @@
 # 九霄仙絮图层约定（用户确认满意，2026-09-18）
 
+## 现用资源与历史记录
+
+1.7 的境界外观使用 `Content/Textures/Yunjianzi/Apparel/JiuxiaoXianxu/Styles/Realm` 下的九张贴图。保留 `XianxuElementalLotusSide20260918` 和 `XianxuJadeLotus20260919` 的制图源文件与打包脚本。下文记录历次选型，早期试稿目录仅存制作笔记，旧图和修改前的快照已经移出模组。
+
 ## 2026-09-19 衣饰局部柔光（沿用下方恢复后的正常图层）
 
 金色与亮青色纹路增加低强度常驻柔光，范围为道袍、发型贴图中的饰品及常态仙絮。运行时从现有纹理生成颜色遮罩，白布/白发/暗色区域保持原样；不重绘原始PNG。金色最高0.20、青色最高0.26，明显弱于紫电仙絮的全亮本体加光晕。补绘严格复用对应部件mesh和matrix，不移动原人物或装备图层，不改变0.30莲冠高度、侧移或粒子，不重启此前已撤销的头部前移/缓存禁用方案。远景保持原生缓存行为。实现见Source/YunjianziTrimGlow.cs、YunjianziTrimGlowMask.cs；验证见output/yunjianzi-trim-glow-20260919/Validation.md。

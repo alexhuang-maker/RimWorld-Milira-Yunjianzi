@@ -14,7 +14,11 @@ namespace Yunjianzi
         static YunjianziTrimGlow()
         {
             foreach (string direction in new[] { "south", "east", "north" })
-                Register("Yunjianzi/Apparel/YunjianziRobe_Female_" + direction, false);
+                {
+                    Register("Yunjianzi/Apparel/YunjianziRobe_Female_" + direction, false);
+                    for (int i = 1; i < CompCloudWardrobe.Names.Length; i++)
+                        Register(CompCloudWardrobe.Folder + "R" + i + "_Female_" + direction, false);
+                }
             foreach (string direction in new[] { "south", "east", "north", "west" })
             {
                 Register("Yunjianzi/Pawn/HairFront/YunjianziHairFront_" + direction, true);

@@ -1,0 +1,27 @@
+{
+  "tool": "built-in image_gen",
+  "featherPrompts": [
+    {
+      "name": "feather-south",
+      "ref": "Content/Textures/Yunjianzi/Pawn/Shenji/ShenjiHead_south.png",
+      "prompt": "Precise game sprite edit: target is a FRONT view bald Milira automaton head. Change ONLY the two angular rigid ear/temple fins projecting from the side of the head into two graceful XIANXIA SPIRIT FEATHERS: ivory-white downy feather base, fine gold central shafts, turquoise-cyan translucent feather tips, individually readable feather barbs, slightly flowing pointed ends. They are small head ornaments in the SAME LOCATION and similar size as existing side fins, not large wings or horns. Preserve absolutely all other head pixels visually: skull, face silhouette, vivid teal mechanical eyes (where visible), mouth, skin, eyelash shape and alignment. Same square canvas proportions, EXACT same head center and scale within transparent canvas, no enlarging head. Preserve original black crisp outlines and flat cel-shading, not realism. No halo or glow outside feather shape, no hair, no text. Genuine transparent background. Only edit the little projecting ear fin region."
+    },
+    {
+      "name": "feather-east",
+      "ref": "Content/Textures/Yunjianzi/Pawn/Shenji/ShenjiHead_east.png",
+      "prompt": "Precise game sprite edit: target is a RIGHT-FACING SIDE view bald Milira automaton head. Change ONLY the two angular rigid ear/temple fins projecting from the side of the head into two graceful XIANXIA SPIRIT FEATHERS: ivory-white downy feather base, fine gold central shafts, turquoise-cyan translucent feather tips, individually readable feather barbs, slightly flowing pointed ends. They are small head ornaments in the SAME LOCATION and similar size as existing side fins, not large wings or horns. Preserve absolutely all other head pixels visually: skull, face silhouette, vivid teal mechanical eyes (where visible), mouth, skin, eyelash shape and alignment. Same square canvas proportions, EXACT same head center and scale within transparent canvas, no enlarging head. Preserve original black crisp outlines and flat cel-shading, not realism. No halo or glow outside feather shape, no hair, no text. Genuine transparent background. Only edit the little projecting ear fin region."
+    },
+    {
+      "name": "feather-north",
+      "ref": "Content/Textures/Yunjianzi/Pawn/Shenji/ShenjiHead_north.png",
+      "prompt": "Precise game sprite edit: target is a BACK view bald Milira automaton head. Change ONLY the two angular rigid ear/temple fins projecting from the side of the head into two graceful XIANXIA SPIRIT FEATHERS: ivory-white downy feather base, fine gold central shafts, turquoise-cyan translucent feather tips, individually readable feather barbs, slightly flowing pointed ends. They are small head ornaments in the SAME LOCATION and similar size as existing side fins, not large wings or horns. Preserve absolutely all other head pixels visually: skull, face silhouette, vivid teal mechanical eyes (where visible), mouth, skin, eyelash shape and alignment. Same square canvas proportions, EXACT same head center and scale within transparent canvas, no enlarging head. Preserve original black crisp outlines and flat cel-shading, not realism. No halo or glow outside feather shape, no hair, no text. Genuine transparent background. Only edit the little projecting ear fin region."
+    }
+  ],
+  "eyeCorrectionEast": "Precise localized correction. Image 1 is the edit target: a right-facing game head with ivory turquoise spirit feathers. Image 2 shows the original correct eyelid/eye socket size. FIX ONLY the visible eye of image1: the circular teal iris is too large and spills below the eyelid. Make the entire eye opening smaller and almond-shaped like image2. Put a SMALL turquoise iris with narrow pale diamond pupil INSIDE the eye opening; upper and lower eyelids must OCCLUDE / CLIP the iris, so no complete circular disk is visible. Leave a thin white sclera crescent at sides. The eye sits within face, never protrudes. Remove any cyan or gold on cheek outside eyelids. Keep subtle segmented iris motif but prioritize correct anatomy and clear black eyelid boundaries. Preserve head shape, feather ornaments, mouth, all other pixels, original canvas size, head location and transparency. No added objects or glow. Not a big round lens attached outside the face.",
+  "eyeCorrectionFront": "Precise eye correction. Target image1 is a FRONT view game head with two spirit feathers on one side. Reference image2 shows original eye opening proportions. Change ONLY BOTH EYES of image1 to smaller horizontally almond-shaped eyes matching image2's opening height. Turquoise jade irises with pale diamond slit pupils must stay entirely INSIDE the eye sockets, occluded at top and bottom by crisp black eyelids, not two large round disks. Show thin white sclera on either side of each iris. No teal or gold protrudes onto cheeks; no circular external rim. Both eyes symmetrical and calm, readable small game sprite. Keep segmented iris details subtle. Preserve feathers, skull shape, face skin, mouth, head size, placement and transparent canvas exactly. No hair, no text, no glow outside eye.",
+  "finalFiles": [
+    "head-final-south.png",
+    "head-final-east.png",
+    "head-final-north.png"
+  ]
+}

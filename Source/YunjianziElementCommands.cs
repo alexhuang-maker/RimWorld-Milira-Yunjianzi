@@ -1,0 +1,100 @@
+using System;
+using System.Collections.Generic;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace Yunjianzi
+{
+    internal static class ElementSkillArt
+    {
+        private static readonly Dictionary<string, string> files = new Dictionary<string, string>
+        {
+            { YunjianziSkills.SummonZhuxie, "SummonZhuxie" }, { YunjianziSkills.BlinkStrike, "BlinkStrike" },
+            { YunjianziSkills.SwordRain, "SwordRain" }, { YunjianziSkills.ShenjiSummon, "SummonShenji" },
+            { YunjianziSkills.ArrayCore, "ImmortalArray" }, { YunjianziSkills.ArrayTeleport, "ArrayTeleport" },
+            { YunjianziSkills.ArrayStorm, "ThunderWind" },
+            { YunjianziSkills.FireVolley, "FireVolley" }, { YunjianziSkills.MeteorRain, "MeteorRain" },
+            { YunjianziSkills.FlameEcho, "FireEcho" }, { YunjianziSkills.Wave, "WaterWave" },
+            { YunjianziSkills.Prayer, "HolyPrayer" }, { YunjianziSkills.Guard, "HolyGuard" },
+            { YunjianziSkills.Wish, "GreatWish" }, { YunjianziSkills.WindOrder, "WindOrder" },
+            { YunjianziSkills.WindChorus, "WindChorus" }
+        };
+        private static readonly Dictionary<string, Texture2D> cache = new Dictionary<string, Texture2D>();
+        internal static Texture2D For(string id)
+        {
+            if (!files.TryGetValue(id, out var name)) return null;
+            if (!cache.TryGetValue(id, out var art))
+                cache[id] = art = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/" + name);
+            return art;
+        }
+    }
+
+    // Handle the toggle before the vanilla disabled-command check, including during cooldown.
+    internal sealed class Command_ElementCycle : Command_Action
+    {
+        internal Action Toggle;
+        protected override GizmoResult GizmoOnGUIInt(Rect bounds, GizmoRenderParms parms)
+        {
+            var input = Event.current;
+            if (input != null && input.type == EventType.MouseDown && input.button == 1 &&
+                bounds.Contains(input.mousePosition))
+            {
+                Toggle();
+                input.Use();
+                return new GizmoResult(GizmoState.Mouseover, null);
+            }
+            return base.GizmoOnGUIInt(bounds, parms);
+        }
+    }
+
+    public sealed partial class CompYunjianziCultivation
+    {
+        private bool autoFireVolley, autoWaterWave;
+        private void ExposeCastPreferences()
+        {
+            Scribe_Values.Look(ref autoFireVolley, "suimingAutoVolley");
+            Scribe_Values.Look(ref autoWaterWave, "waterAutoWave");
+        }
+        private bool CanCastElement => Pawn.Spawned && !Pawn.Dead && !Pawn.Downed && Pawn.Awake() &&
+            Pawn.stances?.stunner.Stunned != true;
+        private bool CanCycleElement => CanCastElement && Pawn.Drafted && Pawn.Faction == Faction.OfPlayer && !Pawn.InMentalState;
+        private static string CombatSeconds(int ticks) => (Mathf.CeilToInt(Math.Max(0,ticks)/6f)*.1f).ToString("0.0") + " 秒";
+        private static string CooldownText(int ready) => "冷却剩余 " + CombatSeconds(ready-HolyLight.Now);
+        internal int ElementCost(string id)
+        {
+            switch (id)
+            {
+                case YunjianziSkills.FireVolley:
+                    return 4 + Math.Max(1, orbitStars) * Math.Max(3, Mathf.CeilToInt(EnergyMax * .01f));
+                case YunjianziSkills.Wave:
+                    float fraction = HasSkill(YunjianziSkills.Ocean) && HolyLight.Now >= nextOcean ? .10f :
+                        HasSkill(YunjianziSkills.HighTide) ? .08f : .06f;
+                    return Math.Max(12, Mathf.CeilToInt(EnergyMax * fraction));
+                case YunjianziSkills.MeteorRain: return Math.Max(80, Mathf.CeilToInt(EnergyMax * .04f));
+                case YunjianziSkills.FlameEcho: return Math.Max(120, Mathf.CeilToInt(EnergyMax * .05f));
+                case YunjianziSkills.Guard: return Math.Max(60, Mathf.CeilToInt(EnergyMax * .025f));
+                case YunjianziSkills.Wish: return Math.Max(180, Mathf.CeilToInt(EnergyMax * .06f));
+                default: return 0;
+            }
+        }
+        private void DescribeCast(Command_Action cmd, string id)
+        {
+            int cost = ElementCost(id);
+            if (cost == 0) return;
+            cmd.defaultDesc += "\n\n施放消耗 " + cost + " 点灵力。";
+            if (Energy + .001f < cost) cmd.Disable("灵力不足，需要 " + cost + " 点。");
+        }
+        private Command_ElementCycle CycleCommand(string label, string id, string desc, bool enabled, Action toggle, Action cast)
+        {
+            var cmd = new Command_ElementCycle
+            {
+                defaultLabel = label + (enabled ? "（自动）" : ""),
+                defaultDesc = desc + "\n左键手动施放，右键切换征召时自动施放。当前" + (enabled ? "已开启。" : "已关闭。"),
+                icon = ElementSkillArt.For(id), Toggle = toggle, action = cast
+            };
+            DescribeCast(cmd, id);
+            return cmd;
+        }
+    }
+}

@@ -3,9 +3,10 @@
   <ThingDef ParentName="Milira_OnSkinBase">
     <defName>YJZ_Apparel_YunjianRobe</defName>
     <label>云间道袍</label>
+    <comps><li Class="Yunjianzi.CompProperties_CloudWardrobe" /></comps>
     <description>前代手记中夹着一幅旧衣样，袖角处还留着修补的批注。云间子依样裁衣，以故乡的织材缝合护身符纹，作远行时的常服。
 
-灵气蕴于衣中，可御水火，亦避寒暑。历经风霜，衣上针脚仍如初成。</description>
+灵气蕴于衣中，可御水火，亦避寒暑。历经风霜，衣上针脚仍如初成。脱下道袍后，可在地上右键改裁衣式或还原云锦。</description>
     <techLevel>Ultra</techLevel>
     <smeltable>false</smeltable>
     <burnableByRecipe>false</burnableByRecipe>
@@ -13,7 +14,7 @@
     <recipeMaker Inherit="False" IsNull="True" />
     <graphicData>
       <texPath>Yunjianzi/UI/YunjianziRobe</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
+      <graphicClass>Yunjianzi.Graphic_CloudRobe</graphicClass>
     </graphicData>
     <uiIconPath>Yunjianzi/UI/YunjianziRobe</uiIconPath>
     <statBases>
@@ -102,8 +103,9 @@
   </ThingDef>
   <ThingDef ParentName="ApparelNoQualityBase">
     <defName>YJZ_Apparel_JiuxiaoXianxu</defName>
+    <modExtensions><li Class="Yunjianzi.YunjianziDaoArtifactExtension"><daoPath>thunder</daoPath></li></modExtensions>
     <label>九霄仙絮</label>
-    <description>以天丝承霆，织九霄之炁。仙絮轻若流云，雷光隐于经纬；披之风雷相亲，举手群灵应召。\n\n九霄引雷：仙阵自动落雷间隔减半，最短为1秒；神霄雷电与雷枪爆发伤害翻倍。\n仙絮护身：受到的伤害降低50%。每次引下天雷，恢复剑罡上限的0.5%，最低恢复10点。\n雷炁化生：落雷处凝成雷兽，存续30秒，同地图最多20只。雷兽消散时返还对应落雷实际灵力消耗的80%。</description>
+    <description>以天丝承霆，织九霄之炁。仙絮轻若流云，雷光隐于经纬；披之风雷相亲，举手群灵应召。\n\n九霄引雷：神霄雷电与雷枪爆发伤害翻倍，强化已掌握的雷法；佩戴本器不会解锁道途或自动落雷。\n仙絮护身：受到的伤害降低50%。每次引下天雷，恢复剑罡上限的0.5%，最低恢复10点。\n雷炁化生：落雷处凝成雷兽，存续30秒，同地图最多20只。雷兽消散时返还对应落雷实际灵力消耗的80%。</description>
     <techLevel>Ultra</techLevel>
     <smeltable>false</smeltable>
     <burnableByRecipe>false</burnableByRecipe>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <SpecialThingFilterDef><defName>YJZ_NonVegetarianMeal</defName><label>非素膳食</label><description>肉食及含动物原料的膳食。</description>
+    <parentCategory>FoodMeals</parentCategory><workerClass>Yunjianzi.FilterNonVegetarianMeal</workerClass><allowedByDefault>true</allowedByDefault><configurable>false</configurable>
+  </SpecialThingFilterDef>
+  <RecipeDef Name="YJZ_AlchemyRecipeBase" Abstract="True">
+    <workAmount>1</workAmount><workSkill>Crafting</workSkill><workSpeedStat>GeneralLaborSpeed</workSpeedStat><jobString>正在向丹炉投料。</jobString>
+    <recipeUsers><li>YJZ_AlchemyFurnace</li></recipeUsers>
+  </RecipeDef>
+  <RecipeDef ParentName="YJZ_AlchemyRecipeBase">
+    <defName>YJZ_RefineLingqi</defName><label>炼制灵气丹</label><description>取日光果、素食与翡翠入炉，温养八小时得一丹。</description>
+    <formingTicks>20000</formingTicks><allowMixingIngredients>true</allowMixingIngredients>
+    <ingredients>
+      <li><filter><thingDefs><li>Milira_SunLightFruit</li></thingDefs></filter><count>4</count></li>
+      <li><filter><thingDefs><li>Jade</li></thingDefs></filter><count>2</count></li>
+      <li><filter><categories><li>PlantFoodRaw</li><li>FoodMeals</li></categories><specialFiltersToDisallow><li>YJZ_NonVegetarianMeal</li></specialFiltersToDisallow></filter><count>6</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>Milira_SunLightFruit</li><li>Jade</li></thingDefs><categories><li>PlantFoodRaw</li><li>FoodMeals</li></categories><specialFiltersToDisallow><li>YJZ_NonVegetarianMeal</li></specialFiltersToDisallow></fixedIngredientFilter>
+    <products><YJZ_LingqiPill>1</YJZ_LingqiPill></products>
+  </RecipeDef>
+  <RecipeDef ParentName="YJZ_AlchemyRecipeBase">
+    <defName>YJZ_RefineDaoyuan</defName><label>炼制道源丹</label><description>取翡翠与黄金入炉，温养一昼夜得一丹。</description><formingTicks>60000</formingTicks>
+    <ingredients>
+      <li><filter><thingDefs><li>Jade</li></thingDefs></filter><count>12</count></li>
+      <li><filter><thingDefs><li>Gold</li></thingDefs></filter><count>1</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>Jade</li><li>Gold</li></thingDefs></fixedIngredientFilter>
+    <products><YJZ_DaoyuanPill>1</YJZ_DaoyuanPill></products>
+  </RecipeDef>
+  <WorkGiverDef><defName>YJZ_FillAlchemyFurnace</defName><label>丹炉投料</label><giverClass>WorkGiver_DoBill</giverClass><workType>Crafting</workType><priorityInType>99</priorityInType>
+    <fixedBillGiverDefs><li>YJZ_AlchemyFurnace</li></fixedBillGiverDefs><verb>投料</verb><gerund>正在向丹炉投料</gerund><requiredCapacities><li>Manipulation</li></requiredCapacities>
+  </WorkGiverDef>
+</Defs>

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -13,7 +14,11 @@ namespace Yunjianzi
     {
         public const int StackCapacity = 1008;
 
-        public int StoredStackCount
+        public virtual bool StorageAvailable => true;
+        public int StorageStackCapacity => def.building.maxItemsInCell * def.size.x * def.size.z;
+        public virtual float StoredMass => Spawned ? slotGroup.HeldThings.Sum(t => t.GetStatValue(StatDefOf.Mass) * t.stackCount) : 0f;
+
+        public virtual int StoredStackCount
         {
             get
             {
@@ -62,7 +67,7 @@ namespace Yunjianzi
             }
 
             var storage = thing.GetSlotGroup()?.parent;
-            return storage is Building_TreasureCasket || storage is Building_YunjianziInheritanceChest;
+            return storage is Building_TreasureCasket;
         }
     }
 
@@ -103,12 +108,12 @@ namespace Yunjianzi
     {
         public static void Postfix(Building_Storage __instance, ref string __result)
         {
-            if (!(__instance is Building_TreasureCasket casket))
+            if (!(__instance is Building_TreasureCasket casket) || !casket.StorageAvailable)
             {
                 return;
             }
 
-            string capacityText = $"百宝匣堆叠位：{casket.StoredStackCount} / {Building_TreasureCasket.StackCapacity}";
+            string capacityText = $"储物容量：{casket.StoredStackCount} / {casket.StorageStackCapacity} 组\n物品重量：{casket.StoredMass:0.##} kg（储量不设重量上限）";
             __result = __result.NullOrEmpty() ? capacityText : __result + "\n" + capacityText;
         }
     }

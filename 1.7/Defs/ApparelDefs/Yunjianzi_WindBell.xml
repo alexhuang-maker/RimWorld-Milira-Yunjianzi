@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="ApparelNoQualityBase">
+    <defName>YJZ_Apparel_WindBell</defName><label>候风铎</label>
+    <description>肩后的青铜风铎系着两缕青绦。迎弹振铎，积风还击，风缚循伤困敌。</description>
+    <modExtensions><li Class="Yunjianzi.YunjianziDaoArtifactExtension"><daoPath>wind</daoPath></li></modExtensions>
+    <techLevel>Ultra</techLevel><useHitPoints>false</useHitPoints><smeltable>false</smeltable><burnableByRecipe>false</burnableByRecipe>
+    <graphicData><texPath>Yunjianzi/Yinxun/Bell</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>0.8</drawSize></graphicData>
+    <statBases><Mass>0.4</Mass><DeteriorationRate>0</DeteriorationRate><Flammability>0</Flammability><MarketValue>16000</MarketValue></statBases>
+    <thingCategories><li>ApparelUtility</li></thingCategories><tradeability>None</tradeability>
+    <apparel>
+      <countsAsClothingForNudity>false</countsAsClothingForNudity><careIfWornByCorpse>false</careIfWornByCorpse><wearPerDay>0</wearPerDay>
+      <bodyPartGroups><li>Torso</li></bodyPartGroups><layers><li>YJZ_WindBellLayer</li></layers>
+
+      <wornGraphicData><renderUtilityAsPack>true</renderUtilityAsPack></wornGraphicData>
+      <renderNodeProperties><li><texPath>Yunjianzi/Yinxun/WornBell</texPath><nodeClass>Yunjianzi.HolyWornNode</nodeClass><workerClass>Yunjianzi.HolyWornWorker</workerClass><parentTagDef>ApparelBody</parentTagDef><baseLayer>39</baseLayer><pawnType>HumanlikeOnly</pawnType></li></renderNodeProperties>
+    </apparel>
+    <comps><li Class="Yunjianzi.CompProperties_WindBell" /></comps>
+  </ThingDef>
+</Defs>

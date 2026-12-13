@@ -1,0 +1,18 @@
+<Defs>
+  <FleckDef Name="YJZ_ShenjiLightBase" ParentName="FleckBase_Thrown" Abstract="True">
+    <altitudeLayer>MoteOverhead</altitudeLayer><fadeInTime>0</fadeInTime>
+    <solidTime>0.045</solidTime><fadeOutTime>0.13</fadeOutTime>
+    <graphicData><shaderType>MoteGlow</shaderType><renderInstanced>true</renderInstanced></graphicData>
+  </FleckDef>
+  <FleckDef ParentName="YJZ_ShenjiLightBase"><defName>YJZ_Fleck_ShenjiPlume</defName>
+    <graphicData><texPath>Yunjianzi/Mingsheng/Feather</texPath><color>(115,255,221)</color></graphicData></FleckDef>
+  <FleckDef ParentName="YJZ_ShenjiLightBase"><defName>YJZ_Fleck_ShenjiStar</defName>
+    <graphicData><texPath>Yunjianzi/Mingsheng/GraceGlint</texPath></graphicData></FleckDef>
+  <FleckDef ParentName="YJZ_ShenjiLightBase"><defName>YJZ_Fleck_ShenjiIris</defName><fadeOutTime>0.21</fadeOutTime>
+    <graphicData><texPath>Yunjianzi/Mingsheng/GraceHalo</texPath></graphicData></FleckDef>
+  <FleckDef ParentName="YJZ_ShenjiLightBase"><defName>YJZ_Fleck_ShenjiSilk</defName><fadeOutTime>0.26</fadeOutTime>
+    <graphicData><texPath>Yunjianzi/Mingsheng/Crossing</texPath><color>(178,164,255)</color></graphicData></FleckDef>
+  <FleckDef ParentName="YJZ_ShenjiLightBase"><defName>YJZ_Fleck_ShenjiLance</defName>
+    <solidTime>0.035</solidTime><fadeOutTime>0.20</fadeOutTime>
+    <graphicData><texPath>Yunjianzi/Suiming/Dart</texPath><color>(205,188,255)</color></graphicData></FleckDef>
+</Defs>

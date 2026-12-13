@@ -8,7 +8,7 @@
 
 瑞兽凝身于云炁，伤重则散，待旧约再续时重来。不可取其肉皮，惟有吐纳凝露，自愿相赠。</description>
     <thingClass>Pawn</thingClass>
-    <uiIconPath>Yunjianzi/UI/SkyWyvern</uiIconPath>
+    <uiIconPath>Yunjianzi/Qilin/CloudIcon</uiIconPath>
     <uiIconScale>1</uiIconScale>
     <statBases>
       <CarryingCapacity>3000</CarryingCapacity>
@@ -41,6 +41,10 @@
       <baseHungerRate>1.75</baseHungerRate>
       <foodType>OmnivoreAnimal</foodType>
       <lifeExpectancy>9999</lifeExpectancy>
+      <!-- Sample inside her thirtieth year, independently of the legendary lifespan. -->
+      <ageGenerationCurve>
+        <points><li>(30,0)</li><li>(30.5,1)</li><li>(30.99,0)</li></points>
+      </ageGenerationCurve>
       <specialTrainables>
         <li MayRequire="Ludeon.RimWorld.Odyssey">AttackTarget</li>
       </specialTrainables>
@@ -64,19 +68,21 @@
   <ThingDef ParentName="YJZ_SkyWyvern_Base">
     <defName>YJZ_SkyWyvern_Race_Purple</defName>
     <label>云中灵麟</label>
+    <uiIconPath>Yunjianzi/Qilin/CloudIcon</uiIconPath>
     <statBases>
       <MoveSpeed>4.14</MoveSpeed><MaxHitPoints>6000</MaxHitPoints><MarketValue>24000</MarketValue>
     </statBases>
     <race><baseBodySize>4</baseBodySize><baseHealthScale>6</baseHealthScale></race>
     <comps>
       <li Class="Yunjianzi.CompProperties_YunjianziSkyWyvern">
-        <stage>3</stage><groundTexPath>Yunjianzi/Pawn/SkyWyvern/UnifiedGround</groundTexPath><drawSize>1.8</drawSize>
+        <stage>3</stage><groundTexPath>Yunjianzi/Qilin/Cloud</groundTexPath><drawSize>1.8</drawSize>
       </li>
     </comps>
   </ThingDef>
   <ThingDef ParentName="YJZ_SkyWyvern_Base">
     <defName>YJZ_SkyWyvern_Race_Golden</defName>
     <label>负霆瑞兽</label>
+    <uiIconPath>Yunjianzi/Qilin/ThunderIcon</uiIconPath>
     <statBases>
       <MoveSpeed>4.6</MoveSpeed><MaxHitPoints>30000</MaxHitPoints><MarketValue>65000</MarketValue>
       <ArmorRating_Sharp>2.0</ArmorRating_Sharp><ArmorRating_Blunt>1.5</ArmorRating_Blunt><ArmorRating_Heat>1.8</ArmorRating_Heat>
@@ -84,13 +90,14 @@
     <race><baseBodySize>6</baseBodySize><baseHealthScale>9</baseHealthScale></race>
     <comps>
       <li Class="Yunjianzi.CompProperties_YunjianziSkyWyvern">
-        <stage>4</stage><groundTexPath>Yunjianzi/Pawn/SkyWyvern/UnifiedGround</groundTexPath><drawSize>2.6</drawSize>
+        <stage>4</stage><groundTexPath>Yunjianzi/Qilin/Thunder</groundTexPath><drawSize>2.6</drawSize>
       </li>
     </comps>
   </ThingDef>
   <ThingDef ParentName="YJZ_SkyWyvern_Base">
     <defName>YJZ_SkyWyvern_Race_Spirit</defName>
     <label>九天麟主</label>
+    <uiIconPath>Yunjianzi/Qilin/HeavenIcon</uiIconPath>
     <statBases>
       <MoveSpeed>5.98</MoveSpeed><MaxHitPoints>500000</MaxHitPoints><MarketValue>250000</MarketValue>
       <ArmorRating_Sharp>2.8</ArmorRating_Sharp><ArmorRating_Blunt>2.2</ArmorRating_Blunt><ArmorRating_Heat>2.5</ArmorRating_Heat>
@@ -98,7 +105,7 @@
     <race><baseBodySize>12</baseBodySize><baseHealthScale>18</baseHealthScale></race>
     <comps>
       <li Class="Yunjianzi.CompProperties_YunjianziSkyWyvern">
-        <stage>5</stage><groundTexPath>Yunjianzi/Pawn/SkyWyvern/UnifiedGround</groundTexPath><drawSize>3.8</drawSize>
+        <stage>5</stage><groundTexPath>Yunjianzi/Qilin/Heaven</groundTexPath><drawSize>3.8</drawSize>
       </li>
     </comps>
   </ThingDef>
@@ -108,7 +115,7 @@
     <!-- Its legend may span millennia, but generated pawns must not roll a
          millennia-old biological age and receive vanilla geriatric diseases. -->
     <minGenerationAge>30</minGenerationAge>
-    <maxGenerationAge>30</maxGenerationAge>
+    <maxGenerationAge>31</maxGenerationAge>
     <allowOldAgeInjuries>false</allowOldAgeInjuries>
     <lifeStages>
       <li><bodyGraphicData><texPath>Yunjianzi/Pawn/Shenji/ShenjiTransparentBody</texPath><shaderType>Cutout</shaderType><graphicClass>Graphic_Multi</graphicClass><drawSize>1</drawSize></bodyGraphicData></li>
@@ -143,8 +150,8 @@
   <AbilityDef>
     <defName>YJZ_SkyWyvernBreath</defName>
     <label>九霄震息</label>
-    <description>云麒麟将灵角间汇聚的雷光吐向敌人，冲击落点周围，使血肉麻痹、机械失去响应。</description>
-    <iconPath>Yunjianzi/UI/Abilities/SummonSkyWyvern</iconPath>
+    <description>云麒麟踏定四蹄，向指定地点持续喷吐雷云四秒。喷流沿途与落点周围的敌人持续受到灼烧、电磁冲击与短暂麻痹，中途闯入也会受创。雷霆随云潮接连劈下，最后一道天雷引爆云海，震息的末击造成双倍伤害。</description>
+    <iconPath>Yunjianzi/Qilin/Breath</iconPath>
     <displayGizmoWhileUndrafted>true</displayGizmoWhileUndrafted>
     <disableGizmoWhileUndrafted>false</disableGizmoWhileUndrafted>
     <aiCanUse>true</aiCanUse>
@@ -152,10 +159,14 @@
     <ai_SearchAOEForTargets>true</ai_SearchAOEForTargets>
     <hostile>true</hostile>
     <statBases><Ability_EffectRadius>3.9</Ability_EffectRadius></statBases>
+    <!-- One cast starts one channel. Each pulse queries the live map. -->
+    <canUseAoeToGetTargets>false</canUseAoeToGetTargets>
     <verbProperties>
       <verbClass>Verb_CastAbility</verbClass>
       <range>15.9</range>
       <warmupTime>1.2</warmupTime>
+      <!-- Hold the normal casting stance through the four-second exhalation. -->
+      <defaultCooldownTime>4</defaultCooldownTime>
       <requireLineOfSight>true</requireLineOfSight>
       <targetParams>
         <canTargetLocations>true</canTargetLocations>

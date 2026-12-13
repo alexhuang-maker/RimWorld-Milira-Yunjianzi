@@ -21,6 +21,11 @@ namespace Yunjianzi
         public override void FinalizeInit()
         {
             base.FinalizeInit();
+            // Apply the layout cleanup to existing memorial saves as well.
+            if (altar.IsValid)
+                foreach (Thing thing in map.listerThings.AllThings.Where(t =>
+                    t.def.defName == "YJZ_MemorialEverlight" || t.def.defName == "YJZ_MemorialLifeSupport").ToList())
+                    thing.Destroy(DestroyMode.Vanish);
             if (!altar.IsValid || environmentInitialized) return;
             // A maintained station starts pressurized. This runs once, not on
             // subsequent loads or after the player breaches the room shell.
@@ -112,7 +117,8 @@ namespace Yunjianzi
             }
             MapGenerator.PlayerStartSpot = Dock(map);
             MapGenerator.rootsToUnfog.Add(Dock(map));
-            MapGenerator.rootsToUnfog.Add(Shrine(map));
+            // FogSpace reveals an entire connected room from each root.
+            // The closed memorial must be discovered through its doors.
             map.GetComponent<MapComponent_YunjianziMemorial>().altar = Shrine(map) + YunjianziMemorialLayout.AltarOffset;
         }
         private static void LayPlatform(Map map,CellRect rect,TerrainDef floor)
@@ -139,6 +145,7 @@ namespace Yunjianzi
             var chest = (Building_YunjianziInheritanceChest)Spawn(map, "YJZ_InheritanceChest", shrine + YunjianziMemorialLayout.AltarOffset + new IntVec3(-3,0,0));
             chest.BindTo(map.mapPawns.FreeColonistsSpawned.FirstOrDefault(YunjianziSoleColonistUtility.IsYunjianzi));
             YunjianziMemorialSupplies.Distribute(map, shrine);
+            SpawnStartingDrones(map, dock);
             // The arrival scenpart spawns the pawn (and its one bound scroll)
             // before this step constructs the altar. Move that existing item;
             // never create another scroll or run this operation on save load.
@@ -159,7 +166,6 @@ namespace Yunjianzi
                 var ark=(Building_YunjianziStartingShenjiArk)Spawn(map,arkDef.defName,shrine+arkOffsets[i]);
                 ark.BindTo(inheritor,i==occupiedArk);
             }
-            Spawn(map, "YJZ_MemorialLifeSupport", dock + new IntVec3(-1,0,17));
             PlaceBattleRemains(map, dock, shrine);
 
             // Break up the outer platform into salvage clusters; the sealed
@@ -180,6 +186,23 @@ namespace Yunjianzi
                 Spawn(map,debris,c);
             }
             map.regionAndRoomUpdater.Enabled=true;
+        }
+
+        private static void SpawnStartingDrones(Map map, IntVec3 dock)
+        {
+            // This genstep only runs for a newly generated memorial start.
+            // CompDrone.PostSpawnSetup supplies full power and its native work mode.
+            var cells = CellRect.CenteredOn(dock,27,27).ClipInsideMap(map).Cells
+                .Where(c => c.GetTerrain(map).IsSubstructure && c.Roofed(map) && c.Standable(map) &&
+                    c.GetEdifice(map) == null && !c.GetThingList(map).OfType<Pawn>().Any())
+                .OrderBy(c => c.DistanceToSquared(dock)).ToList();
+            if (cells.Count < 2) throw new System.InvalidOperationException("No clear ship interior for starting drones.");
+            int next = 0;
+            foreach (string name in new[]{"Milira_DroneCleansweeper", "Milira_DroneFreight"})
+            {
+                Pawn drone = PawnGenerator.GeneratePawn(DefDatabase<PawnKindDef>.GetNamed(name), Faction.OfPlayer);
+                GenSpawn.Spawn(drone, cells[next++], map);
+            }
         }
 
         private static void PlaceBattleRemains(Map map,IntVec3 dock,IntVec3 shrine)

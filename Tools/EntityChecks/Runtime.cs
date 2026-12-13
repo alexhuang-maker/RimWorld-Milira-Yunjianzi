@@ -21,6 +21,7 @@ namespace Yunjianzi
         static Map map;
         static List<Pawn> actors=new List<Pawn>();
         static List<Pawn> dummies=new List<Pawn>();
+        static readonly Dictionary<int,float> damageByRole=new Dictionary<int,float>();
         static readonly HashSet<int> releasedSkills=new HashSet<int>();
         static readonly List<string> results=new List<string>();
         static readonly List<string> errors=new List<string>();
@@ -34,8 +35,17 @@ namespace Yunjianzi
             h.Patch(AccessTools.Method(typeof(CompYunjianziEntity),"ReleaseSkill"),postfix:new HarmonyMethod(typeof(EntityRuntimeAudit),nameof(Released)));
             h.Patch(AccessTools.Method(typeof(CompYunjianziEntity),"TryHunterCloak"),postfix:new HarmonyMethod(typeof(EntityRuntimeAudit),nameof(Cloaked)));
             h.Patch(AccessTools.Method(typeof(Projectile),"Launch",new[]{typeof(Thing),typeof(Vector3),typeof(LocalTargetInfo),typeof(LocalTargetInfo),typeof(ProjectileHitFlags),typeof(bool),typeof(Thing),typeof(ThingDef)}),postfix:new HarmonyMethod(typeof(EntityRuntimeAudit),nameof(Launched)));
+            h.Patch(AccessTools.Method(typeof(Thing),nameof(Thing.TakeDamage)),postfix:new HarmonyMethod(typeof(EntityRuntimeAudit),nameof(Damaged)));
             foreach(var m in typeof(Log).GetMethods().Where(m=>m.Name=="Error" && m.GetParameters().Length>0 && m.GetParameters()[0].ParameterType==typeof(string)))
                 h.Patch(m,prefix:new HarmonyMethod(typeof(EntityRuntimeAudit),nameof(Error)));
+        }
+        static void Damaged(DamageInfo dinfo,DamageWorker.DamageResult __result)
+        {
+            if(dinfo.Instigator is Pawn p && actors.Contains(p) && __result.totalDamageDealt>0)
+            {
+                int role=p.TryGetComp<CompYunjianziEntity>().Role;
+                damageByRole[role]=(damageByRole.TryGetValue(role,out var amount)?amount:0)+__result.totalDamageDealt;
+            }
         }
         static void Error(string __0){if(errors.Count<100)errors.Add(__0);}
         static void Released(CompYunjianziEntity __instance){if(__instance.motionStart==Find.TickManager.TicksGame)releasedSkills.Add(__instance.Role);}
@@ -100,13 +110,20 @@ namespace Yunjianzi
                     });
                     File.WriteAllLines(FilePath,results);Application.Quit();return;
                 }
+                if(GenCommandLine.CommandLineArgPassed("YJZTombDirections")){TombDirectionPreview();return;}
                 if(!staged) {Stage();return;}
                 frame++;
                 SiegeScreenshots();
-                if(frame>45)Find.TickManager.CurTimeSpeed=TimeSpeed.Normal;
+                if(frame>160)Find.TickManager.CurTimeSpeed=TimeSpeed.Normal;
                 int elapsed=Find.TickManager.TicksGame-startTick;
-                if(frame==30)ScreenshotTaker.TakeNonSteamShot("enemy-lineup-v13-concealed-limbs");
-                if(frame==45)
+                if(frame>=10 && frame<=130 && (frame-10)%40==0)
+                {
+                    int direction=(frame-10)/40;
+                    foreach(var actor in actors)actor.Rotation=new Rot4(direction);
+                }
+                if(frame>=20 && frame<=140 && (frame-20)%40==0)
+                    ScreenshotTaker.TakeNonSteamShot("lineup-direction-"+((frame-20)/40));
+                if(frame==160)
                 {
                     for(int i=0;i<actors.Count;i++)
                     {
@@ -114,13 +131,22 @@ namespace Yunjianzi
                         actors[i].Position=new IntVec3(30+(slot%4)*18,0,35+(slot/4)*20);actors[i].Notify_Teleported();
                         dummies[i].Position=actors[i].Position+new IntVec3(8,0,0);dummies[i].Notify_Teleported();
                     }
+                    // Keep sniper targets outside every other attacker's range.
+                    actors[3].Position=new IntVec3(110,0,95);actors[3].Notify_Teleported();
+                    dummies[3].Position=new IntVec3(120,0,95);dummies[3].Notify_Teleported();
                     Find.CameraDriver.SetRootPosAndSize(new Vector3(60,0,46),26);
                     actors[1].TakeDamage(new DamageInfo(DamageDefOf.Cut,12,1));
                     Find.TickManager.CurTimeSpeed=TimeSpeed.Normal;startTick=Find.TickManager.TicksGame;
                 }
-                if(frame==180)ScreenshotTaker.TakeNonSteamShot("enemy-combat-v13");
+                if(frame==360)ScreenshotTaker.TakeNonSteamShot("enemy-combat-v13");
                 if(!shotCaptured && spines>0 && shells>0) {shotCaptured=true;ScreenshotTaker.TakeNonSteamShot("enemy-projectiles-v13");}
                 if(elapsed<1800 && frame<6000)return;
+                foreach(int role in new[]{0,1,2,3,5,6,7})
+                {
+                    int checkedRole=role;
+                    Check(YunjianziEntities.Ids[role]+" AI deals actual damage",()=>Require(damageByRole.TryGetValue(checkedRole,out var damage) && damage>0,"No damage recorded"));
+                }
+                results.Add("DAMAGE "+string.Join(", ",damageByRole.Select(p=>YunjianziEntities.Ids[p.Key]+"="+p.Value)));
                 Check("ranged AI launched both custom projectile types",()=>Require(spines>0 && shells>0,$"spines={spines}, shells={shells}"));
                 Check("mortar fires during actual path movement",()=>Require(movingShells>0,"no projectile launched while moving"));
                 Check("dash, breaker smash and tomb strikes exercised",()=>Require(new[]{0,5,7}.All(releasedSkills.Contains),"special roles observed: "+string.Join(",",releasedSkills)));
@@ -160,25 +186,26 @@ namespace Yunjianzi
             var story=GameComponent_YunjianziPursuit.Instance;
             story.enabled=true;story.initialized=true;story.target=owner;story.finished=true;
             Check("runtime realm gates and random roster budget",()=>{
-                foreach(int realm in new[]{2,3,4,5})
+                foreach(int realm in new[]{1,2,3,4,5})
                 {
                     cultivation.RealmHediff.Severity=realm;
                     var group=YunjianziEntities.Generate(2500);
-                    Require(realm>=3 || group.Count==0,"low realm generated");
-                    Require(group.All(p=>p.TryGetComp<CompYunjianziEntity>().Role<7),"random boss");
+                    Require(realm>=2 || group.Count==0,"low realm generated");
+                    Require(group.All(p=>!YunjianziEntityRules.IsBoss(p.TryGetComp<CompYunjianziEntity>().Role)),"random boss");
                     Require(realm>=4 || group.All(p=>p.TryGetComp<CompYunjianziEntity>().Role<5),"early medium");
                     foreach(var p in group)p.Destroy(DestroyMode.Vanish);
                 }
                 story.enabled=false;Require(YunjianziEntities.Generate(2500).Count==0,"scenario bypass");story.enabled=true;
                 cultivation.RealmHediff.Severity=4;
             });
-            Check("all eight deaths leave no corpse or loot; exact fivefold cultivation",()=>{
+            Check("entity deaths have no corpses; bosses drop one relic; exact fivefold cultivation",()=>{
                 AccessTools.Field(typeof(CompYunjianziCultivation),"boundScrollConsumed").SetValue(cultivation,true);
                 var energy=AccessTools.Field(typeof(CompYunjianziCultivation),"cultivatedEnergyMax");
                 foreach(string id in YunjianziEntities.Ids)
                 {
                     var p=PawnGenerator.GeneratePawn(DefDatabase<PawnKindDef>.GetNamed("YJZ_Entity_"+id),Faction.OfEntities);
                     var cell=CellFinder.RandomClosewalkCellNear(owner.Position,map,8);GenSpawn.Spawn(p,cell,map);
+                    var jelly=p.TryGetComp<CompJellyfish>();if(jelly!=null)foreach(var guard in jelly.companions.ToList())guard.Kill(null);
                     var beforeThings=new HashSet<Thing>(map.listerThings.AllThings);
                     energy.SetValue(cultivation,1f);
                     float value=p.GetStatValue(StatDefOf.MarketValue);
@@ -187,7 +214,9 @@ namespace Yunjianzi
                     Require(!p.health.hediffSet.HasHediff(HediffDefOf.ShardHolder),"shard injected");
                     p.Kill(new DamageInfo(DamageDefOf.Cut,99999,99,-1,owner));
                     Require(p.Dead && p.Corpse==null,"corpse remains "+id);
-                    Require(!map.listerThings.AllThings.Except(beforeThings).Any(t=>t.def.category==ThingCategory.Item),"loot remains "+id);
+                    var drops=map.listerThings.AllThings.Except(beforeThings).Where(t=>t.def.category==ThingCategory.Item).ToList();
+                    string relic=YunjianziBossRelics.RelicForRole(p.TryGetComp<CompYunjianziEntity>().Role);
+                    Require(relic==null?drops.Count==0:drops.Count==1&&drops[0].def.defName==relic&&drops[0].stackCount==1,"wrong relic drop "+id);
                     float gained=(float)energy.GetValue(cultivation)-1;
                     Require(Math.Abs(gained-expected)<.1f,$"reward {id}: {gained} expected {expected}");
                     cultivation.NotifyEnemyDestroyed(p,value);
@@ -195,7 +224,7 @@ namespace Yunjianzi
                 }
             });
             // Clear only the isolated copy's test rectangle; real saves are never written.
-            var rect=new CellRect(25,25,70,45);
+            var rect=new CellRect(25,25,105,80);
             foreach(var cell in rect)
             {
                 foreach(var t in cell.GetThingList(map).ToList())if(!(t is Pawn) && t.def.destroyable)t.Destroy(DestroyMode.Vanish);
@@ -211,7 +240,7 @@ namespace Yunjianzi
                     {
                         story.enabled=realm!=0;cultivation.RealmHediff.Severity=realm==0?4:realm;
                         bool selected=false;
-                        for(int attempt=0;attempt<(realm>=3?15:1) && !selected;attempt++)
+                        for(int attempt=0;attempt<(realm>=2?15:1) && !selected;attempt++)
                         {
                             var before=new HashSet<Pawn>(map.mapPawns.AllPawnsSpawned);
                             var parms=new IncidentParms{target=map,points=2000,faction=Faction.OfEntities};
@@ -222,14 +251,14 @@ namespace Yunjianzi
                                 if(c!=null)
                                 {
                                     selected=true;
-                                    Require(realm>=3 && c.Role!=7,"illegal natural enemy");
+                                    Require(realm>=2 && c.Role!=7,"illegal natural enemy");
                                     Require(realm>=4 || c.Role<5,"early medium");
                                     sawSmall|=c.Role<5;sawMedium|=c.Role>=5;
                                 }
                                 p.Destroy(DestroyMode.Vanish);
                             }
                         }
-                        Require(realm<3 || selected,"custom assault never selected: "+type.Name);
+                        Require(realm<2 || selected,"custom assault never selected: "+type.Name);
                     }
                 }
                 Require(sawSmall && sawMedium,"new roster never selected");
@@ -282,7 +311,7 @@ namespace Yunjianzi
                 Require(!(bool)cast.Invoke(c,null),"disruptor did not prevent cloak");
                 h.Destroy(DestroyMode.Vanish);owner.Position=CellFinder.RandomClosewalkCellNear(map.Center,map,8);owner.Notify_Teleported();
             });
-            foreach(string id in YunjianziEntities.Ids)
+            foreach(string id in YunjianziEntities.Ids.Where(id=>id!="Jellyfish"))
             {
                 int i=actors.Count;
                 int slot=i==6?4:i==4?6:i; // Keep mortar targets outside the tomb's opening strike radius.
@@ -298,11 +327,11 @@ namespace Yunjianzi
                 story.nodes.Clear();
                 for(int i=0;i<5;i++)
                 {
-                    var n=new YunjianziNodeState{index=i,site=map.Parent,barsBroken=i<2?3:5,defending=true};
+                    var n=new YunjianziNodeState{index=i,site=map.Parent,barsBroken=1,defending=true,battleStage=YunjianziNodeBattleStage.BossDefense};
                     story.nodes.Add(n);
                     var wave=new YunjianziWave{id="audit-boss-"+i,points=180};
                     Require(YunjianziEntities.FireQuestWave(map,wave,n),"quest spawn failed");
-                    Require(wave.enemies.Count(p=>p.kindDef.defName=="YJZ_Entity_Tomb")==1,"boss count");
+                    Require(wave.enemies.Count(p=>YunjianziEntityRules.IsBoss(p.TryGetComp<CompYunjianziEntity>()?.Role??-1))==1,"boss count");
                     n.waves.Add(wave);
                     foreach(var p in wave.enemies)p.Kill(new DamageInfo(DamageDefOf.Cut,99999,99,-1,owner));
                     Require(n.entityBossDefeated,"defeat not registered");
@@ -315,11 +344,12 @@ namespace Yunjianzi
             for(int h=0;h<24 && GenLocalDate.HourOfDay(map)!=12;h++)Find.TickManager.gameStartAbsTick+=2500;
             for(int i=0;i<actors.Count;i++)
             {
-                actors[i].Position=i<5?new IntVec3(36+i*10,0,40):new IntVec3(42+(i-5)*16,0,58);
+                actors[i].Position=new IntVec3(42+(i%4)*11,0,44+(i/4)*12);
                 actors[i].Notify_Teleported();actors[i].Rotation=Rot4.East;
                 dummies[i].Position=actors[i].Position+new IntVec3(4,0,0);dummies[i].Notify_Teleported();
             }
-            Find.CameraDriver.SetRootPosAndSize(new Vector3(58,0,49),19);
+            Find.ScreenshotModeHandler.Active=true;
+            Find.CameraDriver.SetRootPosAndSize(new Vector3(59,0,50),20);
             Find.TickManager.CurTimeSpeed=TimeSpeed.Paused;startTick=Find.TickManager.TicksGame;
             results.Add("STAGED combat arena");File.WriteAllLines(FilePath,results);
         }

@@ -56,13 +56,13 @@ crop_pad_resize(
 )
 crop_pad_resize(
     "ArrayCore_master_v1_transparent.png",
-    TEXTURES / "Array" / "ArrayCore.png",
+    ROOT / "1.6" / "Textures" / "Yunjianzi" / "Array" / "ArrayCore.png",
     256,
     margin=0.06,
 )
 crop_pad_resize(
     "ArrayField_master_v1_transparent.png",
-    TEXTURES / "Array" / "ArrayField.png",
+    ROOT / "1.6" / "Textures" / "Yunjianzi" / "Array" / "ArrayField.png",
     512,
     margin=0.02,
 )

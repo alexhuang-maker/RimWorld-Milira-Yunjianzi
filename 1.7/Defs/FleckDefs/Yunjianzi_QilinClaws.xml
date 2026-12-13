@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <FleckDef Name="YJZ_QilinThunderClawBase" ParentName="FleckBase" Abstract="True">
-    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <altitudeLayer>PawnState</altitudeLayer>
     <fadeInTime>0.025</fadeInTime>
     <solidTime>0.075</solidTime>
     <fadeOutTime>0.24</fadeOutTime>
@@ -14,10 +14,10 @@
   </FleckDef>
   <FleckDef ParentName="YJZ_QilinThunderClawBase">
     <defName>YJZ_Fleck_QilinThunderClawA</defName>
-    <graphicData><texPath>Yunjianzi/Effects/QilinClaws/ThunderClawA</texPath></graphicData>
+    <graphicData><texPath>Yunjianzi/Qilin/Rake</texPath></graphicData>
   </FleckDef>
   <FleckDef ParentName="YJZ_QilinThunderClawBase">
     <defName>YJZ_Fleck_QilinThunderClawB</defName>
-    <graphicData><texPath>Yunjianzi/Effects/QilinClaws/ThunderClawB</texPath></graphicData>
+    <graphicData><texPath>Yunjianzi/Qilin/Arc</texPath></graphicData>
   </FleckDef>
 </Defs>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <FleckDef Name="YJZ_WindThrownBase" ParentName="FleckBase_Thrown" Abstract="True">
+    <altitudeLayer>MoteOverhead</altitudeLayer><fadeInTime>0.035</fadeInTime>
+    <solidTime>0.075</solidTime><fadeOutTime>0.22</fadeOutTime>
+    <graphicData><shaderType>Mote</shaderType><renderInstanced>true</renderInstanced></graphicData>
+  </FleckDef>
+  <FleckDef ParentName="YJZ_WindThrownBase">
+    <defName>YJZ_Fleck_WindBlade</defName>
+    <graphicData><texPath>Yunjianzi/Yinxun/WindBlade</texPath></graphicData>
+  </FleckDef>
+  <FleckDef ParentName="YJZ_WindThrownBase">
+    <defName>YJZ_Fleck_WindSeed</defName><solidTime>0.12</solidTime><fadeOutTime>0.32</fadeOutTime>
+    <graphicData><texPath>Yunjianzi/Yinxun/WindSeed</texPath></graphicData>
+  </FleckDef>
+  <FleckDef ParentName="YJZ_WindThrownBase">
+    <defName>YJZ_Fleck_WindReed</defName><solidTime>0.06</solidTime><fadeOutTime>0.18</fadeOutTime>
+    <graphicData><texPath>Yunjianzi/Yinxun/WindReed</texPath></graphicData>
+  </FleckDef>
+  <FleckDef ParentName="YJZ_WindThrownBase">
+    <defName>YJZ_Fleck_WindEddy</defName><solidTime>0.09</solidTime><fadeOutTime>0.27</fadeOutTime>
+    <graphicData><texPath>Yunjianzi/Yinxun/WindEddy</texPath></graphicData>
+  </FleckDef>
+</Defs>

@@ -18,12 +18,17 @@ namespace Yunjianzi
     {
         public int Role => ((CompProperties_YunjianziEntity)props).role;
         public Pawn Pawn => (Pawn)parent;
+        public override string CompInspectStringExtra()=>HuashenResistance.Applies(Pawn)?"化神异躯：不会倒地；处决改为重创，扼杀改为短暂打断。\n重击撼动偏转盾，部分穿透虚空行者的额外庇护。":null;
         public int nextSkill, windupUntil, motionStart=-1000, motionEnd, linkUntil;
         public IntVec3 aim=IntVec3.Invalid;
         public Vector3 motionDirection;
         public List<IntVec3> strikes=new List<IntVec3>();
         public Pawn linked;
+        public Pawn jellyMaster;
+        public Pawn broodMaster;
+        public int jellySlot=-1;
         public bool rewardClaimed;
+        public bool relicDropped;
         int Now => Find.TickManager.TicksGame;
         public const int HunterCloakTicks=240, HunterCloakCooldown=1080;
         Hediff HunterCloak => Pawn.health.hediffSet.GetFirstHediffOfDef(DefDatabase<HediffDef>.GetNamed("YJZ_EntityHunterCloak"));
@@ -58,6 +63,9 @@ namespace Yunjianzi
             Scribe_Values.Look(ref nextSkill,"nextSkill"); Scribe_Values.Look(ref windupUntil,"windupUntil");
             Scribe_Values.Look(ref aim,"aim",IntVec3.Invalid); Scribe_Collections.Look(ref strikes,"strikes",LookMode.Value);
             Scribe_Values.Look(ref rewardClaimed,"rewardClaimed");
+            Scribe_Values.Look(ref relicDropped,"relicDropped");
+            Scribe_References.Look(ref jellyMaster,"jellyMaster");Scribe_Values.Look(ref jellySlot,"jellySlot",-1);
+            Scribe_References.Look(ref broodMaster,"broodMaster");
             if(strikes==null)strikes=new List<IntVec3>();
         }
         public void Animate(Vector3 toward,int duration=25)
@@ -120,7 +128,9 @@ namespace Yunjianzi
                     if(!c.InBounds(Pawn.Map)||!c.Standable(Pawn.Map)||c.GetEdifice(Pawn.Map)!=null||c.GetFirstPawn(Pawn.Map)!=null)break;
                     landing=c;
                 }
+                var origin=Pawn.DrawPos;
                 if(landing!=Pawn.Position) {Pawn.Position=landing;Pawn.Notify_Teleported();}
+                MapComponent_CloudCuts.Play(Pawn.Map,origin,landing.ToVector3Shifted(),1.5f,0,true);
                 foreach(var p in Pawn.Map.mapPawns.AllPawnsSpawned.Where(p=>p.HostileTo(Pawn)&&p.Position.DistanceTo(Pawn.Position)<=1.5f).ToList())
                     p.TakeDamage(new DamageInfo(DamageDefOf.Cut,26,.75f,-1,Pawn));
             }
@@ -138,7 +148,7 @@ namespace Yunjianzi
         void Mend()
         {
             var target=Pawn.Map.mapPawns.AllPawnsSpawned.Where(p=>p!=Pawn && !p.Dead && p.Faction==Pawn.Faction
-                && p.TryGetComp<CompYunjianziEntity>() is CompYunjianziEntity c && c.Role!=4 && c.Role!=7
+                && p.TryGetComp<CompYunjianziEntity>() is CompYunjianziEntity c && c.Role!=4 && c.Role<7
                 && p.Position.DistanceTo(Pawn.Position)<10 && GenSight.LineOfSight(Pawn.Position,p.Position,Pawn.Map)
                 && p.health.hediffSet.hediffs.OfType<Hediff_Injury>().Any()).OrderBy(p=>p.health.summaryHealth.SummaryHealthPercent).FirstOrDefault();
             if(target==null)return;
@@ -159,27 +169,38 @@ namespace Yunjianzi
             if(dir.sqrMagnitude>.001f && Vector3.Dot(dir.normalized,Pawn.Rotation.FacingCell.ToVector3())>.45f)
             {dinfo.SetAmount(dinfo.Amount*.4f);EntityVisuals.Pulse(Pawn.Map,Pawn.DrawPos,.8f);}
         }
+        SiphonGait gait;
+        internal BossPose pose;
+        public override void PostDeSpawn(Map map,DestroyMode mode=DestroyMode.Vanish)
+        {
+            if(pose!=null)UnityEngine.Object.Destroy(pose.Surface);
+            pose=null;gait=null;
+            base.PostDeSpawn(map,mode);
+        }
         public override void PostDraw()
         {
             if(!Active)return;
+            if(Role==6)(gait??=new SiphonGait()).Draw(Pawn);
             if(windupUntil>Now)
             {
+                float progress=Mathf.Clamp01(1f-(windupUntil-Now)/(Role==0?48f:Role==5?105f:Role==6?180f:150f));
+                BossVfx.Gather(Pawn.DrawPos,progress,Role);
                 if(Role==7)foreach(var c in strikes)
                 {
-                    EntityVisuals.Ring(c.ToVector3Shifted(),2.2f);
+                    BossVfx.Warning(c.ToVector3Shifted(),2.2f,progress,Role);
                     if(windupUntil-Now<=45)EntityVisuals.FallingStone(c.ToVector3Shifted(),windupUntil-Now);
                 }
-                else if(Role==5)EntityVisuals.Ring(aim.ToVector3Shifted(),2.4f);
-                else if(Role==6)EntityVisuals.Ring(aim.ToVector3Shifted(),2.8f);
-                else GenDraw.DrawLineBetween(Pawn.DrawPos,aim.ToVector3Shifted(),EntityVisuals.Red,.10f);
+                else if(Role==5)BossVfx.Warning(aim.ToVector3Shifted(),2.4f,progress,Role);
+                else if(Role==6)BossVfx.Warning(aim.ToVector3Shifted(),2.8f,progress,Role);
+                else BossVfx.Channel(Pawn.DrawPos,aim.ToVector3Shifted(),progress,false);
             }
             if(Role==4 && linked!=null && linked.Spawned && linked.Map==Pawn.Map && linkUntil>Now)
-                GenDraw.DrawLineBetween(Pawn.DrawPos,linked.DrawPos,EntityVisuals.Red,.08f);
+                BossVfx.Channel(Pawn.DrawPos,linked.DrawPos,1-(linkUntil-Now)/100f,true);
             var stance=Pawn.stances?.curStance as Stance_Warmup;
             if((Role==3 || Role==6) && stance!=null && stance.focusTarg.IsValid)
             {
-                if(Role==6)EntityVisuals.Ring(stance.focusTarg.CenterVector3,2.9f);
-                else GenDraw.DrawLineBetween(Pawn.DrawPos,stance.focusTarg.CenterVector3,EntityVisuals.Red,.045f);
+                if(Role==6)BossVfx.Warning(stance.focusTarg.CenterVector3,2.8f,1,Role);
+                else BossVfx.Channel(Pawn.DrawPos,stance.focusTarg.CenterVector3,Mathf.Clamp01(1-stance.ticksLeft/120f),false);
             }
         }
     }
@@ -209,7 +230,9 @@ namespace Yunjianzi
             comp.Animate(target.CenterVector3);
             if(__result)
             {
-                EntityVisuals.Pulse(comp.Pawn.Map,target.CenterVector3,.55f);
+                if(comp.Role==10)BossVfx.Emit(comp.Pawn.Map,BossVfxKind.FeatherImpact,target.CenterVector3,target.CenterVector3,.8f,25,0,comp.Pawn);
+                else if(comp.Role==8)BossVfx.Emit(comp.Pawn.Map,BossVfxKind.TruthHit,target.CenterVector3,target.CenterVector3,.8f,25,0,comp.Pawn);
+                else EntityVisuals.Pulse(comp.Pawn.Map,target.CenterVector3,.55f);
                 if(comp.Role==2 && target.Pawn!=null)
                 {
                     var slow=DefDatabase<HediffDef>.GetNamed("YJZ_EntityTendonSnare");
@@ -227,6 +250,11 @@ namespace Yunjianzi
     [HarmonyPatch(typeof(Pawn),nameof(Pawn.TryGetAttackVerb))]
     public static class Patch_YunjianziEntityAttackVerb
     {
+        static bool Prefix(Pawn __instance,ref Verb __result)
+        {
+            if(__instance.TryGetComp<CompJellyfish>()==null)return true;
+            __result=null;return false;
+        }
         static void Postfix(Pawn __instance,Thing target,ref Verb __result)
         {
             var c=__instance.TryGetComp<CompYunjianziEntity>();
@@ -238,17 +266,41 @@ namespace Yunjianzi
 
     public class Pawn_YunjianziEntity : Pawn
     {
+        public override void SpawnSetup(Map map,bool respawningAfterLoad)
+        {
+            base.SpawnSetup(map,respawningAfterLoad);
+            this.TryGetComp<CompJellyfish>()?.OnPawnSpawned(respawningAfterLoad);
+            this.TryGetComp<CompCrow>()?.OnPawnSpawned(respawningAfterLoad);
+        }
         public override void Kill(DamageInfo? dinfo,Hediff exactCulprit=null)
         {
-            if(Dead)return;
-            // No corpse Def, no equipment, no inventory and no incident-added shard.
-            if(Spawned)EntityVisuals.Pulse(Map,DrawPos,this.TryGetComp<CompYunjianziEntity>()?.Role>=5?2:1);
+            if(Dead||this.TryGetComp<CompJellyfish>()?.Airborne==true||this.TryGetComp<CompWorldEnd>()?.Shielded==true)return;
+            // Capture the death location before vanilla removes this corpse-less pawn.
+            var dropMap=MapHeld;var dropCell=PositionHeld;var entity=this.TryGetComp<CompYunjianziEntity>();
+            // Boss relics are explicit drops; normal equipment and vanilla shards remain disabled.
+            if(Spawned)
+            {
+                if(entity?.Role==10)BossVfx.Emit(Map,BossVfxKind.CrowNova,DrawPos,DrawPos,3.5f,90,0,this);
+                else if(entity?.Role==8)BossVfx.Emit(Map,BossVfxKind.TruthBreak,DrawPos,DrawPos,3.2f,90,1,this);
+                else if(entity?.Role==11)HuashenVfx.Emit(Map,HuashenVfxKind.ReincarnationDeath,DrawPos,DrawPos,7.4f,110,this);
+                else if(entity?.Role==12)HuashenVfx.Emit(Map,HuashenVfxKind.WorldDeath,DrawPos,DrawPos,8.8f,130,this);
+                else if(entity?.broodMaster?.TryGetComp<CompWorldEnd>()!=null)HuashenVfx.Emit(Map,HuashenVfxKind.BroodSever,DrawPos,entity.broodMaster.DrawPos,1,42,entity.broodMaster);
+                else EntityVisuals.Pulse(Map,DrawPos,entity?.Role>=5?2:1);
+            }
             foreach(var item in inventory?.innerContainer.ToList() ?? new List<Thing>())item.Destroy(DestroyMode.Vanish);
             foreach(var item in equipment?.AllEquipmentListForReading.ToList() ?? new List<ThingWithComps>())item.Destroy(DestroyMode.Vanish);
             foreach(var item in apparel?.WornApparel.ToList() ?? new List<Apparel>())item.Destroy(DestroyMode.Vanish);
             var shard=health.hediffSet.GetFirstHediffOfDef(HediffDefOf.ShardHolder);
             if(shard!=null)health.RemoveHediff(shard);
             base.Kill(dinfo,exactCulprit);
+            if(Dead)
+            {
+                entity?.broodMaster?.TryGetComp<CompWorldEnd>()?.NotifyBroodKilled(this);
+                this.TryGetComp<CompReincarnation>()?.ReleaseAll();
+                this.TryGetComp<CompWorldEnd>()?.ClearField();
+                entity?.jellyMaster?.TryGetComp<CompJellyfish>()?.NotifyCompanionKilled(this,entity.jellySlot);
+                YunjianziBossRelics.Drop(entity,dropMap,dropCell);
+            }
             if(Dead && GameComponent_YunjianziPursuit.Instance is GameComponent_YunjianziPursuit story)
                 foreach(var node in story.nodes.Where(n=>n.entityBoss==this))node.entityBossDefeated=true;
         }

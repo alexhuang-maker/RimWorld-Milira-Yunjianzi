@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Keep the head used by existing saves. The older Milira FA definition
+       names a missing shader, which renders transparent pixels as black in 1.7. -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/FacialAnimation.HeadTypeDef[defName="Milira_Head" and raceName="Milira_Race"]/shaderColorOverride[text()="Map/shaderColorOverride"]</xpath>
+    <match Class="PatchOperationReplace">
+      <xpath>Defs/FacialAnimation.HeadTypeDef[defName="Milira_Head" and raceName="Milira_Race"]/shaderColorOverride[text()="Map/shaderColorOverride"]</xpath>
+      <value>
+        <shaderColorOverride>Map/CutoutSkinOverride</shaderColorOverride>
+      </value>
+    </match>
+  </Operation>
+</Patch>

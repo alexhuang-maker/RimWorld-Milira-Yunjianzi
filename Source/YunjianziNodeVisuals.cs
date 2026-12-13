@@ -11,19 +11,40 @@ namespace Yunjianzi
             { new RectInt(160,126,461,514), new RectInt(129,131,457,509), new RectInt(101,379,513,261) },
             { new RectInt(57,28,660,648), new RectInt(53,30,649,644), new RectInt(45,291,646,380) }
         };
-        private static readonly Mesh[,] Meshes = new Mesh[2,3];
-        private static readonly Material[] Materials = new Material[2];
+        private static readonly Mesh[,] Meshes = new Mesh[5,3];
+        private static readonly Material[] Materials = new Material[5];
+        private static readonly Material[] OpaqueMaterials = new Material[5];
         private static readonly MaterialPropertyBlock Tint = new MaterialPropertyBlock();
-        private static Material NodeMaterial(int tier)
+        private static Material NodeMaterial(int tier,bool phased)
         {
+            // Solid sprites use an alpha cutoff, avoiding near-transparent ImageGen residue.
+            // Keep the transparent material only for the existing defense-phase ghost effect.
+            if(tier>=2 && !phased)
+            {
+                if(OpaqueMaterials[tier]==null)OpaqueMaterials[tier]=MaterialPool.MatFrom("Yunjianzi/Buildings/PursuitNodes/"+
+                    (tier==2?"TruthStates":tier==3?"TombStates":"SunStates"),ShaderDatabase.Cutout);
+                return OpaqueMaterials[tier];
+            }
             if(Materials[tier]==null)
                 Materials[tier]=MaterialPool.MatFrom("Yunjianzi/Buildings/PursuitNodes/"+
-                    (tier==0?"BasicStates":"AdvancedStates"),ShaderDatabase.Transparent);
+                    (tier==0?"BasicStates":tier==1?"AdvancedStates":tier==2?"TruthStates":tier==3?"TombStates":"SunStates"),ShaderDatabase.Transparent);
             return Materials[tier];
         }
         private static Mesh NodeMesh(int tier,int frame)
         {
             if(Meshes[tier,frame]!=null)return Meshes[tier,frame];
+            if(tier>=2)
+            {
+                float frameU0=frame/3f,frameU1=(frame+1)/3f;
+                // Exclude the unused upper atlas area in collapsed frames, including compression residue.
+                float frameV1=frame==2?(tier==2?308f:tier==3?379f:310f)/724f:1f;
+                float width=tier==4?7f:5.8f;float top=width*frameV1-.45f;
+                var surface=new Mesh{name="YJZ_BossNode_"+tier+"_"+frame};
+                surface.vertices=new[]{new Vector3(-width/2,0,-.45f),new Vector3(-width/2,0,top),new Vector3(width/2,0,top),new Vector3(width/2,0,-.45f)};
+                surface.uv=new[]{new Vector2(frameU0,0),new Vector2(frameU0,frameV1),new Vector2(frameU1,frameV1),new Vector2(frameU1,0)};
+                surface.triangles=new[]{0,1,2,0,2,3};surface.RecalculateNormals();surface.RecalculateBounds();
+                Meshes[tier,frame]=surface;return surface;
+            }
             RectInt b=Bounds[tier,frame];
             float pixelsPerCell=(tier==0?513f/5f:660f/7f);
             float half=b.width/pixelsPerCell/2f, height=b.height/pixelsPerCell;
@@ -38,10 +59,10 @@ namespace Yunjianzi
         protected override void DrawAt(Vector3 drawLoc,bool flip=false)
         {
             var n=State;
-            int tier=def.size.x>=7?1:0;
+            int tier=def.defName=="YJZ_PursuitNode_SunlessNexus"?2:def.defName=="YJZ_PursuitNode_StarTombSeal"?3:def.defName=="YJZ_PursuitNode_WorldDevouringAbyss"?4:def.size.x>=7?1:0;
             bool phase=n!=null && !n.complete && n.defending;
-            int frame=n!=null && n.complete?2:phase?0:HitPoints<=MaxHitPoints/2?1:0;
-            Mesh mesh=NodeMesh(tier,frame);Material material=NodeMaterial(tier);
+            int frame=n!=null && n.complete?2:HitPoints<=MaxHitPoints/2?1:0;
+            Mesh mesh=NodeMesh(tier,frame);Material material=NodeMaterial(tier,phase);
             drawLoc.z-=def.size.z*.5f;
             if(!phase)
             {

@@ -31,6 +31,16 @@ namespace Yunjianzi
             ? ((CompProperties_ThunderBeast)props).visualRealm : LightningRealm.Of(energyOwner);
         private Pawn Pawn => parent as Pawn;
 
+        // Explosion.ignoredThings is captured before this elemental spawns.
+        // Enforce the same hostile-only rule when the delayed wave reaches it.
+        public override void PostPreApplyDamage(ref DamageInfo dinfo,out bool absorbed)
+        {
+            base.PostPreApplyDamage(ref dinfo,out absorbed);
+            if(!absorbed && energyOwner!=null && dinfo.Instigator==energyOwner &&
+                dinfo.Def==YJZDefOf.YJZ_ShenxiaoLightning && !Pawn.HostileTo(energyOwner))
+                absorbed=true;
+        }
+
         public void Initialize(Pawn caster = null, float paidLightningCost = 0f)
         {
             vanishTick = Find.TickManager.TicksGame + ((CompProperties_ThunderBeast)props).lifetimeTicks;
@@ -159,6 +169,7 @@ namespace Yunjianzi
             Pawn beast = PawnGenerator.GeneratePawn(kind);
             if (caster.Faction != null) beast.SetFaction(caster.Faction);
             GenSpawn.Spawn(beast, spawnCell, map);
+            map.GetComponent<ElementMotion>().Play(SpellShape.Fulgur,spawnCell.ToVector3Shifted(),3.25f,3.25f,36);
             beast.TryGetComp<CompThunderBeast>()?.Initialize(caster, paidLightningCost);
             beast.mindState.mentalStateHandler.Reset();
             YunjianziPurpleLightning.Glow(spawnCell.ToVector3Shifted(), map, 1.6f, realm: LightningRealm.Of(caster));

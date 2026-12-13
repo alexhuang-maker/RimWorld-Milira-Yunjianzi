@@ -199,409 +199,6 @@ namespace Yunjianzi
         }
     }
 
-    [StaticConstructorOnStartup]
-    public sealed class ThingYunjianziArrayCore : Building
-    {
-        private static Material arrayFieldMaterial;
-
-        private Pawn owner;
-        private bool followsOwner;
-        private int realmAtCast;
-        private int expireTick;
-        private int nextLightningTick;
-        private MaterialPropertyBlock fieldPropertyBlock;
-
-        private static Material ArrayFieldMaterial
-        {
-            get
-            {
-                if (arrayFieldMaterial == null)
-                    arrayFieldMaterial = MaterialPool.MatFrom("Yunjianzi/Array/ArrayField", ShaderDatabase.Transparent);
-                return arrayFieldMaterial;
-            }
-        }
-
-        public Pawn Owner { get { return owner; } }
-        public int RealmAtCast { get { return realmAtCast; } }
-        private CompYunjianziCultivation OwnerComp { get { return owner == null ? null : owner.TryGetComp<CompYunjianziCultivation>(); } }
-        private bool OwnerHasSkill(string id)
-        {
-            CompYunjianziCultivation comp = OwnerComp;
-            return comp != null && comp.HasSkill(id);
-        }
-        // Radius is authoritative for drawing, coverage, edge control and
-        // lightning targeting. Every realm uses 1.5x the previous radius.
-        public float Radius { get { return (4f + realmAtCast) * 3f; } }
-        public IntVec3 EffectCenter
-        {
-            get { return followsOwner && owner != null && owner.Spawned && owner.Map == Map ? owner.Position : Position; }
-        }
-        private Vector3 EffectDrawCenter
-        {
-            get
-            {
-                Vector3 result = followsOwner && owner != null && owner.Spawned && owner.Map == Map
-                    ? owner.DrawPos
-                    : Position.ToVector3Shifted();
-                // Keep the magical boundary above building tops but below pawns.
-                result.y = Altitudes.AltitudeFor(AltitudeLayer.ItemImportant);
-                return result;
-            }
-        }
-        public bool Active { get { return Spawned && owner != null && !owner.Dead && (OwnerHasSkill(YunjianziSkills.ArrayBarrier) || Find.TickManager.TicksGame < expireTick); } }
-
-        private IEnumerable<IntVec3> CoverageCenters()
-        {
-            yield return EffectCenter;
-        }
-
-        public bool Covers(IntVec3 cell)
-        {
-            return CoverageCenters().Any(center => cell.DistanceTo(center) <= Radius);
-        }
-
-        public void Initialize(Pawn caster, bool follow, int realm, int durationTicks)
-        {
-            owner = caster;
-            followsOwner = follow;
-            realmAtCast = realm;
-            expireTick = durationTicks < 0 ? int.MaxValue : Find.TickManager.TicksGame + durationTicks;
-            int interval = LightningInterval;
-            nextLightningTick = interval == int.MaxValue ? int.MaxValue : Find.TickManager.TicksGame + interval;
-        }
-
-        private int LightningInterval
-        {
-            get
-            {
-                if (!OwnerHasSkill(YunjianziSkills.ArrayLightning)) return int.MaxValue;
-                int[] intervalByRealm = { 600, 360, 300, 240, 180, 150 };
-                int interval = OwnerHasSkill(YunjianziSkills.ArrayStorm)
-                    ? 120
-                    : intervalByRealm[Mathf.Clamp(realmAtCast, 0, intervalByRealm.Length - 1)];
-                return OwnerWearingJiuxiaoXianxu() ? Mathf.Max(60, interval / 2) : interval;
-            }
-        }
-
-        private int LightningTargetCount { get { return Mathf.Clamp(realmAtCast + 1, 3, 6); } }
-        private float LightningDamage { get { return new[] { 0f, 20f, 32f, 42f, 54f, 68f }[Mathf.Clamp(realmAtCast, 0, 5)]; } }
-        private float LightningRadius { get { return new[] { 0f, .45f, .7f, .95f, 1.2f, 1.5f }[Mathf.Clamp(realmAtCast, 0, 5)]; } }
-        private float LightningArmorPenetration { get { return .25f + realmAtCast * .18f; } }
-
-        private bool OwnerWearingJiuxiaoXianxu()
-        {
-            CompYunjianziCultivation comp = owner == null ? null : owner.TryGetComp<CompYunjianziCultivation>();
-            return comp != null && comp.WearingJiuxiaoXianxu;
-        }
-
-        protected override void Tick()
-        {
-            base.Tick();
-            // Realtime drawing is culled against Thing.Position.  A pawn-bound
-            // array therefore has to move its hidden core as well as its visual
-            // center, otherwise the field vanishes once its original map section
-            // leaves the camera. Thing.Position safely refreshes ThingGrid,
-            // cover and region registrations for a spawned thing.
-            if (followsOwner && owner != null && owner.Spawned && owner.Map == Map && Position != owner.Position)
-                Position = owner.Position;
-            if (!Active)
-            {
-                if (!Destroyed) Destroy(DestroyMode.Vanish);
-                return;
-            }
-            if (this.IsHashIntervalTick(30) && TryMigrateRealmDef()) return;
-            // Save migration: arrays cast before this update become the single
-            // pawn-bound field as soon as 身载周天 is known.
-            followsOwner = OwnerHasSkill(YunjianziSkills.MovingArray);
-            if (OwnerHasSkill(YunjianziSkills.ArrayEdgeSlow) && this.IsHashIntervalTick(5)) ApplyEdgeControl();
-            if (this.IsHashIntervalTick(60)) ApplyFriendlyEffects();
-            if (this.IsHashIntervalTick(90)) ApplyTaunt();
-            if (OwnerHasSkill(YunjianziSkills.ArrayLightning) && nextLightningTick == int.MaxValue)
-                nextLightningTick = Find.TickManager.TicksGame + LightningInterval;
-            if (OwnerHasSkill(YunjianziSkills.ArrayLightning) && Find.TickManager.TicksGame >= nextLightningTick)
-            {
-                CastLightning();
-                nextLightningTick = Find.TickManager.TicksGame + LightningInterval;
-            }
-        }
-
-        private bool TryMigrateRealmDef()
-        {
-            ThingDef expectedDef = DefForRealm(realmAtCast);
-            if (expectedDef == null || def == expectedDef || Map == null) return false;
-
-            Map map = Map;
-            IntVec3 position = Position;
-            Faction faction = Faction;
-            float hitPointFraction = MaxHitPoints <= 0 ? 1f : HitPoints / (float)MaxHitPoints;
-            ThingYunjianziArrayCore replacement = (ThingYunjianziArrayCore)ThingMaker.MakeThing(expectedDef);
-            replacement.owner = owner;
-            replacement.followsOwner = followsOwner;
-            replacement.realmAtCast = realmAtCast;
-            replacement.expireTick = expireTick;
-            replacement.nextLightningTick = nextLightningTick;
-            GenSpawn.Spawn(replacement, position, map);
-            if (faction != null) replacement.SetFaction(faction);
-            replacement.HitPoints = Mathf.Clamp(Mathf.RoundToInt(replacement.MaxHitPoints * hitPointFraction), 1, replacement.MaxHitPoints);
-            Destroy(DestroyMode.Vanish);
-            return true;
-        }
-
-        private void ApplyTaunt()
-        {
-            // The fixed core remains the attackable anchor. The following field
-            // is a pawn-bound aura (as in MoeLotl's fire ring), so it must not
-            // redirect enemies toward its old ThingGrid cell.
-            if (followsOwner) return;
-            if (Map == null || owner == null || Faction == null) return;
-            float tauntRadius = Radius + 6f;
-            IntVec3 center = EffectCenter;
-            foreach (Pawn pawn in GenRadial.RadialDistinctThingsAround(center, Map, tauntRadius, true).OfType<Pawn>())
-            {
-                if (pawn.Dead || pawn.Downed || !pawn.Spawned || pawn.Faction == null || pawn.Faction == Faction.OfPlayer ||
-                    pawn.InMentalState || !pawn.HostileTo(owner) || pawn.WorkTagIsDisabled(WorkTags.Violent) ||
-                    !GenSight.LineOfSight(pawn.Position, center, Map)) continue;
-
-                // Purple Palace and above can have a fixed and a following core.
-                // Keep the closest existing core so the two taunts do not make an
-                // enemy alternate targets and restart its job every 90 ticks.
-                ThingYunjianziArrayCore currentCore = pawn.mindState.enemyTarget as ThingYunjianziArrayCore;
-                if (currentCore != null && currentCore != this && currentCore.Active &&
-                    pawn.Position.DistanceToSquared(currentCore.Position) <= pawn.Position.DistanceToSquared(Position)) continue;
-
-                pawn.mindState.enemyTarget = this;
-                Job current = pawn.CurJob;
-                bool alreadyAttackingCore = current != null &&
-                    ((current.targetA.IsValid && current.targetA.Thing == this) ||
-                     (current.targetB.IsValid && current.targetB.Thing == this));
-                if (!alreadyAttackingCore && pawn.jobs != null)
-                    pawn.jobs.EndCurrentJob(JobCondition.InterruptForced, true);
-            }
-        }
-
-        private IEnumerable<Pawn> PawnsInside()
-        {
-            if (Map == null) yield break;
-            foreach (Pawn pawn in Map.mapPawns.AllPawnsSpawned)
-                if (!pawn.Dead && Covers(pawn.Position)) yield return pawn;
-        }
-
-        private bool Friendly(Pawn pawn)
-        {
-            return pawn != null && owner != null && pawn.Faction == owner.Faction;
-        }
-
-        private void ApplyEdgeControl()
-        {
-            if (Map == null || owner == null) return;
-            foreach (Pawn pawn in Map.mapPawns.AllPawnsSpawned)
-            {
-                if (pawn == null || pawn.Dead || pawn.Downed || !pawn.HostileTo(owner) || pawn.health == null) continue;
-                bool touchesEdge = CoverageCenters().Any(center => Mathf.Abs(pawn.Position.DistanceTo(center) - Radius) <= 1.1f);
-                if (!touchesEdge || pawn.health.hediffSet.HasHediff(YJZDefOf.YJZ_ArrayEdgeControlImmunity)) continue;
-
-                CompYunjianziCultivation cultivation = OwnerComp;
-                bool paidForBoundaryLightning = cultivation != null && cultivation.TrySpend(10f, false);
-
-                Hediff slow = HediffMaker.MakeHediff(YJZDefOf.YJZ_ArrayEdgeSlow, pawn);
-                pawn.health.AddHediff(slow);
-                HediffComp_Disappears slowTimer = slow.TryGetComp<HediffComp_Disappears>();
-                if (slowTimer != null)
-                    slowTimer.SetDuration(OwnerHasSkill(YunjianziSkills.ArrayEdgeStun) ? 780 : 600);
-                Hediff immunity = HediffMaker.MakeHediff(YJZDefOf.YJZ_ArrayEdgeControlImmunity, pawn);
-                pawn.health.AddHediff(immunity);
-                if (OwnerHasSkill(YunjianziSkills.ArrayEdgeStun) && pawn.stances != null && pawn.stances.stunner != null)
-                    pawn.stances.stunner.StunFor(180, owner);
-                if (paidForBoundaryLightning)
-                    StrikeCell(pawn.Position, 10f, 1.5f);
-                FleckMaker.Static(pawn.Position, Map, FleckDefOf.PsycastAreaEffect, .55f);
-            }
-        }
-
-        private void ApplyFriendlyEffects()
-        {
-            foreach (Pawn pawn in PawnsInside().Where(Friendly))
-            {
-                Hediff_Injury injury = pawn.health.hediffSet.hediffs.OfType<Hediff_Injury>()
-                    .Where(h => h.Severity > 0f && !h.IsPermanent())
-                    .OrderByDescending(h => h.BleedRate).ThenByDescending(h => h.Severity).FirstOrDefault();
-                if (injury != null && OwnerHasSkill(YunjianziSkills.ArrayRecovery)) injury.Heal(Mathf.Min(.25f, injury.Severity));
-                if (OwnerHasSkill(YunjianziSkills.AllyArrayShield)) RefreshArrayShield(pawn);
-            }
-            if (OwnerHasSkill(YunjianziSkills.SwordWard))
-            {
-                CompYunjianziCultivation comp = owner.TryGetComp<CompYunjianziCultivation>();
-                if (comp != null && Covers(owner.Position)) comp.Shield += 2f;
-            }
-        }
-
-        private void RefreshArrayShield(Pawn pawn, float amount = 1f, bool fullOnCreate = true)
-        {
-            Hediff shield = pawn.health.hediffSet.GetFirstHediffOfDef(YJZDefOf.YJZ_ArrayShield);
-            if (shield == null)
-            {
-                shield = HediffMaker.MakeHediff(YJZDefOf.YJZ_ArrayShield, pawn);
-                shield.Severity = fullOnCreate ? 35f : amount;
-                pawn.health.AddHediff(shield);
-            }
-            else shield.Severity = Mathf.Min(35f, shield.Severity + amount);
-            HediffComp_Disappears disappears = shield.TryGetComp<HediffComp_Disappears>();
-            if (disappears != null) disappears.SetDuration(120);
-        }
-
-        private void CastLightning()
-        {
-            List<Thing> enemies = CoverageCenters()
-                .SelectMany(center => GenRadial.RadialDistinctThingsAround(center, Map, Radius, true))
-                .Where(t => t != null && t.Spawned && t.HostileTo(owner) &&
-                    ((t is Pawn && !((Pawn)t).Dead) || t is Building_Turret))
-                .Distinct()
-                .OrderBy(t => CoverageCenters().Min(center => t.Position.DistanceToSquared(center)))
-                .Take(LightningTargetCount).ToList();
-            if (enemies.Count == 0) return;
-
-            Dictionary<Thing, int> hitsByTarget = new Dictionary<Thing, int>();
-            for (int strikeIndex = 0; strikeIndex < LightningTargetCount; strikeIndex++)
-            {
-                Thing enemy = enemies[strikeIndex % enemies.Count];
-                if (enemy == null || enemy.Destroyed || !enemy.Spawned || !enemy.HostileTo(owner)) continue;
-                CompYunjianziCultivation cultivation = OwnerComp;
-                if (cultivation == null || !cultivation.TrySpend(10f, false)) break;
-                int previousHits;
-                hitsByTarget.TryGetValue(enemy, out previousHits);
-                float repeatMultiplier = Mathf.Max(.5f, 1f - previousHits * .1f);
-                StrikeCell(enemy.Position, 10f, repeatMultiplier);
-                hitsByTarget[enemy] = previousHits + 1;
-            }
-        }
-
-        public void StrikeCell(IntVec3 cell, float paidLightningCost, float strengthMultiplier = 1f)
-        {
-            if (Map == null || owner == null || !cell.InBounds(Map)) return;
-            float radius = Mathf.Max(YunjianziLightningDamage.MinimumRadius,
-                LightningRadius * Mathf.Sqrt(Mathf.Max(.25f, strengthMultiplier)));
-            float damage = LightningDamage * strengthMultiplier;
-            List<Thing> things = GenRadial.RadialDistinctThingsAround(cell, Map, radius, true).ToList();
-            foreach (Thing thing in things)
-            {
-                Pawn pawn = thing as Pawn;
-                if (pawn != null && !pawn.Dead && Friendly(pawn))
-                {
-                    if (OwnerHasSkill(YunjianziSkills.AllyArrayShield))
-                        RefreshArrayShield(pawn, 4f + realmAtCast * 2f, false);
-                    continue;
-                }
-            }
-            YunjianziCombatEffects.ShowLightningAt(cell, Map, owner, paidLightningCost,
-                Mathf.Clamp(.85f + realmAtCast * .09f + (strengthMultiplier - 1f) * .3f, .8f, 1.5f),
-                damage, LightningArmorPenetration, radius);
-        }
-
-        protected override void DrawAt(Vector3 drawLoc, bool flip = false)
-        {
-            if (Active)
-            {
-                if (fieldPropertyBlock == null) fieldPropertyBlock = new MaterialPropertyBlock();
-                Color fieldColor = realmAtCast >= 5
-                    ? new Color(.90f, .98f, 1f, .62f)
-                    : new Color(.72f, .94f, 1f, .48f);
-                fieldPropertyBlock.SetColor(ShaderPropertyIDs.Color, fieldColor);
-                DrawField(EffectDrawCenter);
-            }
-            // A pawn-bound formation has no stationary array eye at its old
-            // spawn cell; the persistent Thing exists only to own saved state.
-            if (!followsOwner) base.DrawAt(drawLoc, flip);
-            if (Active && Find.Selector.IsSelected(this))
-            {
-                Color color = realmAtCast >= 5 ? new Color(.72f, .95f, 1f) : new Color(.35f, .85f, .92f);
-                foreach (IntVec3 center in CoverageCenters()) GenDraw.DrawRadiusRing(center, Radius, color);
-            }
-        }
-
-        private void DrawField(Vector3 center)
-        {
-            center.y = Altitudes.AltitudeFor(AltitudeLayer.ItemImportant);
-            Matrix4x4 matrix = Matrix4x4.TRS(center, Quaternion.identity, new Vector3(Radius * 2f, 1f, Radius * 2f));
-            Graphics.DrawMesh(MeshPool.plane10, matrix, ArrayFieldMaterial, 0, null, 0, fieldPropertyBlock);
-        }
-
-        public override string GetInspectString()
-        {
-            string duration = OwnerHasSkill(YunjianziSkills.ArrayBarrier) ? "阵势长存：持续牵引云间子的灵力" : "阵势将散：" + Math.Max(0, expireTick - Find.TickManager.TicksGame).ToStringTicksToPeriod();
-            return "境界：" + new[] { "未定", "练气", "筑基", "紫府", "金丹", "化神" }[Mathf.Clamp(realmAtCast, 0, 5)] +
-                "\n耐久：" + HitPoints + " / " + MaxHitPoints +
-                "\n嘲讽半径：" + (Radius + 6f).ToString("0") + "格" +
-                "\n仙阵半径：" + Radius.ToString("0") + "格" +
-                (followsOwner ? "\n身载周天：阵域随身" : "") + "\n" + duration;
-        }
-
-        public override void ExposeData()
-        {
-            base.ExposeData();
-            Scribe_References.Look(ref owner, "yjz_arrayOwner");
-            Scribe_Values.Look(ref followsOwner, "yjz_arrayFollowsOwner", false);
-            Scribe_Values.Look(ref realmAtCast, "yjz_arrayRealm", 1);
-            Scribe_Values.Look(ref expireTick, "yjz_arrayExpireTick", 0);
-            Scribe_Values.Look(ref nextLightningTick, "yjz_arrayNextLightning", 0);
-        }
-
-        public static IEnumerable<ThingYunjianziArrayCore> ActiveOn(Map map)
-        {
-            if (map == null || YJZDefOf.YJZ_Thing_ArrayCore == null) yield break;
-            foreach (ThingDef coreDef in ArrayCoreDefs())
-                if (coreDef != null)
-                    foreach (ThingYunjianziArrayCore core in map.listerThings.ThingsOfDef(coreDef).OfType<ThingYunjianziArrayCore>())
-                        if (core.Active) yield return core;
-        }
-
-        public static ThingDef DefForRealm(int realm)
-        {
-            if (realm >= 5) return YJZDefOf.YJZ_Thing_ArrayCore_SpiritTransformation;
-            if (realm == 4) return YJZDefOf.YJZ_Thing_ArrayCore_GoldenCore;
-            if (realm == 3) return YJZDefOf.YJZ_Thing_ArrayCore_PurplePalace;
-            if (realm == 2) return YJZDefOf.YJZ_Thing_ArrayCore_Foundation;
-            return YJZDefOf.YJZ_Thing_ArrayCore;
-        }
-
-        private static IEnumerable<ThingDef> ArrayCoreDefs()
-        {
-            yield return YJZDefOf.YJZ_Thing_ArrayCore;
-            yield return YJZDefOf.YJZ_Thing_ArrayCore_Foundation;
-            yield return YJZDefOf.YJZ_Thing_ArrayCore_PurplePalace;
-            yield return YJZDefOf.YJZ_Thing_ArrayCore_GoldenCore;
-            yield return YJZDefOf.YJZ_Thing_ArrayCore_SpiritTransformation;
-        }
-
-        public static bool TryIntercept(Projectile projectile)
-        {
-            if (projectile == null || !projectile.Spawned || projectile.Map == null || projectile.Destroyed) return false;
-            Map map = projectile.Map;
-            Vector3 exact = projectile.ExactPosition;
-            IntVec3 current = exact.ToIntVec3();
-            Thing projectileLauncher = projectile.Launcher;
-            IntVec3 origin = projectileLauncher != null && projectileLauncher.Spawned ? projectileLauncher.Position : current + new IntVec3(999, 0, 999);
-            foreach (ThingYunjianziArrayCore core in ActiveOn(map).Where(c => c.OwnerHasSkill(YunjianziSkills.ArrayBarrier)))
-            {
-                if (!core.Covers(current) || core.Covers(origin)) continue;
-                Thing launcher = projectileLauncher;
-                if (launcher != null && core.owner != null && !launcher.HostileTo(core.owner)) continue;
-                CompYunjianziCultivation cultivation = core.OwnerComp;
-                if (cultivation == null || !cultivation.TrySpend(10f, false)) continue;
-                ThingDef projectileDef = projectile.def;
-                bool reflect = core.OwnerHasSkill(YunjianziSkills.ArrayReflect) && launcher != null && launcher.Spawned && launcher.Map == map;
-                projectile.Destroy(DestroyMode.Vanish);
-                FleckMaker.Static(current, map, FleckDefOf.PsycastAreaEffect, .45f);
-                if (reflect)
-                {
-                    Projectile reflected = (Projectile)GenSpawn.Spawn(projectileDef, current, map);
-                    reflected.Launch(core.owner, exact, launcher, launcher, ProjectileHitFlags.IntendedTarget);
-                }
-                return true;
-            }
-            return false;
-        }
-    }
-
     public sealed partial class CompYunjianziCultivation
     {
         private static readonly Material ThunderSpearChargeMaterial = MaterialPool.MatFrom(
@@ -614,51 +211,48 @@ namespace Yunjianzi
         private int thunderSpearChargeEndTick;
         private IntVec3 thunderSpearChargeTarget = IntVec3.Invalid;
 
-        private IEnumerable<ThingYunjianziArrayCore> ActiveArrays()
-        {
-            if (Pawn == null || Pawn.Map == null) return Enumerable.Empty<ThingYunjianziArrayCore>();
-            return ThingYunjianziArrayCore.ActiveOn(Pawn.Map).Where(c => c.Owner == Pawn);
-        }
+        private const int DomainDuration = 3600;
+        private const float DomainCost = 50f;
+        private int domainEndTick;
+        private bool DomainActive => domainEndTick > Find.TickManager.TicksGame && Pawn.Spawned && !Pawn.Dead
+            && HasSkill(YunjianziSkills.ArrayCore);
+        private float DomainRadius => (4f + Realm) * 3f;
 
-        private void TickArraySystem()
+        private bool DomainCovers(IntVec3 cell) => DomainActive && cell.InBounds(Pawn.Map)
+            && cell.DistanceTo(Pawn.Position) <= DomainRadius;
+
+        private void TickThunderDomain()
         {
-            if (HasSkill(YunjianziSkills.ArrayBarrier) && Pawn.IsHashIntervalTick(60) && ActiveArrays().Any())
+            if (domainEndTick > 0 && !DomainActive)
             {
-                if (!TrySpend(5f, false))
-                {
-                    CancelArrays();
-                    if (Pawn.Faction == Faction.OfPlayer) Messages.Message("灵力耗尽，仙阵自行消散。", Pawn, MessageTypeDefOf.NegativeEvent);
-                }
+                CloseThunderDomain();
+                return;
             }
             TickArrayStormBarrage();
+            if (domainEndTick > 0 && Pawn.IsHashIntervalTick(24))
+                YunjianziPurpleLightning.Glow(Pawn.DrawPos, Pawn.Map, .85f, Realm);
         }
 
-        private IEnumerable<Gizmo> GetArrayGizmos()
+        private IEnumerable<Gizmo> GetThunderDomainGizmos()
         {
-            bool active = ActiveArrays().Any();
-            bool follows = HasSkill(YunjianziSkills.MovingArray);
-            bool sustained = HasSkill(YunjianziSkills.ArrayBarrier);
-            string deployDescription = follows
-                ? "在身边展开仙阵，阵域随云间子移动，不再留下驻地阵眼。"
-                : "凝成琉璃阵眼，在当前位置展开仙阵。阵眼被摧毁时，阵域也会消散。";
-            deployDescription += sustained
-                ? "\n\n展开不消耗灵力；维持每秒消耗5点灵力，直到主动收阵或灵力耗尽。"
-                : "\n\n布阵消耗" + (follows ? "100" : "50") + "点灵力，持续60秒。再次运诀即可收阵。";
-            yield return new Command_Action
+            bool active = DomainActive;
+            var toggle = new Command_Action
             {
-                defaultLabel = active ? "仙阵诀·收阵" : "仙阵诀·布阵",
-                defaultDesc = active
-                    ? "撤去当前仙阵，停止维持阵法的消耗。"
-                    : deployDescription,
+                defaultLabel = active ? "霄雷诀·收起领域" : "霄雷诀·领域展开",
+                defaultDesc = "以自身为中心展开霄雷领域，移动与遁行时领域随身。当前半径" + DomainRadius.ToString("0") +
+                    "格。展开消耗50点灵力，持续60秒，可提前收起。" +
+                    (active ? "\n领域剩余 " + CombatSeconds(domainEndTick - Find.TickManager.TicksGame) : ""),
                 icon = YunjianziAbilityTextures.ImmortalArray,
-                action = active ? (Action)CancelArrays : ActivateArrays
+                action = active ? (Action)CloseThunderDomain : OpenThunderDomain
             };
-            if (active && HasSkill(YunjianziSkills.ArrayTeleport))
+            if (!active && Energy + .001f < DomainCost) toggle.Disable("灵力不足：需要50点。");
+            yield return toggle;
+            if (active && CanUseThunderStep)
             {
                 Command_Action blink = new Command_Action
                 {
-                    defaultLabel = "仙阵诀·循纹神行",
-                    defaultDesc = "沿阵纹移形，抵达仙阵覆盖的位置。掌握相应法门后，落定时还会释放震雷，推开近敌并扰乱机械。\n\n消耗100点灵力，冷却20秒。",
+                    defaultLabel = "霄雷诀·雷遁",
+                    defaultDesc = "化作电光，瞬移到领域内的可站立位置。掌握相应法门后，落定时还会释放震雷，推开近敌并扰乱机械。\n\n消耗100点灵力，冷却20秒。",
                     icon = YunjianziAbilityTextures.ArrayTeleport,
                     action = BeginArrayBlink
                 };
@@ -671,9 +265,9 @@ namespace Yunjianzi
             {
                 Command_Action storm = new Command_Action
                 {
-                    defaultLabel = "仙阵诀·万钧天狱",
-                    defaultDesc = "在手中凝聚紫电雷枪并直线掷向阵内目标。沿途半径3格贯穿、落点半径7.5格爆发，每段基础伤害" + ThingYunjianziThunderSpear.DamageAtRealm(Realm).ToString("0") + "、穿甲1000%，可伤及敌方建筑；同一目标沿途只命中一次，落点独立结算。九霄仙墟的雷伤加成仍然生效。随后枪尖斜插入地，持续20秒引动天雷轰击。\n\n蓄力不超过2秒，消耗500点灵力，冷却10秒。",
-                    icon = YunjianziAbilityTextures.ImmortalArray,
+                    defaultLabel = "霄雷诀·万钧天狱",
+                    defaultDesc = "在手中凝聚紫电雷枪并直线掷向领域内目标。沿途半径3格贯穿、落点半径7.5格爆发，每段基础伤害" + ThingYunjianziThunderSpear.DamageAtRealm(Realm).ToString("0") + "、穿甲1000%，可伤及敌方建筑；同一目标沿途只命中一次，落点独立结算。九霄仙絮的雷伤加成仍然生效。随后枪尖斜插入地，持续20秒引动天雷轰击。\n\n蓄力不超过2秒，消耗500点灵力，冷却10秒。",
+                    icon = YunjianziAbilityTextures.ThunderWind,
                     action = BeginArrayStormBarrage
                 };
                 int remaining = arrayStormReadyTick - Find.TickManager.TicksGame;
@@ -683,34 +277,33 @@ namespace Yunjianzi
             }
         }
 
-        private void ActivateArrays()
+        private void OpenThunderDomain()
         {
-            if (Realm <= 0 || !Pawn.Spawned) return;
-            bool follows = HasSkill(YunjianziSkills.MovingArray);
-            bool sustained = HasSkill(YunjianziSkills.ArrayBarrier);
-            int cost = sustained ? 0 : follows ? 100 : 50;
-            if (cost > 0 && !TrySpend(cost)) return;
-            CancelArrays();
-            SpawnArray(follows, sustained ? -1 : 3600);
-            string message = follows ? "阵眼隐入周天，仙阵随身展开。" : "琉璃阵眼落定，仙阵展开。";
-            if (sustained) message += "阵法将持续消耗灵力。";
-            Messages.Message(message, Pawn, MessageTypeDefOf.PositiveEvent);
+            if (DomainActive || Realm < 1 || !Pawn.Spawned || !HasSkill(YunjianziSkills.ArrayCore) || !TrySpend(DomainCost)) return;
+            domainEndTick = Find.TickManager.TicksGame + DomainDuration;
+            YunjianziPurpleLightning.Burst(Pawn.DrawPos, Pawn.Map, 1.4f, Realm);
+            YunjianziPurpleLightning.ImpactWave(Pawn.DrawPos, Pawn.Map, DomainRadius, 1f, Realm);
         }
 
-        private void SpawnArray(bool follows, int duration)
+        public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish)
         {
-            ThingDef coreDef = ThingYunjianziArrayCore.DefForRealm(Realm);
-            ThingYunjianziArrayCore core = (ThingYunjianziArrayCore)ThingMaker.MakeThing(coreDef);
-            core.Initialize(Pawn, follows, Realm, duration);
-            GenSpawn.Spawn(core, Pawn.Position, Pawn.Map);
-            if (Pawn.Faction != null) core.SetFaction(Pawn.Faction);
+            Bell?.Cancel(Pawn);
+            map?.GetComponent<HolyMap>()?.casters.Remove(this);
+            prayerStart = -1;
+            CloseThunderDomain();
+            base.PostDeSpawn(map, mode);
         }
 
-        private void CancelArrays()
+        private void CloseThunderDomain()
         {
-            foreach (ThingYunjianziArrayCore core in ActiveArrays().ToList())
-                if (!core.Destroyed) core.Destroy(DestroyMode.Vanish);
+            domainEndTick = 0;
+            thunderSpearChargeEndTick = 0;
+            arrayStormEndTick = 0;
         }
+
+        // Older saves can already know this node in the first realm.
+        private bool CanUseThunderStep => HasSkill(YunjianziSkills.ArrayTeleport)
+            && Realm >= YunjianziSkills.Get(YunjianziSkills.ArrayTeleport).Realm;
 
         private void BeginArrayBlink()
         {
@@ -723,9 +316,10 @@ namespace Yunjianzi
 
         private void TryArrayBlink(IntVec3 cell)
         {
-            if (!cell.InBounds(Pawn.Map) || !cell.Standable(Pawn.Map) || !ActiveArrays().Any(c => c.Covers(cell)))
+            if (!CanUseThunderStep) return;
+            if (!DomainCovers(cell) || !cell.Standable(Pawn.Map))
             {
-                Messages.Message("目标必须是任一仙阵内部的可站立位置。", Pawn, MessageTypeDefOf.RejectInput);
+                Messages.Message("目标必须是霄雷领域内的可站立位置。", Pawn, MessageTypeDefOf.RejectInput);
                 return;
             }
             if (!TrySpend(100f)) return;
@@ -736,7 +330,7 @@ namespace Yunjianzi
             Pawn.Position = cell;
             Pawn.Notify_Teleported(false, true);
             arrayBlinkReadyTick = Find.TickManager.TicksGame + 1200;
-            YunjianziCombatEffects.ShowArrayTeleport(origin, Pawn.DrawPos, map, Realm);
+            YunjianziCombatEffects.ShowThunderStep(origin, Pawn.DrawPos, map, Realm);
             ThunderBeastUtility.TrySummon(Pawn, originCell, map, true);
             ThunderBeastUtility.TrySummon(Pawn, cell, map, true);
             if (HasSkill(YunjianziSkills.ArrayTeleportShock))
@@ -757,9 +351,9 @@ namespace Yunjianzi
 
         private void TryStartArrayStormBarrage(IntVec3 cell)
         {
-            if (Pawn == null || Pawn.Map == null || !cell.InBounds(Pawn.Map) || !ActiveArrays().Any(c => c.Covers(cell)))
+            if (!DomainCovers(cell))
             {
-                Messages.Message("目标地点必须位于仙阵覆盖范围内。", Pawn, MessageTypeDefOf.RejectInput);
+                Messages.Message("目标地点必须位于霄雷领域内。", Pawn, MessageTypeDefOf.RejectInput);
                 return;
             }
             if (!TrySpend(500f)) return;
@@ -800,8 +394,7 @@ namespace Yunjianzi
             if (arrayStormEndTick <= Find.TickManager.TicksGame || !arrayStormTarget.IsValid ||
                 Pawn == null || Pawn.Map == null || !Pawn.Spawned) return;
             if (Find.TickManager.TicksGame < arrayStormNextStrikeTick) return;
-            ThingYunjianziArrayCore core = ActiveArrays().FirstOrDefault();
-            if (core == null)
+            if (!DomainActive)
             {
                 arrayStormEndTick = 0;
                 arrayStormTarget = IntVec3.Invalid;
@@ -821,7 +414,10 @@ namespace Yunjianzi
                     .Where(c => c.InBounds(Pawn.Map)).ToList();
                 strikeCell = cells.Count > 0 ? cells.RandomElement() : arrayStormTarget;
             }
-            core.StrikeCell(strikeCell, 5f, 1.15f);
+            float damage = (Realm >= 5 ? 68f : 54f) * 1.15f;
+            YunjianziCombatEffects.ShowLightningAt(strikeCell, Pawn.Map, Pawn, 5f,
+                Mathf.Clamp(.895f + Realm * .09f, .8f, 1.5f), damage, .25f + Realm * .18f,
+                Mathf.Max(YunjianziLightningDamage.MinimumRadius, (Realm >= 5 ? 1.5f : 1.2f) * Mathf.Sqrt(1.15f)));
             arrayStormNextStrikeTick += 60;
         }
 
@@ -900,6 +496,7 @@ namespace Yunjianzi
 
         private void ExposeArrayData()
         {
+            Scribe_Values.Look(ref domainEndTick, "yjz_thunderDomainEndTick", 0);
             Scribe_Values.Look(ref arrayBlinkReadyTick, "yjz_arrayBlinkReadyTick", 0);
             Scribe_Values.Look(ref arrayStormReadyTick, "yjz_arrayStormReadyTick", 0);
             Scribe_Values.Look(ref arrayStormEndTick, "yjz_arrayStormEndTick", 0);
@@ -910,12 +507,4 @@ namespace Yunjianzi
         }
     }
 
-    [HarmonyPatch(typeof(Projectile), "Tick")]
-    internal static class Patch_Projectile_Tick_YunjianziArray
-    {
-        private static bool Prefix(Projectile __instance)
-        {
-            return !ThingYunjianziArrayCore.TryIntercept(__instance);
-        }
-    }
 }

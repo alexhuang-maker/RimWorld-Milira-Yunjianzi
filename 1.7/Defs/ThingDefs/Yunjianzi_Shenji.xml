@@ -31,6 +31,8 @@
       </li>
       <li MayRequire="Ludeon.Rimworld.Biotech" Class="CompProperties_MechRepairable" />
       <li Class="Milira.CompProperties_MilianApparelRender" />
+      <!-- 此处清空了父类组件，需为继承的配件页显式恢复槽位和装卸队列。 -->
+      <li Class="MilianModification.CompProperties_Modification" />
       <li Class="Milira.CompProperties_GainHediffSpawn">
         <hediffDef>Milian_ClassHediff_Pawn</hediffDef>
       </li>
@@ -52,12 +54,12 @@
   </ThingDef>
   <ThingDef ParentName="YJZ_Shenji_RaceBase">
     <defName>YJZ_Shenji_Race_Lingwei</defName><label>玄翎灵卫</label>
-    <statBases><MoveSpeed>4.9</MoveSpeed><WorkSpeedGlobal>1.00</WorkSpeedGlobal><MarketValue>3400</MarketValue></statBases>
+    <statBases><MoveSpeed>5.1</MoveSpeed><WorkSpeedGlobal>1.00</WorkSpeedGlobal><MarketValue>3400</MarketValue></statBases>
     <race><baseHealthScale>1.70</baseHealthScale><mechFixedSkillLevel>12</mechFixedSkillLevel></race>
   </ThingDef>
   <ThingDef ParentName="YJZ_Shenji_RaceBase">
     <defName>YJZ_Shenji_Race_Tianjiang</defName><label>九霄天将</label>
-    <statBases><MoveSpeed>5.25</MoveSpeed><WorkSpeedGlobal>1.20</WorkSpeedGlobal><MarketValue>5200</MarketValue></statBases>
+    <statBases><MoveSpeed>5.6</MoveSpeed><WorkSpeedGlobal>1.20</WorkSpeedGlobal><MarketValue>5200</MarketValue></statBases>
     <race>
       <baseHealthScale>2.15</baseHealthScale>
       <mechFixedSkillLevel>14</mechFixedSkillLevel>
@@ -131,7 +133,9 @@
     <generateCommonality>0</generateCommonality>
     <weaponTags Inherit="False" />
     <label>连星机括</label>
-    <description>云间子依手记中的连星器图改炼铳机，使诸管轮转，共承灵流。铳火尚未收尽，后续弹流已循轨而出。
+    <!-- 标准持续 DPS：原 25*8/(2.5+24*5/60+1.5) = 新 3*45/(2.5+2*5/60+83/60) = 33.3333。 -->
+    <statBases><RangedWeapon_Cooldown>1.383333333</RangedWeapon_Cooldown></statBases>
+    <description>云间子依手记中的连星器图改炼铳机，使三枚星梭共承灵流，每次依序三连击，将原先的密集弹流凝为三道重击。
 
 临阵展开，星芒密落，聚集之敌难以从容近身。</description>
     <graphicData>
@@ -145,14 +149,14 @@
         <verbClass>Verb_Shoot</verbClass><hasStandardCommand>true</hasStandardCommand>
         <defaultProjectile>YJZ_Projectile_ShenjiIonRound</defaultProjectile><warmupTime>2.5</warmupTime>
         <forcedMissRadius>1.1</forcedMissRadius>
-        <range>30.9</range><burstShotCount>25</burstShotCount><ticksBetweenBurstShots>5</ticksBetweenBurstShots>
+        <range>30.9</range><burstShotCount>3</burstShotCount><ticksBetweenBurstShots>5</ticksBetweenBurstShots>
         <soundCast>Shot_Minigun</soundCast><soundCastTail>GunTail_Medium</soundCastTail><muzzleFlashScale>9</muzzleFlashScale>
       </li>
     </verbs>
   </ThingDef>
 
   <!-- 筑基离子弹：用原版 Projectile_Explosive 落点结算，半径仅覆盖命中点周围
-       约一格。伤害低于普通迷你枪弹，但能有效处理紧密集群。 -->
+       约一格。三连击以单发威力补偿弹数，持续输出保持原有水平。 -->
   <ThingDef ParentName="BaseBullet">
     <defName>YJZ_Projectile_ShenjiIonRound</defName>
     <label>神机离子弹</label>
@@ -167,7 +171,7 @@
     <projectile>
       <speed>70</speed>
       <damageDef>Bomb</damageDef>
-      <damageAmountBase>8</damageAmountBase>
+      <damageAmountBase>45</damageAmountBase>
       <armorPenetrationBase>0.18</armorPenetrationBase>
       <explosionRadius>1.1</explosionRadius>
       <explosionDamageFalloff>true</explosionDamageFalloff>
@@ -250,7 +254,7 @@
         <verbClass>Verb_Shoot</verbClass><hasStandardCommand>true</hasStandardCommand>
         <defaultProjectile>YJZ_Projectile_ShenjiLaser</defaultProjectile><warmupTime>0.20</warmupTime>
         <range>39.9</range><burstShotCount>8</burstShotCount><ticksBetweenBurstShots>4</ticksBetweenBurstShots>
-        <soundCast>Milira_Shot_RayRifle</soundCast><soundCastTail>GunTail_Heavy</soundCastTail><muzzleFlashScale>11</muzzleFlashScale>
+        <soundCast>Milira_Shot_RayRifle</soundCast><soundCastTail>GunTail_Heavy</soundCastTail><muzzleFlashScale>0</muzzleFlashScale>
       </li>
     </verbs>
   </ThingDef>

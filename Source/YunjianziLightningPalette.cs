@@ -17,7 +17,7 @@ namespace Yunjianzi
         }
         // Multiplicative tint for existing purple spear/claw/warp artwork.
         // No extra particles, exposure or additive full-screen layers.
-        internal static Color TextureTint(int realm) => realm <= 2 ? new Color(.25f,1.45f,1.12f) :
-            realm == 3 ? new Color(1.12f,1.12f,1.12f) : new Color(1.35f,1.65f,.14f);
+        internal static Color TextureTint(int realm) => realm <= 2 ? new Color(.40f,.91f,1.18f) :
+            realm == 3 ? new Color(1.12f,1.12f,1.12f) : new Color(1.28f,1.02f,.32f);
     }
 }

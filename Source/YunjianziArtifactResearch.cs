@@ -31,6 +31,11 @@ namespace Yunjianzi
     {
         internal static string ProjectFor(string skill)
         {
+            if (skill == YunjianziSkills.Alchemy) return skill;
+            if (skill == YunjianziSkills.WindBell) return "YJZ_Research_WindBell";
+            if (skill == YunjianziSkills.Jade) return "YJZ_Research_WaterJade";
+            if (skill == YunjianziSkills.Necklace) return "YJZ_Research_WishNecklace";
+            if (skill == YunjianziSkills.FireGourd) return "YJZ_Research_FireGourd";
             if (skill == YunjianziSkills.SanyuanMiyi) return "YJZ_Research_SanyuanMiyi";
             if (skill == YunjianziSkills.CloudSwordArray) return "YJZ_Research_CloudSwordArray";
             if (skill == YunjianziSkills.JiuxiaoXianxu) return "YJZ_Research_JiuxiaoXianxu";
@@ -50,7 +55,7 @@ namespace Yunjianzi
 
         internal static bool IsUnlocked(ResearchProjectDef project)
         {
-            if (project.defName != "YJZ_Research_CloudSwordArray" &&
+            if (project.defName != "YJZ_Research_WindBell" && project.defName != "YJZ_Research_WaterJade" && project.defName != "YJZ_Research_WishNecklace" && project.defName != "YJZ_Research_FireGourd" && project.defName != "YJZ_Research_CloudSwordArray" &&
                 project.defName != "YJZ_Research_JiuxiaoXianxu" && project.defName != "YJZ_Research_SanyuanMiyi") return true;
             return Current.Game?.GetComponent<YunjianziArtifactKnowledge>()?.Contains(project.defName) == true;
         }

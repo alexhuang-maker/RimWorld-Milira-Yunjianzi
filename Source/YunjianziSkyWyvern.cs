@@ -31,9 +31,6 @@ namespace Yunjianzi
     [StaticConstructorOnStartup]
     public sealed partial class CompYunjianziSkyWyvern : ThingComp
     {
-        private static readonly Material ShieldMaterial = MaterialPool.MatFrom(
-            "Yunjianzi/Effects/SwordWardShield", ShaderDatabase.Transparent);
-
         private static readonly Dictionary<Map, HashSet<CompYunjianziSkyWyvern>> SpawnedByMap =
             new Dictionary<Map, HashSet<CompYunjianziSkyWyvern>>();
 
@@ -56,11 +53,7 @@ namespace Yunjianzi
         private bool nativeControlBound;
         private int nextNativeControlAttemptTick;
         private Pawn ownerCache;
-        private Graphic groundNorthGraphic;
-        private Graphic groundEastGraphic;
-        private Graphic groundSouthGraphic;
-        private Graphic groundWestGraphic;
-        private Material sleepingMaterial;
+        private readonly CloudQilinMotion motion = new CloudQilinMotion();
 
         private CompProperties_YunjianziSkyWyvern Props => (CompProperties_YunjianziSkyWyvern)props;
         public Pawn Pawn => parent as Pawn;
@@ -83,7 +76,8 @@ namespace Yunjianzi
         }
         public bool IsBoundTo(Pawn owner) => owner != null && ownerThingId == owner.thingIDNumber;
         public bool RaidReleased => raidReleased;
-        public bool CanUseBreath => Stage >= 4 && breathCharges > 0 && Pawn?.Spawned == true;
+        internal bool Exhaling => motion.Exhaling;
+        public bool CanUseBreath => Stage >= 4 && breathCharges > 0 && Pawn?.Spawned == true && !Exhaling;
         public bool CanProjectShield => shield > 0f && Find.TickManager.TicksGame >= shieldBrokenUntil;
         private float ShieldMax => Stage >= 5 ? 25000f : Stage >= 4 ? 8000f : 2500f;
         private float ShieldRadius => Stage >= 5 ? 10f : Stage >= 4 ? 8.5f : 7f;
@@ -133,6 +127,7 @@ namespace Yunjianzi
 
         public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish)
         {
+            motion.Release();
             Unregister(this, map);
             base.PostDeSpawn(map, mode);
         }
@@ -143,6 +138,9 @@ namespace Yunjianzi
             Pawn pawn = Pawn;
             if (pawn == null || pawn.Dead || !pawn.Spawned) return;
 
+            motion.TickBreath(pawn);
+            if (Exhaling) TickBreathDamage(pawn);
+            if (pawn.Dead || !pawn.Spawned) return;
             if (!legacyAgeHealthRepaired) RepairLegacyGeneratedAgeAndHealth();
             if (!animalBonded && pawn.IsHashIntervalTick(600)) EnsureAnimalBond();
             if (pawn.IsHashIntervalTick(600))
@@ -187,20 +185,10 @@ namespace Yunjianzi
                 ?? pawn.health.AddHediff(YJZDefOf.YJZ_QilinBattleRoar);
             buff.TryGetComp<HediffComp_Disappears>().ticksToDisappear = QilinBattleRoarState.DurationTicks;
 
-            // Match vanilla CompAbilityEffect_AnimalRoar. The life-stage angry
-            // sound is available without Odyssey; its extra roar FX are optional.
+            // Keep the animal call. The rolling cloud front is drawn by the rig.
+            motion.Roar();
             pawn.caller?.DoCall(forceAggressive: true);
             DefDatabase<SoundDef>.GetNamedSilentFail("Ability_TerrorRoar")?.PlayOneShot(new TargetInfo(pawn));
-            EffecterDef roarEffect = DefDatabase<EffecterDef>.GetNamedSilentFail("TerrorRoar");
-            if (roarEffect != null)
-            {
-                Effecter effecter = roarEffect.Spawn(pawn, pawn.Map);
-                pawn.Map.effecterMaintainer.AddEffecterToMaintain(effecter, new TargetInfo(pawn), pawn, 20);
-            }
-            else
-            {
-                FleckMaker.Static(pawn.Position, pawn.Map, FleckDefOf.PsycastAreaEffect, 3f);
-            }
         }
 
         private bool IsInCombat()
@@ -340,8 +328,8 @@ namespace Yunjianzi
             clawReadyTick = now + QilinBattleRoarState.AttackInterval(Stage >= 5 ? 75 : 105, BattleRoarActive);
             float damage = Stage >= 5 ? 58f : Stage >= 4 ? 42f : 30f;
             // Capture the impact before damage can destroy/despawn the target.
+            motion.Rake(Pawn, target.DrawPos);
             YunjianziQilinClawEffects.Play(Pawn, target.DrawPos, Stage, ref lastClawVariant);
-            if (Stage >= 5) YunjianziPurpleLightning.EmpPulse(target.DrawPos, Pawn.Map, 3.2f, realm: Stage);
             foreach (Thing victim in HostilesInRadius(target.Position, Stage >= 5 ? 3.2f : 2.2f).ToList())
             {
                 victim.TakeDamage(new DamageInfo(DamageDefOf.Cut, damage, Stage >= 5 ? 2f : .8f, -1f, Pawn));
@@ -373,6 +361,7 @@ namespace Yunjianzi
             if (target == null) { missileReadyTick = now + 15; return; }
             missileReadyTick = now + QilinBattleRoarState.AttackInterval(180, BattleRoarActive);
             YunjianziPurpleLightning.Glow(Pawn.DrawPos + new Vector3(0f, 0f, .65f), Pawn.Map, 1.4f, realm: Stage);
+            motion.SpineFlash(Pawn,target.DrawPos,Props.drawSize);
             GenExplosion.DoExplosion(target.Position, Pawn.Map, 2.4f, DamageDefOf.Bomb, Pawn, 32, .55f);
         }
 
@@ -430,8 +419,8 @@ namespace Yunjianzi
             Command_Action breath = new Command_Action
             {
                 defaultLabel = "雷霆龙息",
-                defaultDesc = $"将积蓄的雷光吐向目标，冲击周围敌人，使血肉麻痹、机械失去响应。\n\n当前蓄雷：{breathCharges}/{BreathMax}",
-                icon = YunjianziAbilityTextures.SummonSkyWyvern,
+                defaultDesc = $"持续喷吐雷云四秒，灼伤沿途与落点的敌人，末击引爆云海。\n\n当前蓄雷：{breathCharges}/{BreathMax}",
+                icon = YunjianziAbilityTextures.QilinBreath,
                 action = BeginBreathTargeting
             };
             if (breathCharges <= 0) breath.Disable("龙息尚未完成蓄力。");
@@ -450,31 +439,23 @@ namespace Yunjianzi
             };
             Find.Targeter.BeginTargeting(parms, t => CastBreath(t.Cell),
                 t => GenDraw.DrawRadiusRing(t.Cell, 3.9f, new Color(.72f, .4f, 1f)), null, Pawn, null,
-                YunjianziAbilityTextures.SummonSkyWyvern, true);
+                YunjianziAbilityTextures.QilinBreath, true);
         }
 
         private void CastBreath(IntVec3 cell)
         {
-            if (breathCharges <= 0 || Pawn?.Spawned != true || cell.DistanceTo(Pawn.Position) > 15.9f) return;
+            if (!CanUseBreath || !cell.InBounds(Pawn.Map) || cell.DistanceTo(Pawn.Position) > 15.9f) return;
             breathCharges--;
             if (breathCharges < BreathMax && nextBreathChargeTick <= Find.TickManager.TicksGame)
                 nextBreathChargeTick = Find.TickManager.TicksGame + BreathRecharge;
-            YunjianziPurpleLightning.Arc(Pawn.DrawPos, cell.ToVector3Shifted(), Pawn.Map, 1.6f, realm: Stage);
+            motion.Breathe(Pawn, cell.ToVector3Shifted());
+            nextBreathPulse = nextBreathBolt = 0;
             int bolts = Stage >= 5 ? 7 : 4;
             for (int i = 0; i < bolts; i++)
             {
-                IntVec3 strike = CellFinder.RandomClosewalkCellNear(cell, Pawn.Map, 4);
+                IntVec3 strike = i == bolts - 1 ? cell : CellFinder.RandomClosewalkCellNear(cell, Pawn.Map, 4);
                 if (!strike.IsValid) strike = cell;
-                YunjianziPurpleLightning.Strike(strike, Pawn.Map, Stage >= 5 ? 1.6f : 1.3f, Pawn);
-                YunjianziCombatEffects.ChargeSwordWardFromLightning(Owner);
-            }
-            float damage = Stage >= 5 ? 120f : 72f;
-            YunjianziPurpleLightning.EmpPulse(cell.ToVector3Shifted(), Pawn.Map, 3.9f, realm: Stage);
-            foreach (Thing victim in HostilesInRadius(cell, 3.9f).ToList())
-            {
-                victim.TakeDamage(new DamageInfo(DamageDefOf.Burn, damage, Stage >= 5 ? 2.2f : 1.1f, -1f, Pawn));
-                YunjianziEmp.Apply(victim, Pawn, damage * .5f);
-                if (victim is Pawn p && p.stances != null) p.stances.stunner.StunFor(Stage >= 5 ? 240 : 150, Pawn);
+                motion.RecordStrike(strike.ToVector3Shifted());
             }
         }
 
@@ -491,90 +472,16 @@ namespace Yunjianzi
             base.PostDraw();
             Pawn pawn = Pawn;
             if (pawn == null) return;
-            // Our side art is already horizontal. Vanilla's animal resting
-            // angle would turn it head-first into the bed instead of lying down.
-            bool resting = pawn.GetPosture() != PawnPosture.Standing
-                && !pawn.Downed && !pawn.Dead && pawn.Spawned;
-            if (resting)
-            {
-                DrawSleepingBody(pawn);
-                if (CombatShieldVisible) DrawCombatShield(pawn);
-                return;
-            }
-            Graphic groundGraphic = GroundGraphicFor(pawn.Rotation);
-            Vector3 drawPos = pawn.DrawPos;
-            if (pawn.pather != null && pawn.pather.Moving)
-            {
-                // Hidden chibi feet still need a readable two-beat gait. A
-                // restrained vertical step and tiny lateral weight shift avoid
-                // the old frictionless glide without reintroducing leg sprites.
-                float phase = (Find.TickManager.TicksGame + pawn.thingIDNumber * 7) * .22f;
-                drawPos.z += Mathf.Abs(Mathf.Sin(phase)) * .045f;
-                Vector3 lateral = pawn.Rotation.AsIntVec3.ToVector3().RotatedBy(90f) * (Mathf.Sin(phase * .5f) * .018f);
-                drawPos += lateral;
-            }
-            // Healthy rest was drawn above; retain vanilla downed/dead angles.
-            float bodyAngle = pawn.Drawer?.renderer?.BodyAngle(PawnRenderFlags.None) ?? 0f;
-            // Every direction is already authored in its final orientation.
-            // Drawing the selected Graphic_Single on an unrotated mesh also
-            // permits the side sprites to use a wide canvas: the long tail can
-            // extend horizontally without shrinking the torso and neck.
-            groundGraphic.DrawWorker(drawPos, Rot4.North, pawn.def, pawn, bodyAngle);
+            motion.Draw(pawn,Props);
             if (CombatShieldVisible) DrawCombatShield(pawn);
         }
 
-        private Graphic GroundGraphicFor(Rot4 rotation)
-        {
-            if (rotation == Rot4.North)
-                return groundNorthGraphic ?? (groundNorthGraphic = LoadGroundGraphic("north", false));
-            if (rotation == Rot4.East)
-                return groundEastGraphic ?? (groundEastGraphic = LoadGroundGraphic("east", true));
-            if (rotation == Rot4.West)
-                return groundWestGraphic ?? (groundWestGraphic = LoadGroundGraphic("west", true));
-            return groundSouthGraphic ?? (groundSouthGraphic = LoadGroundGraphic("south", false));
-        }
-
-        private void DrawSleepingBody(Pawn pawn)
-        {
-            if (sleepingMaterial == null)
-                sleepingMaterial = MaterialPool.MatFrom(
-                    "Yunjianzi/Pawn/SkyWyvern/Sleeping", ShaderDatabase.Cutout);
-            // The approved alpha texture is 2:1 and tightly framed. Match its
-            // visible width to the standing animal, not the padded ground canvas.
-            // Mirror UVs via vanilla MeshPool instead of rotating the sleeping body.
-            Matrix4x4 matrix = Matrix4x4.TRS(pawn.DrawPos, Quaternion.identity,
-                new Vector3(Props.drawSize * 1.12f, 1f, Props.drawSize * .56f));
-            Graphics.DrawMesh(pawn.Rotation == Rot4.West ? MeshPool.plane10Flip : MeshPool.plane10,
-                matrix, sleepingMaterial, 0);
-        }
-
-        private Graphic LoadGroundGraphic(string direction, bool wide)
-        {
-            // Runtime PNGs are 1536x512 for sides and 768x512 for front/back.
-            // Matching those aspect ratios preserves the same vertical scale
-            // while retaining transparent space for the perspective tail.
-            Vector2 size = new Vector2(
-                Props.drawSize * (wide ? 3f : 1.5f),
-                Props.drawSize);
-            return GraphicDatabase.Get<Graphic_Single>(
-                Props.groundTexPath + "_" + direction,
-                ShaderDatabase.Cutout,
-                size,
-                Color.white);
-        }
+        internal void Appear() => motion.Appear();
 
         private void DrawCombatShield(Pawn pawn)
         {
             float ratio = Mathf.Clamp01(shield / Mathf.Max(1f, ShieldMax));
-            float pulse = 1f + Mathf.Sin((Find.TickManager.TicksGame + pawn.thingIDNumber) * .035f) * .018f;
-            float diameter = ShieldRadius * 2f * pulse * Mathf.Lerp(.96f, 1f, ratio);
-            Vector3 drawPos = pawn.DrawPos;
-            drawPos.y = AltitudeLayer.MoteOverhead.AltitudeFor();
-            float angle = (Find.TickManager.TicksGame * .08f + pawn.thingIDNumber * 17f) % 360f;
-            Matrix4x4 matrix = default(Matrix4x4);
-            matrix.SetTRS(drawPos, Quaternion.AngleAxis(angle, Vector3.up),
-                new Vector3(diameter, 1f, diameter));
-            Graphics.DrawMesh(MeshPool.plane10, matrix, ShieldMaterial, 0);
+            BossVfx.QilinWard(pawn.DrawPos, ShieldRadius, ratio);
         }
 
         private bool EnsureAnimalBond()
@@ -642,7 +549,10 @@ namespace Yunjianzi
             raidReleased = shouldRelease;
             if (shouldRelease) combatUntilTick = Find.TickManager.TicksGame + 1200;
             if (pawn.mindState != null) pawn.mindState.enemyTarget = null;
-            pawn.jobs?.EndCurrentJob(JobCondition.InterruptForced, false, true);
+            // A raid can be detected during the 72-tick breath windup. Let
+            // that cast finish before the animal switches to its assault job.
+            if (!Exhaling && pawn.CurJob?.ability?.def.defName != "YJZ_SkyWyvernBreath")
+                pawn.jobs?.EndCurrentJob(JobCondition.InterruptForced, false, true);
             if (shouldRelease)
                 Messages.Message("袭击来临，云麒麟自行解放并扑向敌群。", pawn,
                     MessageTypeDefOf.ThreatSmall, false);
@@ -700,6 +610,10 @@ namespace Yunjianzi
             Scribe_Values.Look(ref crushingFieldReadyTick, "yjz_wyvernCrushingFieldReady", 0);
             Scribe_Values.Look(ref breathCharges, "yjz_wyvernBreathCharges", 0);
             Scribe_Values.Look(ref nextBreathChargeTick, "yjz_wyvernNextBreath", 0);
+            motion.ExposeBreath();
+            // Older saves already dealt the entire cast up front.
+            Scribe_Values.Look(ref nextBreathPulse, "yjz_qilinNextPulse", BreathPulses);
+            Scribe_Values.Look(ref nextBreathBolt, "yjz_qilinNextBolt", 7);
             Scribe_Values.Look(ref nativeControlBound, "yjz_wyvernNativeControl", false);
             Scribe_Values.Look(ref animalBonded, "yjz_wyvernAnimalBonded", false);
             Scribe_Values.Look(ref raidReleased, "yjz_wyvernRaidReleased", false);
@@ -798,7 +712,7 @@ namespace Yunjianzi
                 reason = null;
                 return false;
             }
-            reason = "龙息尚未完成蓄力。";
+            reason = Dragon?.Exhaling == true ? "正在施展九霄震息。" : "龙息尚未完成蓄力。";
             return true;
         }
 
@@ -925,7 +839,7 @@ namespace Yunjianzi
                 if (old.Spawned) FleckMaker.Static(old.Position, old.Map, FleckDefOf.PsycastSkipFlashEntry, 2f);
                 old.TryGetComp<CompYunjianziSkyWyvern>()?.DismissWithoutLossCooldown();
             }
-            FleckMaker.Static(cell, Pawn.Map, FleckDefOf.PsycastSkipOuterRingExit, 2.4f);
+            comp.Appear();
             Messages.Message("云气自四野归来。云麒麟踏出云门，将额角轻抵在新传人的掌中。旧约已续。", wyvern, MessageTypeDefOf.PositiveEvent, false);
         }
     }

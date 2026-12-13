@@ -11,7 +11,7 @@ from build_cloud_qilin_v10 import keep_largest, normalize
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "ArtSource" / "GeneratedAssets" / "GroundDragonV11"
 SIDE_SOURCE = ART / "CloudQilin_SlimSide_v11_alpha.png"
-OUT = ROOT / "Content" / "Textures" / "Yunjianzi" / "Pawn" / "SkyWyvern"
+OUT = ROOT / "1.6" / "Textures" / "Yunjianzi" / "Pawn" / "SkyWyvern"
 
 
 def checker(width: int, height: int) -> Image.Image:

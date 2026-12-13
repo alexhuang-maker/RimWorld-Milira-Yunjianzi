@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="YJZ_EntityBase" MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>YJZ_Entity_Truth</defName>
+    <label>真理曲象</label>
+    <race>
+      <baseBodySize>5</baseBodySize>
+      <baseHealthScale>45</baseHealthScale>
+    </race>
+    <statBases>
+      <MoveSpeed>2.8</MoveSpeed>
+      <MarketValue>60000</MarketValue>
+      <ArmorRating_Sharp>1.3</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.9</ArmorRating_Blunt>
+      <MeleeHitChance>0.85</MeleeHitChance>
+      <MeleeDodgeChance>0.12</MeleeDodgeChance>
+    </statBases>
+    <comps>
+      <li Class="Yunjianzi.CompProperties_YunjianziEntity">
+        <role>8</role>
+      </li>
+      <li Class="Yunjianzi.CompProperties_Truth" />
+      <li Class="Yunjianzi.CompProperties_TruthBarrier" />
+    </comps>
+    <tools>
+      <li>
+        <label>公理裁断</label>
+        <power>40</power>
+        <armorPenetration>1</armorPenetration>
+        <cooldownTime>3</cooldownTime>
+        <alwaysTreatAsWeapon>true</alwaysTreatAsWeapon>
+        <capacities>
+          <li>Blunt</li>
+        </capacities>
+      </li>
+    </tools>
+  </ThingDef>
+  <PawnKindDef MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>YJZ_Entity_Truth</defName>
+    <label>真理曲象</label>
+    <race>YJZ_Entity_Truth</race>
+    <combatPower>6000</combatPower>
+    <defaultFactionDef>Entities</defaultFactionDef>
+    <immuneToGameConditionEffects>true</immuneToGameConditionEffects>
+    <canStrip>false</canStrip>
+    <destroyGearOnDrop>true</destroyGearOnDrop>
+    <isBoss>true</isBoss>
+    <lifeStages>
+      <li>
+        <bodyGraphicData>
+          <texPath>Yunjianzi/Entities/Truth</texPath>
+          <graphicClass>Yunjianzi.Graphic_YunjianziEntity</graphicClass>
+          <drawSize>4.5</drawSize>
+          <drawRotated>false</drawRotated>
+          <shaderType>Cutout</shaderType>
+        </bodyGraphicData>
+      </li>
+    </lifeStages>
+  </PawnKindDef>
+  <HediffDef MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>YJZ_TruthInsight</defName>
+    <label>窥破公理</label>
+    <description>击碎正在曲解恩赐的几何构件后，短暂提高近战命中与伤害。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks>300~300</disappearsAfterTicks>
+      </li>
+    </comps>
+    <stages>
+      <li>
+        <statOffsets>
+          <MeleeHitChance>0.15</MeleeHitChance>
+        </statOffsets>
+        <statFactors>
+          <MeleeDamageFactor>1.2</MeleeDamageFactor>
+        </statFactors>
+      </li>
+    </stages>
+  </HediffDef>
+</Defs>

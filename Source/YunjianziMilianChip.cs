@@ -15,7 +15,11 @@ namespace Yunjianzi
     {
         private static void Postfix(RecipeDef __instance, ref bool __result)
         {
-            if (!__result || __instance?.ProducedThingDef != YJZDefOf.YJZ_MilianFitting_CloudCommandChip) return;
+            if (!__result) return;
+            var product = __instance?.ProducedThingDef;
+            if (product == null || (product != YJZDefOf.YJZ_MilianFitting_CloudCommandChip &&
+                product.defName != "YJZ_MilianFitting_Windstep" &&
+                product.defName != "YJZ_MilianFitting_Starseer")) return;
             if (Current.Game == null)
             {
                 __result = false;

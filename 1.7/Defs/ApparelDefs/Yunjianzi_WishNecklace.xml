@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="ApparelNoQualityBase">
+    <defName>YJZ_Apparel_WishNecklace</defName><label>应愿璎珞</label>
+    <description>镂金嵌玉的项链。以易位救友，以众愿疗伤，十愿应声时降下圣光。</description>
+    <modExtensions><li Class="Yunjianzi.YunjianziDaoArtifactExtension"><daoPath>holy</daoPath></li></modExtensions>
+    <techLevel>Ultra</techLevel><useHitPoints>false</useHitPoints><smeltable>false</smeltable><burnableByRecipe>false</burnableByRecipe>
+    <graphicData><texPath>Yunjianzi/Mingsheng/Necklace</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>0.8</drawSize></graphicData>
+    <statBases><Mass>0.4</Mass><DeteriorationRate>0</DeteriorationRate><Flammability>0</Flammability><MarketValue>16000</MarketValue></statBases>
+    <thingCategories><li>ApparelUtility</li></thingCategories><tradeability>None</tradeability>
+    <apparel>
+      <countsAsClothingForNudity>false</countsAsClothingForNudity><careIfWornByCorpse>false</careIfWornByCorpse><wearPerDay>0</wearPerDay>
+      <bodyPartGroups><li>Torso</li></bodyPartGroups><layers><li>YJZ_NecklaceArtifact</li></layers>
+
+      <wornGraphicData><renderUtilityAsPack>true</renderUtilityAsPack></wornGraphicData>
+      <renderNodeProperties><li><texPath>Yunjianzi/Mingsheng/WornNecklace</texPath><nodeClass>Yunjianzi.HolyWornNode</nodeClass><workerClass>Yunjianzi.HolyWornWorker</workerClass><parentTagDef>ApparelBody</parentTagDef><baseLayer>39</baseLayer><pawnType>HumanlikeOnly</pawnType></li></renderNodeProperties>
+    </apparel>
+    <comps><li Class="Yunjianzi.CompProperties_WishNecklace" /></comps>
+  </ThingDef>
+</Defs>

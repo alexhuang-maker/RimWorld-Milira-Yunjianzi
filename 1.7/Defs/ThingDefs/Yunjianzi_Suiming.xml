@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <FleckDef ParentName="FleckBase_Thrown">
+    <defName>YJZ_Fleck_SuimingCinder</defName>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <fadeInTime>0.045</fadeInTime><solidTime>0.18</solidTime><fadeOutTime>0.40</fadeOutTime>
+    <graphicData><texPath>Yunjianzi/ElementMotion/Cinder</texPath><shaderType>Mote</shaderType><renderInstanced>true</renderInstanced></graphicData>
+  </FleckDef>
+  <DamageDef ParentName="CutBase">
+    <defName>YJZ_SuimingSpell</defName><label>燧焰真火</label>
+    <workerClass>DamageWorker_AddInjury</workerClass>
+    <armorCategory IsNull="True"/><hediff>Burn</hediff><hediffSolid>Burn</hediffSolid>
+    <deathMessage>{0}在燧焰真火中消散了。</deathMessage>
+  </DamageDef>
+  <ThingDef>
+    <defName>YJZ_SuimingFlame</defName><label>燧焰余焰</label>
+    <thingClass>Yunjianzi.SuimingFlame</thingClass><category>Attachment</category>
+    <tickerType>Normal</tickerType><drawerType>RealtimeOnly</drawerType>
+    <altitudeLayer>PawnState</altitudeLayer><useHitPoints>false</useHitPoints><destroyable>true</destroyable>
+    <canInteractThroughCorners>true</canInteractThroughCorners>
+    <graphicData><texPath>Yunjianzi/Suiming/Ground</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+  </ThingDef>
+  <ThingDef>
+    <defName>YJZ_SuimingBolt</defName><label>燧焰星火</label>
+    <thingClass>Yunjianzi.SuimingBolt</thingClass><category>Ethereal</category>
+    <tickerType>Normal</tickerType><drawerType>RealtimeOnly</drawerType>
+    <altitudeLayer>Projectile</altitudeLayer><selectable>false</selectable><useHitPoints>false</useHitPoints><destroyable>true</destroyable>
+    <graphicData><texPath>Yunjianzi/Suiming/Dart</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+  </ThingDef>
+  <ThinkTreeDef>
+    <defName>YJZ_SuimingEchoThink</defName>
+    <thinkRoot Class="ThinkNode_Priority">
+      <subNodes>
+        <li Class="ThinkNode_Subtree"><treeDef>Downed</treeDef></li>
+        <li Class="JobGiver_Idle"><ticks>2000</ticks></li>
+      </subNodes>
+    </thinkRoot>
+  </ThinkTreeDef>
+  <ThingDef ParentName="AnimalThingBase">
+    <defName>YJZ_SuimingEchoRace</defName><label>燧焰化身</label><description>一缕火焰映出的云间子剑身，执诛邪之影而行。</description>
+    <thingClass>Yunjianzi.SuimingEcho</thingClass><tickerType>Normal</tickerType>
+    <statBases><MarketValue>0</MarketValue><MoveSpeed>6.5</MoveSpeed><Flammability>0</Flammability><ComfyTemperatureMax>2000</ComfyTemperatureMax></statBases>
+    <race><thinkTreeMain>YJZ_SuimingEchoThink</thinkTreeMain><body>Human</body><baseBodySize>1</baseBodySize><baseHealthScale>4</baseHealthScale>
+      <baseHungerRate>0</baseHungerRate><foodType>None</foodType><trainability>None</trainability>
+      <neverIncludeInQuests>true</neverIncludeInQuests><lifeExpectancy>1</lifeExpectancy>
+      <lifeStageAges><li><def>AnimalAdult</def><minAge>0</minAge></li></lifeStageAges>
+    </race>
+  </ThingDef>
+  <PawnKindDef ParentName="AnimalKindBase">
+    <defName>YJZ_SuimingEcho</defName><label>燧焰化身</label><race>YJZ_SuimingEchoRace</race>
+    <combatPower>100</combatPower><canMeleeAttack>false</canMeleeAttack><ecoSystemWeight>0</ecoSystemWeight>
+    <lifeStages><li><bodyGraphicData><texPath>Yunjianzi/Suiming/EchoBody</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>1.9</drawSize></bodyGraphicData></li></lifeStages>
+  </PawnKindDef>
+</Defs>

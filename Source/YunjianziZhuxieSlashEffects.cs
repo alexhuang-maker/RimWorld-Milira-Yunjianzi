@@ -39,6 +39,7 @@ namespace Yunjianzi
                 // opposite sweep instead of rotating the mirror back into the original.
                 data.rotation = angle + (diagonal ? 135f : 90f);
                 caster.Map.flecks.CreateFleck(data);
+                MapComponent_CloudCuts.Play(caster.Map, from, impact, realmScale * 1.32f, Realm);
                 lastZhuxieSlashVariant = variant;
             }
             finally

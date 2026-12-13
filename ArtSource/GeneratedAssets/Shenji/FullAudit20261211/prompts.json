@@ -1,0 +1,25 @@
+{
+  "tool": "built-in image_gen",
+  "prompts": [
+    {
+      "name": "eyes-front",
+      "ref": "../参考Mod/必需/Milira Race [3256974620]/Content/Textures/Milian/Pawn/Head/MilianHeadN1_south.png",
+      "prompt": "Precise object edit for a RimWorld Milira 2D head sprite. Preserve exactly this bald pale face silhouette, ears, facial proportions, mouth, position and transparent margins. ONLY redesign BOTH eyes as clearly artificial XIANXIA AUTOMATON eyes: vivid turquoise jade luminous irises with tiny pale vertical diamond pupils, dark teal segmented iris rings and one fine geometric gold accent; slightly angular calm eyelids instead of warm peach organic anime eyes. Keep original black eyelash outline, same eye size and exact position, but remove peach brown iris color. Clean readable at tiny game size, modest cyan light confined inside eye sockets. No glow outside face, no hairstyle, no armor, no text, no new face markings. Front face bilateral symmetry. Output same centered head on genuinely transparent square canvas. Only eye pixels should differ aesthetically."
+    },
+    {
+      "name": "eyes-east",
+      "ref": "../参考Mod/必需/Milira Race [3256974620]/Content/Textures/Milian/Pawn/Head/MilianHeadN1_east.png",
+      "prompt": "Precise object edit of this RimWorld Milira 2D SIDE head sprite facing RIGHT. Preserve exactly bald pale head silhouette, ear, face shape, mouth, proportions and canvas alignment. ONLY redesign visible eye as an artificial XIANXIA AUTOMATON eye: turquoise jade luminous iris, pale vertical diamond pupil, dark teal segmented iris ring and fine gold accent. Slightly angular calm eyelid. Remove peach brown organic iris color. Match original flat cel-shaded inked game sprite style. No hair, no new face markings, no makeup, no text, no glow outside face. Keep eye exact original size and position. Genuinely transparent square background."
+    },
+    {
+      "name": "Lingwei-shield-directions",
+      "ref": "ArtSource/GeneratedAssets/Shenji/MeleeProduction20261210/Lingwei-shield.png",
+      "prompt": "Create a production TWO-VIEW sheet of this exact physical shield, on a truly transparent wide canvas. Same shield twice, equal sized and well separated, full upright shield each. LEFT HALF: correct oblique SIDE view for an owner standing on the LEFT facing RIGHT and holding shield in front. The decorated OUTER face points toward RIGHT, convex central ridge protrudes to the RIGHT; thick INNER rim is visible on the LEFT. This orientation is essential: not a shield pointing back toward its owner. Use a strong 55-degree oblique view, clearly narrower than frontal view, rigid straight structure, no bending or inward curling. RIGHT HALF: straight-on BACK / INNER view of this shield, showing dark teal padded interior, metal braces and two horizontal gripping straps or handles; no frontal gemstone or outer decorations on the back. Match outer silhouette and ivory/gold/dark teal materials. Preserve reference design identity exactly. Crisp Milira 2D flat cel-shaded thick outlined sprite. No text, no hands, no people, no external aura or glow. Not a mirrored pair of front views. Side and back only."
+    },
+    {
+      "name": "Tianjiang-shield-directions",
+      "ref": "ArtSource/GeneratedAssets/Shenji/MeleeProduction20261210/Tianjiang-shield.png",
+      "prompt": "Create a production TWO-VIEW sheet of this exact physical shield, on a truly transparent wide canvas. Same shield twice, equal sized and well separated, full upright shield each. LEFT HALF: correct oblique SIDE view for an owner standing on the LEFT facing RIGHT and holding shield in front. The decorated OUTER face points toward RIGHT, convex central ridge protrudes to the RIGHT; thick INNER rim is visible on the LEFT. This orientation is essential: not a shield pointing back toward its owner. Use a strong 55-degree oblique view, clearly narrower than frontal view, rigid straight structure, no bending or inward curling. RIGHT HALF: straight-on BACK / INNER view of this shield, showing dark teal padded interior, metal braces and two horizontal gripping straps or handles; no frontal gemstone or outer decorations on the back. Match outer silhouette and ivory/gold/dark teal materials. Preserve reference design identity exactly. Crisp Milira 2D flat cel-shaded thick outlined sprite. No text, no hands, no people, no external aura or glow. Not a mirrored pair of front views. Side and back only."
+    }
+  ]
+}

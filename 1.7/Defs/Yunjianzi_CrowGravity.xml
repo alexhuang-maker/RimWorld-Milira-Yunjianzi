@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Milira_Building_TrapAttractiveDistortion: same distortion texture, shader, fade and inward growth.
+       Reuse that same texture for the glow slot: the original black glow ignores RGB tint.
+       Draw size is fitted to the crow's 5/6-cell gameplay radius. -->
+  <FleckDef ParentName="FleckGlowDistortBackground" MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>YJZ_CrowGravityDistortion</defName>
+    <fleckSystemClass>FleckSystemThrown</fleckSystemClass>
+    <altitudeLayer>MoteOverheadLow</altitudeLayer>
+    <graphicData>
+      <texPath>Milira/Effect/Distortion</texPath>
+      <shaderParameters>
+        <_distortionIntensity>0.25</_distortionIntensity>
+        <_brightnessMultiplier>10.0</_brightnessMultiplier>
+        <_DistortionTex>/Milira/Effect/Distortion</_DistortionTex>
+      </shaderParameters>
+      <color>(1.0,0.02,0.06,1.0)</color>
+      <drawSize>(12,12)</drawSize>
+    </graphicData>
+    <fadeInTime>0.05</fadeInTime>
+    <solidTime>0.2</solidTime>
+    <fadeOutTime>0.4</fadeOutTime>
+    <growthRate>-4.5</growthRate>
+  </FleckDef>
+</Defs>

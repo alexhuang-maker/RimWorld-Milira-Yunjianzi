@@ -1,0 +1,25 @@
+<Defs>
+  <JobDef>
+    <defName>YJZ_TailorCloudRobe</defName>
+    <driverClass>Yunjianzi.JobDriver_TailorCloudRobe</driverClass>
+    <reportString>正在裁制TargetA。</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
+  <ThingDef ParentName="ResourceBase">
+    <defName>YJZ_Item_CloudBrocade</defName>
+    <label>云间织锦</label>
+    <description>青云纳物匣中封存的一匹云锦。白面青里，金线沿云雷纹游走，松开玉扣便能依心意成衣。\n\n选中地上的织锦，选择常服、轻甲或礼装，再挑选一款衣式。道袍脱下后可右键改裁或还原云锦。</description>
+    <thingClass>ThingWithComps</thingClass>
+    <category>Item</category>
+    <stackLimit>1</stackLimit>
+    <useHitPoints>false</useHitPoints>
+    <tradeability>None</tradeability>
+    <thingCategories><li>Textiles</li></thingCategories>
+    <graphicData>
+      <texPath>Yunjianzi/Items/CloudBrocade</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <statBases><Mass>1.2</Mass><MarketValue>0</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0</Flammability></statBases>
+    <comps><li Class="Yunjianzi.CompProperties_CloudWardrobe" /></comps>
+  </ThingDef>
+</Defs>

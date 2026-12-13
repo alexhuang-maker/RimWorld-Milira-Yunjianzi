@@ -147,54 +147,6 @@
     </stages>
   </HediffDef>
 
-  <HediffDef>
-    <defName>YJZ_ArrayShield</defName>
-    <label>众生同庇</label>
-    <description>仙阵正在保护目标。离开阵域后，这层护盾会迅速消散。</description>
-    <hediffClass>HediffWithComps</hediffClass>
-    <isBad>false</isBad>
-    <tendable>false</tendable>
-    <scenarioCanAdd>false</scenarioCanAdd>
-    <initialSeverity>35</initialSeverity>
-    <maxSeverity>35</maxSeverity>
-    <comps>
-      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>120</disappearsAfterTicks></li>
-    </comps>
-    <stages><li><becomeVisible>true</becomeVisible></li></stages>
-  </HediffDef>
 
-  <HediffDef>
-    <defName>YJZ_ArrayEdgeSlow</defName>
-    <label>缚形界纹</label>
-    <description>阵纹牵制着身体，移动暂时受阻。</description>
-    <hediffClass>HediffWithComps</hediffClass>
-    <isBad>true</isBad>
-    <tendable>false</tendable>
-    <scenarioCanAdd>false</scenarioCanAdd>
-    <initialSeverity>1</initialSeverity>
-    <comps>
-      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>600</disappearsAfterTicks></li>
-    </comps>
-    <stages>
-      <li>
-        <becomeVisible>true</becomeVisible>
-        <statFactors><MoveSpeed>0.60</MoveSpeed></statFactors>
-      </li>
-    </stages>
-  </HediffDef>
 
-  <HediffDef>
-    <defName>YJZ_ArrayEdgeControlImmunity</defName>
-    <label>阵纹适应</label>
-    <description>目标刚刚挣脱阵纹，短时间内不会再次被同一边界困住。</description>
-    <hediffClass>HediffWithComps</hediffClass>
-    <isBad>false</isBad>
-    <tendable>false</tendable>
-    <scenarioCanAdd>false</scenarioCanAdd>
-    <initialSeverity>1</initialSeverity>
-    <comps>
-      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>1800</disappearsAfterTicks></li>
-    </comps>
-    <stages><li><becomeVisible>false</becomeVisible></li></stages>
-  </HediffDef>
 </Defs>

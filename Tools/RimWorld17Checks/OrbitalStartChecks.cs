@@ -41,6 +41,8 @@ namespace Yunjianzi
         {
             if(started || Find.ScreenshotModeHandler==null)return;
             started=true;Prefs.RunInBackground=true;Application.runInBackground=true;
+            if(GenCommandLine.CommandLineArgPassed("YJZInspectAudit"))
+            {GameDataSaveLoader.LoadGame("孤云遗冢_宝匣验证");return;}
             if(GenCommandLine.CommandLineArgPassed("YJZSanctumPreview"))
             {GameDataSaveLoader.LoadGame("孤云遗冢_研读后验证");return;}
             if(GenCommandLine.CommandLineArgPassed("YJZArkRecovery"))
@@ -83,6 +85,51 @@ namespace Yunjianzi
             try
             {
                 Map map=Find.CurrentMap;
+                if (GenCommandLine.CommandLineArgPassed("YJZLootAudit")) { ChestLootChecks.Step(map); return; }
+                if(GenCommandLine.CommandLineArgPassed("YJZInspectAudit"))
+                {
+                    foreach(var name in new[]{"YJZ_EntityTendonSnare","YJZ_EntityHunterCloak","YJZ_TombstoneWeaken","YJZ_TombstoneEmpower"})
+                    {
+                        var def=DefDatabase<HediffDef>.GetNamed(name);
+                        Require(!string.IsNullOrWhiteSpace(def.description) && !def.ConfigErrors().Any(),"Invalid hediff: "+name);
+                    }
+                    var chest=map.listerThings.AllThings.OfType<Building_YunjianziInheritanceChest>().Single();
+                    Require(!chest.def.ConfigErrors().Any(),"Chest definition still invalid");
+                    Require(chest.def.thingCategories.Distinct().Count()==chest.def.thingCategories.Count,"Duplicate chest category");
+                    Require(chest.RewardsCreated,"Fixture must be an opened chest");
+                    Require(chest.GetInspectString().Split('\n').All(line=>!string.IsNullOrWhiteSpace(line)),"Spawned chest has blank inspect line");
+                    Require(chest.Rotation==Rot4.North,"Old chest orientation not repaired on load");
+                    Require(chest.def.inspectorTabs.Contains(typeof(ITab_YunjianziCasketContents)),"Contents tab missing");
+                    var stored=ThingMaker.MakeThing(ThingDefOf.Steel);stored.stackCount=30;
+                    Require(GenPlace.TryPlaceThing(stored,chest.Position,map,ThingPlaceMode.Direct),"Could not populate chest");
+                    Require(ITab_YunjianziCasketContents.Contents(chest).Any(t=>t.def==ThingDefOf.Steel && t.stackCount==30),"Contents list missing stored steel");
+                    var story=GameComponent_YunjianziPursuit.Instance;
+                    var alert=new Alert_YunjianziPursuit();
+                    story.enabled=story.initialized=true;story.finished=story.locked=false;
+                    story.cycleStart=Find.TickManager.TicksGame-5*60000+1;
+                    Require(!alert.GetReport().active,"Countdown started earlier than five days");
+                    story.cycleStart--;
+                    Require(alert.GetReport().active && alert.GetLabel().Contains("5"),"Five-day countdown missing");
+                    Require(YunjianziPursuitRules.LockTick(0,true)-YunjianziPursuitRules.WarningTick(0,true)==5*60000,"Late countdown window wrong");
+                    story.finished=true;Require(!alert.GetReport().active,"Countdown remains after finale");story.finished=false;
+                    map.fogGrid.ClearAllFog();
+                    foreach(int realm in new[]{1,2,4})
+                    {
+                        story.target.TryGetComp<CompYunjianziCultivation>().RealmHediff.Severity=realm;
+                        var wave=new YunjianziWave{id="audit-"+realm,points=500};
+                        Require(GameComponent_YunjianziPursuit.FireWave(map,wave,null),"Pursuit wave failed at realm "+realm);
+                        Require(wave.enemies.Count>0 && wave.enemies.All(p=>p.Faction==Faction.OfEntities),"Non-entity pursuit attacker");
+                        if(realm==2)Require(wave.enemies.All(p=>p.TryGetComp<CompYunjianziEntity>() is CompYunjianziEntity c && c.Role<5),"Foundation pursuit contains wrong tier");
+                        foreach(var enemy in wave.enemies)enemy.Destroy();
+                    }
+                    lines.Add("PASS old chest faces north; contents lists stored stack; five-day alert boundaries/finale; entity-only pursuit at realms 1/2/4 with ordinary entities at Foundation");
+                    var position=chest.Position;
+                    var minified=chest.MakeMinified();GenSpawn.Spawn(minified,position,map);
+                    Require(minified.GetInspectString().Split('\n').All(line=>!string.IsNullOrWhiteSpace(line)),"Uninstalled chest has blank inspect line");
+                    lines.Add("PASS four hediff definitions and chest categories; opened chest inspection before/after uninstall contains no blank lines");
+                    lines.Add("INSPECT "+minified.GetInspectString().Replace("\n"," | "));
+                    finished=true;Flush();Application.Quit();return;
+                }
                 if(GenCommandLine.CommandLineArgPassed("YJZSanctumPreview"))
                 {
                     if(frames==90)
@@ -169,10 +216,11 @@ namespace Yunjianzi
                     var cushion=map.listerThings.ThingsOfDef(DefDatabase<ThingDef>.GetNamed("YJZ_Building_MeditationCushion")).Single();
                     Require(cushion.def.Minifiable && cushion.Position==altar+new IntVec3(0,0,-2),"Portable basic cushion misplaced");
                     Require(YunjianziMemorialLayout.Cells().All(c=>(shrine+c.Key).GetTerrain(map).defName=="TileMarble"),"Memorial floor is not uniformly ordinary marble");
-                    var shelves=map.listerThings.ThingsOfDef(DefDatabase<ThingDef>.GetNamed("Shelf")).OfType<Building_Storage>().Where(t=>CellRect.CenteredOn(shrine,35,31).Contains(t.Position)).ToList();
-                    Require(shelves.Count==8 && shelves.All(t=>t.Stuff.defName=="BlocksMarble"),"Marble shelves missing");
-                    Require(shelves.Select(t=>t.GetRoom()).Distinct().Count()==4,"Four distinct treasure side halls missing");
-                    Require(shelves.All(t=>pawn.CanReach(t,PathEndMode.Touch,Danger.Deadly) && !t.GetRoom().ExposedToSpace),"Side hall shelf inaccessible or unsealed");
+                    var crates=map.listerThings.AllThings.OfType<Building_Crate>().Where(c=>c.def.defName=="SealedCrate").ToList();
+                    Require(crates.Count==8 && crates.All(c=>c.HasAnyContents),"Filled ruin crates missing");
+                    Require(crates.Select(c=>c.GetRoom()).Distinct().Count()==4,"Four distinct treasure side halls missing");
+                    Require(crates.All(c=>pawn.CanReach(c,PathEndMode.Touch,Danger.Deadly) && !c.GetRoom().ExposedToSpace),"Side hall crate inaccessible or unsealed");
+                    lines.Add("PASS four sealed treasure side halls with eight reachable filled ruin crates");
                     Require(map.listerThings.ThingsOfDef(ThingDefOf.SteleGrand).Count==2 && map.listerThings.ThingsOfDef(ThingDefOf.SteleLarge).Count==2,"Vanilla monument focal pieces missing");
                     lines.Add("PASS single main entrance, four sealed treasure side halls, eight reachable marble shelves stocked across four rooms");
                     Require(altar.GetRoom(map)!=shrine.GetRoom(map) && !altar.GetRoom(map).ExposedToSpace,"Sanctum is not a separate sealed room");
@@ -207,7 +255,7 @@ namespace Yunjianzi
                             packed.GetDirectlyHeldThings().Remove(sealedChest);packed.Destroy();GenSpawn.Spawn(sealedChest,position,map);
                             Require(sealedChest.GetDirectlyHeldThings().Count==count && !sealedChest.RewardsCreated,"Sealed supplies lost on minification");
                         }
-                        lines.Add("PASS shelf supplies persist; chest empty until rewards; no spare devices; installed ship equipment and Milira supplies preserved");
+                        lines.Add("PASS sealed crate supplies persist; chest empty until rewards; no spare devices; installed ship equipment and Milira supplies preserved");
                     }
                     var relics=map.listerThings.AllThings.Where(t=>t.def.defName.StartsWith("YJZ_Relic_")).ToList();
                     if(phase==0)relicCount=relics.Count;
@@ -388,18 +436,17 @@ namespace Yunjianzi
                     CheckOpeningMenu(chest,pawn,false,"打开传承宝箱");
                     lines.Add("WARMUP altarTemp="+altar.GetRoom(map)?.Temperature+" pawnTemp="+pawn.Position.GetRoom(map)?.Temperature+" cold="+
                         (pawn.health.hediffSet.hediffs.FirstOrDefault(h=>h.def.defName=="Hypothermia")?.Severity??0));
-                    Require(map.listerThings.ThingsOfDef(YJZDefOf.YJZ_Apparel_YunjianRobe).Count==1,"Robe reward not unique");
+                    Require(map.listerThings.ThingsOfDef(YJZDefOf.YJZ_Item_CloudBrocade).Count==1,"Brocade reward not unique");
                     Require(CountJade(map)==jadeBeforeOpening+75,"Jade reward is not one stack");
                     if(GenCommandLine.CommandLineArgPassed("YJZSupplyChest"))
                     {
-                        Require(chest.GetDirectlyHeldThings().Count==0 && chest.StoredStackCount==2,"Chest should hold exactly two reward stacks");
-                        Require(chest.slotGroup.HeldThings.Count(t=>t.def==YJZDefOf.YJZ_Apparel_YunjianRobe && t.stackCount==1)==1,"Chest robe reward missing");
-                        Require(chest.slotGroup.HeldThings.Where(t=>t.def==ThingDefOf.Jade).Sum(t=>t.stackCount)==75,"Chest jade reward must be exactly 75");
+                        Require(chest.StorageReady && chest.GetDirectlyHeldThings().Count==0 && chest.StoredStackCount==0,"Rewards must drop outside chest");
+                        Require(map.listerThings.ThingsOfDef(YJZDefOf.YJZ_Item_CloudBrocade).All(t=>t.Position.GetEdifice(map)==null && !t.IsForbidden(pawn)),"Brocade must be visible and haulable on ground");
                         CheckMemorialSupplies(map);
-                        lines.Add("PASS chest contains only robe and 75 reward jade; shelf materials unchanged");
+                        lines.Add("PASS chest releases robe and 75 reward jade; sealed crate materials unchanged");
                     }
                     chest.Open();
-                    Require(map.listerThings.ThingsOfDef(YJZDefOf.YJZ_Apparel_YunjianRobe).Count==1,"Reward duplicated on second open");
+                    Require(map.listerThings.ThingsOfDef(YJZDefOf.YJZ_Item_CloudBrocade).Count==1,"Reward duplicated on second open");
                     IntVec3 position=chest.Position;
                     var minified=chest.MakeMinified();
                     Require(minified.InnerThing==chest,"Chest failed minification");
@@ -459,7 +506,7 @@ namespace Yunjianzi
                     Require(scrolls.Count==0,"Scroll duplicated after flight");
                     Require(!map.listerThings.AllThings.Any(t=>t.def.defName.StartsWith("YJZ_Relic_")),"Starting relics appeared on a later surface map");
                     lines.Add("PASS relics persisted in starting map only; none on later map");
-                    Require(map.mapPawns.AllPawnsSpawned.Count(p=>p.Faction==Faction.OfPlayer)==2,"Crew lost after flight");
+                    Require(map.mapPawns.AllPawnsSpawned.Count(p=>p.Faction==Faction.OfPlayer)==4,"Crew lost after flight");
                     lines.Add("PASS landed intact on surface; no duplicate scroll");
                     finished=true;Flush();Application.Quit();
                 }
@@ -492,15 +539,12 @@ namespace Yunjianzi
         static void CheckMemorialSupplies(Map map)
         {
             var shrine=GenStep_YunjianziOrbitalFoundation.Shrine(map);
-            var shelves=map.listerThings.ThingsOfDef(DefDatabase<ThingDef>.GetNamed("Shelf")).OfType<Building_Storage>()
-                .Where(t=>CellRect.CenteredOn(shrine,35,31).Contains(t.Position)).ToList();
-            Require(shelves.Count==8 && shelves.All(s=>s.slotGroup.HeldThingsCount>0 && s.slotGroup.HeldThingsCount<=6),"Materials not distributed across eight shelves");
-            Require(shelves.All(s=>s.slotGroup.HeldThings.All(t=>s.Accepts(t))),"Shelf rejects assigned material");
-            Require(shelves.All(s=>!s.GetStoreSettings().filter.Allows(DefDatabase<ThingDef>.GetNamed("Milira_TravellerFood"))),"Shelves drawing ship food");
-            var contents=shelves.SelectMany(s=>s.slotGroup.HeldThings).ToList();
+            var crates=map.listerThings.AllThings.OfType<Building_Crate>().Where(c=>c.def.defName=="SealedCrate").ToList();
+            Require(crates.Count==8 && crates.All(c=>c.HasAnyContents),"Materials not packed across eight crates");
+            var contents=crates.SelectMany(c=>c.GetDirectlyHeldThings()).ToList();
             foreach(var pair in new Dictionary<string,int>{{"Steel",540},{"Plasteel",240},{"ComponentIndustrial",25},{"Jade",200},{"YJZ_TrueJadeSteel",200},{"ComponentSpacer",2},{"GravlitePanel",100}})
             {
-                Require(contents.Where(t=>t.def.defName==pair.Key).Sum(t=>t.stackCount)==pair.Value,"Incorrect shelf quantity: "+pair.Key);
+                Require(contents.Where(t=>t.def.defName==pair.Key).Sum(t=>t.stackCount)==pair.Value,"Incorrect crate quantity: "+pair.Key);
                 Require(!map.listerThings.AllThings.Any(t=>t.def.defName==pair.Key && CellRect.CenteredOn(GenStep_YunjianziOrbitalFoundation.Dock(map),27,27).Contains(t.Position)),"Material left on ship: "+pair.Key);
             }
         }
@@ -510,6 +554,7 @@ namespace Yunjianzi
             // Include carried/inventory stacks, not just spawned map items.
             int count=map.listerThings.ThingsOfDef(ThingDefOf.Jade).Sum(t=>t.stackCount);
             count+=map.listerThings.AllThings.OfType<Building_YunjianziInheritanceChest>().Sum(c=>c.GetDirectlyHeldThings().Where(t=>t.def==ThingDefOf.Jade).Sum(t=>t.stackCount));
+            count+=map.listerThings.AllThings.OfType<Building_Crate>().Where(c=>c.def.defName=="SealedCrate").Sum(c=>c.GetDirectlyHeldThings().Where(t=>t.def==ThingDefOf.Jade).Sum(t=>t.stackCount));
             foreach(var pawn in map.mapPawns.AllPawns)
             {
                 count+=pawn.inventory?.innerContainer.Where(t=>t.def==ThingDefOf.Jade).Sum(t=>t.stackCount)??0;

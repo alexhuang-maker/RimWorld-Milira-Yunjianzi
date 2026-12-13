@@ -1,0 +1,17 @@
+<Defs>
+  <!-- The flight silhouette and trail are animated by Projectile_ShenjiOpeningSpear. -->
+  <ThingDef Name="YJZ_OpeningSpearBase" ParentName="BaseBullet" Abstract="True">
+    <thingClass>Yunjianzi.Projectile_ShenjiOpeningSpear</thingClass>
+    <projectile><damageDef>Milira_PlasmaBomb</damageDef><speed>57</speed></projectile>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_OpeningSpearBase">
+    <defName>YJZ_ShenjiOpeningSpear_Lingwei</defName><label>穿云灵投</label>
+    <graphicData><texPath>Yunjianzi/Weapons/ShenjiSpear_Lingwei</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <projectile><damageAmountBase>114</damageAmountBase><armorPenetrationBase>0.65</armorPenetrationBase><explosionRadius>2.9</explosionRadius></projectile>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_OpeningSpearBase">
+    <defName>YJZ_ShenjiOpeningSpear_Tianjiang</defName><label>镇岳天投</label>
+    <graphicData><texPath>Yunjianzi/Weapons/ShenjiSpear_Tianjiang</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <projectile><damageAmountBase>198</damageAmountBase><armorPenetrationBase>1.1</armorPenetrationBase><explosionRadius>3.2</explosionRadius></projectile>
+  </ThingDef>
+</Defs>

@@ -1,0 +1,28 @@
+{
+  "tool": "built-in image_gen",
+  "role": "Faithful isolation of user-approved designs; actual order Assault 1 / Gauss 2 / Gatling 3 / Legendary 4",
+  "common": "Extract only the requested approved weapon. Preserve silhouettes, arrangement, colors and outlines; right-facing, true transparent background including holes; no text, labels, shadow silhouettes or new embellishments.",
+  "jobs": [
+    {
+      "id": "Assault",
+      "ref": "exec-ee4f8809-799d-4a7f-8e85-006216ef985d.png",
+      "prompt": "TOP SMALL PISTOL 青芒灵铳 ONLY. Preserve the exact simple short ivory pistol, dark jade curved grip, narrow gold muzzle rim, small inset cyan horizontal jade cell, tiny fittings. No floating rings or large exposed crystal. Do not include the bottom long gun."
+    },
+    {
+      "id": "Gauss",
+      "ref": "exec-ee4f8809-799d-4a7f-8e85-006216ef985d.png",
+      "prompt": "BOTTOM LONG GUN 贯日光铳 ONLY. Preserve the exact connected long musket, ivory stock with gold cloud motif, dark jade grip, suspended FACETED CYAN CRYSTAL in open receiver, small hovering jade seal above, thin cyan connection from seal to crystal, long physical barrel with cyan channel, TWO upright focusing rings, round muzzle at right. Do not include the top pistol."
+    },
+    {
+      "id": "Gatling",
+      "ref": "exec-86bc0ca0-ab4c-4bc9-9f64-f7139deaa96a.png",
+      "prompt": "TOP RIGHT weapon 连星机括 ONLY. Preserve exact composition: circular broken ivory jade housing and jade star sphere on LEFT, small tilted gold ring across sphere, gold curved arc with three small turquoise nodes at middle, THREE DETACHED SEPARATE white jade pointed shuttles on RIGHT all pointing right, in the same staggered arrangement. Keep clear transparent gaps between every separated part. Do not add gun barrel/handle. Exclude the tiny silhouette below and other weapons."
+    },
+    {
+      "id": "Legendary",
+      "ref": "exec-86bc0ca0-ab4c-4bc9-9f64-f7139deaa96a.png",
+      "prompt": "BOTTOM RIGHT weapon 九霄神光仪 ONLY. Preserve exact armillary design: cyan-white sun core inside intersecting ivory-gold celestial rings on LEFT, broad simple cloud motif on forward ring, THREE DETACHED white jade pointed petals on RIGHT arranged upper middle lower and a tiny cyan crystal emitter farther RIGHT on axis. Exact negative spaces and delicate gold edge. No gun grip or barrel. Exclude tiny silhouette underneath and other weapons."
+    }
+  ],
+  "cleanup": "Assault: remove gray/beige halo outside the solid weapon and inside trigger guard, preserve exact artwork."
+}

@@ -280,7 +280,8 @@ namespace Yunjianzi
 
             if (Energy >= EnergyMax - 0.001f && EnergyMax < RealmEnergyCap - 0.001f)
             {
-                float gain = CultivationGainPerHour * (ticks / 2500f) * seat.TotalRecoveryFactor;
+                float meditationGainPerHour = Realm == 4 ? 6f : CultivationGainPerHour;
+                float gain = meditationGainPerHour * (ticks / 2500f) * seat.TotalRecoveryFactor;
                 AddCultivation(gain, true);
                 Energy = EnergyMax;
             }

@@ -40,12 +40,17 @@
     <renderNodeProperties>
       <li>
         <debugLabel>YJZ_CloudCommandHalo</debugLabel>
-        <workerClass>PawnRenderNodeWorker</workerClass>
+        <workerClass>Yunjianzi.PawnRenderNodeWorker_JiuxiaoHalo</workerClass>
         <pawnType>Any</pawnType>
-        <texPath>Yunjianzi/Pawn/Halo/YunjianziHalo</texPath>
+        <texPath>Yunjianzi/Pawn/JiuxiaoChips/SpiritArtProcessorChip</texPath>
         <shaderTypeDef>MoteGlow</shaderTypeDef>
         <drawSize>(1,1)</drawSize>
-        <baseLayer>100</baseLayer>
+        <baseLayer>80</baseLayer>
+        <drawData>
+          <defaultData><offset>(0, 0, 0.48)</offset></defaultData>
+          <scale>1</scale>
+          <dataNorth><layer>-10</layer></dataNorth>
+        </drawData>
         <parentTagDef>Body</parentTagDef>
       </li>
     </renderNodeProperties>

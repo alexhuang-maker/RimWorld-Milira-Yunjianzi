@@ -7,39 +7,14 @@ using Verse.Sound;
 
 namespace Yunjianzi
 {
-    internal enum PurpleLightningStyle { Lance, Fork, Crown, Coil }
+    internal enum PurpleLightningStyle { Lance, Fork, Crown, Coil, CloudFork }
 
     // A shuffled bag guarantees variety, without consuming the game's combat RNG.
     // Advance only for admitted bolts, not decorative arcs or merged multihits.
     internal sealed class PurpleLightningStyleCycle
     {
-        private readonly PurpleLightningStyle[] bag = {
-            PurpleLightningStyle.Lance, PurpleLightningStyle.Fork,
-            PurpleLightningStyle.Crown, PurpleLightningStyle.Coil };
-        private uint state = 0x91E10DA5u;
-        private int cursor = 4;
-        private PurpleLightningStyle last = (PurpleLightningStyle)(-1);
-
-        internal PurpleLightningStyle Next()
-        {
-            if (cursor == bag.Length)
-            {
-                for (int i = bag.Length - 1; i > 0; i--)
-                {
-                    state ^= state << 13;
-                    state ^= state >> 17;
-                    state ^= state << 5;
-                    int j = (int)(state % (uint)(i + 1));
-                    PurpleLightningStyle swap = bag[i]; bag[i] = bag[j]; bag[j] = swap;
-                }
-                if (bag[0] == last)
-                {
-                    PurpleLightningStyle swap = bag[0]; bag[0] = bag[3]; bag[3] = swap;
-                }
-                cursor = 0;
-            }
-            return last = bag[cursor++];
-        }
+        private readonly VisualStyleCycle styles = new VisualStyleCycle(5, 0x91E10DA5u);
+        internal PurpleLightningStyle Next() => (PurpleLightningStyle)styles.Next();
     }
 
     // Visual budgets use elapsed seconds, never game ticks: 3x/4x speed must not
@@ -51,7 +26,7 @@ namespace Yunjianzi
         internal const int MaxGlows = 24;
         internal const int MaxEmpPulses = 4;
         internal const int MaxParticleExplosions = 3;
-        internal const float SoundInterval = .35f;
+        internal const float SoundInterval = .56f;
         private float nextSound = -1f;
         private float windowStart = -1f;
         private int boltsInWindow;
@@ -88,7 +63,6 @@ namespace Yunjianzi
             YunjianziLightningDamage.Apply(cell, map, caster, damage, armorPenetration, radius, empDamage, empRadius);
             MapComponent_YunjianziPurpleLightning visuals = Visuals(map, cell, realm < 0 ? LightningRealm.Of(caster) : realm);
             visuals?.AddBolt(cell.ToVector3Shifted(), strength);
-            visuals?.AddEmpPulse(cell.ToVector3Shifted(), Mathf.Max(YunjianziLightningDamage.MinimumRadius, Mathf.Max(radius, empRadius)));
         }
 
         internal static void Glow(Vector3 position, Map map, float size, int realm = 3)
@@ -141,6 +115,7 @@ namespace Yunjianzi
             internal float born, duration, strength;
             internal int seed;
             internal bool bolt;
+            internal int helix;
             internal bool burst;
             internal float impactRadius;
             internal float empRadius;
@@ -166,6 +141,7 @@ namespace Yunjianzi
         private float visualTime;
         private int serial;
         private int boltCount;
+        private int helixCount;
         private int chainCount;
         private int empCount;
         private int explosionCount;
@@ -176,7 +152,6 @@ namespace Yunjianzi
         internal void AddBolt(Vector3 position, float strength)
         {
             strength = Mathf.Clamp(strength, .6f, 1.65f);
-            AddGlow(position, 1.05f + strength * .7f);
             for (int i = 0; i < flashes.Count; i++)
             {
                 Flash existing = flashes[i];
@@ -191,16 +166,49 @@ namespace Yunjianzi
             }
             if (!budget.AllowBolt(visualTime, boltCount)) return;
             int seed = ++serial;
-            Vector3 top = position + new Vector3(Noise(seed, 0) * 3f, 0f, 16f + strength * 5f);
+            // A cluster has one high leader; the following strokes break close to their impact sites.
+            bool nearbyLeader=flashes.Exists(f=>f.bolt && visualTime-f.born<.26f &&
+                (f.points[0]-position).sqrMagnitude<100f);
+            float height=nearbyLeader?5.2f+strength*1.35f:10f+strength*3.6f;
+            Vector3 top=position+new Vector3(Noise(seed,0)*(nearbyLeader?.75f:2f),0f,height);
             AddFlash(new[] { position, top }, strength, true, .30f + strength * .065f, seed);
             flashes[flashes.Count - 1].style = styles.Next();
-            flashes[flashes.Count - 1].empRadius = 1.1f + strength * .45f;
+            ThunderAt(position);
+        }
+
+        internal void ThunderAt(Vector3 position)
+        {
             if (budget.AllowSound(Time.realtimeSinceStartup))
             {
                 SoundInfo info = SoundInfo.InMap(new TargetInfo(position.ToIntVec3(), map));
-                info.volumeFactor = .48f;
+                info.volumeFactor = .36f;
                 SoundDefOf.Thunder_OnMap.PlayOneShot(info);
             }
+        }
+
+        // Refresh a single pair of filaments per emitter during a long burst.
+        // They have a separate quota from the combat lightning effects.
+        internal void AddHelix(int id, Vector3 from, Vector3 to)
+        {
+            if (map != Find.CurrentMap || id <= 0) return;
+            Vector3 d = to - from;
+            d.y = 0;
+            if (d.sqrMagnitude < 1.44f) return;
+            from += d.normalized * .97f;
+            foreach (var f in flashes)
+            {
+                if (f.helix != id) continue;
+                f.points[0] = from;
+                f.points[1] = to;
+                f.born = visualTime;
+                return;
+            }
+            if (helixCount >= 12) return;
+            flashes.Add(new Flash {
+                points = new[] {from,to}, helix = id, born = visualTime, duration = .17f,
+                ribbon = ribbonPool.Count > 0 ? ribbonPool.Pop() : new PurpleLightningRibbon()
+            });
+            helixCount++;
         }
 
         internal void AddChain(List<Vector3> points, float strength)
@@ -288,11 +296,11 @@ namespace Yunjianzi
             for (int i = 0; i < flashes.Count; i++)
             {
                 Flash existing = flashes[i];
-                if (existing.realm == EmissionRealm && (existing.bolt || existing.emp) && visualTime - existing.born < .12f &&
+                if (existing.realm == EmissionRealm && existing.emp && visualTime - existing.born < .12f &&
                     (existing.points[0] - position).sqrMagnitude < .36f)
                 {
                     existing.empRadius = Mathf.Max(existing.empRadius, radius);
-                    return; // Merge with the real strike, without restarting its flash.
+                    return; // Merge standalone EMP pulses without restarting the flash.
                 }
             }
             // Reserve a small independent budget so sword-chain saturation cannot
@@ -316,7 +324,8 @@ namespace Yunjianzi
             for (int i = flashes.Count - 1; i >= 0; i--)
             {
                 if (visualTime - flashes[i].born < flashes[i].duration) continue;
-                if (flashes[i].bolt) boltCount--;
+                if (flashes[i].helix != 0) helixCount--;
+                else if (flashes[i].bolt) boltCount--;
                 else if (flashes[i].emp) empCount--;
                 else if (flashes[i].particleExplosion) explosionCount--;
                 else chainCount--;
@@ -339,6 +348,13 @@ namespace Yunjianzi
                 float progress = Mathf.Clamp01(age / flash.duration);
                 float alpha = (1f - progress) * density;
                 flash.ribbon.Begin();
+                if (flash.helix != 0)
+                {
+                    flash.ribbon.Helix(flash.points[0], flash.points[1], visualTime, progress);
+                    flash.ribbon.Draw(1f-progress*progress, 2);
+                    PurpleLightningRibbon.DrawGlow(flash.points[1], .88f, .66f*(1-progress), 2);
+                    continue;
+                }
                 if (flash.particleExplosion)
                 {
                     flash.ribbon.ParticleExplosion(flash.points[0], flash.impactRadius,
@@ -362,8 +378,6 @@ namespace Yunjianzi
                     // Split shapes share the existing light budget; more branches
                     // never mean more white-screen brightness or extra impact FX.
                     alpha *= PurpleLightningRibbon.StyleOpacity(flash.style);
-                    flash.ribbon.Impact(flash.points[0], flash.strength, flash.seed, age, progress, false);
-                    flash.ribbon.EmpPulse(flash.points[0], flash.empRadius, flash.seed, progress);
                 }
                 else
                 {
@@ -404,7 +418,7 @@ namespace Yunjianzi
             for (int i = 0; i < flashes.Count; i++) ribbonPool.Push(flashes[i].ribbon);
             flashes.Clear();
             glows.Clear();
-            boltCount = chainCount = empCount = explosionCount = 0;
+            helixCount = boltCount = chainCount = empCount = explosionCount = 0;
         }
 
         public override void MapRemoved()
@@ -441,7 +455,7 @@ namespace Yunjianzi
         private readonly List<Vector2> uv = new List<Vector2>(768);
         private readonly List<int> triangles = new List<int>(2304);
         private readonly Vector3[] knots = new Vector3[49];
-        private static readonly float Altitude = AltitudeLayer.MoteOverhead.AltitudeFor();
+        private static readonly float Altitude = AltitudeLayer.PawnState.AltitudeFor();
 
         internal PurpleLightningRibbon() { mesh.MarkDynamic(); }
 
@@ -476,7 +490,30 @@ namespace Yunjianzi
                 case PurpleLightningStyle.Fork: return .88f;
                 case PurpleLightningStyle.Crown: return .82f;
                 case PurpleLightningStyle.Coil: return .80f;
+                case PurpleLightningStyle.CloudFork: return .88f;
                 default: return 1f;
+            }
+        }
+
+        internal void Helix(Vector3 root, Vector3 end, float clock, float progress)
+        {
+            Vector3 d=end-root;
+            d.y=0;
+            Vector3 side=new Vector3(-d.z,0,d.x).normalized;
+            float spread=Mathf.Min(.55f,d.magnitude*.047f);
+            float turns=Mathf.Clamp(d.magnitude*1.45f,9f,31f);
+            for(int row=-1;row<=1;row++)
+            {
+                Vector3 prev=root;
+                for(int i=1;i<=56;i++)
+                {
+                    float t=i/56f, s=Mathf.Sin(t*Mathf.PI), a=t*turns-clock*23;
+                    float swing=row==0?.044f*Mathf.Sin(a):row*spread*(Mathf.Sin(a)+.18f);
+                    var p=root+d*t+side*(s*swing);
+                    float width=row==0?.16f+.17f*s:.062f+.077f*s;
+                    Strip(prev,p,side,width*(1-.52f*progress),i==1);
+                    prev=p;
+                }
             }
         }
 
@@ -489,6 +526,33 @@ namespace Yunjianzi
             float width = .38f + strength * .25f;
             switch (style)
             {
+                case PurpleLightningStyle.CloudFork:
+                {
+                    // A bright foot, a tapering return stroke and two downward
+                    // branches, with the same rhythm as the qilin's storm.
+                    int change=seed+(int)(age*20);
+                    int count=Mathf.Clamp(Mathf.RoundToInt(direction.magnitude*2.1f),7,42);
+                    var prev=root;
+                    for(int i=1;i<=count;i++)
+                    {
+                        float t=i/(float)count;
+                        float zig=MapComponent_YunjianziPurpleLightning.Noise(change,i)*.36f*Mathf.Min(t*6,1f);
+                        var p=root+direction*t+side*zig;
+                        Strip(prev,p,side,width*(1.02f-.91f*t),i==1);
+                        prev=p;
+                        if(i!=3 && i!=6)continue;
+                        var last=p;
+                        for(int j=1;j<=5;j++)
+                        {
+                            float u=.2f*j;
+                            float drop=Mathf.Min((p.z-root.z)*.86f,1.24f+MapComponent_YunjianziPurpleLightning.Noise(change+i,j)*.3f);
+                            var q=p+side*((i==3?1:-1)*u)-new Vector3(0,0,drop*u);
+                            Segment(last,q,width*.48f*(1.12f-u));
+                            last=q;
+                        }
+                    }
+                    break;
+                }
                 case PurpleLightningStyle.Fork:
                 {
                     // Two asymmetric sky channels join a single grounded trunk.
@@ -557,7 +621,10 @@ namespace Yunjianzi
                 knots[i] = Vector3.Lerp(start, end, t) + side * offset;
             }
             for (int i = 0; i < pieces; i++)
-                Segment(knots[i], knots[i + 1], width * (sky ? Mathf.Lerp(1f, .48f, i / (float)pieces) : 1f));
+            {
+                if (sky) Strip(knots[i],knots[i+1],side,width*Mathf.Lerp(.96f,.14f,(i+1f)/pieces),i==0);
+                else Segment(knots[i],knots[i+1],width);
+            }
             int branches = branchCount >= 0 ? branchCount : sky ? 4 : 2;
             for (int i = 0; i < branches; i++)
             {
@@ -565,9 +632,20 @@ namespace Yunjianzi
                 float sign = i % 2 == 0 ? 1f : -1f;
                 Vector3 root = knots[knot];
                 Vector3 tip = root + side * sign * (sky ? 1.1f : .45f) + direction.normalized * (sky ? -1.3f : .22f);
+                if (sky) tip.z = Mathf.Max(tip.z, start.z + .07f);
                 Vector3 elbow = Vector3.Lerp(root, tip, .5f) + side * .16f * Mathf.Sin(phase + i);
-                Segment(root, elbow, width * .45f);
-                Segment(elbow, tip, width * .22f);
+                if (sky)
+                {
+                    Vector3 axis=tip-root;
+                    Vector3 across=new Vector3(-axis.z,0,axis.x).normalized;
+                    Strip(root,elbow,across,width*.32f,true);
+                    Strip(elbow,tip,across,width*.025f,false);
+                }
+                else
+                {
+                    Segment(root, elbow, width * .45f);
+                    Segment(elbow, tip, width * .22f);
+                }
             }
         }
 
@@ -677,6 +755,26 @@ namespace Yunjianzi
             float arc = Mathf.Sin(phase * Mathf.PI);
             return center + ray * (reach * travel) + side * (noise * .22f * arc) +
                 new Vector3(0f, 0f, (.3f + .3f * (noise + 1f)) * arc);
+        }
+
+        // Contiguous ribbons share their edges. A fixed transverse axis keeps
+        // even the sharpest bends from producing bright overlapping caps.
+        private int stripEnd;
+        private void Strip(Vector3 a, Vector3 b, Vector3 axis, float width, bool start)
+        {
+            a.y=b.y=Altitude;
+            if(start)
+            {
+                stripEnd=vertices.Count;
+                vertices.Add(a-axis*(width*.085f));vertices.Add(a+axis*(width*.085f));
+                uv.Add(new Vector2(0,0));uv.Add(new Vector2(1,0));
+            }
+            int k=vertices.Count;
+            vertices.Add(b-axis*(width*.5f));vertices.Add(b+axis*(width*.5f));
+            uv.Add(new Vector2(0,1));uv.Add(new Vector2(1,1));
+            triangles.Add(stripEnd);triangles.Add(stripEnd+1);triangles.Add(k);
+            triangles.Add(k);triangles.Add(stripEnd+1);triangles.Add(k+1);
+            stripEnd=k;
         }
 
         private void Segment(Vector3 a, Vector3 b, float width)

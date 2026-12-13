@@ -12,4 +12,8 @@
     <drawOrder>42</drawOrder>
   </ApparelLayerDef>
   <ApparelLayerDef><defName>YJZ_SanyuanArtifact</defName><label>秘仪法器</label><drawOrder>43</drawOrder></ApparelLayerDef>
+  <ApparelLayerDef><defName>YJZ_GourdArtifact</defName><label>腰悬法器</label><drawOrder>44</drawOrder></ApparelLayerDef>
+  <ApparelLayerDef><defName>YJZ_NecklaceArtifact</defName><label>项间法宝</label><drawOrder>45</drawOrder></ApparelLayerDef>
+  <ApparelLayerDef><defName>YJZ_WaterJadeLayer</defName><label>腰佩法宝</label><drawOrder>46</drawOrder></ApparelLayerDef>
+  <ApparelLayerDef><defName>YJZ_WindBellLayer</defName><label>肩后风铎</label><drawOrder>47</drawOrder></ApparelLayerDef>
 </Defs>

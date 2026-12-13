@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><Defs>
+<ThingCategoryDef><defName>YJZ_BossRelics</defName><label>权能遗物</label><parent>Items</parent></ThingCategoryDef>
+<ThingDef Name="YJZ_BossRelicBase" ParentName="ResourceBase" Abstract="True">
+<thingClass>ThingWithComps</thingClass><stackLimit>1</stackLimit><tradeability>None</tradeability><alwaysHaulable>true</alwaysHaulable><rotatable>false</rotatable>
+<statBases><MaxHitPoints>300</MaxHitPoints><Mass>2</Mass><MarketValue>0</MarketValue><Flammability>0</Flammability><DeteriorationRate>0</DeteriorationRate></statBases>
+<thingCategories Inherit="False"><li>YJZ_BossRelics</li></thingCategories><graphicData><graphicClass>Graphic_Single</graphicClass><drawSize>(1.2,1.2)</drawSize></graphicData>
+</ThingDef>
+<ThingDef ParentName="YJZ_BossRelicBase" MayRequire="Ludeon.RimWorld.Anomaly"><defName>YJZ_UnfinishedAxiom</defName><label>未竟公理</label><description>真理曲象崩解后留下的折角石片。裂面始终无法与自身完全对齐，残存着隔绝、庇护与曲解增益的权能。
+
+这是一件可收藏的首领遗物，目前无法使用或重铸。</description><graphicData><texPath>Yunjianzi/Items/BossRelics/UnfinishedAxiom</texPath></graphicData></ThingDef>
+<ThingDef ParentName="YJZ_BossRelicBase" MayRequire="Ludeon.RimWorld.Anomaly"><defName>YJZ_StarTombRemains</defName><label>葬星碑骸</label><description>葬星碑主倒下后留下的沉重碑骸。暗红筋络仍缠绕着破裂碑面，残存着镇压、坠落与封禁的权能。
+
+这是一件可收藏的首领遗物，目前无法使用或重铸。</description><graphicData><texPath>Yunjianzi/Items/BossRelics/StarTombRemains</texPath></graphicData></ThingDef>
+</Defs>

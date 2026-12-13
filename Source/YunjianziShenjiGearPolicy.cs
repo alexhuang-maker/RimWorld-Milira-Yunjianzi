@@ -14,8 +14,14 @@ namespace Yunjianzi
             {
                 case "YJZ_Apparel_ShenjiArmor_Base": return 1;
                 case "YJZ_Apparel_ShenjiArmor_Intermediate":
+                case "YJZ_Apparel_ShenjiMeleeArmor_Lingwei":
+                case "YJZ_Apparel_ShenjiShield_Lingwei":
+                case "YJZ_Weapon_ShenjiSpear_Lingwei":
                 case "YJZ_Apparel_ShenjiVisor": return 2;
                 case "YJZ_Apparel_ShenjiArmor_Final":
+                case "YJZ_Apparel_ShenjiMeleeArmor_Tianjiang":
+                case "YJZ_Apparel_ShenjiShield_Tianjiang":
+                case "YJZ_Weapon_ShenjiSpear_Tianjiang":
                 case "YJZ_Apparel_JiuxiaoImmortalCrown": return 3;
                 default: return 0;
             }

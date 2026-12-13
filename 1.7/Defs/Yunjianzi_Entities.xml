@@ -591,6 +591,7 @@
   <HediffDef MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_EntityTendonSnare</defName>
     <label>缚筋</label>
+    <description>诡异的筋索缠住肢体，短暂拖慢移动速度。</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>true</isBad>
     <comps>
@@ -609,6 +610,7 @@
   <HediffDef MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_EntityHunterCloak</defName>
     <label>隐匿</label>
+    <description>猎杀实体将身形藏入阴影，短暂隐去踪迹。干扰装置可以破坏这种隐匿。</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>false</isBad>
     <comps>
