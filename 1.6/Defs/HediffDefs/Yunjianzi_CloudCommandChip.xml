@@ -5,7 +5,7 @@
   <MilianModification.MilianComponentDef ParentName="MilianComponentBase_Head">
     <defName>YJZ_MilianFitting_CloudCommandChip</defName>
     <label>灵术演算芯片</label>
-    <description>云间子将手记中的分神御兵法逐步译入米莉安演算协议，制成这枚芯片。寻常机体难以承载，唯有九霄天将能将其中诸令一并运转。
+    <description>我把分神御兵的法子译成了米莉安的指令。能同时应下这么多道指令的，只有九霄天将。
 
 念动可遣灵兵，破盾则灵气外荡，退敌重障。</description>
     <descriptionHyperlinks>

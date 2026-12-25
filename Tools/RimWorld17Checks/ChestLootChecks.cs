@@ -126,15 +126,15 @@ namespace Yunjianzi
                 if(!chest.RewardsCreated){Check(Find.TickManager.TicksGame-startTick<2500,"Inheritance opening job timed out");return;}
                 pawn.jobs.StopAll();Find.TickManager.CurTimeSpeed=TimeSpeed.Paused;
                 Check(chest.StorageReady && !chest.CanOpen && chest.StoredStackCount==0,"Rewards remain inside chest");
-                var robe=map.listerThings.ThingsOfDef(YJZDefOf.YJZ_Item_CloudBrocade).Single();
-                Check(robe.Position.GetEdifice(map)==null && !robe.IsForbidden(pawn),"Brocade did not drop to ground");
+                var robe=map.listerThings.ThingsOfDef(YJZDefOf.YJZ_Item_FoldedCloudRobe).Single();
+                Check(robe.Position.GetEdifice(map)==null && !robe.IsForbidden(pawn),"Folded robe did not drop to ground");
                 Check(chest.GetStoreSettings().Priority==chest.def.building.defaultStorageSettings.Priority && chest.Accepts(ThingMaker.MakeThing(ThingDefOf.Steel)),"Normal storage not unlocked");
                 CheckDailyStorage(chest);
                 Check(new Designator_Uninstall().CanDesignateThing(chest).Accepted,"Opened chest cannot uninstall");
                 chest.Open();Total(map,true);
                 var pos=chest.Position;var mini=chest.MakeMinified();GenSpawn.Spawn(mini,pos,map);
                 mini.GetDirectlyHeldThings().Remove(chest);mini.Destroy();GenSpawn.Spawn(chest,pos,map);
-                Pass("actual inheritance open job scatters unique brocade and 75 jade; empty chest becomes normal portable storage");
+                Pass("actual inheritance open job scatters one folded robe and 75 jade; empty chest becomes normal portable storage");
                 phase=5;GameDataSaveLoader.SaveGame("宝箱掉落_开启后");GameDataSaveLoader.LoadGame("宝箱掉落_开启后");return;
             }
             if(phase==5)

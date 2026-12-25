@@ -101,7 +101,7 @@ namespace Yunjianzi
         {
             if(!WindActive || HolyLight.Now<sleeveReady || !HasSkill(YunjianziSkills.WindSleeve) ||
                 !HolyLight.Ally(friend,Pawn) || !WindDefs.Enemy(attacker,Pawn)) return false;
-            sleeveReady=HolyLight.Now+240;
+            sleeveReady=HolyLight.Now+ElementDelay(240);
             HolyLight.SetTimed(friend,WindDefs.YJZ_WindWard,20,180);
             var fx=Pawn.Map.GetComponent<WindMap>();
             fx.ShowWard(friend);
@@ -136,6 +136,7 @@ namespace Yunjianzi
         }
         internal void RelayWind(Pawn dead)
         {
+            if(dead==repeatTarget) repeatTarget=null;
             if(dead!=windTarget) return;
             windTarget=null;
             if(!WindActive || orderUntil<=HolyLight.Now || !windLastCell.IsValid) return;
@@ -150,8 +151,10 @@ namespace Yunjianzi
         internal void GiveWindOrder(Pawn target)
         {
             if(!WindActive || !HasSkill(YunjianziSkills.WindOrder) || HolyLight.Now<orderReady || !WindDefs.Enemy(target,Pawn)) return;
-            orderUntil=HolyLight.Now+480;orderReady=HolyLight.Now+1440;
+            repeatTarget=repeatOrder ? target : null;
+            orderUntil=HolyLight.Now+480;orderReady=HolyLight.Now+ElementDelay(1440);
             SetWindTarget(target,orderUntil);
+            InvokeTraits(Omen.Wind,target);
             Pawn.Map.GetComponent<WindMap>().Carry(Pawn.DrawPos,target.DrawPos);
             FocusMachines();
         }
@@ -161,6 +164,7 @@ namespace Yunjianzi
             foreach(var mech in BoundShenji())
             {
                 if(!mech.Spawned || mech.Map!=Pawn.Map || mech.Downed || mech.stances.stunner.Stunned ||
+                    mech.CurJobDef==JobDefOf.Goto || mech.CurJob?.playerForced==true || mech.drafter?.FireAtWill==false ||
                     mech.CurJobDef==JobDefOf.AttackStatic && mech.CurJob.targetA.Thing==windTarget) continue;
                 var verb=mech.equipment?.PrimaryEq?.PrimaryVerb;
                 if(verb==null || verb.IsMeleeAttack || !verb.CanHitTarget(windTarget)) continue;
@@ -191,7 +195,7 @@ namespace Yunjianzi
                 {
                     if (WindTarget == null) SetWindTarget(target,HolyLight.Now+300);
                     answered = true;
-                    chorusReady = HolyLight.Now+3600;
+                    chorusReady = HolyLight.Now+ElementDelay(3600);
                     chorusDeadline = HolyLight.Now+300;
                     chorusWaiting.Clear();
                 }
@@ -213,8 +217,10 @@ namespace Yunjianzi
         private IEnumerable<Gizmo> WindCommands()
         {
             if(HasSkill(YunjianziSkills.WindOrder))
-                yield return WindCommand("巽令","指定集火目标，持续八秒。死亡时风信就近转移。","Order",orderReady,
-                    ()=>WindTargeting(false,GiveWindOrder),YunjianziSkills.WindOrder);
+                yield return FollowCommand("巽令",YunjianziSkills.WindOrder,
+                    $"指定集火目标，持续八秒，冷却{ElementSeconds(1440)}。开启续令后，冷却结束时仅对手选的同一名敌人再下令。超出三十格、失去视线或目标倒下即停止。死亡时剩余风信仍可就近传递。"+
+                    (repeatTarget?.Spawned==true ? "\n续令目标  "+repeatTarget.LabelShortCap : ""),"续令",repeatOrder,
+                    ()=>{repeatOrder=!repeatOrder;if(!repeatOrder)repeatTarget=null;},()=>WindTargeting(false,GiveWindOrder),orderReady);
             if(HasSkill(YunjianziSkills.WindChorus))
             {
                 var cmd=WindCommand("八风同律","征召或接战的友方以自身武器合击。没有风信时可先点选敌人。","Chorus",chorusReady,

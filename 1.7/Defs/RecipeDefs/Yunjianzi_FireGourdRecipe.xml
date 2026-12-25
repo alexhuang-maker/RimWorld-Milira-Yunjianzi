@@ -1,17 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <RecipeDef>
-    <defName>YJZ_Make_FireGourd</defName><label>炼制栖霞葫芦</label><description>炼一枚蓄火的腰间葫芦。</description><jobString>正在炼制栖霞葫芦。</jobString>
+    <defName>YJZ_Make_FireGourd</defName><label>炼制栖霞葫芦</label><description>用云粳米与灵芝酿一口药酒，温过葫芦内壁，再封入火种。</description><jobString>正在炼制栖霞葫芦。</jobString>
     <researchPrerequisite>YJZ_Research_FireGourd</researchPrerequisite>
     <workAmount>24000</workAmount><workSkill>Crafting</workSkill><workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <effectWorking>Smith</effectWorking><soundWorking>Recipe_Smith</soundWorking><skillRequirements><Crafting>12</Crafting></skillRequirements>
     <ingredients>
       <li><filter><thingDefs><li>Plasteel</li></thingDefs></filter><count>80</count></li>
       <li><filter><thingDefs><li>Gold</li></thingDefs></filter><count>40</count></li>
-      <li><filter><thingDefs><li>Milira_SolarCrystal</li></thingDefs></filter><count>20</count></li>
+      <li><filter><thingDefs><li>Milira_SolarCrystal</li></thingDefs></filter><count>19</count></li>
       <li><filter><thingDefs><li>ComponentSpacer</li></thingDefs></filter><count>4</count></li>
+      <li><filter><thingDefs><li>YJZ_Lingzhi</li></thingDefs></filter><count>1</count></li>
+      <li><filter><thingDefs><li>YJZ_CloudGrain</li></thingDefs></filter><count>4</count></li>
     </ingredients>
-    <fixedIngredientFilter><thingDefs><li>Plasteel</li><li>Gold</li><li>Milira_SolarCrystal</li><li>ComponentSpacer</li></thingDefs></fixedIngredientFilter>
+    <fixedIngredientFilter><thingDefs><li>Plasteel</li><li>Gold</li><li>Milira_SolarCrystal</li><li>ComponentSpacer</li><li>YJZ_Lingzhi</li><li>YJZ_CloudGrain</li></thingDefs></fixedIngredientFilter>
     <products><YJZ_Apparel_FireGourd>1</YJZ_Apparel_FireGourd></products>
     <recipeUsers><li>YJZ_Building_TalismanTable</li></recipeUsers>
   </RecipeDef>

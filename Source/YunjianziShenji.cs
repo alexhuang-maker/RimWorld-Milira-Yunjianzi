@@ -130,10 +130,10 @@ namespace Yunjianzi
             {
                 CompYunjianziCultivation c = Cultivation;
                 if (c == null || !c.HasSkill(YunjianziSkills.ShenjiShield)) return 0f;
-                if (c.HasSkill(YunjianziSkills.ShenjiDarkShield)) return 2000f * MeleeArmorShieldMultiplier;
+                if (c.HasSkill(YunjianziSkills.ShenjiDarkShield)) return 2000f * MeleeArmorShieldMultiplier*(1+.03f*Weave(Stitch.Capacity));
                 // Match Milira Imperium's 6.0-energy shield belts in the
                 // integer energy scale used by this component (6.0 = 600).
-                return 600f * MeleeArmorShieldMultiplier;
+                return 600f * MeleeArmorShieldMultiplier*(1+.03f*Weave(Stitch.Capacity));
             }
         }
 
@@ -161,6 +161,7 @@ namespace Yunjianzi
             SynchronizeTier(!respawningAfterLoad);
 #if NET10_0_OR_GREATER
             MigrateLegacyChips();
+            ShenjiChest.Migrate(Pawn);
 #endif
             // 旧版把“监督关系存在”误当成“已经进入控制组”。读档时重新核对一次，
             // 成功后 nativeControlBound 会再次锁定，不会成为持续轮询负担。
@@ -169,9 +170,10 @@ namespace Yunjianzi
                 nativeControlBound = false;
                 nextNativeControlAttemptTick = 0;
             }
-            EnsureNativeControlRelation();
-            if (!respawningAfterLoad && ownerThingId < 0)
-                TryBindToLocalYunjianzi();
+            // Pawn.SpawnSetup has not yet attached the pather. Assigning a
+            // control group here immediately starts a work job without one.
+            // Explicit grants bind after GenSpawn.Spawn; ordinary mechs use
+            // the existing 60-tick synchronization in CompTick.
 
             // Migrate saves made before Shenji shield initialization was tied
             // to skill acquisition. Do not refill a shield that is still in
@@ -203,8 +205,9 @@ namespace Yunjianzi
             string history = GameComponent_YunjianziPursuit.Instance?.companion == Pawn
                 ? GameComponent_YunjianziPursuit.Text("Companion") + "\n\n" : string.Empty;
 #if NET10_0_OR_GREATER
-            history += ChipStatus();
+            history += ReactorStatus() + ChipStatus();
 #endif
+            history += MarchStatus();
             if (maximum <= 0f)
                 return history + (Cultivation == null ? "神机护盾：未连接云间灵脉" : "神机护盾：尚未解锁");
             int remaining = Mathf.Max(0, shieldBrokenUntil - Find.TickManager.TicksGame);
@@ -257,6 +260,8 @@ namespace Yunjianzi
             base.CompTick();
             Pawn pawn = Pawn;
             if (pawn == null || pawn.Dead) return;
+            WeaveRepair();
+            if (pawn.IsHashIntervalTick(10)) SenseBattle();
             if (pawn.IsHashIntervalTick(3)) TickOpeningSpear(pawn);
             if (pawn.IsHashIntervalTick(60))
             {
@@ -264,11 +269,13 @@ namespace Yunjianzi
                     EnsureNativeControlRelation();
                 if (ownerThingId < 0)
                     TryBindToLocalYunjianzi();
-                if (pawn.needs != null && pawn.needs.energy != null) pawn.needs.energy.CurLevelPercentage = 1f;
+#if NET10_0_OR_GREATER
+                ReactorTick();
+#endif
                 if (Find.TickManager.TicksGame >= shieldBrokenUntil && ShieldMax > 0f)
                     // MI belts recharge at 0.15 against a 6.0 capacity: 2.5%
                     // per second, or about 40 seconds from empty to full.
-                    shield = Mathf.Min(ShieldMax, shield + ShieldMax / 40f * (Cultivation?.Sanyuan?.Active == true ? 1.5f : 1f));
+                    shield = Mathf.Min(ShieldMax, shield + ShieldMax / 40f * (1+.04f*Weave(Stitch.Dynamo)) * (Cultivation?.Sanyuan?.Active == true ? 1.5f : 1f));
                 if (!HasSpearChargeOrder(pawn)) TryAutomaticRocketJump();
             }
         }
@@ -284,6 +291,18 @@ namespace Yunjianzi
             // The uninitiated explorer has no cultivation control groups yet.
             // Keep the companion bound by ID and activate its group after study.
             if (owner.TryGetComp<CompYunjianziCultivation>()?.AwaitingInheritance == true) return false;
+
+            // Assigning even the same native group calls SetWorkModeForPawn,
+            // which ends the mech's wait job during a repair ordered on load.
+            // A valid owner + group already proves the binding. Preserve its mode.
+            if (pawn.GetOverseer() == owner && MechanitorUtility.GetMechControlGroup(pawn) != null)
+            {
+                nativeControlBound = true;
+                return true;
+            }
+            // Let a pending touch repair finish before restoring a missing group.
+            if (owner.CurJobDef == JobDefOf.RepairMech && owner.CurJob.targetA.Thing == pawn)
+                return false;
 
             bool addedRelation = false;
             try
@@ -481,7 +500,7 @@ namespace Yunjianzi
             Pawn pawn = Pawn;
             Pawn owner = Owner;
             if (pawn == null || owner == null || c == null || !c.HasSkill(YunjianziSkills.ShenjiRecallRepair) || Find.TickManager.TicksGame < recallRepairReadyTick) return false;
-            recallRepairReadyTick = Find.TickManager.TicksGame + 120000;
+            recallRepairReadyTick = Find.TickManager.TicksGame + WeaveDelay(120000,Stitch.Recall,.02f);
             List<Hediff> removable = pawn.health.hediffSet.hediffs.Where(h => h.def.isBad).ToList();
             for (int i = 0; i < removable.Count; i++) pawn.health.RemoveHediff(removable[i]);
             if (pawn.Spawned && owner.Spawned && pawn.Map == owner.Map)
@@ -491,7 +510,7 @@ namespace Yunjianzi
                 FleckMaker.Static(pawn.Position, pawn.Map, FleckDefOf.PsycastSkipFlashEntry, 1.5f);
             }
             shield = ShieldMax;
-            Messages.Message("神机被击溃，已归返云间子身边并完成重构。", pawn, MessageTypeDefOf.PositiveEvent, false);
+            Messages.Message("神机重构好了。看它把五根手指一一伸直，我才松了口气。", pawn, MessageTypeDefOf.PositiveEvent, false);
             return true;
         }
 
@@ -515,7 +534,7 @@ namespace Yunjianzi
             pawn.Position = best;
             pawn.Notify_Teleported(false, true);
             FleckMaker.Static(best, pawn.Map, FleckDefOf.PsycastSkipOuterRingExit, 1.2f);
-            rocketJumpReadyTick = Find.TickManager.TicksGame + 60000;
+            rocketJumpReadyTick = Find.TickManager.TicksGame + WeaveDelay(60000,Stitch.Jump,.04f);
         }
 
         public override void PostExposeData()
@@ -524,8 +543,19 @@ namespace Yunjianzi
             ExposeOpeningSpear();
 #if NET10_0_OR_GREATER
             ExposeChips();
+            Scribe_Values.Look(ref starterReactorIssued,"yjzStarterReactorIssued");
 #endif
+            Scribe_Values.Look(ref rushUntil, "yjzShenjiRushUntil");
+            Scribe_Values.Look(ref quickOpening, "yjzShenjiQuickOpening");
+            Scribe_Values.Look(ref burstUntil,"yjzShenjiBurstUntil");
+            Scribe_Values.Look(ref contactUntil,"yjzShenjiContactUntil");
+            if (Scribe.mode == LoadSaveMode.PostLoadInit && contactUntil == 0 && rushUntil > 0)
+            {
+                contactUntil = rushUntil;
+                burstUntil = rushUntil - RushSeconds * 60 + BurstTicks;
+            }
             Scribe_Values.Look(ref sanyuanCombatTick, "sanyuanCombatTick", -99999);
+            Scribe_Values.Look(ref robeProcTick,"robeProcTick");
             Scribe_Values.Look(ref ownerThingId, "yjz_shenjiOwner", -1);
             Scribe_Values.Look(ref shield, "yjz_shenjiShield", 0f);
             Scribe_Values.Look(ref shieldBrokenUntil, "yjz_shenjiShieldBrokenUntil", 0);
@@ -692,6 +722,7 @@ namespace Yunjianzi
             {
                 if (HasSkill(YunjianziSkills.ShenjiQuadControl)) return 9;
                 if (HasSkill(YunjianziSkills.ShenjiDualControl)) return 4;
+                if (HasSkill(YunjianziSkills.ShenjiPairControl)) return 2;
                 return 1;
             }
         }
@@ -704,7 +735,7 @@ namespace Yunjianzi
             Command_Action production = new Command_Action
             {
                 defaultLabel = "凝成青羽神机核心",
-                defaultDesc = "凝成供培育青羽机侍使用的核心。现役神机与各类核心共用额度，未满时才能继续凝成；核心可升炼后投入培育器。\n\n全世界神机与核心：" + worldTotal + "/" + ShenjiLimit + "。\n当前受控神机：" + count + "/" + ShenjiLimit + "。",
+                defaultDesc = "凝成供培育青羽机侍使用的核心。现役神机与各类核心共用额度，未满时才能继续凝成；核心可升炼后投入米莉安培育器。\n\n全世界神机与核心：" + worldTotal + "/" + ShenjiLimit + "。\n当前受控神机：" + count + "/" + ShenjiLimit + "。",
                 icon = YunjianziAbilityTextures.SummonShenji,
                 action = TryGenerateShenjiCore
             };
@@ -735,7 +766,7 @@ namespace Yunjianzi
                 return;
             }
             issuedShenjiCores = existing + 1;
-            Messages.Message("《神机篇》的灵机凝成一枚青羽神机核心。请在合玉炉升炼，或将其用于米莉安培育器。",
+            Messages.Message("《神机篇》的灵机凝成一枚青羽神机核心。请在合玉炉升炼，或投入米莉安培育器。",
                 core, MessageTypeDefOf.PositiveEvent, false);
         }
 
@@ -830,7 +861,8 @@ namespace Yunjianzi
             });
             if (available) return true;
             string detail = realm > 0 ? CompYunjianziCultivation.RealmName(realm) + "境" : "神机诀";
-            return "需要地图上的云间子达到" + detail + (requiredSkill == null ? "。" : "并掌握对应神机诀节点。");
+            string label = YunjianziSkills.Get(requiredSkill)?.Label;
+            return "需要地图上的云间子达到" + detail + (label == null ? "。" : $"并参悟神机诀「{label}」。");
         }
 
         public override bool AvailableOnNow(Thing thing, BodyPartRecord part = null)
@@ -843,16 +875,24 @@ namespace Yunjianzi
             string id = recipe == null ? string.Empty : recipe.defName;
             realm = 1;
             skill = YunjianziSkills.ShenjiSummon;
-            if (id == "YJZ_Make_ShenjiMeleeArmor_Lingwei" || id == "YJZ_Make_ShenjiShield_Lingwei" ||
+            if (id == "YJZ_UpgradeCore_Lingwei" || id == "YJZ_Gestate_Lingwei")
+            {
+                realm = 3; skill = YunjianziSkills.ShenjiAdvancement;
+            }
+            else if (id == "YJZ_UpgradeCore_Tianjiang" || id == "YJZ_Gestate_Tianjiang")
+            {
+                realm = 4; skill = YunjianziSkills.ShenjiAdvancement;
+            }
+            else if (id == "YJZ_Make_ShenjiMeleeArmor_Lingwei" || id == "YJZ_Make_ShenjiShield_Lingwei" ||
                 id == "YJZ_Make_ShenjiSpear_Lingwei" ||
-                id == "YJZ_UpgradeCore_Lingwei" || id == "YJZ_Make_ShenjiArmor_Intermediate" ||
+                id == "YJZ_Make_ShenjiArmor_Intermediate" ||
                 id == "YJZ_Make_Shenji_Gauss" || id == "YJZ_Make_ShenjiVisor")
             {
                 realm = 3; skill = YunjianziSkills.ShenjiGauss;
             }
             else if (id == "YJZ_Make_ShenjiMeleeArmor_Tianjiang" || id == "YJZ_Make_ShenjiShield_Tianjiang" ||
                 id == "YJZ_Make_ShenjiSpear_Tianjiang" ||
-                id == "YJZ_UpgradeCore_Tianjiang" || id == "YJZ_Make_ShenjiArmor_Final" ||
+                id == "YJZ_Make_ShenjiArmor_Final" ||
                 id == "YJZ_Make_Shenji_Legendary" || id == "YJZ_Make_JiuxiaoImmortalCrown")
             {
                 realm = 4; skill = YunjianziSkills.ShenjiLegendaryFirepower;

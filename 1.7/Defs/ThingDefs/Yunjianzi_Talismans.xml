@@ -3,16 +3,19 @@
 <ThingDef ParentName="BuildingBase">
     <defName>YJZ_Building_TalismanTable</defName>
     <label>仙器炼制台</label>
-    <description>依遗篇布灵路，借炉火炼器形。剑锋、机轨与天丝各循其法，灵机交汇，乃成随身仙器。\n\n藏剑成匣：炼制云海剑匣，以一匣温养六剑。\n御机成仪：炼制三垣秘仪斗，以三垣统契群机。\n织雷成絮：炼制九霄仙絮，以天丝承纳雷霆。\n\n达到对应境界后，在「仙器拾遗」中花费1点灵气参悟，再于米莉拉研究页完成对应的2000进度研究，即可备料炼制。</description>
+    <description>台面左边铺着前代的器图，右边压着卡利多的工艺手册。翻得最旧的地方，是夹在两本书中间的几页草稿。\n\n此台炼制三垣秘仪斗、栖霞葫芦、应愿璎珞、沧浪佩与候风铎。云海剑匣和九霄仙絮请到合玉炉炼制。\n\n达到对应境界后，在《问道录》「丹器」中花费1点灵力参悟，再于米莉拉研究页完成对应的2000进度研究，即可备料炼制。\n\n紫府起，云间子可在《问道录》「丹器」中分别参悟天工机簧、长生藤甲片与云间织锦。每项耗1点灵力，悟后即可亲制，无需另行研究。</description>
     <thingClass>Building_WorkTable</thingClass>
     <size>(3,2)</size>
     <rotatable>true</rotatable>
     <graphicData>
       <texPath>Yunjianzi/Building/TalismanTable</texPath>
+      <!-- Independent views keep the feet below the desk and the brushes upright. -->
       <graphicClass>Graphic_Multi</graphicClass>
+      <drawRotated>false</drawRotated>
       <shaderType>CutoutComplex</shaderType>
       <drawSize>(3,2)</drawSize>
     </graphicData>
+    <uiIconPath>Yunjianzi/Building/TalismanTable</uiIconPath>
     <altitudeLayer>Building</altitudeLayer>
     <statBases>
       <MaxHitPoints>420</MaxHitPoints>

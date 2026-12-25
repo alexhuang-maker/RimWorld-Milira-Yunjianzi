@@ -2,7 +2,9 @@
 <Defs>
   <ThingDef ParentName="BuildingBase">
     <defName>YJZ_StartingShenjiArk</defName><label>碎片方舟</label>
-    <description>沿陵墓正道两侧对称排列的米莉拉静滞舱，每侧三座。多数方舟已经空置，六座中仅有一座仍封存着青羽机侍。须先研读宝卷、接受传承才能手动开启。封存其中的机侍将苏醒并加入云间子；每座初始陵墓只留下这一台机侍。</description>
+    <description>六座方舟，舱盖都蒙着雾。我凑近看了半天，还是看不清里面。
+
+接受传承后可逐一手动开启。其中一座留有青羽机侍，唤醒后便会随行。</description>
     <thingClass>Yunjianzi.Building_YunjianziStartingShenjiArk</thingClass>
     <size>(2,3)</size><rotatable>false</rotatable><passability>PassThroughOnly</passability><fillPercent>1</fillPercent>
     <drawerType>MapMeshAndRealTime</drawerType><bringAlongOnGravship>false</bringAlongOnGravship>

@@ -3,7 +3,7 @@
   <ThingDef ParentName="StorageShelfBase">
     <defName>YJZ_TreasureCasket</defName>
     <label>建木镇宝匣</label>
-    <description>前代远行多有器物相随，遂以洞天之法炼成此匣，又取建木为名，将制法留给后人。云间子依旧图重炼，才得以收起日渐繁多的行装。
+    <description>行李一天天多起来，我照着手记炼了这只匣子。头一个收进去的，是我的考察簿。
 
 方寸能容诸物，藏久亦少腐败。可收入者自有界限，山石生木与庞然之物，仍须留在匣外。</description>
     <thingClass>Yunjianzi.Building_TreasureCasket</thingClass>

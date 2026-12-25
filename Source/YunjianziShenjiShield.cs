@@ -18,8 +18,15 @@ namespace Yunjianzi
                 return;
             }
 #endif
-            if (dinfo.Def == null || dinfo.Amount <= 0f || shield <= 0f ||
-                ShieldMax <= 0f || now < shieldBrokenUntil) return;
+            if (dinfo.Def == null || dinfo.Amount <= 0f) return;
+            if (shield <= 0 || ShieldMax <= 0 || now < shieldBrokenUntil)
+            {
+                WeaveArmor(ref dinfo);
+                if (dinfo.Def.harmsHealth && dinfo.Def != DamageDefOf.EMP &&
+                    dinfo.Instigator is Pawn attacker && attacker.TryGetComp<CompYunjianziEntity>()?.residenceRaider == true)
+                    absorbed = Cultivation?.CoverRetreat(Pawn, attacker, ref dinfo, now) == true;
+                return;
+            }
 
             // EMP does not harm health, so it must be handled before that filter.
             bool emp = dinfo.Def == DamageDefOf.EMP;
@@ -39,6 +46,7 @@ namespace Yunjianzi
             bool melee = dinfo.Tool != null || dinfo.WeaponBodyPartGroup != null ||
                 dinfo.WeaponLinkedHediff != null || dinfo.Weapon?.IsMeleeWeapon == true;
             float cost = emp ? shield : darkMatter ? (melee ? 50f : 20f) : (melee ? 300f : 50f);
+            if(!emp)cost/=1+(melee?.04f*Weave(Stitch.Parry):.03f*Weave(Stitch.Deflect));
             shield = Mathf.Max(0f, shield - cost);
 
             // A deflection is a whole hit, including the hit that depletes the
@@ -49,7 +57,8 @@ namespace Yunjianzi
             lastShieldHitTick = now;
             if (shield <= 0f)
             {
-                shieldBrokenUntil = now + 1200;
+                shieldBrokenUntil = now + WeaveDelay(1200,Stitch.Reboot,.04f);
+                if(shieldBrokenUntil<now+1200)Cultivation?.TraceWeave(Pawn,Stitch.Reboot);
                 TryTriggerCloudCommandBurst();
             }
             if (Pawn != null && Pawn.Spawned)

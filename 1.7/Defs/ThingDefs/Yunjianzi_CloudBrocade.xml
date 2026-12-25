@@ -1,23 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
 <Defs>
+  <SpecialThingFilterDef>
+    <defName>YJZ_ImprintedBrocade</defName>
+    <label>旧版道袍及待确认衣料</label>
+    <parentCategory>Manufactured</parentCategory>
+    <allowedByDefault>true</allowedByDefault>
+    <configurable>false</configurable>
+    <workerClass>Yunjianzi.SpecialThingFilterWorker_ImprintedBrocade</workerClass>
+  </SpecialThingFilterDef>
   <JobDef>
     <defName>YJZ_TailorCloudRobe</defName>
     <driverClass>Yunjianzi.JobDriver_TailorCloudRobe</driverClass>
-    <reportString>正在裁制TargetA。</reportString>
+    <reportString>正在整理TargetA。</reportString>
     <casualInterruptible>false</casualInterruptible>
   </JobDef>
   <ThingDef ParentName="ResourceBase">
     <defName>YJZ_Item_CloudBrocade</defName>
     <label>云间织锦</label>
-    <description>青云纳物匣中封存的一匹云锦。白面青里，金线沿云雷纹游走，松开玉扣便能依心意成衣。\n\n选中地上的织锦，选择常服、轻甲或礼装，再挑选一款衣式。道袍脱下后可右键改裁或还原云锦。</description>
+    <description>我拿羽仿布作经，金线作纬。迎着光抖一抖，云雷纹就出来了。\n\n紫府起，在《问道录》「丹器」中参悟后，由云间子在仙器炼制台亲手织造。炼制应愿璎珞、九霄仙絮各用一匹。纳入礼装或均衡道袍可得4800点淬炼值及一次绝品三选一。\n\n织锦是炼材，不能穿戴或换形。开局道袍在青云纳物匣中。</description>
     <thingClass>ThingWithComps</thingClass>
     <category>Item</category>
     <stackLimit>1</stackLimit>
     <useHitPoints>false</useHitPoints>
     <tradeability>None</tradeability>
-    <thingCategories><li>Textiles</li></thingCategories>
+    <thingCategories Inherit="False"><li>Manufactured</li></thingCategories>
     <graphicData>
       <texPath>Yunjianzi/Items/CloudBrocade</texPath>
       <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <statBases><Mass>1.2</Mass><MarketValue>0</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0</Flammability></statBases>
+    <comps><li Class="Yunjianzi.CompProperties_LegacyBrocade" /></comps>
+  </ThingDef>
+  <ThingDef ParentName="ResourceBase">
+    <defName>YJZ_Item_FoldedCloudRobe</defName>
+    <label>云间道袍（折叠）</label>
+    <description>一件仔细叠好的道袍。只有亲自研读《问道录》并接受传承的云间子才能展开和穿戴。展开后，原有衣式、衣纹、凝神和换形冷却都会保留。初次展开可自选衣式。\n\n折叠道袍属于衣物，不能作炼材，也不能纳入灵宝鉴淬炼。</description>
+    <thingClass>ThingWithComps</thingClass>
+    <category>Item</category>
+    <stackLimit>1</stackLimit>
+    <useHitPoints>false</useHitPoints>
+    <tradeability>None</tradeability>
+    <thingCategories Inherit="False"><li>Apparel</li></thingCategories>
+    <graphicData>
+      <texPath>Yunjianzi/UI/YunjianziRobe</texPath>
+      <graphicClass>Yunjianzi.Graphic_CloudRobe</graphicClass>
     </graphicData>
     <statBases><Mass>1.2</Mass><MarketValue>0</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0</Flammability></statBases>
     <comps><li Class="Yunjianzi.CompProperties_CloudWardrobe" /></comps>

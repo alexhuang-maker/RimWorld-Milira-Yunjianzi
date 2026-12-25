@@ -51,7 +51,7 @@ namespace Yunjianzi
                 pawn.Map.flecks.CreateFleck(data);
             }
         }
-        internal static void Restore(Pawn pawn, float amount)
+        internal static void Restore(Pawn pawn, float amount, bool sparks=true)
         {
             foreach (var injury in pawn.health.hediffSet.hediffs.OfType<Hediff_Injury>()
                 .Where(h => !h.IsPermanent()).OrderByDescending(h => h.BleedRate).ThenByDescending(h => h.Severity).ToList())
@@ -60,7 +60,7 @@ namespace Yunjianzi
                 injury.Heal(heal); amount -= heal;
                 if (amount <= 0) break;
             }
-            Sparks(pawn,3);
+            if (sparks) Sparks(pawn,3);
         }
         internal static Hediff SetTimed(Pawn pawn, HediffDef def, float severity, int duration)
         {
@@ -74,14 +74,18 @@ namespace Yunjianzi
             if (!target.Spawned) return;
             var fx=target.Map.GetComponent<ElementFlecks>();
             var at=target.DrawPos+new Vector3(0,0,.28f);
-            if(fx.Admit(ParticleGroup.Holy,target.Position.ToVector3Shifted(),10,7,9))
+            // Each of the necklace's simultaneous hits needs its own impact, even
+            // after a burst of ordinary Bless hits has exhausted the fleck budget.
+            if(amount>=20)
+                target.Map.GetComponent<HolyMap>().Shine(Radiance.Pillar,target.DrawPos,46,seed:target.thingIDNumber);
+            else if(fx.Admit(ParticleGroup.Holy,target.Position.ToVector3Shifted(),10,7,9))
             {
-                if(amount>=20)Show(target.Map,at,HolyDefs.YJZ_HolyBeam,1.20f);
                 float tilt=(target.thingIDNumber%5-2)*6f;
                 float side=target.thingIDNumber%2==0?.16f:-.16f;
-                Vector3 glint=at+new Vector3(side,0,.44f);
+                Vector3 glint=at+new Vector3(side,0,.19f);
                 int style = fx.HolyStyles.Next();
-                float size = amount >= 20 ? .96f : .74f;
+                target.Map.GetComponent<HolyMap>().Shine(Radiance.Edge,at,21,seed:style,power:amount/10f);
+                float size = .31f + .022f*amount;
                 if (style == 1)
                     fx.Throw(HolyDefs.YJZ_Fleck_GraceHalo,glint,size*1.13f,tilt,0f,.22f,24f);
                 else if (style == 2)
@@ -143,12 +147,14 @@ namespace Yunjianzi
                 {
                     var wound=Pawn.health.hediffSet.hediffs.OfType<Hediff_Injury>().Where(h=>h.BleedRate>0 && h.TendableNow())
                         .OrderByDescending(h=>h.BleedRate).FirstOrDefault();
-                    wound?.Tended(1f,1f); HolyLight.Sparks(Pawn,3);
+                    wound?.Tended(1f,1f);
+                    if(wound!=null) Pawn.Map.GetComponent<HolyMap>().Shine(Radiance.Mend,Pawn.DrawPos,42,Pawn);
                 }
                 if(victor!=Pawn || !HasSkill(YunjianziSkills.Reward)) continue;
                 HolyLight.Restore(ally,8);
                 int old=Stacks(ally);
                 HolyLight.SetTimed(ally,HolyDefs.YJZ_HolyPraise,Math.Min(3,old+1),1200);
+                ally.Map.GetComponent<HolyMap>().Shine(Radiance.Praise,ally.DrawPos,52,ally,seed:Math.Min(3,old+1));
                 if(old<3) Necklace?.Gain(this);
             }
         }
@@ -163,19 +169,27 @@ namespace Yunjianzi
                 if(!HasLearned(YunjianziSkills.EmberBody)) { orbitStars=0; fireCombat=false; mantleLayers=0; mantleCell=IntVec3.Invalid; }
             }
             if(prayerStart>=0 && (Pawn.CurJobDef!=HolyDefs.YJZ_HolyPrayer || Pawn.Downed || !Pawn.Awake())) FinishPrayer();
+            if(prayerStart>=0 && releasePrayer && now-prayerStart>=180 && HasSkill(YunjianziSkills.Resonance) &&
+                Pawn.CurJobDef==HolyDefs.YJZ_HolyPrayer)
+            {
+                FinishPrayer();
+                Pawn.jobs.EndCurrentJob(JobCondition.Succeeded);
+            }
             if(!Pawn.IsHashIntervalTick(60)) return;
             recentThreats.RemoveAll(t=>t.until<=now || t.ally?.Spawned!=true || t.enemy?.Spawned!=true);
-            if(prayerStart>=0 || hymnUntil>now) { Shield+=8; HolyLight.Sparks(Pawn,3); }
+            if(prayerStart>=0 || hymnUntil>now) { Shield+=8; HolyLight.Sparks(Pawn,2); }
         }
         private void FinishPrayer()
         {
             int start=prayerStart; prayerStart=-1;
             if(start<0 || !Pawn.Spawned || Pawn.Downed || HolyLight.Now-start<180 || !HasSkill(YunjianziSkills.Resonance)) return;
             hymnUntil=HolyLight.Now+360;
+            InvokeTraits(Omen.Holy);
+            var light=Pawn.Map.GetComponent<HolyMap>();
+            light.Shine(Radiance.Release,Pawn.DrawPos,47,seed:HolyLight.Now-start);
             foreach(var ally in Pawn.Map.mapPawns.AllPawnsSpawned.Where(p=>HolyLight.Ally(p,Pawn) && p.Position.InHorDistOf(Pawn.Position,8)))
             {
-                HolyLight.SetTimed(ally,HolyDefs.YJZ_HolyWard,24,360);
-                HolyLight.Show(ally.Map,ally.DrawPos,HolyDefs.YJZ_HolyVeil,1.35f);
+                light.WatchWard(HolyLight.SetTimed(ally,HolyDefs.YJZ_HolyWard,24,360));
             }
         }
         internal void Pray()
@@ -187,28 +201,36 @@ namespace Yunjianzi
         }
         internal void GreatWish()
         {
-            if(!HasLearned(YunjianziSkills.Wish) || !CanCastElement || HolyLight.Now<wishReady || !TrySpend(ElementCost(YunjianziSkills.Wish))) return;
-            wishUntil=HolyLight.Now+1200; wishReady=HolyLight.Now+7200;
+            if(!HasLearned(YunjianziSkills.Wish) || !CanCastElement || HolyLight.Now<wishReady || !CastWithRobe(ElementCost(YunjianziSkills.Wish))) return;
+            wishUntil=HolyLight.Now+1200; wishReady=HolyLight.Now+ElementDelay(7200);
             domainEndTick=Math.Max(wishUntil,domainEndTick);
-            HolyLight.Show(Pawn.Map,Pawn.DrawPos,HolyDefs.YJZ_HolyLotus,3.5f);
-            HolyLight.Sparks(Pawn,8);
+            HolyLight.Show(Pawn.Map,Pawn.DrawPos,HolyDefs.YJZ_HolyLotus,2.65f);
         }
-        internal void CallGuard()
+        internal void CallGuard(bool renewal=false)
         {
             if(!HasSkill(YunjianziSkills.Guard) || !CanCastElement || HolyLight.Now<guardReady) return;
             var map=Pawn.Map;
             var escorts=map.mapPawns.AllPawnsSpawned.OfType<MingshengGuardian>().Select(g=>g.Ward).ToList();
-            var mechs=map.mapPawns.AllPawnsSpawned.Where(p=>p.Faction==Pawn.Faction && p.TryGetComp<CompYunjianziShenji>()!=null && !escorts.Contains(p)).ToList();
-            if(mechs.Count==0) { Messages.Message("同图没有待守护的己方神机。",Pawn,MessageTypeDefOf.RejectInput,false); return; }
-            if (!TrySpend(ElementCost(YunjianziSkills.Guard))) return;
+            var mechs=map.mapPawns.AllPawnsSpawned.Where(p=>p.Faction==Pawn.Faction && !p.Dead && p.TryGetComp<CompYunjianziShenji>()!=null && !escorts.Contains(p)).ToList();
+            if(mechs.Count==0) { if(!renewal) Messages.Message("同图没有待守护的己方神机。",Pawn,MessageTypeDefOf.RejectInput,false); return; }
+            if (!CastWithRobe(ElementCost(YunjianziSkills.Guard),!renewal)) return;
+            guardContactUntil=renewGuard ? HolyLight.Now+360 : 0;
             foreach(var mech in mechs)
             {
                 var guard=(MingshengGuardian)PawnGenerator.GeneratePawn(HolyDefs.YJZ_HolyGuard,Pawn.Faction);
                 guard.Ward=mech; guard.End=HolyLight.Now+1200;
-                GenSpawn.Spawn(guard,CellFinder.StandableCellNear(mech.Position,map,2),map);
+                // Standable includes the occupied origin. Give the shield and
+                // the mech separate silhouettes, still within the escort radius.
+                bool Free(IntVec3 c) => c.InBounds(map) && c.GetFirstPawn(map)==null &&
+                    GenSight.LineOfSight(mech.Position,c,map,true);
+                var cell=CellFinder.StandableCellNear(mech.Position,map,2,
+                    c=>Mathf.Abs(c.x-mech.Position.x)==2 && Free(c));
+                if(!cell.IsValid) cell=CellFinder.StandableCellNear(mech.Position,map,2,Free);
+                GenSpawn.Spawn(guard,cell.IsValid ? cell : mech.Position,map);
                 HolyLight.Show(map,guard.DrawPos,HolyDefs.YJZ_HolyVeil,1.8f);
+                map.GetComponent<HolyMap>().Shine(Radiance.Arrival,guard.DrawPos,57,guard,mech.DrawPos);
             }
-            guardReady=HolyLight.Now+2400;
+            guardReady=HolyLight.Now+ElementDelay(2400);
         }
         private IEnumerable<Gizmo> HolyCommands()
         {
@@ -219,8 +241,16 @@ namespace Yunjianzi
                 prayer += prayerStart<0 ? "\n持续三秒后收势，可为八格内友方加持24点护盾，持续六秒。" :
                     gathered ? "\n祝祷已成，现在收势即可护住八格内友方。" :
                     "\n还需祝祷 " + CombatSeconds(180-(HolyLight.Now-prayerStart)) + "，收势时才会护住友方。";
-            yield return HolyCommand(prayerStart>=0 ? (resonance && gathered ? "收势 · 护持" : "收势") : "静心祝",prayer,"Prayer",Pray,0,YunjianziSkills.Prayer);
-            if(HasSkill(YunjianziSkills.Guard)) yield return HolyCommand("圣卫侍机","召出圣卫，为同图每台己方神机拦截近敌。","Guardian",CallGuard,guardReady,YunjianziSkills.Guard);
+            string label=prayerStart>=0 ? (resonance && gathered ? "收势 · 护持" : "收势") : "静心祝";
+            if(resonance)
+                yield return FollowCommand(label,YunjianziSkills.Prayer,prayer+"\n开启三秒收势后，手动开始的祝祷满三秒即护持友军并结束。","三秒收势",
+                    releasePrayer,()=>releasePrayer=!releasePrayer,Pray);
+            else yield return HolyCommand(label,prayer,"Prayer",Pray,0,YunjianziSkills.Prayer);
+            if(HasSkill(YunjianziSkills.Guard))
+                yield return FollowCommand("圣卫侍机",YunjianziSkills.Guard,
+                    $"手动为同图每台己方神机召出圣卫，守护20秒，冷却{ElementSeconds(2400)}。开启续召后，神机遭锁定或十五格内有可见敌人时，冷却结束可再召。连续六秒无威胁即停止，下次须重新手动施放。"+
+                    (guardContactUntil>HolyLight.Now ? "\n本轮续召中。" : ""),"续召",renewGuard,
+                    ()=>{renewGuard=!renewGuard;if(!renewGuard)guardContactUntil=0;},()=>CallGuard(),guardReady);
             if(HasSkill(YunjianziSkills.Wish)) yield return HolyCommand("大愿如是","二十秒内借用其他次等道途金丹及以下的主动和被动。","Lotus",GreatWish,wishReady,YunjianziSkills.Wish);
             var necklace=Necklace;
             if(necklace!=null) foreach(var g in necklace.Commands(this)) yield return g;

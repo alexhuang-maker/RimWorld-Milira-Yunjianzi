@@ -13,14 +13,14 @@
   </ScenPartDef>
   <WorldObjectDef>
     <defName>YJZ_SurfaceNodeSite</defName><label>地表连接</label><description>追踪痕迹汇集的遗址。</description>
-    <worldObjectClass>Yunjianzi.YunjianziSurfaceNodeSite</worldObjectClass><texture>World/WorldObjects/Expanding/Settlement</texture>
-    <expandingIcon>true</expandingIcon><expandingIconTexture>World/WorldObjects/Expanding/Settlement</expandingIconTexture><canHaveFaction>false</canHaveFaction>
+    <worldObjectClass>Yunjianzi.YunjianziSurfaceNodeSite</worldObjectClass><texture>Yunjianzi/UI/PursuitSite</texture>
+    <expandingIcon>true</expandingIcon><expandingIconTexture>Yunjianzi/UI/PursuitSite</expandingIconTexture><canHaveFaction>false</canHaveFaction>
     <mapGenerator>Encounter</mapGenerator>
   </WorldObjectDef>
   <WorldObjectDef MayRequire="Ludeon.RimWorld.Odyssey">
     <defName>YJZ_SpaceNodeSite</defName><label>天外连接</label><description>未知魔神留在轨道上的连接。</description>
-    <worldObjectClass>Yunjianzi.YunjianziSpaceNodeSite</worldObjectClass><texture>World/WorldObjects/Expanding/Settlement</texture>
-    <expandingIcon>true</expandingIcon><expandingIconTexture>World/WorldObjects/Expanding/Settlement</expandingIconTexture><canHaveFaction>false</canHaveFaction>
+    <worldObjectClass>Yunjianzi.YunjianziSpaceNodeSite</worldObjectClass><texture>Yunjianzi/UI/PursuitSite</texture>
+    <expandingIcon>true</expandingIcon><expandingIconTexture>Yunjianzi/UI/PursuitSite</expandingIconTexture><canHaveFaction>false</canHaveFaction>
     <mapGenerator>YJZ_NodeSpace</mapGenerator>
   </WorldObjectDef>
   <GenStepDef MayRequire="Ludeon.RimWorld.Odyssey"><defName>YJZ_NodePlatform</defName><order>200</order><genStep Class="Yunjianzi.GenStep_YunjianziPlatform" /></GenStepDef>

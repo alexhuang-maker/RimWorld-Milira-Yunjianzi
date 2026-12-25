@@ -68,6 +68,7 @@ namespace Yunjianzi
     public sealed class MingshengGuardian : Pawn
     {
         internal Pawn Ward;
+        internal bool gateWard;
         internal int End;
         private Apparel shield;
         private ThingWithComps spear;
@@ -84,8 +85,11 @@ namespace Yunjianzi
             shield=(Apparel)ThingMaker.MakeThing(ThingDef.Named("YJZ_HolyShield"),ThingDefOf.Silver);
             equipment.AddEquipment(spear);
             apparel.Wear(shield,false,true);
-            drafter ??= new Pawn_DraftController(this);
-            drafter.Drafted=true;
+            if(!gateWard)
+            {
+                drafter ??= new Pawn_DraftController(this);
+                drafter.Drafted=true;
+            }
             shield.TryGetComp<AncotLibrary.CompPhysicalShield>().holdShield=true;
         }
         internal static void Pursue(Pawn attacker,Pawn target)
@@ -99,9 +103,9 @@ namespace Yunjianzi
         {
             base.Tick();
             if(!Spawned || Dead) return;
-            if(Ward?.Spawned!=true || Ward.Dead || Ward.Map!=Map || HolyLight.Now>=End || Downed) { Destroy(); return; }
+            if((!gateWard && (Ward?.Spawned!=true || Ward.Dead || Ward.Map!=Map)) || HolyLight.Now>=End || Downed) { Destroy(); return; }
             if(this.IsHashIntervalTick(75)) HolyLight.Sparks(this,1);
-            if(!this.IsHashIntervalTick(10)) return;
+            if(gateWard || !this.IsHashIntervalTick(10)) return;
             Defend();
         }
         internal void Defend()
@@ -119,7 +123,12 @@ namespace Yunjianzi
                         .Where(c=>c.InBounds(Map) && c.Standable(Map) && c.GetFirstPawn(Map)==null &&
                             c.DistanceToSquared(Ward.Position)>threat.Position.DistanceToSquared(Ward.Position))
                         .OrderByDescending(c=>c.DistanceToSquared(Ward.Position)).FirstOrDefault(IntVec3.Invalid);
-                    if(away.IsValid) {threat.Position=away; threat.Notify_Teleported(); HolyLight.Show(Map,threat.DrawPos,HolyDefs.YJZ_HolyVeil,1.35f);}
+                    if(away.IsValid)
+                    {
+                        var from=threat.DrawPos;
+                        threat.Position=away; threat.Notify_Teleported();
+                        Map.GetComponent<HolyMap>().Shine(Radiance.Push,away.ToVector3Shifted(),27,from:from);
+                    }
                     nextPush=now+120;
                 }
                 if(threat.CurJobDef!=JobDefOf.AttackMelee || threat.CurJob.targetA.Thing!=this) Pursue(threat,this);
@@ -146,12 +155,13 @@ namespace Yunjianzi
         {
             if(spear!=null && !spear.Destroyed) spear.Destroy();
             if(shield!=null && !shield.Destroyed) shield.Destroy();
-            if(Spawned) HolyLight.Show(Map,DrawPos,HolyDefs.YJZ_HolyGlint,1.5f);
+            if(Spawned) Map.GetComponent<HolyMap>().Shine(Radiance.Departure,DrawPos,47);
             base.Destroy(DestroyMode.Vanish);
         }
         public override void ExposeData()
         {
             base.ExposeData(); Scribe_References.Look(ref Ward,"holyWardTarget"); Scribe_Values.Look(ref End,"holyEnd");
+            Scribe_Values.Look(ref gateWard,"yjzGateWard");
             Scribe_References.Look(ref spear,"summonedSpear"); Scribe_References.Look(ref shield,"summonedShield");
             Scribe_Values.Look(ref nextPush,"holyPush"); Scribe_Values.Look(ref nextThrow,"holyThrow");
         }

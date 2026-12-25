@@ -58,7 +58,7 @@
   <!-- 符兵是真正的临时 Pawn，而非通过修改 Position 假装移动的建筑式 Thing。 -->
   <ThingDef Name="YJZ_BeanSoldierRaceBase" ParentName="AnimalThingBase" Abstract="True">
     <label>符兵</label>
-    <description>前代以符术凝兵，又借机巧补足寻敌之法，留下撒豆成兵的符图。云间子依式施术，兵形便循令奔赴敌前。
+    <description>我照着前代的符图点出灵兵。手一抬，符兵就循着剑尖的方向冲了出去。
 
 符胆既燃，形体随之俱散，只将余威留在敌阵之中。</description>
     <tickerType>Normal</tickerType>

@@ -3,7 +3,7 @@
   <HediffDef>
     <defName>YJZ_CultivationRealm</defName>
     <label>云间灵脉</label>
-    <description>依修炼法门打通的经脉，灵力在其中循行。随着根基稳固，云间子能够运用更复杂的剑术、阵法与符术。</description>
+    <description>最早只有掌心发暖。现在我心念一动，灵气就顺着经脉走到指尖，轻轻一拨，筝弦就响了。</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>false</isBad>
     <tendable>false</tendable>
@@ -30,7 +30,7 @@
       <li>
         <minSeverity>2</minSeverity><label>云间灵脉（筑基）</label><becomeVisible>true</becomeVisible>
         <painFactor>0.85</painFactor><totalBleedFactor>0.85</totalBleedFactor>
-        <statOffsets><MoveSpeed>0.35</MoveSpeed><MechBandwidth MayRequire="Ludeon.RimWorld.Biotech">6</MechBandwidth><MechControlGroups MayRequire="Ludeon.RimWorld.Biotech">1</MechControlGroups></statOffsets>
+        <statOffsets><MoveSpeed>0.25</MoveSpeed><MechBandwidth MayRequire="Ludeon.RimWorld.Biotech">6</MechBandwidth><MechControlGroups MayRequire="Ludeon.RimWorld.Biotech">1</MechControlGroups></statOffsets>
         <statFactors>
           <RestRateMultiplier>1.30</RestRateMultiplier>
           <InjuryHealingFactor>1.40</InjuryHealingFactor>
@@ -39,7 +39,7 @@
         </statFactors>
         <capMods>
           <li><capacity>Consciousness</capacity><offset>0.08</offset></li>
-          <li><capacity>Moving</capacity><offset>0.12</offset></li>
+          <li><capacity>Moving</capacity><offset>0.08</offset></li>
           <li><capacity>Manipulation</capacity><offset>0.15</offset></li>
           <li><capacity>Sight</capacity><offset>0.05</offset></li>
           <li><capacity>Hearing</capacity><offset>0.05</offset></li>
@@ -48,7 +48,7 @@
       <li>
         <minSeverity>3</minSeverity><label>云间灵脉（紫府）</label><becomeVisible>true</becomeVisible>
         <painFactor>0.60</painFactor><totalBleedFactor>0.60</totalBleedFactor>
-        <statOffsets><MoveSpeed>1.25</MoveSpeed><MechBandwidth MayRequire="Ludeon.RimWorld.Biotech">12</MechBandwidth><MechControlGroups MayRequire="Ludeon.RimWorld.Biotech">1</MechControlGroups></statOffsets>
+        <statOffsets><MoveSpeed>0.35</MoveSpeed><MechBandwidth MayRequire="Ludeon.RimWorld.Biotech">12</MechBandwidth><MechControlGroups MayRequire="Ludeon.RimWorld.Biotech">1</MechControlGroups></statOffsets>
         <statFactors>
           <RestRateMultiplier>1.75</RestRateMultiplier>
           <InjuryHealingFactor>2.50</InjuryHealingFactor>
@@ -57,7 +57,7 @@
         </statFactors>
         <capMods>
           <li><capacity>Consciousness</capacity><offset>0.30</offset></li>
-          <li><capacity>Moving</capacity><offset>0.45</offset></li>
+          <li><capacity>Moving</capacity><offset>0.10</offset></li>
           <li><capacity>Manipulation</capacity><offset>0.55</offset></li>
           <li><capacity>Sight</capacity><offset>0.30</offset></li>
           <li><capacity>Hearing</capacity><offset>0.20</offset></li>
@@ -70,16 +70,16 @@
       <li>
         <minSeverity>4</minSeverity><label>云间灵脉（金丹）</label><becomeVisible>true</becomeVisible>
         <painFactor>0.25</painFactor><totalBleedFactor>0.25</totalBleedFactor>
-        <statOffsets><MoveSpeed>2.50</MoveSpeed><MechBandwidth MayRequire="Ludeon.RimWorld.Biotech">12</MechBandwidth><MechControlGroups MayRequire="Ludeon.RimWorld.Biotech">1</MechControlGroups></statOffsets>
+        <statOffsets><MoveSpeed>0.45</MoveSpeed><MechBandwidth MayRequire="Ludeon.RimWorld.Biotech">12</MechBandwidth><MechControlGroups MayRequire="Ludeon.RimWorld.Biotech">1</MechControlGroups></statOffsets>
         <statFactors>
           <RestRateMultiplier>2.50</RestRateMultiplier>
           <InjuryHealingFactor>5.00</InjuryHealingFactor>
           <ImmunityGainSpeed>2.75</ImmunityGainSpeed>
-          <IncomingDamageFactor>0.35</IncomingDamageFactor>
+          <IncomingDamageFactor>0.40</IncomingDamageFactor>
         </statFactors>
         <capMods>
           <li><capacity>Consciousness</capacity><offset>0.60</offset></li>
-          <li><capacity>Moving</capacity><offset>0.90</offset></li>
+          <li><capacity>Moving</capacity><offset>0.12</offset></li>
           <li><capacity>Manipulation</capacity><offset>1.00</offset></li>
           <li><capacity>Sight</capacity><offset>0.65</offset></li>
           <li><capacity>Hearing</capacity><offset>0.45</offset></li>
@@ -92,16 +92,16 @@
       <li>
         <minSeverity>5</minSeverity><label>云间灵脉（化神）</label><becomeVisible>true</becomeVisible>
         <painFactor>0.05</painFactor><totalBleedFactor>0.05</totalBleedFactor>
-        <statOffsets><MoveSpeed>5.00</MoveSpeed><MechBandwidth MayRequire="Ludeon.RimWorld.Biotech">24</MechBandwidth><MechControlGroups MayRequire="Ludeon.RimWorld.Biotech">1</MechControlGroups></statOffsets>
+        <statOffsets><MoveSpeed>0.55</MoveSpeed><MechBandwidth MayRequire="Ludeon.RimWorld.Biotech">24</MechBandwidth><MechControlGroups MayRequire="Ludeon.RimWorld.Biotech">1</MechControlGroups></statOffsets>
         <statFactors>
           <RestRateMultiplier>5.00</RestRateMultiplier>
           <InjuryHealingFactor>12.00</InjuryHealingFactor>
           <ImmunityGainSpeed>5.00</ImmunityGainSpeed>
-          <IncomingDamageFactor>0.10</IncomingDamageFactor>
+          <IncomingDamageFactor>0.16</IncomingDamageFactor>
         </statFactors>
         <capMods>
           <li><capacity>Consciousness</capacity><offset>1.50</offset></li>
-          <li><capacity>Moving</capacity><offset>2.00</offset></li>
+          <li><capacity>Moving</capacity><offset>0.15</offset></li>
           <li><capacity>Manipulation</capacity><offset>2.00</offset></li>
           <li><capacity>Sight</capacity><offset>1.50</offset></li>
           <li><capacity>Hearing</capacity><offset>1.00</offset></li>
@@ -131,7 +131,7 @@
   <HediffDef>
     <defName>YJZ_SwordHeartClarity</defName>
     <label>剑心通明</label>
-    <description>握住诛邪时，杂乱的念头逐渐平息，心神更容易集中。</description>
+    <description>握住诛邪，心里就安静了。</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>false</isBad>
     <tendable>false</tendable>

@@ -2,9 +2,9 @@
 <Defs>
   <ThingDef Name="YJZ_Shenji_RaceBase" ParentName="Milira_MilianBase_Pawn" Abstract="True">
     <label>青羽机侍</label>
-    <description>前代与米莉安同行时留下了神机器图，修补与重制之法都记在其中。云间子修复旧伴后，也逐渐掌握了培育新机的方法。
+    <description>旧机侍每回替我收好考察簿，都会把夹在里面的羽毛抚平。我翻遍了米莉安的指令，也没找到这一条。
 
-机身自有灵机周流，不借常规带宽维系。佩甲执铳，可守驻所，亦可随行远征。</description>
+云间神机由米莉安改制，靠云间灵脉维系，不占常规带宽。可在米莉安培育器培育新机。神机工作和待机会耗电，可在米莉安能源站充电，或在胸部安装反应炉。初始机侍自带破损炉，后续机体需自行装配。</description>
     <statBases><BandwidthCost MayRequire="Ludeon.Rimworld.Biotech">0</BandwidthCost><MechEnergyLossPerHP MayRequire="Ludeon.Rimworld.Biotech">0</MechEnergyLossPerHP></statBases>
     <comps Inherit="False">
       <!-- 神机使用米莉拉自己的双层发型渲染器。列表故意只留一项：
@@ -111,13 +111,16 @@
 
   <ThingDef ParentName="Gun_AssaultRifle">
     <defName>YJZ_Weapon_Shenji_Assault</defName>
+    <recipeMaker Inherit="False" IsNull="True" />
     <tradeability>None</tradeability>
     <generateCommonality>0</generateCommonality>
     <weaponTags Inherit="False" />
     <label>青芒灵铳</label>
-    <description>前代留给青羽机侍的铳式，保留了米莉拉制式武装的机括，又以符路接通机体能源。旧驻所中尚有拆检的记录，故而重制时颇有章法可循。
+    <description>我拆开青芒灵铳，在熟悉的米莉拉机括里看见了前代刻的符路。
 
-青芒随指而发，点射相续，最宜伴机侍守夜与远行。</description>
+拆装图画好了。最后那颗小螺钉，我也画上了。旁边注了两个字，「桌底」。
+
+青羽机侍使用的点射灵铳。</description>
     <graphicData>
       <texPath>Yunjianzi/Weapons/ShenjiCannon_Assault</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -129,15 +132,16 @@
 
   <ThingDef ParentName="Gun_Minigun">
     <defName>YJZ_Weapon_Shenji_Gatling</defName>
+    <recipeMaker Inherit="False" IsNull="True" />
     <tradeability>None</tradeability>
     <generateCommonality>0</generateCommonality>
     <weaponTags Inherit="False" />
     <label>连星机括</label>
-    <!-- 标准持续 DPS：原 25*8/(2.5+24*5/60+1.5) = 新 3*45/(2.5+2*5/60+83/60) = 33.3333。 -->
-    <statBases><RangedWeapon_Cooldown>1.383333333</RangedWeapon_Cooldown></statBases>
-    <description>云间子依手记中的连星器图改炼铳机，使三枚星梭共承灵流，每次依序三连击，将原先的密集弹流凝为三道重击。
+    <!-- 将 75 刻预热转到射后冷却。每轮仍为 75 + 2*5 + 158 = 243 刻，面板基础持续伤害 33.33/秒。 -->
+    <statBases><RangedWeapon_Cooldown>2.633333333</RangedWeapon_Cooldown></statBases>
+    <description>试射那回，我只听见一声响。走到靶前一看，竟有三处焦痕。
 
-临阵展开，星芒密落，聚集之敌难以从容近身。</description>
+连星机括每轮打出三发离子弹，在落点附近炸开，适合压制聚在一起的敌人。</description>
     <graphicData>
       <texPath>Yunjianzi/Weapons/ShenjiCannon_Gatling</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -147,7 +151,7 @@
     <verbs Inherit="false">
       <li>
         <verbClass>Verb_Shoot</verbClass><hasStandardCommand>true</hasStandardCommand>
-        <defaultProjectile>YJZ_Projectile_ShenjiIonRound</defaultProjectile><warmupTime>2.5</warmupTime>
+        <defaultProjectile>YJZ_Projectile_ShenjiIonRound</defaultProjectile><warmupTime>1.25</warmupTime>
         <forcedMissRadius>1.1</forcedMissRadius>
         <range>30.9</range><burstShotCount>3</burstShotCount><ticksBetweenBurstShots>5</ticksBetweenBurstShots>
         <soundCast>Shot_Minigun</soundCast><soundCastTail>GunTail_Medium</soundCastTail><muzzleFlashScale>9</muzzleFlashScale>
@@ -208,13 +212,14 @@
 
   <ThingDef ParentName="Gun_AssaultRifle" Name="YJZ_Weapon_Shenji_Gauss_Base">
     <defName>YJZ_Weapon_Shenji_Gauss</defName>
+    <recipeMaker Inherit="False" IsNull="True" />
     <tradeability>None</tradeability>
     <generateCommonality>0</generateCommonality>
     <weaponTags Inherit="False" />
     <label>贯日光铳</label>
-    <description>器图以日棱晶束光，符纹约其去向。云间子以紫府神识参校各处灵路，才使这道辉光能够出铳而不散。
+    <description>我把日凌晶转了一点，靶上的光斑就缩到了针尖大小。
 
-光至则甲穿，远处之敌亦难蔽形。</description>
+贯日光铳利用日凌晶束光，适合攻击远处的装甲目标。</description>
     <graphicData>
       <texPath>Yunjianzi/Weapons/ShenjiCannon_Gauss</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -236,10 +241,11 @@
 
   <ThingDef ParentName="YJZ_Weapon_Shenji_Gauss_Base">
     <defName>YJZ_Weapon_Shenji_Legendary</defName>
+    <recipeMaker Inherit="False" IsNull="True" />
     <label>九霄神光仪</label>
-    <description>贯日器图推演至此，已须另炼光仪来承接余能。主辉光出后，诸仪仍可引其未尽之势；待流光千折之法参透，敌影之间便有青芒递转。
+    <description>我把九霄神光仪的光路全画了下来。最后那张纸摊开，比我展开双翼还宽。
 
-神光相续，照彻远阵，机体灵机未息，铳火便不轻歇。</description>
+九霄天将举铳时，光仪随之转向。参透「流光千折」后，辉光命中目标还能折向近处的敌人，每折一次，威力便减一分。</description>
     <graphicData>
       <texPath>Yunjianzi/Weapons/ShenjiCannon_Legendary</texPath>
       <graphicClass>Graphic_Single</graphicClass>

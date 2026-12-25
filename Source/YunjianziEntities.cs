@@ -53,6 +53,8 @@ namespace Yunjianzi
             int arrivalIndex=0;
             foreach(var pawn in pawns)
             {
+                if (node==null && pawn.TryGetComp<CompYunjianziEntity>() is { } enemy)
+                    enemy.residenceRaider=true;
                 IntVec3 cell=cells[arrivalIndex++ % cells.Count];
                 if(map.Tile.LayerDef.isSpace) pawn.health.AddHediff(DefDatabase<HediffDef>.GetNamed("YJZ_EntityVoidAdaptation"));
                 GenSpawn.Spawn(pawn,cell,map);

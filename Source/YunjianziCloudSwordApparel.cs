@@ -16,17 +16,21 @@ namespace Yunjianzi
     }
 
     [StaticConstructorOnStartup]
-    public sealed class CompCloudSwordArray : ThingComp
+    public sealed partial class CompCloudSwordArray : ThingComp
     {
-        private static readonly Material Sword = MaterialPool.MatFrom(
-            "Yunjianzi/Weapons/CloudArrayEdge", ShaderDatabase.TransparentPostLight);
-
         private CompProperties_CloudSwordArray Props => (CompProperties_CloudSwordArray)props;
 
         public override void CompDrawWornExtras()
         {
             Pawn pawn = (parent as Apparel)?.Wearer;
-            if (pawn == null || !pawn.Drafted || !pawn.Spawned || pawn.Dead || pawn.Downed) return;
+            if (pawn == null || !pawn.Spawned || pawn.Dead || pawn.Downed) return;
+            if (!pawn.Drafted)
+            {
+#if NET10_0_OR_GREATER
+                DrawWork(pawn);
+#endif
+                return;
+            }
 
             int away=0;
             foreach(var thing in pawn.Map.listerThings.ThingsOfDef(YJZDefOf.YJZ_Projectile_SwordShadow))
@@ -37,8 +41,8 @@ namespace Yunjianzi
                 if((away&(1<<i))!=0)continue;
                 var point=Slot(pawn,i,Props.radius,(Props.swordCount+1)/2,out var tilt,out var length,out var visible);
                 if(!visible)continue;
-                var blade=Matrix4x4.TRS(point,tilt,new Vector3(length*(pawn.Rotation.IsHorizontal?1.22f:1.35f),1,length));
-                Graphics.DrawMesh(MeshPool.plane10,blade,Sword,0);
+                var blade=Matrix4x4.TRS(point,tilt,new Vector3(length,1,length));
+                CloudSwordSpirit.Draw(blade,i,0);
             }
         }
 

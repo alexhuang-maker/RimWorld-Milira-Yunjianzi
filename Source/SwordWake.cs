@@ -107,12 +107,12 @@ namespace Yunjianzi
                 outer.RecalculateBounds();inner.RecalculateBounds();wisps.RecalculateBounds();
             }
 
-            internal void Draw(int index,int realm,float strength)
+            internal void Draw(int index,float strength)
             {
                 if(count<3 || strength<.03f)return;
                 if(updated!=Now){Shape(strength,index);updated=Now;}
-                var edge=LightningPalette.Edge(realm);
-                var core=LightningPalette.Core(realm);
+                var edge=SwordPalette.Edge;
+                var core=SwordPalette.Core;
                 var head=trace[0].WithY(Over);
                 MeshAt(outer,head,Vector3.one,0,Fade(edge,.46f*strength));
                 MeshAt(inner,head.WithY(Over+.002f),Vector3.one,0,Fade(core,.97f*strength));
@@ -143,7 +143,7 @@ namespace Yunjianzi
                     var dir=trace[k]-trace[k+1];
                     var side=new Vector3(dir.z,0,-dir.x).normalized;
                     var p=Vector3.Lerp(trace[k],trace[k+1],sample-k)+side*((j==1?-1:1)*(.10f+.46f*u));
-                    var c=j==1?new Color(1f,.83f,.44f):core;
+                    var c=j==1?edge:core;
                     float r=.188f*(1-u)*strength;
                     MeshAt(Glint,p.WithY(Over+.006f),new Vector3(r*.56f,1,r*1.62f),index*27+u*115,Fade(c,1-u));
                 }

@@ -9,7 +9,13 @@
   <!-- Dedicated jade stele and incense altar; the scroll is a separate item. -->
   <ThingDef ParentName="BuildingBase">
     <defName>YJZ_PredecessorCenotaph</defName><label>白玉青云碑</label>
-    <description>白玉为碑，青云为纹。前代云间子与大敌同归于尽后，幸存的自律机械在能量耗尽前筑起大理石陵殿，立碑于内殿深处，供奉宝卷，留待后人承接道统。碑中残存的温养阵维持密封殿室的温度，不产生空气。</description>
+    <description>碑上记着前代与强敌同归于尽的日子。建这座陵墓的，是那一战后幸存的自律机械。
+
+我沿着碑脚走了一圈。几十个小刻痕，个个不同。会不会是它们的落款？
+
+我把那些刻痕拓了下来，收在「营造者」这一页。
+
+碑里的温养阵能为密封殿室供暖，不能补充空气。</description>
     <thingClass>Building</thingClass><tickerType>Rare</tickerType><size>(5,5)</size><passability>Impassable</passability>
     <rotatable>false</rotatable><graphicData><texPath>Yunjianzi/Buildings/OrbitalMemorial/CloudStele</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(6,6)</drawSize></graphicData>
     <statBases><MaxHitPoints>1800</MaxHitPoints><Flammability>0</Flammability><Beauty>25</Beauty></statBases>
@@ -17,7 +23,9 @@
     <comps><li Class="Yunjianzi.CompProperties_YunjianziMemorialHeating"><heatEnergy>64000</heatEnergy></li></comps>
   </ThingDef>
   <ThingDef ParentName="BuildingBase">
-    <defName>YJZ_MemorialOffering</defName><label>供奉香案</label><description>置于白玉青云碑前的香案，前代宝卷供奉其上。首次研读后，宝卷消耗，香案留在碑前。</description>
+    <defName>YJZ_MemorialOffering</defName><label>供奉香案</label><description>坐在蒲团上正好。书往案上一铺，最底下那行小字也看得清。
+
+首次研读会消耗宝卷，香案仍留在碑前。</description>
     <thingClass>Building</thingClass><size>(2,1)</size><surfaceType>Item</surfaceType><passability>PassThroughOnly</passability><rotatable>false</rotatable>
     <graphicData><texPath>Yunjianzi/Buildings/OrbitalMemorial/IncenseAltar</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(2.5,1.25)</drawSize></graphicData>
     <statBases><MaxHitPoints>500</MaxHitPoints><Flammability>0</Flammability></statBases><bringAlongOnGravship>false</bringAlongOnGravship>
@@ -39,7 +47,9 @@
   </ThingDef>
   <ThingDef ParentName="YJZ_MemorialDecorationBase">
     <defName>YJZ_MemorialEverlight</defName><label>遗殿长明灯</label>
-    <description>自律机械留在陵殿中的长明灯。灯座温养阵只为所在的密封殿室供暖，不产生空气；殿室破损时无法维持温度。</description>
+    <description>从这盏灯往前看，正好能看见下一盏。怪不得一路都没走岔。
+
+灯座只为所在的密封殿室供暖，不产生空气。殿室破损后难以保温。</description>
     <graphicData><texPath>Things/Building/Furniture/LampStanding</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,1)</drawSize></graphicData>
     <comps><li Class="CompProperties_Glower"><glowRadius>7</glowRadius><glowColor>(220,235,225,0)</glowColor></li><li Class="Yunjianzi.CompProperties_YunjianziMemorialHeating"><heatEnergy>10000</heatEnergy></li></comps>
   </ThingDef>

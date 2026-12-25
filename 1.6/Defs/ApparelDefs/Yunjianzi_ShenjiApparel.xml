@@ -5,7 +5,7 @@
   <ThingDef ParentName="Milian_MiddleBase">
     <defName>YJZ_Apparel_ShenjiArmor_Base</defName>
     <label>青羽玉甲</label>
-    <description>前代为青羽机侍留下的甲式，连同替换关节、检修铳机的方法记在同一册手稿里。云间子修复旧机侍时逐处核对，后来新造的甲衣也沿用了这套工法。
+    <description>我替青羽机侍修关节时，顺手把旧甲的尺寸也记了下来。
 
 玉甲护住机枢，灵路贯通臂腕，受击可守，举铳亦稳。</description>
     <tradeability>None</tradeability>
@@ -43,7 +43,7 @@
   <ThingDef ParentName="Milian_MiddleBase">
     <defName>YJZ_Apparel_ShenjiArmor_Intermediate</defName>
     <label>玄翎灵铠</label>
-    <description>青羽甲式之外，前代另记有一道卸力阵纹。云间子开辟紫府后，才有余力将它炼入日盘钢，制成供玄翎灵卫披挂的灵铠。
+    <description>前代在甲图旁添了一道阵纹。开辟紫府后，我才试着把它炼进日盘钢里。
 
 外力至时，余势沿甲而散；灵机流贯全身，行止、发铳皆少滞碍。</description>
     <tradeability>None</tradeability>
@@ -81,7 +81,7 @@
   <ThingDef ParentName="Milian_MiddleBase">
     <defName>YJZ_Apparel_ShenjiArmor_Final</defName>
     <label>九霄天铠</label>
-    <description>这是前代神机器图中最后留下的甲式。炼制时须将甲衣与机体灵路反复参校，直到护身、运力与御器同出一息，方可交付九霄天将披用。
+    <description>我把九霄天将的甲衣拆装了好几遍，直到最后一条灵路也接通了。
 
 甲成之后，周身气机相应，临阵可拒重击，执器不碍百工。</description>
     <tradeability>None</tradeability>
@@ -121,7 +121,7 @@
   <ThingDef ParentName="Milian_OverheadBase">
     <defName>YJZ_Apparel_ShenjiVisor</defName>
     <label>神机战术目镜</label>
-    <description>云间子在修复机侍的旧视窗时，沿用了前代滤去杂光的符式，又将阵令接入其中。此后战场烟尘与交错辉光之下，灵卫也能辨清敌影。
+    <description>我借用前代滤去杂光的符式，替玄翎灵卫改了目镜。
 
 镜能明察，不能代甲承锋。</description>
     <tradeability>None</tradeability>
@@ -158,7 +158,7 @@
   <ThingDef ParentName="Milian_OverheadBase">
     <defName>YJZ_Apparel_JiuxiaoImmortalCrown</defName>
     <label>九霄仙冠</label>
-    <description>以日棱晶为枢，承接九霄天铠未尽的护身灵路。前代器图将冠与甲分记两页，炼成时却须合参，不能各自运转。
+    <description>冠和甲原先分画在两页纸上。我把它们拼起来，才看清日凌晶该嵌在哪里。
 
 戴冠则灵机上聚，护住首脑，纷乱敌影亦可辨明。</description>
     <tradeability>None</tradeability>

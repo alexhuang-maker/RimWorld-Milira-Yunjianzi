@@ -2,7 +2,9 @@
 <Defs>
   <ThingDef ParentName="ApparelNoQualityBase">
     <defName>YJZ_Apparel_WishNecklace</defName><label>应愿璎珞</label>
-    <description>镂金嵌玉的项链。以易位救友，以众愿疗伤，十愿应声时降下圣光。</description>
+    <description>若赶不及把人拉开，就让我和他换个位置。
+
+应愿璎珞可与友方换位、聚愿疗伤。集齐十愿时降下圣光。</description>
     <modExtensions><li Class="Yunjianzi.YunjianziDaoArtifactExtension"><daoPath>holy</daoPath></li></modExtensions>
     <techLevel>Ultra</techLevel><useHitPoints>false</useHitPoints><smeltable>false</smeltable><burnableByRecipe>false</burnableByRecipe>
     <graphicData><texPath>Yunjianzi/Mingsheng/Necklace</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>0.8</drawSize></graphicData>

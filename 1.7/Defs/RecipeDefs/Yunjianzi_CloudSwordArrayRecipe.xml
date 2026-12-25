@@ -3,7 +3,7 @@
   <RecipeDef>
     <defName>YJZ_Make_CloudSwordArray</defName>
     <label>炼制云海剑匣</label>
-    <description>锻制灵剑与剑匣，刻入御剑灵路，组装云海剑匣。</description>
+    <description>以真玉钢铸剑槽，取云粳米熬浆合匣，再刻入御剑灵路。</description>
     <jobString>正在炼制云海剑匣。</jobString>
     <researchPrerequisite>YJZ_Research_CloudSwordArray</researchPrerequisite>
     <workAmount>18000</workAmount>
@@ -15,10 +15,12 @@
       <Crafting>10</Crafting>
     </skillRequirements>
     <ingredients>
-      <li><filter><thingDefs><li>Milira_SunPlateSteel</li></thingDefs></filter><count>60</count></li>
-      <li><filter><thingDefs><li>Jade</li></thingDefs></filter><count>40</count></li>
+      <li><filter><thingDefs><li>Milira_SunPlateSteel</li></thingDefs></filter><count>48</count></li>
+      <li><filter><thingDefs><li>Jade</li></thingDefs></filter><count>34</count></li>
       <li><filter><thingDefs><li>Milira_SolarCrystal</li></thingDefs></filter><count>12</count></li>
       <li><filter><thingDefs><li>ComponentIndustrial</li></thingDefs></filter><count>4</count></li>
+      <li><filter><thingDefs><li>YJZ_TrueJadeSteel</li></thingDefs></filter><count>6</count></li>
+      <li><filter><thingDefs><li>YJZ_CloudGrain</li></thingDefs></filter><count>4</count></li>
     </ingredients>
     <fixedIngredientFilter>
       <thingDefs>
@@ -26,6 +28,8 @@
         <li>Jade</li>
         <li>Milira_SolarCrystal</li>
         <li>ComponentIndustrial</li>
+        <li>YJZ_TrueJadeSteel</li>
+        <li>YJZ_CloudGrain</li>
       </thingDefs>
     </fixedIngredientFilter>
     <products>

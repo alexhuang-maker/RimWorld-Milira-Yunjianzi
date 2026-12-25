@@ -38,6 +38,7 @@ namespace Yunjianzi
 
     public sealed partial class CompYunjianziCultivation
     {
+        internal const int EscortRadius = 24;
         private int nextWave, nextOcean, nextRecoil;
         private IntVec3 lastRipple=IntVec3.Invalid;
         private bool waterCombat;
@@ -49,19 +50,40 @@ namespace Yunjianzi
             Scribe_Values.Look(ref nextOcean,"waterOceanReady");
             Scribe_Values.Look(ref nextRecoil,"waterRecoilReady");
         }
+        internal string WaterAutoState(string id)
+        {
+            if(id==YunjianziSkills.EscortTide) return "自动 · 每人独立";
+            int ready=id==YunjianziSkills.Recoil ? nextRecoil : nextOcean;
+            return ready>HolyLight.Now ? "自动 · "+CombatSeconds(ready-HolyLight.Now) : "自动 · 就绪";
+        }
+
         internal void TickWater()
         {
             if(!Pawn.Spawned || !Pawn.IsHashIntervalTick(6) || !HasSkill(YunjianziSkills.Tread)) return;
             if(HolyLight.Now>=checkWaterCombat)
             {
                 checkWaterCombat=HolyLight.Now+30;
+                // A six-cell wave from a friend at the edge can reach beyond the aura.
+                int range=HasSkill(YunjianziSkills.EscortTide) ? EscortRadius+6 : 24;
                 waterCombat=!Pawn.Downed && Pawn.Awake() && Pawn.Map.mapPawns.AllPawnsSpawned.Any(p=>
-                    SuimingFire.Enemy(p,Pawn) && (Pawn.Drafted || p.Position.InHorDistOf(Pawn.Position,24)));
+                    SuimingFire.Enemy(p,Pawn) && (Pawn.Drafted || p.Position.InHorDistOf(Pawn.Position,range)));
             }
-            if(!waterCombat || Pawn.Downed) { lastRipple=IntVec3.Invalid; return; }
-            if (autoWaterWave && CanCycleElement && HasSkill(YunjianziSkills.Wave) && HolyLight.Now >= nextWave &&
-                Pawn.IsHashIntervalTick(30) && Energy >= ElementCost(YunjianziSkills.Wave))
-                TryReleaseWave(true);
+            if(!waterCombat || Pawn.Downed || !Pawn.Awake()) { lastRipple=IntVec3.Invalid; return; }
+            if(Pawn.IsHashIntervalTick(30) && CanCastElement)
+            {
+                bool oceanReady=HasSkill(YunjianziSkills.Ocean) && HolyLight.Now>=nextOcean && Energy>=ElementCost(YunjianziSkills.Ocean);
+                if(HasSkill(YunjianziSkills.EscortTide))
+                {
+                    var water=Pawn.Map.GetComponent<WaterMap>();
+                    foreach(var ally in Pawn.Map.mapPawns.AllPawnsSpawned)
+                        if(ally is not WaterSpirit && !ally.Downed && InEscortRange(ally) && ally.Awake())
+                            water.Mark(Pawn,ally.Position,ally);
+                }
+                if(oceanReady) TryReleaseWave(true,true);
+                if(autoWaterWave && CanCycleElement && HasSkill(YunjianziSkills.Wave) && HolyLight.Now>=nextWave &&
+                    Energy>=ElementCost(YunjianziSkills.Wave))
+                    TryReleaseWave(true);
+            }
             if(Pawn.IsHashIntervalTick(30) || !lastRipple.IsValid) HolyLight.SetTimed(Pawn,WaterDefs.YJZ_TreadSpeed,1,40);
             if(!lastRipple.IsValid || lastRipple.DistanceToSquared(Pawn.Position)>=4 || !Pawn.pather.Moving)
             {
@@ -74,21 +96,14 @@ namespace Yunjianzi
         {
             if(HasSkill(YunjianziSkills.Wave))
             {
-                bool ocean=HasSkill(YunjianziSkills.Ocean) && HolyLight.Now>=nextOcean;
-                var cmd = CycleCommand(ocean ? "排浪 · 沧海横流" : "排浪", YunjianziSkills.Wave,
-                    "悬停可预览浪势所及的地格，墙后不受波及。手动空放也消耗灵力，并进入十二秒冷却。排浪、重澜、沧海横流分别消耗灵力上限的6%、8%、10%，至少12点。同舟合浪只付一次。自动时仅在浪能命中敌人时起浪。",
+                var cmd = CycleCommand("排浪", YunjianziSkills.Wave,
+                    "悬停可预览浪势所及的地格，墙后不受波及。手动空放也消耗灵力，并进入"+ElementSeconds(720)+"冷却。排浪消耗灵力上限的6%，重澜为8%，至少12点。自动时仅在浪能命中敌人时起浪。",
                     autoWaterWave, () => autoWaterWave = !autoWaterWave, ReleaseWave);
                 cmd.onHover = PreviewWave;
                 if (!CanCastElement) cmd.Disable("需要清醒且能行动。");
                 else if (HolyLight.Now < nextWave) cmd.Disable(CooldownText(nextWave));
                 yield return cmd;
             }
-            if (HasSkill(YunjianziSkills.Recoil))
-                yield return WaterCommand("回澜护身", "立即从脚下起一道反击浪。与受击自动回澜共用八秒冷却。", "Ripple",
-                    () => { if (CanCastElement) WaterRecoil(); }, nextRecoil);
-            if (HasSkill(YunjianziSkills.EscortTide))
-                yield return WaterCommand("护舟潮", "选择受同舟加持的友方，让其周围起浪。与该友方的自动护舟潮共用十二秒冷却。", "Wave",
-                    () => WindTargeting(true, ally => ReleaseEscort(ally)), 0);
             var jade=WaterJade;
             if (jade != null && Pawn.Spawned)
             {
@@ -112,10 +127,13 @@ namespace Yunjianzi
         private IEnumerable<IntVec3> WaveSources(bool ocean)
         {
             yield return Pawn.Position;
-            if(ocean)
-                foreach(var ally in Pawn.Map.mapPawns.AllPawnsSpawned)
-                    if(ally!=Pawn && HolyLight.Ally(ally,Pawn) && ally.health.hediffSet.HasHediff(WaterDefs.YJZ_WaterBoat))
-                        yield return ally.Position;
+            if(!ocean) yield break;
+            var water=Pawn.Map.GetComponent<WaterMap>();
+            // Fresh wakes cover their own cell immediately. The map reconciles
+            // the Boat hediff later this tick, after pawns have acted.
+            foreach(var ally in Pawn.Map.mapPawns.AllPawnsSpawned)
+                if(ally!=Pawn && HolyLight.Ally(ally,Pawn) && (ally.health.hediffSet.HasHediff(WaterDefs.YJZ_WaterBoat) ||
+                    water.FreshEscort(Pawn,ally))) yield return ally.Position;
         }
         private static int WaveRadius(bool caster,bool high) => caster ? (high ? 8 : 5) : 6;
         private List<IntVec3> previewCells;
@@ -125,31 +143,29 @@ namespace Yunjianzi
         {
             var map=Pawn.Map;
             if(map==null || map!=Find.CurrentMap)return;
-            // Bound line-of-sight work even while the cursor stays over a full fleet.
+            // Manual preview covers only the caster. The fleet casts independently.
             if(map.uniqueID!=previewMapId || previewFrame<0 || Time.frameCount-previewFrame>=6)
             {
                 previewMapId=map.uniqueID;previewFrame=Time.frameCount;
-                var covered=new HashSet<IntVec3>();
-                bool high=HasSkill(YunjianziSkills.HighTide),first=true;
-                foreach(var source in WaveSources(HasSkill(YunjianziSkills.Ocean) && HolyLight.Now>=nextOcean))
-                {
-                    foreach(var cell in GenRadial.RadialCellsAround(source,WaveRadius(first,high),true))
-                        if(cell.InBounds(map) && !covered.Contains(cell) && !cell.Fogged(map) && GenSight.LineOfSight(source,cell,map,true))
-                            covered.Add(cell);
-                    first=false;
-                }
-                (previewCells??=new List<IntVec3>()).Clear();previewCells.AddRange(covered);
+                (previewCells??=new List<IntVec3>()).Clear();
+                int radius=WaveRadius(true,HasSkill(YunjianziSkills.HighTide));
+                foreach(var cell in GenRadial.RadialCellsAround(Pawn.Position,radius,true))
+                    if(cell.InBounds(map) && !cell.Fogged(map) && GenSight.LineOfSight(Pawn.Position,cell,map,true))
+                        previewCells.Add(cell);
             }
             if(previewCells.Count>0) GenDraw.DrawFieldEdges(previewCells,new Color(.38f,.84f,.96f));
         }
 
-        private void TryReleaseWave(bool automatic)
+        private void TryReleaseWave(bool automatic, bool ocean=false)
         {
-            if(!CanCastElement || !HasSkill(YunjianziSkills.Wave) || HolyLight.Now<nextWave) return;
+            string skill=ocean ? YunjianziSkills.Ocean : YunjianziSkills.Wave;
+            if(!CanCastElement || !HasSkill(skill) || HolyLight.Now<(ocean ? nextOcean : nextWave)) return;
             bool high=HasSkill(YunjianziSkills.HighTide);
             var map=Pawn.Map;
-            bool ocean = HasSkill(YunjianziSkills.Ocean) && HolyLight.Now >= nextOcean;
             var sources=WaveSources(ocean).ToList();
+            // Don't scan every friendly wave's cells if the battle is out of reach.
+            if(ocean && !map.mapPawns.AllPawnsSpawned.Any(p=>SuimingFire.Enemy(p,Pawn) &&
+                sources.Any(origin=>p.Position.InHorDistOf(origin,8)))) return;
             var effects=map.GetComponent<WaterMap>();
             var shielded=new HashSet<Pawn>();
             var jade=WaterJade;
@@ -170,9 +186,9 @@ namespace Yunjianzi
                 }
             }
             if (automatic && hits.Count == 0) return;
-            if (!TrySpend(ElementCost(YunjianziSkills.Wave), !automatic)) return;
-            nextWave = HolyLight.Now + 720;
-            if (ocean) nextOcean = HolyLight.Now + 3600;
+            if (!CastWithRobe(ElementCost(skill), !automatic)) return;
+            if (ocean) nextOcean = HolyLight.Now + ElementDelay(3600);
+            else nextWave = HolyLight.Now + ElementDelay(720);
             for (int i = 0; i < sources.Count; i++)
                 effects.CrestAt(sources[i], WaveRadius(i==0,high), i == 0 ? 2 : 1);
             foreach (var ally in shielded) WaterSurge.Refill(ally);
@@ -185,6 +201,7 @@ namespace Yunjianzi
                 float damage=(high ? 64f : 32f)+(slammed ? 32f : 0f);
                 WaterSurge.Impact(hit.target,Pawn,damage);
             }
+            if(displaced.Count>0)InvokeTraits(Omen.Water,wave:displaced);
         }
         internal void CallWaters()
         {
@@ -208,24 +225,15 @@ namespace Yunjianzi
             }
             if(count>0) jade.ready=HolyLight.Now+2400;
         }
-        internal bool ReleaseEscort(Pawn ally)
-        {
-            if (!CanCastElement || !HasSkill(YunjianziSkills.EscortTide) || ally?.Map != Pawn.Map ||
-                !HolyLight.Ally(ally, Pawn) || !ally.health.hediffSet.HasHediff(WaterDefs.YJZ_WaterBoat) ||
-                ally.health.hediffSet.HasHediff(WaterDefs.YJZ_BoatRest))
-            {
-                Messages.Message("请选择带有同舟且护舟潮已就绪的友方。", Pawn, MessageTypeDefOf.RejectInput, false);
-                return false;
-            }
-            HolyLight.SetTimed(ally, WaterDefs.YJZ_BoatRest, 1, 720);
-            WaterSurge.Small(Pawn, ally, 3, 3);
-            return true;
-        }
+        private bool InEscortRange(Pawn ally) => ally!=Pawn && ally.Position.InHorDistOf(Pawn.Position,EscortRadius) &&
+            HolyLight.Ally(ally,Pawn);
+
+        internal bool CanEscort(Pawn ally) => CanCastElement && HasSkill(YunjianziSkills.EscortTide) && InEscortRange(ally);
 
         internal bool WaterRecoil()
         {
             if(!HasSkill(YunjianziSkills.Recoil) || HolyLight.Now<nextRecoil) return false;
-            nextRecoil=HolyLight.Now+480;
+            nextRecoil=HolyLight.Now+ElementDelay(480);
             WaterSurge.Small(Pawn,Pawn,3,3,true);
             return true;
         }
@@ -277,6 +285,7 @@ namespace Yunjianzi
         {
             var enemies=GenRadial.RadialDistinctThingsAround(center.Position,center.Map,radius,true).OfType<Pawn>()
                 .Where(p=>!p.Dead && !p.Downed && (p.HostileTo(owner)||p.HostileTo(owner.Faction)) &&
+                    (center is not WaterSpirit {gateWard:true} || center.Map.GetComponent<JadeCourtyards>().Intruder(p)) &&
                     GenSight.LineOfSight(center.Position,p.Position,center.Map,true)).ToList();
             if(requireEnemy && enemies.Count==0)return false;
             center.Map.GetComponent<WaterMap>().CrestAt(center.Position,radius,0);
@@ -297,7 +306,9 @@ namespace Yunjianzi
             const int radius=6;
             map.GetComponent<WaterMap>().CrestAt(origin,radius,WaterMap.LastTidePriority);
             var targets=GenRadial.RadialDistinctThingsAround(origin,map,radius,true).OfType<Pawn>()
-                .Where(p=>!p.Dead && !p.Downed && (p.HostileTo(owner)||p.HostileTo(owner.Faction)) &&
+                .Where(p=>!p.Dead && !p.Downed && (owner is WaterSpirit {gateWard:true}
+                    ? map.GetComponent<JadeCourtyards>().Intruder(p)
+                    : p.HostileTo(owner)||p.HostileTo(owner.Faction)) &&
                     GenSight.LineOfSight(origin,p.Position,map,true)).ToList();
             foreach(var p in targets)
             {
@@ -323,12 +334,14 @@ namespace Yunjianzi
             if(melee)
             {
                 if(p.TryGetComp<CompYunjianziCultivation>()?.WaterRecoil()==true) dinfo.SetAmount(dinfo.Amount*.4f);
-                if(health.HasHediff(WaterDefs.YJZ_WaterBoat))
+                var boat=health.GetFirstHediffOfDef(WaterDefs.YJZ_WaterBoat);
+                if(boat!=null)
                 {
-                    dinfo.SetAmount(dinfo.Amount*.75f);
+                    float reduction = .25f + .10f * boat.CurStageIndex;
+                    dinfo.SetAmount(dinfo.Amount * (1f - reduction));
                     if(!health.HasHediff(WaterDefs.YJZ_BoatRest))
                         foreach(var c in p.Map.GetComponent<HolyMap>().casters)
-                            if(HolyLight.Ally(p,c.Pawn) && c.HasSkill(YunjianziSkills.EscortTide))
+                            if(c.CanEscort(p))
                             { HolyLight.SetTimed(p,WaterDefs.YJZ_BoatRest,1,720);WaterSurge.Small(c.Pawn,p,3,3);break; }
                 }
             }
@@ -346,7 +359,8 @@ namespace Yunjianzi
         {
             var map = Map;
             var at = Position.ToVector3Shifted();
-            var source = (launcher as WaterSpirit)?.owner;
+            var spirit = launcher as WaterSpirit;
+            var source = spirit?.Source;
             base.Impact(hitThing, blockedByShield);
             if (blockedByShield || map == null) return;
             var fx = map.GetComponent<ElementFlecks>();
@@ -354,26 +368,40 @@ namespace Yunjianzi
                 fx.Throw(WaterDefs.YJZ_Fleck_WaterSpray, at, .55f, i*55, i*55, 2.4f, i*30);
             if (source?.Map == map && hitThing is Pawn p && p == intendedTarget.Thing &&
                 p.Spawned && !p.Dead && !p.Downed && p.HostileTo(source))
-                WaterSurge.Impact(p, source, DamageAmount);
+                WaterSurge.Impact(p, source, spirit.gateWard ? DamageAmount*1.5f : DamageAmount);
         }
     }
 
     public sealed class WaterSpirit : Pawn
     {
         internal Pawn owner;
+        internal bool gateWard;
+        internal Pawn Source => gateWard ? this : owner;
         internal int until,slot;
         private int ready, nextBolt;
         protected override void Tick()
         {
             base.Tick();
             if(!Spawned) return;
-            if(owner?.Map!=Map || owner.Dead || HolyLight.Now>=until) { Destroy();return; }
+            if(Source?.Map!=Map || Source.Dead || HolyLight.Now>=until) { Destroy();return; }
             if(Downed) { Kill(null);return; }
             if(this.IsHashIntervalTick(11))Map.GetComponent<WaterMap>().SpiritCurrent(this);
-            if(!this.IsHashIntervalTick(30)) return;
+            if(gateWard || !this.IsHashIntervalTick(30)) return;
             Patrol();
             if (Spawned && !Downed && !stances.stunner.Stunned && HolyLight.Now >= nextBolt)
                 TryWaterBolt();
+        }
+        internal void GuardTide(Pawn target)
+        {
+            Map.GetComponent<WaterMap>().Mark(this,Position);
+            if(HolyLight.Now>=nextBolt && Position.InHorDistOf(target.Position,10f))
+            {
+                var bolt=(Projectile)GenSpawn.Spawn(WaterDefs.YJZ_WaterBolt,Position,Map);
+                bolt.Launch(this,target,target,ProjectileHitFlags.IntendedTarget,true);
+                nextBolt=HolyLight.Now+60;
+            }
+            if(HolyLight.Now>=ready && WaterSurge.Small(this,this,5,3,requireEnemy:true))
+                ready=HolyLight.Now+150;
         }
         private void TryWaterBolt()
         {
@@ -413,7 +441,7 @@ namespace Yunjianzi
             if(Destroyed)return;
             var map=Map;
             var origin=Position;
-            var source=owner;
+            var source=Source;
             bool release=map!=null && source?.Map==map && !source.Dead && HolyLight.Now<until;
             // Remove the spirit before dealing damage, so a secondary damage
             // reaction cannot trigger the same spirit's last wave twice.
@@ -423,6 +451,7 @@ namespace Yunjianzi
         public override void ExposeData()
         {
             base.ExposeData(); Scribe_References.Look(ref owner,"waterSpiritOwner");Scribe_Values.Look(ref until,"waterSpiritUntil");
+            Scribe_Values.Look(ref gateWard,"yjzGateWard");
             Scribe_Values.Look(ref slot,"waterSpiritSlot");Scribe_Values.Look(ref ready,"waterSpiritSurge");
             Scribe_Values.Look(ref nextBolt,"waterSpiritNextBolt");
         }

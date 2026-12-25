@@ -7,7 +7,11 @@
     <li>1.6</li>
     <li>1.7</li>
   </supportedVersions>
-  <description>添加米莉拉修行者云间子。她曾在大学从事考古研究，循前代手记继承诛邪与道号，与留下的青羽机侍一同远行。本体包含修行、剑阵、符术、神机与配套器物；故事从调查异象展开，并逐步走向对未知高维魔神的反击。其余家具、装饰、门、地砖及奥德赛飞船组件由可选的“云间子建筑扩展”提供。</description>
+  <description>卡利多的标本室里，三块石片把同一颗星刻错了。米莉拉考古学者西娅带上一本借来的星图集，想亲眼看看，究竟是谁弄错了。
+
+选择剧本「云中仙途」，读完前代的《问道录》，接下「云间子」的名字。唤剑，裁衣，叫醒一位等了很久的青羽机侍。你可以带着家远行，也可以守住喜欢的地方，一路追到魔神跟前。
+
+本体含修行、剑术、神机、炼丹与洞府。可选配合 RimTalk，让西娅和旧机侍聊起这一路的经历。</description>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>
@@ -66,6 +70,7 @@
     <li>Ariandel.AriandelLibrary</li>
     <li>Ariandel.MiliraImperium</li>
     <li>co.uk.epicguru.meleeanimation</li>
+    <li>cj.rimtalk</li>
   </loadAfter>
   <loadBefore>
     <li>void.charactereditor</li>

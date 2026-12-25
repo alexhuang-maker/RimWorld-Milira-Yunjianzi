@@ -7,7 +7,11 @@
     <degreeDatas>
       <li>
         <label>云海剑心</label>
-        <description>研读前代宝卷后，剑意与道心一同苏醒。考察遗迹时积累的观察与思辨，化为参悟剑诀、炼器和破除邪祟的根基。心如云海，剑指邪暗。</description>
+        <description>石缝里长着一株小草。那道剑痕到了草根旁，偏了半寸，又直直地接了下去。
+
+我拔出诛邪试了试。劈开石头倒容易，难的是不碰伤那几片叶子。
+
+这一剑，我想练好。</description>
         <skillGains>
           <Melee>4</Melee>
           <Crafting>4</Crafting>

@@ -14,9 +14,9 @@
     <passability>Standable</passability>
     <pathCost>0</pathCost>
     <graphicData>
-      <texPath>Yunjianzi/Weapons/SwordShadow</texPath>
+      <texPath>Yunjianzi/Apparel/CloudSwordArray/CloudSwordBlade</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>1.58</drawSize>
+      <drawSize>(0.527,1.58)</drawSize>
       <color>(255,255,255)</color>
     </graphicData>
   </ThingDef>

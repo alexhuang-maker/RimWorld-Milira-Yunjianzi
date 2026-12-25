@@ -6,8 +6,8 @@
     <developmentalStageFilter>Baby, Child, Adult</developmentalStageFilter>
     <stages>
       <li>
-        <label>聆听筝曲</label>
-        <description>筝声传来，紧绷的心绪慢慢松开。</description>
+        <label>听得入了神</label>
+        <description>这段筝声真好听。还想再听一遍。</description>
         <baseMoodEffect>4</baseMoodEffect>
       </li>
     </stages>

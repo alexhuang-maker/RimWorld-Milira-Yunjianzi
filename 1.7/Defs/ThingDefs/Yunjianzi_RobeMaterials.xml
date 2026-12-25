@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="ResourceBase">
+    <defName>YJZ_Item_HeavenSpring</defName>
+    <label>天工机簧</label>
+    <description>将真玉钢抽为细带，盘成三匝，以日凌晶定枢。轻扣一端，余响沿着齿纹逐次传开。\n\n紫府起，在《问道录》「丹器」中参悟后，由云间子在仙器炼制台亲制。炼制三垣秘仪斗、候风铎、九霄神光仪或镇岳天矛时，每件用一枚。纳入常服或均衡道袍，可得4800点淬炼值及一次绝品三选一。异形制仅得1200点，不保底。</description>
+    <category>Item</category>
+    <thingClass>ThingWithComps</thingClass>
+    <stackLimit>25</stackLimit>
+    <tradeability>None</tradeability>
+    <thingCategories><li>Manufactured</li></thingCategories>
+    <graphicData>
+      <texPath>Yunjianzi/Items/HeavenSpring</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.82</drawSize>
+    </graphicData>
+    <statBases><Mass>0.6</Mass><MarketValue>560</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.15</Flammability></statBases>
+  </ThingDef>
+  <ThingDef ParentName="ResourceBase">
+    <defName>YJZ_Item_VineScale</defName>
+    <label>长生藤甲片</label>
+    <description>将灵气丹化入药汁，浸透魔菇布，再以日光果实的浆液封住经络。甲片曲折如意，断口处偶有新芽。\n\n紫府起，在《问道录》「丹器」中参悟后，由云间子在仙器炼制台亲制。制作九霄天铠或九霄镇岳铠时，每副用一片。纳入轻甲或均衡道袍，可得4800点淬炼值及一次绝品三选一。异形制仅得1200点，不保底。</description>
+    <category>Item</category>
+    <thingClass>ThingWithComps</thingClass>
+    <stackLimit>25</stackLimit>
+    <tradeability>None</tradeability>
+    <thingCategories><li>Manufactured</li></thingCategories>
+    <graphicData>
+      <texPath>Yunjianzi/Items/VineScale</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.82</drawSize>
+    </graphicData>
+    <statBases><Mass>0.6</Mass><MarketValue>560</MarketValue><DeteriorationRate>0</DeteriorationRate><Flammability>0.15</Flammability></statBases>
+  </ThingDef>
+</Defs>

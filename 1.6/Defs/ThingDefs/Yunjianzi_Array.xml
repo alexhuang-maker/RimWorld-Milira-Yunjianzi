@@ -88,9 +88,9 @@
 
   <ThingDef ParentName="BuildingBase" Name="YJZ_ArrayCoreBase" Abstract="True">
     <label>琉璃阵眼</label>
-    <description>依前代阵图炼成的琉璃枢珠。布阵之时，周围灵机皆由此回转，阵纹也随之相连。
+    <description>我把灵气引入琉璃珠，阵纹便一条条亮了起来。
 
-有形之枢承无形之阵，故亦可循迹而破；珠毁，则诸纹俱散。</description>
+琉璃珠是阵眼。珠子一破，阵法也会散去。</description>
     <thingClass>Yunjianzi.ThingYunjianziArrayCore</thingClass>
     <category>Building</category>
     <tickerType>Normal</tickerType>

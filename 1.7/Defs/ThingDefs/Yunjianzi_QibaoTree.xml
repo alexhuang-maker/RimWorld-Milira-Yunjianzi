@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="BuildingBase">
+    <defName>YJZ_QibaoTree</defName>
+    <label>奇宝树</label>
+    <description>孤云遗冢内殿的独株仙树。白玉栏内，老根盘在一泓清泉里。栏上刻着两行小字：「隔三日来看。若只得一池月色，也好。」\n\n连同玉栏占地 2×2，可卸下或重新安装到飞船上。安放期间每三天自动观测一次，三成落下翡翠，三成落下黄金，四成空枝。每次结实可得 20～50 个，通常为二十余个。移栽途中暂停计时。</description>
+    <thingClass>Yunjianzi.Building_QibaoTree</thingClass>
+    <size>(2,2)</size>
+    <rotatable>false</rotatable>
+    <defaultPlacingRot>North</defaultPlacingRot>
+    <passability>PassThroughOnly</passability>
+    <pathCost>50</pathCost>
+    <fillPercent>0.35</fillPercent>
+    <tickerType>Normal</tickerType>
+    <drawerType>RealtimeOnly</drawerType>
+    <altitudeLayer>BuildingOnTop</altitudeLayer>
+    <graphicData>
+      <texPath>Yunjianzi/Buildings/OrbitalMemorial/QibaoTree</texPath>
+      <graphicClass>Yunjianzi.Graphic_QibaoTree</graphicClass>
+      <drawSize>(2.32,3.48)</drawSize>
+      <drawOffset>(0,0,0.68)</drawOffset>
+    </graphicData>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories><li>BuildingsMisc</li></thingCategories>
+    <bringAlongOnGravship>true</bringAlongOnGravship>
+    <tradeability>None</tradeability>
+    <generateCommonality>0</generateCommonality>
+    <statBases>
+      <MaxHitPoints>600</MaxHitPoints>
+      <Mass>18</Mass>
+      <WorkToBuild>600</WorkToBuild>
+      <MarketValue>900</MarketValue>
+      <Beauty>40</Beauty>
+      <Flammability>0</Flammability>
+    </statBases>
+    <building>
+      <neverBuildable>true</neverBuildable>
+      <deconstructible>false</deconstructible>
+      <uninstallWork>180</uninstallWork>
+      <paintable>false</paintable>
+    </building>
+    <comps>
+      <li Class="CompProperties_Forbiddable"/>
+      <li Class="CompProperties_Glower">
+        <glowRadius>3.4</glowRadius>
+        <glowColor>(155,235,205,0)</glowColor>
+      </li>
+    </comps>
+  </ThingDef>
+</Defs>

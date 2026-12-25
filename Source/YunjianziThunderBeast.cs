@@ -24,6 +24,7 @@ namespace Yunjianzi
         private float refundableEnergy;
         private bool energyRefunded;
         private bool populationChecked;
+        internal bool gateWard;
 
         // The summoned race fixes its tier; later advancement of the owner must
         // not recolour an already spawned weak elemental as a stronger one.
@@ -92,7 +93,7 @@ namespace Yunjianzi
                 return;
             }
 
-            if (pawn.Spawned && pawn.IsHashIntervalTick(30))
+            if (!gateWard && pawn.Spawned && pawn.IsHashIntervalTick(30))
                 EnsureAttacking(pawn);
         }
 
@@ -139,6 +140,7 @@ namespace Yunjianzi
         public override void PostExposeData()
         {
             base.PostExposeData();
+            Scribe_Values.Look(ref gateWard, "yjzGateWard");
             Scribe_Values.Look(ref vanishTick, "yjz_thunderBeastVanishTick", -1);
             Scribe_References.Look(ref energyOwner, "yjz_thunderBeastEnergyOwner");
             Scribe_Values.Look(ref refundableEnergy, "yjz_thunderBeastRefundableEnergy", 0f);

@@ -13,15 +13,14 @@ namespace Yunjianzi
         private static readonly CachedMaterial HoveringSwordMat = new CachedMaterial(
             "Yunjianzi/Buildings/Security/SwordNurturingPool_Sword",
             ShaderDatabase.Cutout);
-        private static readonly CachedMaterial HoveringSwordGlowMat = new CachedMaterial(
-            "Yunjianzi/Buildings/Security/SwordNurturingPool_Sword",
-            ShaderDatabase.MoteGlow);
+        private static MaterialPropertyBlock chargeTint;
         private static readonly CachedMaterial LockOverlayMat = new CachedMaterial(
             "Yunjianzi/Buildings/Security/SwordNurturingPool_LockOverlay",
             ShaderDatabase.Cutout);
 
-        private bool wasBursting;
-        private int swordFlashUntilTick;
+        private const int ManualFlight = 76;
+        private int returnTick = -1;
+        private int launchTick = -100;
         private IntVec3 pendingManualTarget = IntVec3.Invalid;
         private int pendingManualStrikeTick;
         private int manualCooldownUntilTick;
@@ -89,27 +88,26 @@ namespace Yunjianzi
         protected override void Tick()
         {
             base.Tick();
-            bool bursting = AttackVerb?.Bursting == true;
-            if (bursting && !wasBursting)
-            {
-                swordFlashUntilTick = Find.TickManager.TicksGame + 24;
-            }
-            wasBursting = bursting;
-
             if (pendingManualTarget.IsValid
                 && Find.TickManager.TicksGame >= pendingManualStrikeTick)
             {
                 ReleaseManualStrike();
             }
+        }
 
-            bool manualWarmup = pendingManualTarget.IsValid;
-            if (Spawned && (bursting || manualWarmup || Find.TickManager.TicksGame < swordFlashUntilTick)
-                && this.IsHashIntervalTick(2))
-            {
-                Vector3 glowPos = HoveringSwordDrawPos(DrawPos);
-                FleckMaker.ThrowLightningGlow(glowPos, Map, bursting || manualWarmup ? 2.25f : 1.3f);
-                if (Rand.Chance(.65f)) FleckMaker.ThrowMicroSparks(glowPos, Map);
-            }
+        internal void SwordDeparted(int duration)
+        {
+            launchTick = GenTicks.TicksGame;
+            SwordArriving(launchTick + duration);
+        }
+
+        internal void SwordArriving(int tick) => returnTick = Mathf.Max(returnTick, tick + 74);
+
+        internal void DrawManualFlight(int now)
+        {
+            int left = pendingManualStrikeTick - now;
+            if (pendingManualTarget.IsValid && left > 0 && left <= ManualFlight && !Position.Fogged(Map))
+                SwordPoolArt.Fly(DrawPos, pendingManualTarget.ToVector3Shifted(), ManualFlight-left, ManualFlight);
         }
 
         protected override void DrawAt(Vector3 drawLoc, bool flip = false)
@@ -118,30 +116,23 @@ namespace Yunjianzi
             // restrained sword is a separate realtime layer so it can breathe.
             base.DrawAt(drawLoc, flip);
             Vector3 swordPos = HoveringSwordDrawPos(drawLoc);
-            Vector3 scale = new Vector3(.72f, 1f, 1.42f);
-            Graphics.DrawMesh(
-                MeshPool.plane10,
-                Matrix4x4.TRS(swordPos, Quaternion.identity, scale),
-                HoveringSwordMat.Material,
-                0);
-
-            // During warmup and firing, add a pulsing additive copy of the
-            // blade itself.  This makes the sword—not only the surrounding
-            // flecks—flare visibly before releasing its sword intent.
-            bool swordLit = AttackVerb?.Bursting == true
-                || pendingManualTarget.IsValid
-                || Find.TickManager.TicksGame < swordFlashUntilTick;
-            if (swordLit)
+            int now = GenTicks.TicksGame;
+            int left = pendingManualTarget.IsValid ? pendingManualStrikeTick - now - ManualFlight : burstWarmupTicksLeft;
+            int age = pendingManualTarget.IsValid && left <= 0 ? -left : now - launchTick;
+            bool away = now < returnTick || (pendingManualTarget.IsValid && left <= 0);
+            if (!away && returnTick >= 0 && now < returnTick + 32)
             {
-                float pulse = 1.08f + Mathf.Sin(GenTicks.TicksGame * Mathf.PI * 2f / 18f) * .06f;
-                Vector3 glowScale = new Vector3(scale.x * pulse, 1f, scale.z * pulse);
-                Vector3 swordGlowPos = swordPos;
-                swordGlowPos.y += .002f;
-                Graphics.DrawMesh(
-                    MeshPool.plane10,
-                    Matrix4x4.TRS(swordGlowPos, Quaternion.identity, glowScale),
-                    HoveringSwordGlowMat.Material,
-                    0);
+                SwordPoolArt.Reform(drawLoc, swordPos, (now-returnTick)/32f);
+            }
+            else if (!away)
+            {
+                Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(swordPos, Quaternion.identity,
+                    new Vector3(.72f, 1f, 1.42f)), HoveringSwordMat.Material, 0);
+                if (left > 0) DrawCharge(swordPos, drawLoc);
+            }
+            if ((!away && left > 0) || (age >= 0 && age < 24))
+            {
+                SwordPoolArt.Cast(drawLoc, swordPos, left, away ? age : -1);
             }
 
             // Redraw only the near half of the central binding ring above the
@@ -158,9 +149,37 @@ namespace Yunjianzi
                 0);
         }
 
-        private static Vector3 HoveringSwordDrawPos(Vector3 basePos)
+        private static void DrawCharge(Vector3 sword, Vector3 pool)
         {
-            float bob = Mathf.Sin(GenTicks.TicksGame * Mathf.PI * 2f / 150f) * .12f;
+            float phase = GenTicks.TicksGame % 48 / 48f;
+            float pulse = .5f - .5f * Mathf.Cos(phase * 2f * Mathf.PI);
+            float height = sword.y + .002f;
+            var jade = new Vector3(sword.x, height, sword.z + .311f);
+            var socket = new Vector3(pool.x, height, pool.z + .03f);
+            var aqua = new Color(.12f, 1f, .95f, .32f + .22f * pulse);
+            var soft = SpringView.Art.Soft;
+            DrawLight(soft, (jade + socket) * .5f, .29f, jade.z - socket.z + .32f, aqua);
+            DrawLight(soft, jade, .42f, .42f, aqua);
+            DrawLight(SpringView.Art.StarGlint, jade, .23f, .34f, new Color(.93f, 1f, 1f, .58f + .4f * pulse));
+            DrawLight(soft, socket, .48f, .36f, aqua);
+            float diameter = .39f + phase * .84f;
+            // The water extends beyond the near lip's occlusion patch.
+            socket.y = sword.y + .006f;
+            float opacity = Mathf.SmoothStep(0f, .7f, phase * 6f) * (1f - phase);
+            DrawLight(SpringView.Art.Ripple, socket, diameter, diameter * .82f, new Color(.62f, 1f, 1f, opacity));
+        }
+
+        private static void DrawLight(Material brush, Vector3 at, float width, float depth, Color color)
+        {
+            chargeTint ??= new MaterialPropertyBlock();
+            chargeTint.SetColor(ShaderPropertyIDs.Color, color);
+            Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(at, Quaternion.identity,
+                new Vector3(width, 1f, depth)), brush, 0, null, 0, chargeTint);
+        }
+
+        internal static Vector3 HoveringSwordDrawPos(Vector3 basePos, int tick = -1)
+        {
+            float bob = Mathf.Sin((tick < 0 ? GenTicks.TicksGame : tick) * Mathf.PI * 2f / 150f) * .12f;
             basePos.z += .58f + bob;
             basePos.y = AltitudeLayer.MoteOverhead.AltitudeFor();
             return basePos;
@@ -256,7 +275,6 @@ namespace Yunjianzi
 
             pendingManualTarget = target.Cell;
             pendingManualStrikeTick = Find.TickManager.TicksGame + 144;
-            swordFlashUntilTick = pendingManualStrikeTick + 24;
         }
 
         private void ReleaseManualStrike()
@@ -270,7 +288,7 @@ namespace Yunjianzi
                     DefDatabase<ThingDef>.GetNamed("YJZ_Thing_CrossSwordStrike"));
             strike.Initialize(this, 2.5f, 224, .45f);
             GenSpawn.Spawn(strike, target, Map);
-            FleckMaker.ThrowLightningGlow(HoveringSwordDrawPos(DrawPos), Map, 2.2f);
+            SwordArriving(GenTicks.TicksGame);
             manualCooldownUntilTick = Find.TickManager.TicksGame + 1080;
         }
 
@@ -280,6 +298,8 @@ namespace Yunjianzi
             Scribe_Values.Look(ref pendingManualTarget, "yjz_manualSwordTarget", IntVec3.Invalid);
             Scribe_Values.Look(ref pendingManualStrikeTick, "yjz_manualSwordStrikeTick", 0);
             Scribe_Values.Look(ref manualCooldownUntilTick, "yjz_manualSwordCooldown", 0);
+            Scribe_Values.Look(ref returnTick, "yjz_swordReturn", -1);
+            Scribe_Values.Look(ref launchTick, "yjz_swordLaunch", -100);
         }
     }
 
@@ -324,9 +344,36 @@ namespace Yunjianzi
     /// </summary>
     public sealed class ProjectileYunjianziSwordRainShell : Projectile
     {
-        // The attack is projected sword intent; there is no physical shell to
-        // render between the pool and the target.
-        protected override void DrawAt(Vector3 drawLoc, bool flip = false) { }
+        private int launchTick = -1, flightTicks;
+        private Vector3 socket;
+
+        public override void Launch(Thing launcher, Vector3 origin, LocalTargetInfo usedTarget,
+            LocalTargetInfo intendedTarget, ProjectileHitFlags hitFlags, bool preventFriendlyFire = false,
+            Thing equipment = null, ThingDef targetCoverDef = null)
+        {
+            base.Launch(launcher, origin, usedTarget, intendedTarget, hitFlags, preventFriendlyFire, equipment, targetCoverDef);
+            launchTick = GenTicks.TicksGame;
+            flightTicks = ticksToImpact;
+            socket = launcher?.DrawPos ?? origin;
+            (launcher as Building_YunjianziSwordRainTurret)?.SwordDeparted(flightTicks);
+        }
+
+        protected override void DrawAt(Vector3 drawLoc, bool flip = false) { } // SwordPoolFlights draws the arc.
+
+        internal void DrawFlight()
+        {
+            // Overhead projectiles can tick in batches. Animate between simulation updates.
+            if (flightTicks > 0 && !Position.Fogged(Map))
+                SwordPoolArt.Fly(socket, DestinationCell.ToVector3Shifted(), GenTicks.TicksGame-launchTick, flightTicks);
+        }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref launchTick, "yjz_swordLaunch", -1);
+            Scribe_Values.Look(ref flightTicks, "yjz_swordFlight", 0);
+            Scribe_Values.Look(ref socket, "yjz_swordSocket");
+        }
 
         protected override void Impact(Thing hitThing, bool blockedByShield = false)
         {
@@ -336,6 +383,7 @@ namespace Yunjianzi
 
             if (!blockedByShield && impactMap != null && impactCell.InBounds(impactMap))
             {
+                (shotInstigator as Building_YunjianziSwordRainTurret)?.SwordArriving(GenTicks.TicksGame);
                 ThingYunjianziCrossSwordStrike strike =
                     (ThingYunjianziCrossSwordStrike)ThingMaker.MakeThing(
                         DefDatabase<ThingDef>.GetNamed("YJZ_Thing_CrossSwordStrike"));
@@ -349,18 +397,12 @@ namespace Yunjianzi
 
     /// <summary>
     /// Two deliberate spirit-sword cuts: northwest to southeast, followed by
-    /// northeast to southwest.  Each impact applies one half of the shell's
-    /// nominal damage and together they leave an X-shaped sword-qi detonation.
+    /// northeast to southwest.  Each cut applies one quarter of the shell's
+    /// nominal damage. Their intersection releases the remaining half.
     /// </summary>
     public sealed class ThingYunjianziCrossSwordStrike : Thing
     {
-        private static readonly CachedMaterial SpiritSwordMat = new CachedMaterial(
-            "Yunjianzi/Buildings/Security/CrossSwordStrike",
-            ShaderDatabase.MoteGlow);
-        private static readonly CachedMaterial CrossBurstMat = new CachedMaterial(
-            "Yunjianzi/Buildings/Security/CrossSwordBurst",
-            ShaderDatabase.MoteGlow);
-
+        internal const int EndTick = 100; // Allow the final wave to dissipate after tick 72.
         private Thing instigator;
         private int startTick;
         private int stagesReleased;
@@ -382,41 +424,7 @@ namespace Yunjianzi
         protected override void DrawAt(Vector3 drawLoc, bool flip = false)
         {
             int elapsed = Find.TickManager.TicksGame - startTick;
-            if (elapsed >= 66 && elapsed < 84)
-            {
-                float burstProgress = (elapsed - 66f) / 18f;
-                float burstScale = Mathf.Lerp(1.35f, 2.35f, Mathf.Sin(burstProgress * Mathf.PI * .5f));
-                Vector3 burstPos = drawLoc;
-                burstPos.y = AltitudeLayer.MoteOverhead.AltitudeFor() + .002f;
-                Graphics.DrawMesh(
-                    MeshPool.plane10,
-                    Matrix4x4.TRS(burstPos, Quaternion.identity,
-                        new Vector3(burstScale, 1f, burstScale)),
-                    CrossBurstMat.Material,
-                    0);
-            }
-
-            int wave = elapsed < 40 ? 0 : 1;
-            int localTick = wave == 0 ? elapsed : elapsed - 40;
-            if (localTick < 0 || localTick > 34) return;
-
-            float progress = Mathf.Clamp01(localTick / 26f);
-            Vector3 origin = wave == 0
-                ? new Vector3(-2.1f, 0f, 2.1f)
-                : new Vector3(2.1f, 0f, 2.1f);
-            Vector3 end = wave == 0
-                ? new Vector3(.22f, 0f, -.22f)
-                : new Vector3(-.22f, 0f, -.22f);
-            Vector3 position = drawLoc + Vector3.Lerp(origin, end, progress);
-            position.y = AltitudeLayer.MoteOverhead.AltitudeFor();
-            float scalePulse = 1f + Mathf.Sin(progress * Mathf.PI) * .16f;
-            Graphics.DrawMesh(
-                MeshPool.plane10,
-                Matrix4x4.TRS(position, Quaternion.identity,
-                    new Vector3((wave == 0 ? 1.5f : -1.5f) * scalePulse, 1f,
-                        1.5f * scalePulse)),
-                SpiritSwordMat.Material,
-                0);
+            SwordPoolArt.Strike(drawLoc, elapsed, blastRadius);
         }
 
         protected override void Tick()
@@ -429,42 +437,19 @@ namespace Yunjianzi
             }
 
             int elapsed = Find.TickManager.TicksGame - startTick;
-            if ((elapsed < 30 || elapsed >= 40 && elapsed < 70) && this.IsHashIntervalTick(2))
-            {
-                int wave = elapsed < 40 ? 0 : 1;
-                int localTick = wave == 0 ? elapsed : elapsed - 40;
-                float progress = Mathf.Clamp01(localTick / 26f);
-                Vector3 origin = wave == 0
-                    ? new Vector3(-2.1f, 0f, 2.1f)
-                    : new Vector3(2.1f, 0f, 2.1f);
-                Vector3 point = DrawPos + Vector3.Lerp(origin, Vector3.zero, progress);
-                FleckMaker.ThrowLightningGlow(point, Map, .45f + progress * .7f);
-            }
-
             while (stagesReleased < 3)
             {
                 int releaseTick = stagesReleased == 0 ? 26 : stagesReleased == 1 ? 66 : 72;
                 if (elapsed < releaseTick) break;
-                if (stagesReleased < 2) ReleaseSlash(stagesReleased);
+                if (stagesReleased < 2) ReleaseSlash();
                 else ReleaseFinalBurst();
                 stagesReleased++;
             }
-            if (elapsed >= 84) Destroy(DestroyMode.Vanish);
+            if (elapsed >= EndTick) Destroy(DestroyMode.Vanish);
         }
 
-        private void ReleaseSlash(int wave)
+        private void ReleaseSlash()
         {
-            Vector3 center = Position.ToVector3Shifted();
-            FleckCreationData slash = FleckMaker.GetDataStatic(
-                center,
-                Map,
-                YJZDefOf.YJZ_Fleck_SwordRainImpact,
-                1.45f);
-            slash.rotation = wave == 0 ? -45f : 45f;
-            Map.flecks.CreateFleck(slash);
-            FleckMaker.ThrowLightningGlow(center, Map, 2.15f);
-            for (int i = 0; i < 3; i++) FleckMaker.ThrowMicroSparks(center, Map);
-
             GenExplosion.DoExplosion(
                 Position,
                 Map,
@@ -478,10 +463,6 @@ namespace Yunjianzi
 
         private void ReleaseFinalBurst()
         {
-            Vector3 center = Position.ToVector3Shifted();
-            FleckMaker.ThrowLightningGlow(center, Map, 3.6f);
-            for (int i = 0; i < 7; i++) FleckMaker.ThrowMicroSparks(center, Map);
-            FleckMaker.Static(Position, Map, FleckDefOf.PsycastAreaEffect, 1.15f);
             GenExplosion.DoExplosion(
                 Position,
                 Map,

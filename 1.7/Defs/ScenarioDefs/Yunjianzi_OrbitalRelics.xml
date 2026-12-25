@@ -16,12 +16,12 @@
   </ThingDef>
   <ThingDef ParentName="YJZ_OrbitalRelicBase">
     <defName>YJZ_Relic_AncientRing</defName><label>？？？残骸</label>
-    <description>环形机枢被一道斩痕剖开，径向的机关臂仍朝向殿外。铸痕间残留着难以辨认的云纹，与此地的白玉碑隐约相应。它或许曾侍奉上一代云间子，但其结构、材质与运转方式都和米莉拉机体迥异，已无人能确认。</description>
+    <description>我在拓片上写下「米莉安」，又划掉了。机环里连放职阶许可的地方都没有。</description>
     <size>(3,3)</size><graphicData><texPath>Yunjianzi/Buildings/OrbitalRelics/AncientRing</texPath><drawSize>(3.7,3.7)</drawSize></graphicData>
   </ThingDef>
   <ThingDef ParentName="YJZ_OrbitalRelicBase">
     <defName>YJZ_Relic_AncientBell</defName><label>？？？残骸</label>
-    <description>覆钟般的厚重外壳已经破裂，支足蜷折于内，露出陌生的环形机关。它没有人形躯干，也没有羽翼。残存的云纹似乎与前代传承有关；是否曾是一具机侍，已无从考证。</description>
+    <description>我在旧图录里找了一遍。末页倒是画着一副一模一样的护壳，旁边也只写了个问号。</description>
     <graphicData><texPath>Yunjianzi/Buildings/OrbitalRelics/AncientBell</texPath></graphicData>
   </ThingDef>
   <ThingDef ParentName="YJZ_OrbitalRelicBase">

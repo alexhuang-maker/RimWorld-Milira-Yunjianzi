@@ -28,6 +28,7 @@ namespace Yunjianzi
         public Pawn broodMaster;
         public int jellySlot=-1;
         public bool rewardClaimed;
+        public bool residenceRaider;
         public bool relicDropped;
         int Now => Find.TickManager.TicksGame;
         public const int HunterCloakTicks=240, HunterCloakCooldown=1080;
@@ -63,6 +64,7 @@ namespace Yunjianzi
             Scribe_Values.Look(ref nextSkill,"nextSkill"); Scribe_Values.Look(ref windupUntil,"windupUntil");
             Scribe_Values.Look(ref aim,"aim",IntVec3.Invalid); Scribe_Collections.Look(ref strikes,"strikes",LookMode.Value);
             Scribe_Values.Look(ref rewardClaimed,"rewardClaimed");
+            Scribe_Values.Look(ref residenceRaider,"yjz_residenceRaider");
             Scribe_Values.Look(ref relicDropped,"relicDropped");
             Scribe_References.Look(ref jellyMaster,"jellyMaster");Scribe_Values.Look(ref jellySlot,"jellySlot",-1);
             Scribe_References.Look(ref broodMaster,"broodMaster");
@@ -130,7 +132,7 @@ namespace Yunjianzi
                 }
                 var origin=Pawn.DrawPos;
                 if(landing!=Pawn.Position) {Pawn.Position=landing;Pawn.Notify_Teleported();}
-                MapComponent_CloudCuts.Play(Pawn.Map,origin,landing.ToVector3Shifted(),1.5f,0,true);
+                MapComponent_CloudCuts.Play(Pawn.Map,origin,landing.ToVector3Shifted(),1.5f,hostile:true);
                 foreach(var p in Pawn.Map.mapPawns.AllPawnsSpawned.Where(p=>p.HostileTo(Pawn)&&p.Position.DistanceTo(Pawn.Position)<=1.5f).ToList())
                     p.TakeDamage(new DamageInfo(DamageDefOf.Cut,26,.75f,-1,Pawn));
             }

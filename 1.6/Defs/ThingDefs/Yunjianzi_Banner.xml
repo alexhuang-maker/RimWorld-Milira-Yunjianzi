@@ -5,9 +5,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>YJZ_Building_YunjianziBanner</defName>
     <label>云间之影</label>
-    <description>前代在陌生星球落脚时，曾以此旌标记驻所。旧旗早已不存，云间子依手记留下的旗样，以灵珠重现其影。
-
-如今每到可久留之处，她便再立此旌。珠光不借薪火，静照来人。</description>
+    <description>我照着手记里的旧图样立了一面旗。出门飞得再远，入夜看见旗头那点珠光，就知道往哪儿回。</description>
     <size>(1,1)</size>
     <rotatable>false</rotatable>
     <tickerType>Normal</tickerType>
@@ -38,10 +36,10 @@
     <graphicData>
       <texPath>Yunjianzi/Buildings/YunjianziBannerBase</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(3,3)</drawSize>
-      <drawOffset>(0,0,0.89)</drawOffset>
+      <drawSize>(1.82,1.82)</drawSize>
+      <drawOffset>(0,0,0.54)</drawOffset>
       <shadowData>
-        <volume>(0.6,0.4,0.6)</volume>
+        <volume>(0.41,0.28,0.41)</volume>
       </shadowData>
       <damageData>
         <rect>(0.2,0.2,0.6,0.6)</rect>
@@ -60,16 +58,17 @@
         <glowColor>(255,255,255,0)</glowColor>
       </li>
       <li Class="AncotLibrary.CompProperties_AdditionalGraphic">
-        <floatAmplitude>0.2</floatAmplitude>
-        <floatSpeed>0.008</floatSpeed>
+        <floatAmplitude>0.055</floatAmplitude>
+        <floatSpeed>0.015</floatSpeed>
         <graphicData>
           <texPath>Yunjianzi/Buildings/YunjianziBannerProjection</texPath>
           <graphicClass>Graphic_Single</graphicClass>
           <shaderType>TransparentPostLight</shaderType>
-          <drawSize>(2.5,10)</drawSize>
-          <drawOffset>(0,0,4.2)</drawOffset>
+          <color>(255,255,255,156)</color>
+          <drawSize>(1.32,1.98)</drawSize>
+          <drawOffset>(0,0,1.23)</drawOffset>
         </graphicData>
-        <altitudeLayer>Skyfaller</altitudeLayer>
+        <altitudeLayer>BuildingOnTop</altitudeLayer>
       </li>
       <li Class="CompProperties_Facility">
         <maxSimultaneous>4</maxSimultaneous>

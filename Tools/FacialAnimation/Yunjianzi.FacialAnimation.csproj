@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../RimWorld.Build.props" />
+  <PropertyGroup>
+    <OutputPath>../../$(RimWorldVersion)/Mods/Nals.FacialAnimation/Assemblies/</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Source/YunjianziFacialAnimation.cs" />
+    <Reference Include="Yunjianzi.FixedTemplate" HintPath="../../$(RimWorldVersion)/Assemblies/Yunjianzi.FixedTemplate.dll" Private="false" />
+    <Reference Include="FacialAnimation" HintPath="$(WorkshopDir)/1635901197/$(RimWorldVersion)/Assemblies/FacialAnimation.dll" Private="false" />
+    <Reference Include="AriandelLibrary.FA" HintPath="$(WorkshopDir)/3665997350/$(RimWorldVersion)/Mods/Nals.FacialAnimation/Assemblies/AriandelLibrary.FA.dll" Private="false" />
+  </ItemGroup>
+</Project>

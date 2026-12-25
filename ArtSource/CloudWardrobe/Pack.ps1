@@ -23,6 +23,14 @@ function Export-Robe($id,$sheet,$row,$width,$side,$sx=0){
  $cell=[int]($im.Width/3)
  foreach($c in 0,2){
   $dir=('east','north','south')[$c]
+  if($id -eq 7 -and $dir -eq 'east'){
+   # Independently drawn Chui Xiao profile. Keep the 2:3 proportions and anchor at the collar.
+   $profile=[Drawing.Bitmap]::new("$PSScriptRoot/R7Profile.png")
+   $bounds=[Drawing.Rectangle]::new(0,0,$profile.Width,$profile.Height)
+   Write-Sprite $profile $bounds ([Drawing.Rectangle]::new(152,150,212,318)) 512 "$t/Apparel/CloudWardrobe/R7_Female_east.png"
+   $profile.Dispose()
+   continue
+  }
   $w=if(!$c){$side}else{$width}
   $x=if(!$c){260-$w/2+$sx}else{256-$w/2}
   $y=if(!$c){161}else{177}

@@ -40,7 +40,7 @@
   <ThingDef ParentName="YJZ_AdvancedCultivationFacilityBase">
     <defName>YJZ_Building_SpiritConvergencePool</defName>
     <label>青灵聚元池</label>
-    <description>云间子在修炼时发现，散入周围的灵气尚可收聚。她以真玉钢约束灵流，另设玉枢调和，将聚元池接入落脚处的能源回路。
+    <description>打坐时散出去的灵气，要是能收回来多好。我试着用真玉钢拢住它，先点亮了手边一盏灯。
 
 池中灵机既济，可供灯火百工；坐于近旁，吐纳与破境亦得其助。</description>
     <size>(2,2)</size>
@@ -83,7 +83,7 @@
     <thingClass>Yunjianzi.Building_CelestialDaoGate</thingClass>
     <drawerType>RealtimeOnly</drawerType>
     <label>云阙问道仪</label>
-    <description>从聚元池的工法继续推演，以环门定枢，引动更深处的灵流。此仪须经云间子亲自参校，方能使周天运转与故乡的能源回路相接。
+    <description>我沿着聚元池的灵流一路试过去，总算把阵法和家乡的供能回路接上了。
 
 仪成则灵潮有序，道场得其清气，居处亦受其长明。</description>
     <size>(3,3)</size>

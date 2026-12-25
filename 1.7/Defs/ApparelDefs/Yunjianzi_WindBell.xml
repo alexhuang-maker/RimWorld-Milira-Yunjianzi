@@ -2,7 +2,9 @@
 <Defs>
   <ThingDef ParentName="ApparelNoQualityBase">
     <defName>YJZ_Apparel_WindBell</defName><label>候风铎</label>
-    <description>肩后的青铜风铎系着两缕青绦。迎弹振铎，积风还击，风缚循伤困敌。</description>
+    <description>我用手按住铎舌，肩后的青绦还在飘。里面藏着一阵风。
+
+候风铎能拦截弹丸，蓄风还击，用风缚困住受伤的敌人。</description>
     <modExtensions><li Class="Yunjianzi.YunjianziDaoArtifactExtension"><daoPath>wind</daoPath></li></modExtensions>
     <techLevel>Ultra</techLevel><useHitPoints>false</useHitPoints><smeltable>false</smeltable><burnableByRecipe>false</burnableByRecipe>
     <graphicData><texPath>Yunjianzi/Yinxun/Bell</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>0.8</drawSize></graphicData>

@@ -16,7 +16,8 @@ namespace Yunjianzi
         static ElementMotionArt()
         {
             foreach(SpellShape shape in System.Enum.GetValues(typeof(SpellShape)))
-                materials[(int)shape]=MaterialPool.MatFrom("Yunjianzi/ElementMotion/"+shape,ShaderDatabase.TransparentPostLight);
+                materials[(int)shape]=MaterialPool.MatFrom("Yunjianzi/ElementMotion/"+shape,ShaderDatabase.TransparentPostLight,
+                    shape==SpellShape.Orrery ? new Color(.13f,1f,1f,.52f) : Color.white);
             for(int i=0;i<frames.Length;i++)
             {
                 var mesh=MeshMakerPlanes.NewPlaneMesh(1f);
@@ -42,6 +43,8 @@ namespace Yunjianzi
             }
             Graphics.DrawMesh(mesh,transform,materials[(int)shape],0);
         }
+        internal static void Draw(SpellShape shape,Mesh mesh,Matrix4x4 transform)
+            =>Graphics.DrawMesh(mesh,transform,materials[(int)shape],0);
         internal static void DrawStrip(int frame,int lane,Matrix4x4 transform)
         {
             var mesh=strips[frame,lane];
@@ -77,7 +80,7 @@ namespace Yunjianzi
             for(int i=shots.Count-1;i>=0;i--)
                 if(shots[i].cell==cell && shots[i].shape==shape && now-shots[i].start<8)return;
             if(shots.Count>=48)return;
-            at.y=(shape==SpellShape.Bloom || shape==SpellShape.Wing || shape==SpellShape.Spill?AltitudeLayer.Filth:AltitudeLayer.MoteOverhead).AltitudeFor()+.012f;
+            at.y=(shape==SpellShape.Bloom || shape==SpellShape.Wing || shape==SpellShape.Spill || shape==SpellShape.Orrery?AltitudeLayer.Filth:AltitudeLayer.MoteOverhead).AltitudeFor()+.012f;
             shots.Add(new Shot{shape=shape,cell=cell,matrix=Matrix4x4.TRS(at,Quaternion.AngleAxis(yaw,Vector3.up),
                 new Vector3(width,1,depth)),start=now,life=ticks});
         }

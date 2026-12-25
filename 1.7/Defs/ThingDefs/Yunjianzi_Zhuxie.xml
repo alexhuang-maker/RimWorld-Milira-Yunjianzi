@@ -3,10 +3,11 @@
   <ThingDef ParentName="BaseMeleeWeapon_Sharp">
     <defName>YJZ_Weapon_Zhuxie</defName>
     <label>诛邪</label>
-    <description>前代留下的仙剑。云间子循星图远行，在平息遗址中的异常之后寻得此剑，接过了它与云间子的道号。
+    <description>诛邪的剑柄上有一小块磨得发亮。我握住剑，拇指刚好落在那里。
 
-此后剑与人相随，修为渐深，锋上灵机亦渐盛。纵使失落天涯，闻召仍归。</description>
+无论相隔多远，唤它一声，诛邪便会回到手中。手持诛邪时，本人和同一地图上的绑定神机击杀敌人都能积累剑意。每升一重，可在「灵宝鉴」中参悟剑法。卸剑后，已悟剑法依然生效。</description>
     <thingClass>ThingWithComps</thingClass>
+    <comps><li Class="Yunjianzi.CompProperties_Zhuxie" /></comps>
     <rotatable>true</rotatable>
     <!-- Zhuxie is unique and summoned, never crafted or smelted. Clear the
          manufacturing fields inherited from BaseMeleeWeapon_Sharp. -->

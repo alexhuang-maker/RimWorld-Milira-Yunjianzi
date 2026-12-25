@@ -85,6 +85,7 @@ namespace Yunjianzi
             try
             {
                 Map map=Find.CurrentMap;
+                if (GenCommandLine.CommandLineArgPassed("YJZTreeAudit")) { TreeAudit.Step(map); return; }
                 if (GenCommandLine.CommandLineArgPassed("YJZLootAudit")) { ChestLootChecks.Step(map); return; }
                 if(GenCommandLine.CommandLineArgPassed("YJZInspectAudit"))
                 {
@@ -436,17 +437,17 @@ namespace Yunjianzi
                     CheckOpeningMenu(chest,pawn,false,"打开传承宝箱");
                     lines.Add("WARMUP altarTemp="+altar.GetRoom(map)?.Temperature+" pawnTemp="+pawn.Position.GetRoom(map)?.Temperature+" cold="+
                         (pawn.health.hediffSet.hediffs.FirstOrDefault(h=>h.def.defName=="Hypothermia")?.Severity??0));
-                    Require(map.listerThings.ThingsOfDef(YJZDefOf.YJZ_Item_CloudBrocade).Count==1,"Brocade reward not unique");
+                    Require(map.listerThings.ThingsOfDef(YJZDefOf.YJZ_Item_FoldedCloudRobe).Count==1,"Folded robe reward not unique");
                     Require(CountJade(map)==jadeBeforeOpening+75,"Jade reward is not one stack");
                     if(GenCommandLine.CommandLineArgPassed("YJZSupplyChest"))
                     {
                         Require(chest.StorageReady && chest.GetDirectlyHeldThings().Count==0 && chest.StoredStackCount==0,"Rewards must drop outside chest");
-                        Require(map.listerThings.ThingsOfDef(YJZDefOf.YJZ_Item_CloudBrocade).All(t=>t.Position.GetEdifice(map)==null && !t.IsForbidden(pawn)),"Brocade must be visible and haulable on ground");
+                        Require(map.listerThings.ThingsOfDef(YJZDefOf.YJZ_Item_FoldedCloudRobe).All(t=>t.Position.GetEdifice(map)==null && !t.IsForbidden(pawn)),"Folded robe must be visible and haulable on ground");
                         CheckMemorialSupplies(map);
                         lines.Add("PASS chest releases robe and 75 reward jade; sealed crate materials unchanged");
                     }
                     chest.Open();
-                    Require(map.listerThings.ThingsOfDef(YJZDefOf.YJZ_Item_CloudBrocade).Count==1,"Reward duplicated on second open");
+                    Require(map.listerThings.ThingsOfDef(YJZDefOf.YJZ_Item_FoldedCloudRobe).Count==1,"Reward duplicated on second open");
                     IntVec3 position=chest.Position;
                     var minified=chest.MakeMinified();
                     Require(minified.InnerThing==chest,"Chest failed minification");

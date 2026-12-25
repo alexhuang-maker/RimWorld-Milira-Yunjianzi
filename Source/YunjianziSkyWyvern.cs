@@ -554,7 +554,7 @@ namespace Yunjianzi
             if (!Exhaling && pawn.CurJob?.ability?.def.defName != "YJZ_SkyWyvernBreath")
                 pawn.jobs?.EndCurrentJob(JobCondition.InterruptForced, false, true);
             if (shouldRelease)
-                Messages.Message("袭击来临，云麒麟自行解放并扑向敌群。", pawn,
+                Messages.Message("云麒麟抢在你前面冲了出去，迎上来袭的敌人。", pawn,
                     MessageTypeDefOf.ThreatSmall, false);
         }
 
@@ -840,7 +840,8 @@ namespace Yunjianzi
                 old.TryGetComp<CompYunjianziSkyWyvern>()?.DismissWithoutLossCooldown();
             }
             comp.Appear();
-            Messages.Message("云气自四野归来。云麒麟踏出云门，将额角轻抵在新传人的掌中。旧约已续。", wyvern, MessageTypeDefOf.PositiveEvent, false);
+            RememberMoment("云麒麟把额角搁在我手心里，迟迟不肯挪开。");
+            Messages.Message("云麒麟把额角搁在我手心里。我刚收手，她就又凑了过来。", wyvern, MessageTypeDefOf.PositiveEvent, false);
         }
     }
 

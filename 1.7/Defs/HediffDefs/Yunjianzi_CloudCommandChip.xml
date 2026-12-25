@@ -5,13 +5,14 @@
   <MilianModification.MilianComponentDef ParentName="MilianComponentBase_Head">
     <defName>YJZ_MilianFitting_CloudCommandChip</defName>
     <label>灵术演算芯片</label>
-    <description>云间子将手记中的分神御兵法逐步译入米莉安演算协议，制成这枚芯片。寻常机体难以承载，唯有九霄天将能将其中诸令一并运转。
+    <description>前代拿一圈小人来讲分神御兵。我把它译成米莉安能读懂的指令，旁边那圈小人没舍得擦。
 
-念动可遣灵兵，破盾则灵气外荡，退敌重障。</description>
+仅供九霄天将安装。可部署灵兵，护盾破碎时以灵气震退近敌、重建屏障。</description>
     <descriptionHyperlinks>
       <HediffDef>YJZ_Hediff_CloudCommandChip</HediffDef>
     </descriptionHyperlinks>
     <hiddenWhileUndiscovered>false</hiddenWhileUndiscovered>
+    <recipeMaker><recipeUsers><li>YJZ_Building_TrueJadeForge</li></recipeUsers></recipeMaker>
     <graphicData>
       <texPath>Yunjianzi/Items/Components/SpiritArtProcessorChip</texPath>
     </graphicData>
@@ -31,7 +32,7 @@
   <HediffDef ParentName="Milian_ImplantHediffBase">
     <defName>YJZ_Hediff_CloudCommandChip</defName>
     <label>灵术演算芯片</label>
-    <description>灵术演算芯片已经接入，灵兵部署与护盾应急重构协议处于可用状态。</description>
+    <description>灵术演算芯片已接入，九霄天将可以部署灵兵，并在护盾破碎时重建屏障。</description>
     <descriptionHyperlinks>
       <ThingDef>YJZ_MilianFitting_CloudCommandChip</ThingDef>
     </descriptionHyperlinks>

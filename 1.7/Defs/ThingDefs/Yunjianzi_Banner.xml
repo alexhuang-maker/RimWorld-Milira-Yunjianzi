@@ -5,9 +5,11 @@
   <ThingDef ParentName="BuildingBase">
     <defName>YJZ_Building_YunjianziBanner</defName>
     <label>云间之影</label>
-    <description>前代在陌生星球落脚时，曾以此旌标记驻所。旧旗早已不存，云间子依手记留下的旗样，以灵珠重现其影。
+    <description>从前我靠几棵高树认路。后来搬了家，干脆立了这面旗。
 
-如今每到可久留之处，她便再立此旌。珠光不借薪火，静照来人。</description>
+白天看旗影，夜里看旗头那点珠光。远远看见了，就知道该收翼了。
+
+连上白玉修行台后，闭关时可借剑罡保护台旁十四格内的绑定神机。每面旗可动用剑罡上限的 12.5%，四面旗借到剩一半即停。只抵挡驻地追兵。神机自己的盾挡不住时才借用，五格内还可反击。</description>
     <size>(1,1)</size>
     <rotatable>false</rotatable>
     <tickerType>Normal</tickerType>
@@ -38,10 +40,10 @@
     <graphicData>
       <texPath>Yunjianzi/Buildings/YunjianziBannerBase</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(3,3)</drawSize>
-      <drawOffset>(0,0,0.89)</drawOffset>
+      <drawSize>(1.82,1.82)</drawSize>
+      <drawOffset>(0,0,0.54)</drawOffset>
       <shadowData>
-        <volume>(0.6,0.4,0.6)</volume>
+        <volume>(0.41,0.28,0.41)</volume>
       </shadowData>
       <damageData>
         <rect>(0.2,0.2,0.6,0.6)</rect>
@@ -59,17 +61,14 @@
         <glowRadius>6</glowRadius>
         <glowColor>(255,255,255,0)</glowColor>
       </li>
-      <li Class="AncotLibrary.CompProperties_AdditionalGraphic">
-        <floatAmplitude>0.2</floatAmplitude>
-        <floatSpeed>0.008</floatSpeed>
+      <li Class="Yunjianzi.CompProperties_SpiritBanner">
         <graphicData>
           <texPath>Yunjianzi/Buildings/YunjianziBannerProjection</texPath>
           <graphicClass>Graphic_Single</graphicClass>
           <shaderType>TransparentPostLight</shaderType>
-          <drawSize>(2.5,10)</drawSize>
-          <drawOffset>(0,0,4.2)</drawOffset>
+          <drawSize>(1.32,1.98)</drawSize>
+          <drawOffset>(0,0,1.23)</drawOffset>
         </graphicData>
-        <altitudeLayer>Skyfaller</altitudeLayer>
       </li>
       <li Class="CompProperties_Facility">
         <maxSimultaneous>4</maxSimultaneous>

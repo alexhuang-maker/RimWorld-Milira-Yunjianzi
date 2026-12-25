@@ -1,17 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
+  <GameConditionDef MayRequire="Ludeon.RimWorld.Anomaly">
+    <defName>YJZ_CrowNight</defName>
+    <label>永夜</label>
+    <conditionClass>GameCondition_NoSunlight</conditionClass>
+    <description>黑日悬空，天光尽失。只要吞日乌皇仍在此地，白昼便不会到来。</description>
+    <showPermanentInTooltip>false</showPermanentInTooltip>
+    <natural>false</natural>
+  </GameConditionDef>
   <PawnRenderTreeDef MayRequire="Ludeon.RimWorld.Anomaly"><defName>YJZ_CrowRenderTree</defName><root Class="PawnRenderNodeProperties_Parent"><tagDef>Root</tagDef><children><li><tagDef>Body</tagDef><nodeClass>PawnRenderNode_AnimalPart</nodeClass><workerClass>Yunjianzi.PawnRenderNodeWorker_Crow</workerClass><useRottenColor>false</useRottenColor></li></children></root></PawnRenderTreeDef>
   <ThinkTreeDef MayRequire="Ludeon.RimWorld.Anomaly"><defName>YJZ_CrowThink</defName><thinkRoot Class="ThinkNode_Priority"><subNodes><li Class="ThinkNode_Subtree"><treeDef>Despawned</treeDef></li><li Class="ThinkNode_Subtree"><treeDef>Downed</treeDef></li><li Class="Yunjianzi.JobGiver_YunjianziCrow"/><li Class="ThinkNode_Subtree"><treeDef>LordDuty</treeDef></li><li Class="JobGiver_AIFightEnemies"><targetAcquireRadius>65</targetAcquireRadius><targetKeepRadius>72</targetKeepRadius></li><li Class="JobGiver_WanderHerd"/></subNodes></thinkRoot></ThinkTreeDef>
   <ThingDef ParentName="YJZ_EntityBase" MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_Entity_Crow</defName><label>吞日乌皇</label>
-    <description>吞日魔枢的节点首领。残羽与筋肉构成鸟形，三足蜷藏于腹下，畸生双角拱卫一轮黑日。它以引力井牵扯敌人，吞噬前方射来的弹丸并反吐冲击，投下三道黑羽，亦会升空锁定露天目标，沿预示航线高速俯冲轰击。及时离开航线或在俯冲前躲入屋檐，可以避开空袭。半血后黑日坍缩，周期性牵引并爆发；崩落后的喘息是反击时机。本体始终可以受伤。</description>
+    <description>吞日魔枢的节点首领。残羽与筋肉构成鸟形，三足蜷藏于腹下，畸生双角拱卫一轮黑日。它现身时，此地陷入永夜，直到它死去或离开。它以引力井牵扯敌人，吞噬前方射来的弹丸并反吐冲击，投下三道黑羽，亦会升空锁定露天目标，沿预示航线高速俯冲轰击。及时离开航线或在俯冲前躲入屋檐，可以避开空袭。半血后黑日坍缩，周期性牵引并爆发；崩落后的喘息是反击时机。本体始终可以受伤。</description>
     <race><baseBodySize>4</baseBodySize><baseHealthScale>20</baseHealthScale><renderTree>YJZ_CrowRenderTree</renderTree><thinkTreeMain>YJZ_CrowThink</thinkTreeMain><canFlyInVacuum>true</canFlyInVacuum><flightSpeedFactor>1</flightSpeedFactor><flightStartChanceOnJobStart>1</flightStartChanceOnJobStart><canLeaveMapFlying>false</canLeaveMapFlying></race>
     <statBases><MoveSpeed>4.2</MoveSpeed><MarketValue>30000</MarketValue><ArmorRating_Sharp>1.1</ArmorRating_Sharp><ArmorRating_Blunt>0.8</ArmorRating_Blunt><ArmorRating_Heat>0.9</ArmorRating_Heat><MeleeHitChance>0.85</MeleeHitChance><MeleeDodgeChance>0.15</MeleeDodgeChance><Flammability>0</Flammability><MaxFlightTime>1000000</MaxFlightTime><FlightCooldown>0</FlightCooldown></statBases>
     <comps><li Class="Yunjianzi.CompProperties_YunjianziEntity"><role>10</role></li><li Class="Yunjianzi.CompProperties_Crow"/><li Class="Yunjianzi.CompProperties_CrowMaw"/></comps>
     <tools><li><label>噬光之喙</label><power>38</power><armorPenetration>0.85</armorPenetration><cooldownTime>2.6</cooldownTime><alwaysTreatAsWeapon>true</alwaysTreatAsWeapon><capacities><li>Cut</li></capacities></li></tools>
   </ThingDef>
   <PawnKindDef MayRequire="Ludeon.RimWorld.Anomaly"><defName>YJZ_Entity_Crow</defName><label>吞日乌皇</label><race>YJZ_Entity_Crow</race><combatPower>3000</combatPower><defaultFactionDef>Entities</defaultFactionDef><immuneToGameConditionEffects>true</immuneToGameConditionEffects><canStrip>false</canStrip><destroyGearOnDrop>true</destroyGearOnDrop><isBoss>true</isBoss><lifeStages><li><bodyGraphicData><texPath>Yunjianzi/Entities/Crow</texPath><graphicClass>Yunjianzi.Graphic_YunjianziEntity</graphicClass><drawSize>5.4</drawSize><drawRotated>false</drawRotated><shaderType>Cutout</shaderType></bodyGraphicData></li></lifeStages></PawnKindDef>
-  <ThingDef ParentName="YJZ_BossRelicBase" MayRequire="Ludeon.RimWorld.Anomaly"><defName>YJZ_LightlessCorona</defName><label>无光日冕</label><description>吞日乌皇留下的断角与筋络，仍拱卫着一枚不发光的黑日。它并非冠冕，而是畸生骨角围成的残环，残存着引力与吞光的权能。
+  <ThingDef ParentName="YJZ_BossRelicBase" MayRequire="Ludeon.RimWorld.Anomaly"><defName>YJZ_LightlessCorona</defName><label>无光日冕</label><description>吞日乌皇的断角间还悬着一轮黑日。我拿星图比了比，恰好能遮住那两颗星。
 
-这是一件可收藏的首领遗物，目前无法使用或重铸。</description><graphicData><texPath>Yunjianzi/Items/BossRelics/LightlessCorona</texPath></graphicData></ThingDef>
+拔除吞日魔枢后，可在「洞府总览」陈列战果，出门前指定一份未暂停的丹炉账单。离家后优先安排一炉，仍需照常投料。陈列不消耗实物，日冕不能重铸。</description><graphicData><texPath>Yunjianzi/Items/BossRelics/LightlessCorona</texPath></graphicData></ThingDef>
 </Defs>

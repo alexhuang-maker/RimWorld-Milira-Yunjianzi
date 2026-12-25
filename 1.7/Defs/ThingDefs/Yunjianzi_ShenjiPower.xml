@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <MilianModification.MilianComponentDef Name="YJZ_ReactorBase" Abstract="True" ParentName="MilianComponentBase_Torso">
+    <hiddenWhileUndiscovered>false</hiddenWhileUndiscovered>
+    <tradeTags Inherit="False" />
+    <milianComponent>
+      <bodyPart Inherit="False"><li>Milian_Torso</li></bodyPart>
+      <possibleSlots Inherit="False"><li>TorsoA</li></possibleSlots>
+      <supportMilianKind Inherit="False"><li>YJZ_Shenji</li><li>YJZ_Shenji_Lingwei</li><li>YJZ_Shenji_Tianjiang</li></supportMilianKind>
+    </milianComponent>
+  </MilianModification.MilianComponentDef>
+  <MilianModification.MilianComponentDef ParentName="YJZ_ReactorBase">
+    <defName>YJZ_ReactorDamaged</defName><label>破损的云间反应炉</label>
+    <description>我拆开旧机侍的胸甲，反应炉里还有一半灵路能用。
+
+占用神机唯一的躯干槽，每日补充 25 点电量。工作仍耗电，外接充电时暂停自充。合玉炉可另制完整反应炉。</description>
+    <descriptionHyperlinks><HediffDef>YJZ_ReactorDamaged</HediffDef></descriptionHyperlinks>
+    <recipeMaker Inherit="False" IsNull="True" />
+    <costList Inherit="False" />
+    <smeltable>false</smeltable>
+    <statBases><MarketValue>200</MarketValue></statBases>
+    <graphicData><texPath>Yunjianzi/Items/Components/ReactorDamaged</texPath></graphicData>
+    <milianComponent><installHediff>YJZ_ReactorDamaged</installHediff></milianComponent>
+  </MilianModification.MilianComponentDef>
+  <MilianModification.MilianComponentDef ParentName="YJZ_ReactorBase">
+    <defName>YJZ_ReactorIntact</defName><label>完整的云间反应炉</label>
+    <description>我用真玉钢护住炉心，再让天工机簧调节日凌晶的出力。
+
+三种神机均可安装，占用唯一的躯干槽，每日补充 50 点电量。工作仍耗电，外接充电时暂停自充。由合玉炉制作。</description>
+    <descriptionHyperlinks><HediffDef>YJZ_ReactorIntact</HediffDef></descriptionHyperlinks>
+    <statBases><WorkToMake>12000</WorkToMake></statBases>
+    <graphicData><texPath>Yunjianzi/Items/Components/ReactorIntact</texPath></graphicData>
+    <costList Inherit="False">
+      <YJZ_TrueJadeSteel>24</YJZ_TrueJadeSteel>
+      <Milira_SolarCrystal>6</Milira_SolarCrystal>
+      <ComponentSpacer>2</ComponentSpacer>
+      <YJZ_Item_HeavenSpring>1</YJZ_Item_HeavenSpring>
+    </costList>
+    <recipeMaker Inherit="False">
+      <recipeUsers><li>YJZ_Building_TrueJadeForge</li></recipeUsers>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat><workSkill>Crafting</workSkill>
+      <skillRequirements><Crafting>10</Crafting></skillRequirements>
+      <effectWorking>Smith</effectWorking><soundWorking>Recipe_Smith</soundWorking>
+    </recipeMaker>
+    <milianComponent><installHediff>YJZ_ReactorIntact</installHediff></milianComponent>
+  </MilianModification.MilianComponentDef>
+  <HediffDef ParentName="Milian_ImplantHediffBase">
+    <defName>YJZ_ReactorDamaged</defName><label>破损的云间反应炉</label>
+    <description>内置充电速率为充电站的一半，每天 25 点。卸下后停止。</description>
+    <descriptionHyperlinks><ThingDef>YJZ_ReactorDamaged</ThingDef></descriptionHyperlinks>
+    <spawnThingOnRemoved>YJZ_ReactorDamaged</spawnThingOnRemoved>
+  </HediffDef>
+  <HediffDef ParentName="Milian_ImplantHediffBase">
+    <defName>YJZ_ReactorIntact</defName><label>完整的云间反应炉</label>
+    <description>内置充电速率与充电站相同，每天 50 点。卸下后停止。</description>
+    <descriptionHyperlinks><ThingDef>YJZ_ReactorIntact</ThingDef></descriptionHyperlinks>
+    <spawnThingOnRemoved>YJZ_ReactorIntact</spawnThingOnRemoved>
+  </HediffDef>
+</Defs>

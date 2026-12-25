@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- 仅扩展米莉安原版通用配件，保留原有机型及专属件限制。 -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/MilianModification.MilianComponentDef[
+      (@ParentName="MilianComponentBase_Torso" or @ParentName="MilianComponentBase_Head" or @ParentName="MilianComponentBase_Accessory") and
+      not(milianComponent/supportMilianKind) and not(milianComponent/incompatibleMilianKind) and (
+        defName="MilianFitting_Gunlink" or
+        defName="MilianFitting_VirtualPersonalityChip" or
+        defName="MilianFitting_PerceptionChip" or
+        defName="MilianFitting_CombatPreviewChip" or
+        defName="MilianFitting_OfflineSelfMaintenance" or
+        defName="MilianFitting_WorkProtocol" or
+        defName="MilianFitting_CraftsmanChip" or
+        defName="MilianFitting_IdelBandwidthProtocol" or
+        defName="MilianFitting_Autoloader" or
+        defName="MilianFitting_JumpPack" or
+        defName="MilianFitting_SmokePop" or
+        defName="MilianFitting_Broadshield" or
+        defName="MilianFitting_AppendEnergyJar" or
+        defName="MilianFitting_TractionDevice" or
+        defName="MilianFitting_EMPBomb" or
+        defName="MilianFitting_PsychicInterferenceUnit" or
+        defName="MilianFitting_PortableCable" or
+        defName="MilianFitting_FoamFlameRetardant" or
+        defName="MilianFitting_TransitionDrive" or
+        defName="MilianFitting_InfrasonicWaveShaker" or
+        defName="MilianFitting_AutonomousUnitLauncher" or
+        defName="MilianFitting_ShootingStabilizer" or
+        defName="MilianFitting_WasteHeatCircuit" or
+        defName="MilianFitting_SunPlateSteelBone" or
+        defName="MilianFitting_EternalPowerCore" or
+        defName="MilianFitting_AuxiliaryPowerCore" or
+        defName="MilianFitting_InertiaStabilizer" or
+        defName="MilianFitting_BionicHand" or
+        defName="MilianFitting_GridArmor" or
+        defName="MilianFitting_CompositeCeramicArmor" or
+        defName="MilianFitting_RegenerativeArmor" or
+        defName="MilianFitting_HeatArmor" or
+        defName="MilianFitting_KineticEnergyArmor" or
+        defName="MilianFitting_BlastPaddingArmor" or
+        defName="MilianFitting_WasteHeatCharger" or
+        defName="MilianFitting_AntiKnockModule" or
+        defName="MilianFitting_EnergyBlade" or
+        defName="MilianFitting_PowerHammer" or
+        defName="MilianFitting_ElectromagneticGenerator" or
+        defName="MilianFitting_AdaptiveArmSystem" or
+        defName="MilianFitting_CamouflagePainting" or
+        defName="MilianFitting_HydraulicRod" or
+        defName="MilianFitting_OverloadCircuit" or
+        defName="MilianFitting_Amplifier" or
+        defName="MilianFitting_DicingSaw" or
+        defName="MilianFitting_ConstructionHammer" or
+        defName="MilianFitting_PowerCoreFuse" or
+        defName="MilianFitting_AllTerrainFoot" or
+        defName="MilianFitting_Flamethrower" or
+        defName="MilianFitting_DormantCharger" or
+        defName="MilianFitting_PointDefense" or
+        defName="MilianFitting_BackupBattery" or
+        defName="MilianFitting_LoadBracket" or
+        defName="MilianFitting_StealthSystem"
+      )]/milianComponent</xpath>
+    <value>
+      <supportMilianKind>
+        <li>YJZ_Shenji</li>
+        <li>YJZ_Shenji_Lingwei</li>
+        <li>YJZ_Shenji_Tianjiang</li>
+      </supportMilianKind>
+    </value>
+  </Operation>
+</Patch>

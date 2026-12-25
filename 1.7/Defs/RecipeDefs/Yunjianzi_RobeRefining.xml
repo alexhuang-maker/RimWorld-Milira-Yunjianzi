@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <RecipeDef Name="YJZ_RobeRefining" Abstract="True">
+    <workerClass>Yunjianzi.RecipeWorker_RobeRefining</workerClass>
+    <recipeUsers><li>YJZ_Building_TalismanTable</li></recipeUsers>
+    <workSkill>Crafting</workSkill>
+    <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+    <workTableSpeedStat>WorkTableWorkSpeedFactor</workTableSpeedStat>
+    <workAmount>12000</workAmount>
+    <effectWorking>Smith</effectWorking>
+    <soundWorking>Recipe_Smith</soundWorking>
+  </RecipeDef>
+  <RecipeDef ParentName="YJZ_RobeRefining">
+    <defName>YJZ_Refine_HeavenSpring</defName>
+    <label>卷制天工机簧</label>
+    <description>将真玉钢抽为细带，盘成三匝，以日凌晶定枢。轻扣一端，余响沿着齿纹逐次传开。\n\n云间子须达紫府，在《问道录》「丹器」中参悟「天工机簧」后亲制。用于常服或均衡道袍，淬炼值 +4800，下一次参悟三张均为绝品。</description>
+    <jobString>正在卷制天工机簧。</jobString>
+    <ingredients>
+      <li><filter><thingDefs><li>YJZ_TrueJadeSteel</li></thingDefs></filter><count>6</count></li>
+      <li><filter><thingDefs><li>ComponentSpacer</li></thingDefs></filter><count>1</count></li>
+      <li><filter><thingDefs><li>Milira_SolarCrystal</li></thingDefs></filter><count>4</count></li>
+      <li><filter><thingDefs><li>Milira_SplendidSteel</li></thingDefs></filter><count>8</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>YJZ_TrueJadeSteel</li><li>ComponentSpacer</li><li>Milira_SolarCrystal</li><li>Milira_SplendidSteel</li></thingDefs></fixedIngredientFilter>
+    <products><YJZ_Item_HeavenSpring>1</YJZ_Item_HeavenSpring></products>
+  </RecipeDef>
+  <RecipeDef ParentName="YJZ_RobeRefining">
+    <defName>YJZ_Refine_VineScale</defName>
+    <label>鞣制长生藤甲片</label>
+    <description>将灵气丹化入药汁，浸透魔菇布，再以日光果实的浆液封住经络。甲片曲折如意，断口处偶有新芽。\n\n云间子须达紫府，在《问道录》「丹器」中参悟「长生藤甲片」后亲制。用于轻甲或均衡道袍，淬炼值 +4800，下一次参悟三张均为绝品。</description>
+    <jobString>正在鞣制长生藤甲片。</jobString>
+    <ingredients>
+      <li><filter><thingDefs><li>DevilstrandCloth</li></thingDefs></filter><count>40</count></li>
+      <li><filter><thingDefs><li>MedicineHerbal</li></thingDefs></filter><count>12</count></li>
+      <li><filter><thingDefs><li>Milira_SunLightFruit</li></thingDefs></filter><count>24</count></li>
+      <li><filter><thingDefs><li>YJZ_LingqiPill</li></thingDefs></filter><count>3</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>DevilstrandCloth</li><li>MedicineHerbal</li><li>Milira_SunLightFruit</li><li>YJZ_LingqiPill</li></thingDefs></fixedIngredientFilter>
+    <products><YJZ_Item_VineScale>1</YJZ_Item_VineScale></products>
+  </RecipeDef>
+  <RecipeDef ParentName="YJZ_RobeRefining">
+    <defName>YJZ_Refine_CloudBrocade</defName>
+    <label>织造云间织锦</label>
+    <description>羽仿布为经，金线为纬。将道源丹化入玉浆，循云雷纹逐寸织入。成锦可炼制应愿璎珞或九霄仙絮，亦可纳入衣纹。\n\n云间子须达紫府，在《问道录》「丹器」中参悟「云间织锦」后亲制。用于礼装或均衡道袍，淬炼值 +4800，下一次参悟三张均为绝品。</description>
+    <jobString>正在织造云间织锦。</jobString>
+    <ingredients>
+      <li><filter><thingDefs><li>Milira_FeatherThread</li></thingDefs></filter><count>60</count></li>
+      <li><filter><thingDefs><li>Jade</li></thingDefs></filter><count>12</count></li>
+      <!-- Gold has 0.1 volume per piece. Vanilla displays and consumes 20. -->
+      <li><filter><thingDefs><li>Gold</li></thingDefs></filter><count>2</count></li>
+      <li><filter><thingDefs><li>YJZ_DaoyuanPill</li></thingDefs></filter><count>1</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>Milira_FeatherThread</li><li>Jade</li><li>Gold</li><li>YJZ_DaoyuanPill</li></thingDefs></fixedIngredientFilter>
+    <products><YJZ_Item_CloudBrocade>1</YJZ_Item_CloudBrocade></products>
+  </RecipeDef>
+</Defs>

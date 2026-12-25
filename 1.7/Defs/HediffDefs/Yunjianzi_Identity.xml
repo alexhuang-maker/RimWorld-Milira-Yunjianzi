@@ -4,7 +4,7 @@
   <HediffDef>
     <defName>YJZ_Identity_Yunjianzi</defName>
     <label>云间传承</label>
-    <description>云间子传承的身份印记，用于辨认当前继承者。</description>
+    <description>前代留下的东西，竟还认得我这一身灵气。</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>false</isBad>
     <tendable>false</tendable>

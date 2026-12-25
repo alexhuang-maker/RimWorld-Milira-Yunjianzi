@@ -2,7 +2,7 @@
 <Defs>
   <ThingDef ParentName="ApparelNoQualityBase">
     <defName>YJZ_Apparel_SanyuanMiyi</defName><label>三垣秘仪斗</label>
-    <description>以三垣为廓，纳群机之灵。银白机轨若隐若现，金纹自行周流；灵机既满，三光奉敕。\n\n神机同契：绑定神机伤害提高30%，护盾恢复速度提高50%。命中敌人反哺剑罡并充能；不同神机接连命中同敌时额外共鸣。\n三曜归墟：满100能量自动连续扫射三道光束，将路径敌人推向远端。归墟印持续8秒，神机命中时向6格内同印敌人传递25%伤害。\n百骸归元：神机脱战10秒后，每秒消耗主人2点灵力修复3点普通损伤。不会复活或恢复缺失部件。</description>
+    <description>我在纸上画了几颗星，一颗记一台神机。哪两台先后出手，就把哪两颗连起来。原来星图还能这么画。\n\n三垣集结：一机一阵，玉星引路。阵起0.2秒后，将本图可调度的绑定神机传到身旁。消耗4%灵力，冷却30秒。落地后以2.5倍移速冲阵3秒，随后5秒移速提高20%。落地8秒内首次瞄准或近战收招时间缩短75%。\n百工同调：佩戴时，18格内的我方机械族全局工作速度提高15%。包括神机，无需征召，不耗灵力，不叠加。\n同契护道：神机击伤敌人，主人所受敌方伤害降低20%，持续3秒。后续命中仅刷新时间。\n神机同契：绑定神机伤害提高30%，护盾恢复速度提高50%。命中敌人反哺剑罡并充能；不同神机接连命中同敌时额外共鸣。\n三曜归墟：满100能量自动连续扫射三道光束，将路径敌人推向远端。归墟印持续8秒，神机命中时向6格内同印敌人传递25%伤害。\n百骸归元：神机脱战10秒后，每秒消耗主人2点灵力修复3点普通损伤。不会复活或恢复缺失部件。</description>
     <techLevel>Ultra</techLevel><useHitPoints>false</useHitPoints><smeltable>false</smeltable><burnableByRecipe>false</burnableByRecipe>
     <graphicData><texPath>Yunjianzi/Apparel/SanyuanMiyi/Spirit</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>0.8</drawSize></graphicData>
     <statBases><Mass>0.4</Mass><DeteriorationRate>0</DeteriorationRate><Flammability>0</Flammability><MarketValue>16000</MarketValue></statBases>

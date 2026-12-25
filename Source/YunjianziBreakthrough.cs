@@ -44,7 +44,7 @@ namespace Yunjianzi
 
         public override string CompInspectStringExtra()
         {
-            return "自律机械供奉于碑前的传承宝卷。首次研读可承接云间子之名，开启修炼；读完后不再需要实物宝卷。";
+            return "选中西娅，右键研读《问道录》。承名后可修炼、唤剑，书中所学会留在心里。";
         }
 
         public override IEnumerable<FloatMenuOption> CompFloatMenuOptions(Pawn selPawn)
@@ -136,7 +136,7 @@ namespace Yunjianzi
             bool replacement = boundScrollReplacementPending;
             boundScrollReplacementPending = false;
             bool memorialStart = atMemorial || (altar.IsValid && MapGenerator.mapBeingGenerated == Pawn.Map);
-            Messages.Message(replacement ? "未研读的传承宝卷已重新安置，传承之路仍可继续。" : memorialStart ? "白玉青云碑前的香案上供奉着前代宝卷。研读可接受传承，开启修炼。" : "前代手记已安置在身旁。研读可接受传承，开启修炼。", scroll,
+            Messages.Message(replacement ? "失散的《问道录》又回来了。仍可右键研读。" : memorialStart ? "白玉碑前，书翻开在星图那一页。选中西娅，右键《问道录》研读。" : "《问道录》就在手边。选中西娅，右键研读即可开启修炼。", scroll,
                 MessageTypeDefOf.PositiveEvent, false);
         }
 
@@ -197,10 +197,13 @@ namespace Yunjianzi
             }
             scroll.Destroy(DestroyMode.Vanish);
             if (firstInheritance)
+            {
+                RememberMoment("我念了一声「云间子」，诛邪应了。羽梢也变青了。");
                 Find.LetterStack.ReceiveLetter("YJZ_InheritanceTitle".Translate(), "YJZ_InheritanceBody".Translate(),
                     LetterDefOf.PositiveEvent, Pawn);
+            }
             else
-                Messages.Message("重读前代手记，旧日未明之处渐次贯通。修炼心得已留在识海，此后不再需要携带实物宝卷。", Pawn,
+                Messages.Message("这回重读《问道录》，总算看懂了那几笔。", Pawn,
                     MessageTypeDefOf.PositiveEvent, false);
         }
 
@@ -222,30 +225,39 @@ namespace Yunjianzi
             switch (Realm)
             {
                 case 1:
-                    return "经脉中的灵力已充盈稳定，可以准备闭关筑基。";
+                    return "练气圆满。气息已稳，可以闭关筑基了。";
                 case 2:
-                    return "根基已经稳固，可以准备开辟紫府。";
+                    return "筑基圆满。闭上眼也能觉出身边的动静了，可以闭关开辟紫府。";
                 case 3:
-                    return "神识与灵力已具备凝丹所需的根基，可以准备闭关。";
+                    return "紫府圆满。要结金丹，请在白玉修行台上闭关。";
                 case 4:
-                    return "金丹运转圆熟，可以准备向化神迈进。";
+                    return "金丹圆满。可在白玉修行台上闭关，突破化神。";
                 default:
-                    return "当前境界的修炼已至圆满。";
+                    return "这一境已经修到圆满了。";
             }
         }
+
+        private static string BreakthroughImpression(int realm) => realm switch
+        {
+            2 => "我收起双翼走了几步，脚下还是轻的。",
+            3 => "我入定时忘了时辰，醒来却一点也不饿。",
+            4 => "我结成了金丹。收功以后，灵气还在自己运转。",
+            5 => "我试着放开神识，一转眼就过了群山。",
+            _ => ""
+        };
 
         private static string BreakthroughMessage(int newRealm)
         {
             switch (newRealm)
             {
                 case 2:
-                    return "灵气沉入血肉，百脉如根系扎入生命深处。";
+                    return "筑基成了。我收了翼，脚下还是这么轻。";
                 case 3:
-                    return "眉心灵台洞开，神识第一次越过耳目，触及天地间无声流转的灵机。";
+                    return "紫府开了。我入定这么久，竟一点也不饿。";
                 case 4:
-                    return "精、气、神汇于一处，在紫府之中凝成一枚性命真种。";
+                    return "金丹已成。我收了功，灵气还在经脉里流转。";
                 case 5:
-                    return "金丹化开，真灵自形骸深处醒来，神魂从此不再受血肉所限。";
+                    return "化神了。我连眼睛都没睁，就看见了山那边。";
                 default:
                     return "云间子破境成功。";
             }
@@ -258,31 +270,55 @@ namespace Yunjianzi
             if (entity != null && entity.rewardClaimed) return;
             if (entity != null) entity.rewardClaimed = true;
             float gain = marketValue / 500f * CultivationGainPerHour * (entity != null ? 5f : 1f);
+            if (entity?.residenceRaider==true)
+                gain = ResidenceReward(gain);
             float before = EnergyMax;
             if (!AddCultivation(gain, true)) return;
             if (entity != null) return;
-            Messages.Message(string.Format("云间子斩除{0}，炼化战斗所得，灵力上限 +{1:0.##}。",
+            Messages.Message(string.Format("击败{0}，灵力上限 +{1:0.##}。",
                 victim.LabelShortCap, EnergyMax - before), Pawn, MessageTypeDefOf.PositiveEvent, false);
         }
 
         public void MeditateForTicks(int ticks, CompYunjianziMeditationSeat seat)
         {
-            if (!boundScrollConsumed || seat == null || ticks <= 0) return;
-            const float naturalRecoveryPerSecond = 0.004f;
-            // All cultivation facilities stack additively.  Passive recovery
-            // already runs separately, so add only the portion above 1x here.
-            float meditationRecovery = naturalRecoveryPerSecond *
-                (seat.TotalRecoveryFactor - 1f);
-            meditationRecovery *= RobeEnergyRecoveryFactor;
+            if (seat == null) return;
+            float factor = seat.TotalRecoveryFactor;
+            PracticeForTicks(ticks, factor - 1f, factor);
+        }
+
+        // Without a seat the instrument grants a quarter of a plain cushion's
+        // extra recovery and cultivation. A seated performance replaces this.
+        internal void PlayZitherForTicks(int ticks, CompYunjianziMeditationSeat seat=null)
+        {
+            float bonus=1f+.12f*ThreadPower(Stitch.Song);
+            float factor=seat?.TotalRecoveryFactor ?? .5f;
+            PracticeForTicks(ticks,(seat == null ? .25f : factor-1f)*bonus,factor,bonus);
+        }
+
+        private void PracticeForTicks(int ticks, float extraRecovery, float cultivationFactor, float song=1f)
+        {
+            if (!boundScrollConsumed || ticks <= 0) return;
+            RobePractice(ticks,cultivationFactor*song);
+            // The slower idle rate does not reduce a deliberate sitting or performance.
+            float meditationRecovery = .004f * (extraRecovery * RobeEnergyRecoveryFactor + PassiveFactor) - PassivePerSecond;
 
             if (Energy < EnergyMax - 0.001f)
                 Energy += EnergyMax * meditationRecovery * (ticks / 60f);
 
             if (Energy >= EnergyMax - 0.001f && EnergyMax < RealmEnergyCap - 0.001f)
             {
-                float meditationGainPerHour = Realm == 4 ? 6f : CultivationGainPerHour;
-                float gain = meditationGainPerHour * (ticks / 2500f) * seat.TotalRecoveryFactor;
-                AddCultivation(gain, true);
+                float rate = PracticeRate(cultivationFactor,song);
+                float gain = rate * ticks / GenDate.TicksPerHour;
+                // Only time spent actually raising cultivation draws on the pill.
+                int empowered = Mathf.Min(ticks, zuowangTicks);
+                // The realm-based part is per effective hour, independent of facility and robe multipliers.
+                float extra = BoostRate(rate) * empowered / GenDate.TicksPerHour;
+                int inspired=Realm==4 ? Math.Min(ticks,insightTicks) : 0;
+                if (AddCultivation(gain + extra + InsightPerHour*inspired/GenDate.TicksPerHour, true))
+                {
+                    zuowangTicks -= empowered;
+                    insightTicks -= inspired;
+                }
                 Energy = EnergyMax;
             }
         }
@@ -294,7 +330,7 @@ namespace Yunjianzi
             if (seatComp == null) return;
             if (!boundScrollConsumed)
             {
-                Messages.Message("必须先研读前代手记，才能开始修行。", Pawn, MessageTypeDefOf.RejectInput, false);
+                Messages.Message("必须先研读《问道录》，才能开始修行。", Pawn, MessageTypeDefOf.RejectInput, false);
                 return;
             }
 
@@ -307,11 +343,53 @@ namespace Yunjianzi
                         MessageTypeDefOf.RejectInput, false);
                     return;
                 }
-                jobDef = YJZDefOf.YJZ_Breakthrough;
+                AskRetreat(seat,seatComp);
+                return;
             }
 
             Job job = JobMaker.MakeJob(jobDef, seat.Position, seat);
             Pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+        }
+
+        private bool CanLeaveRetreat(JobDriver_YunjianziBreakthrough retreat) =>
+            Pawn.Spawned && Pawn.Faction==Faction.OfPlayer && !Pawn.Dead && !Pawn.Downed &&
+            !Pawn.InMentalState && Pawn.drafter!=null && Pawn.jobs?.curDriver==retreat &&
+            retreat.IsInRetreat(Realm) && CanBreakthrough;
+
+        private Command_Action LeaveRetreatCommand(JobDriver_YunjianziBreakthrough retreat)
+        {
+            string cost=$"本次突破失败，闭关进度清空。修为从 {EnergyMax:0.##} 降至 {EnergyMax*.5f:0.##}，境界仍为{RealmLabel}。"+
+                "现有灵力超出新上限的部分会消散。";
+            return new Command_Action
+            {
+                defaultLabel="强行出关",
+                defaultDesc=cost+"\n立即结束闭关并征召云间子。",
+                icon=YunjianziAbilityTextures.Meditate,
+                action=()=>
+                {
+                    if(!CanLeaveRetreat(retreat))return;
+                    var dialog=Dialog_MessageBox.CreateConfirmation(cost+"\n\n现在出关迎敌？",
+                        ()=>LeaveRetreat(retreat),destructive:true,title:"强行出关");
+                    dialog.buttonAText="出关迎敌";
+                    dialog.buttonBText="继续闭关";
+                    Find.WindowStack.Add(dialog);
+                }
+            };
+        }
+
+        private void LeaveRetreat(JobDriver_YunjianziBreakthrough retreat)
+        {
+            // Bind the cost to this specific attempt. A stale confirmation cannot
+            // cancel a later retreat, nor can a failed or completed job charge twice.
+            if(!CanLeaveRetreat(retreat))return;
+            float remaining=EnergyMax*.5f;
+            Pawn.jobs.EndCurrentJob(JobCondition.InterruptForced,startNewJob:false);
+            cultivatedEnergyMax=remaining;
+            Energy=Mathf.Min(energy,remaining);
+            autoCultivationResumeTick=Find.TickManager.TicksGame+GenDate.TicksPerHour;
+            Pawn.drafter.Drafted=true;
+            Messages.Message($"云间子强行出关，突破失败。仍为{RealmLabel}，修为剩余 {remaining:0.##}。已征召。",Pawn,
+                MessageTypeDefOf.CautionInput,false);
         }
 
         public bool CompleteBreakthrough(int expectedRealm)
@@ -349,9 +427,11 @@ namespace Yunjianzi
             {
                 Log.Error("[云间子] 破境已完成，但刷新辟谷需求时发生异常：" + exception);
             }
+            insightTicks=nextInsight=0;
             Shield = ShieldMax;
             try
             {
+                RememberMoment(BreakthroughImpression(expectedRealm + 1));
                 Messages.Message(BreakthroughMessage(expectedRealm + 1), Pawn,
                     MessageTypeDefOf.PositiveEvent, false);
             }
@@ -366,6 +446,11 @@ namespace Yunjianzi
         {
             Scribe_Values.Look(ref inheritanceJourney, "yjz_inheritanceJourney", false);
             Scribe_Values.Look(ref inheritanceBenefitsApplied, "yjz_inheritanceBenefitsApplied", false);
+            Scribe_Values.Look(ref raidRewardUntil,"yjz_raidRewardUntil");
+            Scribe_Values.Look(ref raidRewardTaken,"yjz_raidRewardTaken");
+            Scribe_Values.Look(ref insightTicks,"yjz_insightTicks");
+            Scribe_Values.Look(ref nextInsight,"yjz_nextInsight");
+            Scribe_Values.Look(ref zuowangTicks, "yjz_zuowangTicks", 0);
             Scribe_Values.Look(ref cultivatedEnergyMax, "yjz_cultivatedEnergyMax", -1f);
             Scribe_Values.Look(ref boundScrollCreated, "yjz_boundScrollCreated", false);
             Scribe_Values.Look(ref boundScrollConsumed, "yjz_boundScrollConsumed", false);
@@ -413,6 +498,14 @@ namespace Yunjianzi
 
         private Building Seat { get { return job.GetTarget(TargetIndex.B).Thing as Building; } }
 
+        internal bool IsInRetreat(int realm) => startingRealm==realm && workLeft>0f &&
+            Seat?.Spawned==true && pawn.Position==Seat.Position;
+
+        // The walk to a reserved platform is not yet a retreat.
+        internal int GuardBanners => elapsedTicks > 0 && workLeft > 0 && Seat?.Spawned == true &&
+            Seat.Position == pawn.Position && Seat.def == YunjianziOptionalBuildingDefs.WhiteJadePlatform
+            ? Seat.TryGetComp<CompYunjianziMeditationSeat>()?.LinkedBannerCount ?? 0 : 0;
+
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
             return pawn.Reserve(Seat, job, 1, -1, null, errorOnFailed);
@@ -437,10 +530,15 @@ namespace Yunjianzi
                 if (workLeft < 0f)
                 {
                     startingRealm = cultivation.Realm;
-                    initialWork = 60000f * Mathf.Pow(2f, startingRealm - 1);
+                    if (startingRealm>=3 && Seat.def!=YunjianziOptionalBuildingDefs.WhiteJadePlatform)
+                    {
+                        EndJobWith(JobCondition.Incompletable);return;
+                    }
+                    if (job.count==1) GameComponent_YunjianziPursuit.Instance?.BeginRespite(pawn);
+                    initialWork = CompYunjianziCultivation.RetreatWork(startingRealm);
                     workLeft = initialWork;
                 }
-                Messages.Message("云间子开始闭关，周遭灵气正向修行之所汇聚。", pawn,
+                Messages.Message("闭关了。先松松肩，慢慢吐气。", pawn,
                     MessageTypeDefOf.PositiveEvent, false);
             };
             retreat.tickAction = delegate
@@ -458,16 +556,14 @@ namespace Yunjianzi
                 pawn.pather.StopDead();
                 pawn.Rotation = Rot4.South;
                 elapsedTicks++;
-                float speed = 1f + seatComp.Props.breakthroughPower + seatComp.LinkedBannerCount * 0.25f +
-                    seatComp.AdvancedBreakthroughBonus;
-                workLeft -= speed;
+                workLeft -= seatComp.RetreatSpeed;
 
                 if (!stormCalled && elapsedTicks >= 2500 && pawn.Map != null)
                 {
                     WeatherDef thunderstorm = DefDatabase<WeatherDef>.GetNamedSilentFail("RainyThunderstorm");
                     if (thunderstorm != null) pawn.Map.weatherManager.TransitionTo(thunderstorm);
                     stormCalled = true;
-                    Messages.Message("闭关引动天象，雷雨汇聚于云间子所在之地。", pawn,
+                    Messages.Message("我一吐纳，雷声就近一分。雷雨来了。", pawn,
                         MessageTypeDefOf.PositiveEvent, false);
                 }
 
@@ -527,35 +623,74 @@ namespace Yunjianzi
     {
         internal struct KillState
         {
-            public Pawn attacker;
+            public CompYunjianziCultivation cultivation, bladeOwner;
             public float marketValue;
-            public bool valid;
+            public bool evil, direct, insight;
+            public Map deathMap;
+            public IntVec3 deathCell;
+            public int role;
         }
 
         private static void Prefix(Pawn __instance, DamageInfo? dinfo, out KillState __state)
         {
             __state = new KillState();
             if (__instance == null || __instance.Dead) return;
-            Pawn attacker = dinfo?.Instigator as Pawn;
-            if (__instance.TryGetComp<CompYunjianziEntity>() != null &&
-                attacker?.TryGetComp<CompYunjianziCultivation>() == null)
-            {
-                Pawn owner = GameComponent_YunjianziPursuit.Instance?.target;
-                if (owner != null && !owner.Dead && owner.MapHeld == __instance.MapHeld) attacker = owner;
-            }
-            CompYunjianziCultivation cultivation = attacker == null ? null : attacker.TryGetComp<CompYunjianziCultivation>();
-            if (cultivation == null || !cultivation.IsYunjianzi || !__instance.HostileTo(attacker)) return;
+            Pawn killer = dinfo?.Instigator as Pawn;
+            var entity = __instance.TryGetComp<CompYunjianziEntity>();
+            var source = killer?.TryGetComp<CompYunjianziCultivation>();
+            var unit = killer?.TryGetComp<CompYunjianziShenji>();
+            if (entity == null && source == null && unit == null) return;
 
-            __state.attacker = attacker;
-            __state.marketValue = Mathf.Max(0f, __instance.GetStatValue(StatDefOf.MarketValue));
-            __state.valid = true;
+            // Preserve the existing same-map story credit for entities. Ordinary
+            // Shenji kills grant blade progress without adding cultivation or kill procs.
+            Pawn attacker = killer;
+            if (entity != null && source == null)
+            {
+                Pawn target = GameComponent_YunjianziPursuit.Instance?.target;
+                if (target != null && !target.Dead && target.MapHeld == __instance.MapHeld)
+                {
+                    attacker = target;
+                    source = target.TryGetComp<CompYunjianziCultivation>();
+                }
+            }
+            if (source?.IsYunjianzi == true && __instance.HostileTo(attacker))
+            {
+                __state.cultivation = source;
+                __state.direct = killer == attacker;
+                __state.insight = entity != null && !entity.rewardClaimed && source.HasOpenedBoundScroll &&
+                    (__state.direct || unit?.IsBoundTo(attacker) == true);
+            }
+            __state.role = entity?.Role ?? -1;
+            // Pick one recipient even if a bound unit also finishes a guardian.
+            var wielder = __state.direct || YunjianziEntityRules.IsBoss(__state.role) ? __state.cultivation : null;
+            var owner = unit?.Owner;
+            if (owner != null && !owner.Dead && owner.MapHeld != null && owner.MapHeld == __instance.MapHeld &&
+                killer.Faction == owner.Faction && __instance.HostileTo(owner))
+                wielder = owner.TryGetComp<CompYunjianziCultivation>();
+            if (wielder?.IsYunjianzi == true && wielder.HasOpenedBoundScroll && wielder.HoldingZhuxie &&
+                entity?.rewardClaimed != true)
+                __state.bladeOwner = wielder;
+            if (__state.cultivation == null && __state.bladeOwner == null) return;
+            __state.evil = CompZhuxie.Evil(__instance);
+            __state.deathMap = __instance.MapHeld;
+            __state.deathCell = __instance.PositionHeld;
+            // Pawn market value includes the injuries that just killed it. Use the
+            // authored value for our entities only, regardless of the finishing blow.
+            float? baseValue=entity?.parent.def.statBases?.Find(x=>x.stat==StatDefOf.MarketValue)?.value;
+            __state.marketValue = Mathf.Max(0f,baseValue ?? __instance.GetStatValue(StatDefOf.MarketValue));
         }
 
         private static void Postfix(Pawn __instance, KillState __state)
         {
-            if (!__state.valid || __instance == null || !__instance.Dead || __state.attacker == null) return;
-            CompYunjianziCultivation cultivation = __state.attacker.TryGetComp<CompYunjianziCultivation>();
-            if (cultivation != null) cultivation.NotifyEnemyDestroyed(__instance, __state.marketValue);
+            if (__instance == null || !__instance.Dead) return;
+            var wielder = __state.bladeOwner;
+            if (wielder != null && __instance.TryGetComp<CompYunjianziEntity>()?.rewardClaimed != true)
+                wielder.Blade?.Credit(wielder,__instance,__state.marketValue,__state.evil,__state.role);
+            var cultivation = __state.cultivation;
+            if (cultivation == null) return;
+            if(__state.direct) cultivation.OnSwordKill(__state.deathMap,__state.deathCell,__state.evil);
+            cultivation.NotifyEnemyDestroyed(__instance, __state.marketValue);
+            if(__state.insight && __state.marketValue>0) cultivation.EarnInsight();
         }
     }
 }

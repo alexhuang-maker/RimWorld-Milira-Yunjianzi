@@ -3,7 +3,7 @@
   <ThingDef ParentName="Milira_OnSkinBase">
     <defName>YJZ_Apparel_YunjianRobe</defName>
     <label>云间道袍</label>
-    <description>前代手记中夹着一幅旧衣样，袖角处还留着修补的批注。云间子依样裁衣，以故乡的织材缝合护身符纹，作远行时的常服。
+    <description>我照着前代留下的衣样，拿家乡的布缝了这件道袍。护身符纹就绣在袖口。
 
 灵气蕴于衣中，可御水火，亦避寒暑。历经风霜，衣上针脚仍如初成。</description>
     <techLevel>Ultra</techLevel>
@@ -58,7 +58,7 @@
   <ThingDef ParentName="ApparelNoQualityBase">
     <defName>YJZ_Apparel_CloudSwordArray</defName>
     <label>云海剑匣</label>
-    <description>前代曾将随身飞剑收于一匣，远行时负在背上。手记中留下了养剑与御剑的方法，云间子循此炼成剑匣，以诛邪的剑意温养诸锋。
+    <description>我照着手记学养剑，又用诛邪的剑意温养匣里这六柄飞剑。
 
 平日六剑藏于匣中，征召时才飞出，在肩后分列如翼。匣中灵机周流，持有者身手亦随之轻捷。</description>
     <techLevel>Ultra</techLevel>
@@ -105,7 +105,7 @@
   <ThingDef ParentName="ApparelNoQualityBase">
     <defName>YJZ_Apparel_JiuxiaoXianxu</defName>
     <label>九霄仙絮</label>
-    <description>手记里的织雷法，须待元神有成方能施展。云间子取天丝承雷，反复炼去其中躁烈之气，才使雷霆化为可披可御的仙絮。
+    <description>我把引来的天雷一点点炼进丝里。雷光顺着经纬走，终于不再灼手了。
 
 披之则罡风难近，雷火相亲；举手引动天霄，落雷亦可反哺护身剑罡。</description>
     <techLevel>Ultra</techLevel>

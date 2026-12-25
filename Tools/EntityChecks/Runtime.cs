@@ -208,7 +208,7 @@ namespace Yunjianzi
                     var jelly=p.TryGetComp<CompJellyfish>();if(jelly!=null)foreach(var guard in jelly.companions.ToList())guard.Kill(null);
                     var beforeThings=new HashSet<Thing>(map.listerThings.AllThings);
                     energy.SetValue(cultivation,1f);
-                    float value=p.GetStatValue(StatDefOf.MarketValue);
+                    float value=p.def.statBases.Single(x=>x.stat==StatDefOf.MarketValue).value;
                     float expected=value/500f*cultivation.CultivationGainPerHour*5;
                     AnomalyIncidentUtility.PawnShardOnDeath(p);
                     Require(!p.health.hediffSet.HasHediff(HediffDefOf.ShardHolder),"shard injected");

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="MoteBase">
+    <defName>YJZ_SpringCanopy</defName>
+    <thingClass>MoteThrown</thingClass>
+    <altitudeLayer>Weather</altitudeLayer>
+    <mote>
+      <fadeInTime>0.32</fadeInTime>
+      <solidTime>1.12</solidTime>
+      <fadeOutTime>1.12</fadeOutTime>
+    </mote>
+    <graphicData>
+      <graphicClass>Graphic_MoteWithAgeSecs</graphicClass>
+      <shaderType>RitualSmokeNoMask</shaderType>
+      <texPath>Things/Mote/RitualEffects/Smoke2_Thick</texPath>
+      <drawSize>(23,21)</drawSize>
+      <color>(132,255,168)</color>
+      <shaderParameters>
+        <_SmokeTex1>/Things/Mote/RitualEffects/Smoke1_Thick</_SmokeTex1>
+        <_SmokeTex2>/Things/Mote/RitualEffects/Smoke2_Thick</_SmokeTex2>
+        <_MaskTex>/Things/Mote/RitualEffects/GlowRayMask</_MaskTex>
+        <_DistortionTex>/Things/Mote/RitualEffects/DistortionSoft</_DistortionTex>
+        <_ScrollSpeed>0.023</_ScrollSpeed>
+        <_Thickness>11</_Thickness>
+        <_Distortion>0.65</_Distortion>
+      </shaderParameters>
+    </graphicData>
+  </ThingDef>
+</Defs>

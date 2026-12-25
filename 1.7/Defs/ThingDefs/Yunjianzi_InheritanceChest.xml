@@ -2,11 +2,13 @@
 <Defs>
   <ThingDef ParentName="StorageShelfBase">
     <defName>YJZ_InheritanceChest</defName><label>青云纳物匣</label>
-    <description>白玉为骨，青玉为面，云纹沿金线流转。此匣虽是入门法器，内里亦有方寸纳物之妙。自律机械将一匹云间织锦与75枚翡翠封存其中，留待传人读完宝卷后取用。
+    <description>匣盖里画着几种衣式。最后一幅只画了领口，余下的我想自己试试。
 
-开局的普通钢铁、塑钢、零部件、翡翠、真玉钢、两个高级零部件与100个逆重板分散存放在偏殿的遗迹密封宝箱中。米莉拉材料、燃料、食物和药品仍留在船上，休息使用船内床铺。
+匣中有一件折叠的云间道袍和 75 枚翡翠。读完《问道录》就能开匣，初次展开道袍时，可以选择衣式。
 
-可储存30组物品，不另设物品总重量上限；箱体自重8 kg。占地一格，开启后物品先掉落周围空地，再成为正常储物宝箱并可卸下搬走；日常储物界面、筛选与操作沿用建木镇宝匣的方式。与货架一样，搬运箱体前请另行收好已存放的物品。</description>
+四间偏殿的密封宝箱另装着钢铁、塑钢、零部件、翡翠、真玉钢、2 个高级零部件和 100 个逆重板。米莉拉材料、燃料、食物和药品在船上。
+
+开匣时请在周围留出空地。清空后可筛选、存放 30 组物品，总重量不限。匣子占一格，自重 8 kg，可卸下带走。搬走前要把里面的东西另外收好。</description>
     <inspectorTabs><li>Yunjianzi.ITab_YunjianziCasketContents</li></inspectorTabs>
     <thingClass>Yunjianzi.Building_YunjianziInheritanceChest</thingClass>
     <size>(1,1)</size><rotatable>false</rotatable><defaultPlacingRot>North</defaultPlacingRot><passability>PassThroughOnly</passability>

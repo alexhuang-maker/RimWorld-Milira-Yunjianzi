@@ -3,7 +3,7 @@
   <HediffDef>
     <defName>YJZ_CultivationRealm</defName>
     <label>云间灵脉</label>
-    <description>依修炼法门打通的经脉，灵力在其中循行。随着根基稳固，云间子能够运用更复杂的剑术、阵法与符术。</description>
+    <description>我能感觉到灵气顺着经脉一路流到指尖。根基越稳，越能驾驭高深的剑术、阵法和符术。</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>false</isBad>
     <tendable>false</tendable>

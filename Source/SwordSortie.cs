@@ -52,36 +52,31 @@ namespace Yunjianzi
 
         // Launch every missing slot in a single combat check. Individual slots
         // leave in sequence, and an existing airborne sword is never replaced.
-        internal static void Deploy(Pawn caster, int count, Thing focus = null)
+        internal static void Deploy(Pawn caster, int count, bool forRain = false)
         {
             if (count <= 0 || caster == null || !caster.Spawned || caster.Downed || caster.Dead) return;
-            var enemies = Enemies(caster,Find.TickManager.TicksGame);
-            if (focus == null && enemies.Count == 0) return;
+            var enemies = forRain ? null : Enemies(caster,Find.TickManager.TicksGame);
+            if (!forRain && enemies.Count == 0) return;
             int present = 0;
             foreach (Thing item in caster.Map.listerThings.ThingsOfDef(YJZDefOf.YJZ_Projectile_SwordShadow))
             {
                 if (!(item is ThingYunjianziSwordShadow sword) || sword.owner != caster || sword.shadowIndex >= count) continue;
                 present |= 1 << sword.shadowIndex;
-                if (focus != null) sword.orderedTarget = focus;
+                if (forRain) sword.JoinRain(count);
             }
             for (int i=0;i<count;i++)
             {
                 if ((present & (1 << i)) != 0) continue;
                 var sword = (ThingYunjianziSwordShadow)ThingMaker.MakeThing(YJZDefOf.YJZ_Projectile_SwordShadow);
-                sword.Initialize(caster,i,focus ?? enemies[i % enemies.Count]);
-                sword.orderedTarget = focus;
+                sword.Initialize(caster,i,forRain ? null : enemies[i % enemies.Count]);
                 GenSpawn.Spawn(sword,caster.Position,caster.Map);
+                if (forRain) sword.JoinRain(count);
             }
         }
 
         Thing SelectTarget(int now)
         {
             if (owner.Downed) return null;
-            if (orderedTarget != null)
-            {
-                if (ValidTarget(orderedTarget)) return orderedTarget;
-                orderedTarget = null;
-            }
             bool lost = target != null && !ValidTarget(target);
             var candidates = Enemies(owner,now,lost || flightState==FlightState.Returning);
             if (candidates.Count == 0) return null;
@@ -107,7 +102,7 @@ namespace Yunjianzi
                 Quaternion.AngleAxis(facingAngle,Vector3.up)*Vector3.forward;
             returnLength = Mathf.Max(15f,Vector3.Distance(returnStart,Dock(out _))*1.48f+9f);
             returnTick = now;
-            target = orderedTarget = null;
+            target = null;
             flightState = FlightState.Returning;
         }
 
@@ -211,7 +206,6 @@ namespace Yunjianzi
         void EndPass(int now,int count)
         {
             previousTarget=target;
-            if (orderedTarget==target) orderedTarget=null;
             passNumber++;
             nextChargeTick=now+Mathf.Max(90,count*30);
             flightState=FlightState.Circling;

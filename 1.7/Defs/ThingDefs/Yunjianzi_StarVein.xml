@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Independent of the incident: a guided fall must not punch roofs or explode. -->
+  <ThingDef ParentName="SkyfallerBase">
+    <defName>YJZ_SpringMeteor</defName>
+    <label>天外来矿</label>
+    <thingClass>Yunjianzi.SpringMeteor</thingClass>
+    <graphicData>
+      <texPath>Things/Skyfaller/Meteorite</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>Transparent</shaderType>
+      <drawSize>(4.5,4.5)</drawSize>
+    </graphicData>
+    <skyfaller>
+      <ticksToImpactRange>150</ticksToImpactRange>
+      <rotateGraphicTowardsDirection>true</rotateGraphicTowardsDirection>
+      <speed>0.25</speed>
+      <shadowSize>(2.5,2.5)</shadowSize>
+      <hitRoof>false</hitRoof>
+      <explosionRadius>0</explosionRadius>
+      <motesPerCell>0</motesPerCell>
+    </skyfaller>
+  </ThingDef>
+</Defs>

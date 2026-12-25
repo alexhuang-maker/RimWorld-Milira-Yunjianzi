@@ -56,6 +56,8 @@ namespace Yunjianzi
     public sealed class CompSanyuan : ThingComp
     {
         private float charge;
+        private int coverUntil;
+        internal int CoverTicks => Mathf.Max(0,coverUntil-GenTicks.TicksGame);
         private bool automaticVolley = true;
         private int volleyAge = -1;
         private Vector3 origin, endpoint;
@@ -79,6 +81,9 @@ namespace Yunjianzi
             // Killing blows still contribute; the dead pawn may already be despawned.
             if (!Active || target == null || !target.HostileTo(Wearer) || shooter.Map != Wearer.Map || damage <= 0) return;
             int now = Find.TickManager.TicksGame;
+            // Every real hit refreshes the same window, including the last shot of a burst.
+            if (shooter.Faction == Wearer.Faction && shooter.TryGetComp<CompYunjianziShenji>()?.IsBoundTo(Wearer) == true)
+                coverUntil = now + 180;
             // One credit per machine per half-second, irrespective of pellets/AoE.
             if (!shotTicks.TryGetValue(shooter.thingIDNumber, out int last) || now - last >= 30)
             {
@@ -89,7 +94,7 @@ namespace Yunjianzi
                 lastShooter[target.thingIDNumber] = shooter.thingIDNumber;
                 targetTicks[target.thingIDNumber] = now;
                 if (combined) resonanceTicks[target.thingIDNumber] = now;
-                charge = SanyuanRules.Charge(charge, combined);
+                charge = Mathf.Min(SanyuanRules.Capacity,charge+SanyuanRules.Charge(0,combined)*(1+.03f*Wearer.TryGetComp<CompYunjianziCultivation>().ThreadPower(Stitch.Link)));
                 var cultivation = Wearer.TryGetComp<CompYunjianziCultivation>();
                 cultivation.Shield += SanyuanRules.Feedback(damage, combined);
             }
@@ -134,7 +139,12 @@ namespace Yunjianzi
                 var shenji = ally.TryGetComp<CompYunjianziShenji>();
                 if (shenji?.Owner != Wearer || ally.Dead || now - shenji.sanyuanCombatTick < 600 || ally.mindState?.enemyTarget != null) continue;
                 var wound = ally.health.hediffSet.hediffs.OfType<Hediff_Injury>().FirstOrDefault(h => !h.IsPermanent() && h.Severity > 0);
-                if (wound != null && cultivation.TrySpend(2f)) wound.Heal(Mathf.Min(3f, wound.Severity));
+                if (wound != null && cultivation.TrySpend(2f))
+                {
+                    float amount=Mathf.Min(3f+.5f*cultivation.ThreadPower(Stitch.Workshop), wound.Severity);
+                    wound.Heal(amount);
+                    if(amount>3f)cultivation.TraceWeave(ally,Stitch.Workshop);
+                }
             }
         }
 
@@ -214,7 +224,7 @@ namespace Yunjianzi
                     if ((point - nearest).sqrMagnitude > 1.25f * 1.25f || swept.Contains(target) ||
                         !GenSight.LineOfSight(origin.ToIntVec3(), target.Position, Wearer.Map)) continue;
                     swept.Add(target);
-                    Deal(target, pass == 2 ? 60f : 35f);
+                    Deal(target,(pass==2?60f:35f)*(1+.04f*Wearer.TryGetComp<CompYunjianziCultivation>().ThreadPower(Stitch.Beam)));
                     if (!Enemy(target)) continue;
                     int index = marked.IndexOf(target);
                     if (index < 0) { marked.Add(target); markExpiry.Add(Find.TickManager.TicksGame + 480); }
@@ -248,6 +258,7 @@ namespace Yunjianzi
         public override void Notify_Unequipped(Pawn pawn)
         {
             base.Notify_Unequipped(pawn);
+            coverUntil = 0;
             volleyAge = -1; swept.Clear(); marked.Clear(); markExpiry.Clear(); links.Clear(); beamTrail.Clear();
         }
         public override IEnumerable<Gizmo> CompGetWornGizmosExtra()
@@ -267,18 +278,18 @@ namespace Yunjianzi
             if (!Active || !Wearer.Awake() || Wearer.stances.stunner.Stunned) cmd.Disable("需要清醒且能行动。");
             else if (volleyAge >= 0 || charge < SanyuanRules.Capacity) cmd.Disable("需要充能达到100。");
             yield return cmd;
+            if (Active) yield return Wearer.GetComp<CompYunjianziCultivation>().RallyCommand(this);
         }
 
         public override void CompDrawWornExtras()
         {
             if (!Active) return;
-            SanyuanAppearance.Draw(Wearer, charge, volleyAge >= 0);
-            BossVfx.SanyuanLights(Wearer,charge,volleyAge);
+            SanyuanAppearance.Draw(Wearer, charge, volleyAge);
             foreach (var link in links)
             {
                 Vector3 a = link.Item1, b = link.Item2;
                 a.y = b.y = AltitudeLayer.MoteOverhead.AltitudeFor();
-                SanyuanBeamVfx.Line(a, b, .075f, new Color(1f, .82f, .42f), Mathf.Clamp01((link.Item3 - Find.TickManager.TicksGame) / 12f));
+                SanyuanBeamVfx.Line(a, b, .075f, SanyuanBeamVfx.Jade, Mathf.Clamp01((link.Item3 - Find.TickManager.TicksGame) / 12f));
             }
             if (volleyAge >= 0 && volleyMap == Wearer.Map)
             {
@@ -293,6 +304,7 @@ namespace Yunjianzi
         {
             Scribe_Values.Look(ref automaticVolley, "sanyuanAutomaticVolley", true);
             Scribe_Values.Look(ref charge, "sanyuanCharge");
+            Scribe_Values.Look(ref coverUntil, "sanyuanCoverUntil");
             Scribe_Values.Look(ref volleyAge, "sanyuanVolleyAge", -1);
             Scribe_Values.Look(ref origin, "sanyuanOrigin"); Scribe_Values.Look(ref endpoint, "sanyuanEndpoint");
             Scribe_References.Look(ref volleyMap, "sanyuanMap");
@@ -309,45 +321,77 @@ namespace Yunjianzi
         }
     }
 
+    // The halo belongs to the head, between the wearer and the rear jade orbit.
+    // Leave HAR's normal anchor intact in portraits and without the artifact.
+    [HarmonyPatch]
+    internal static class SanyuanRearHalo
+    {
+        private static System.Reflection.MethodBase TargetMethod() =>
+            AccessTools.Method("AlienRace.AlienPawnRenderNodeWorker_BodyAddon:OffsetFor");
+
+        private static void Postfix(PawnRenderNode node, PawnDrawParms parms, ref Vector3 __result)
+        {
+            if (parms.facing != Rot4.North || parms.Portrait ||
+                node.GraphicFor(parms.pawn)?.path != "Yunjianzi/Pawn/Halo/YunjianziHalo") return;
+            if (parms.pawn.TryGetComp<CompYunjianziCultivation>()?.Sanyuan?.Active == true)
+                __result += new Vector3(-.16f, 0f, -.195f);
+        }
+    }
+
     [StaticConstructorOnStartup]
     internal static class SanyuanAppearance
     {
-        private static Material Spirit, Glow;
-        private static readonly MaterialPropertyBlock block=new MaterialPropertyBlock();
-        internal static Vector3 EmitterPosition(Pawn pawn, int pass)
+        internal const int RearJadeQueue = 3200;
+        private static Material Spirit;
+        private static Material RearSpirit;
+        // Socket centres on Spirit.png in local plane coordinates. The ring, emitters
+        // and moving glints share this transform, including the side-view offset.
+        private static readonly Vector3[] sockets = {
+            new Vector3(-.328f,0,-.166f), new Vector3(.305f,0,-.171f), new Vector3(0,0,.34f)
+        };
+        private static Matrix4x4 Ring(Pawn pawn)
         {
-            float angle = (pass == 0 ? 210f : pass == 1 ? 330f : 90f) * Mathf.Deg2Rad;
-            Vector3 center = pawn.DrawPos + pawn.Drawer.renderer.BaseHeadOffsetAt(pawn.Rotation);
-            float width = pawn.Rotation.IsHorizontal ? .38f : 1f;
-            // The luminous sockets sit just outside the rim. Both the charging
-            // star and the first vertex of the beam use this exact position.
-            float offset = pawn.Rotation == Rot4.East ? -.16f : pawn.Rotation == Rot4.West ? .16f : 0f;
-            return center + new Vector3(offset + Mathf.Cos(angle) * .4f * width, 0f, Mathf.Sin(angle) * .4f) * 1.55f;
+            var facing = pawn.Rotation;
+            var center = pawn.DrawPos + pawn.Drawer.renderer.BaseHeadOffsetAt(facing);
+            // The orbit sits behind the skull. Seen from the rear it must clear
+            // both the back hair and the braid, including its lower arc.
+            center.y = facing == Rot4.North ? AltitudeLayer.MoteOverhead.AltitudeFor() : pawn.DrawPos.y - .015f;
+            if (facing == Rot4.East) center.x -= .215f;
+            else if (facing == Rot4.West) center.x += .215f;
+            return Matrix4x4.TRS(center, Quaternion.identity, new Vector3(facing.IsHorizontal ? .51f : 1.14f, 1f, 1.14f));
         }
-        internal static void Draw(Pawn pawn, float charge, bool firing)
+        internal static Vector3 EmitterPosition(Pawn pawn, int pass) => Ring(pawn).MultiplyPoint3x4(sockets[pass]);
+
+        internal static void Draw(Pawn pawn, float charge, int age)
         {
             if (Spirit == null)
             {
                 Texture2D texture = ContentFinder<Texture2D>.Get("Yunjianzi/Apparel/SanyuanMiyi/Spirit", false);
                 if (texture == null) return; // Art-selection builds have no final sprite yet.
                 Spirit = MaterialPool.MatFrom(texture, ShaderDatabase.TransparentPostLight, Color.white);
-                Glow = MaterialPool.MatFrom(texture, ShaderDatabase.MoteGlow, Color.white);
+                // Composite the jade over the additive head halo at their intersections.
+                RearSpirit = MaterialPool.MatFrom(texture, ShaderDatabase.TransparentPostLight, Color.white, RearJadeQueue);
             }
-            Rot4 facing = pawn.Rotation;
-            Vector3 center = pawn.DrawPos + pawn.Drawer.renderer.BaseHeadOffsetAt(facing);
-            // Daedalus crown is behind the head in south/east/west views.
-            center.y = pawn.DrawPos.y + (facing == Rot4.North ? .04f : -.015f);
-            if (facing == Rot4.East) center.x -= .16f;
-            else if (facing == Rot4.West) center.x += .16f;
-            float time = (Find.TickManager.TicksGame + pawn.thingIDNumber * 17) / 60f;
-            float size = 1.02f + Mathf.Sin(time * 1.4f) * .016f;
-            float width = facing.IsHorizontal ? .38f : 1f;
-            // Keep the selected geometric silhouette steady; the light breathes inside it.
-            var matrix = Matrix4x4.TRS(center, Quaternion.identity, new Vector3(size * width, 1f, size));
-            Graphics.DrawMesh(MeshPool.plane10, matrix, Spirit, 0);
-            block.Clear();
-            block.SetColor("_Color", new Color(1f, .93f, .75f, firing ? .65f : .08f + charge * .002f));
-            Graphics.DrawMesh(MeshPool.plane10, matrix, Glow, 0, null, 0, block);
+            float time = (Find.TickManager.TicksGame % 3600 + pawn.thingIDNumber % 60) * (Mathf.PI * 2f / 3600f);
+            float power = age >= 0 ? 1f : Mathf.Clamp01(charge / SanyuanRules.Capacity);
+            var matrix = Ring(pawn);
+            bool rear = pawn.Rotation == Rot4.North;
+            Graphics.DrawMesh(MeshPool.plane10, matrix, rear ? RearSpirit : Spirit, 0);
+            int active = age < 0 ? -1 : age / SanyuanRules.SweepTicks;
+            for (int i=0; i<3; i++)
+            {
+                float phase = i * (Mathf.PI * 2f / 3f);
+                float fill = active < 0 ? Mathf.Clamp01(power*3f-i) : i == active ? 1f : .12f;
+                float pulse = .5f + .5f*Mathf.Sin(time*21f + phase);
+                SanyuanBeamVfx.Starlight(matrix.MultiplyPoint3x4(sockets[i]),
+                    .10f + fill*(.26f + .045f*pulse), i*120f+12f*pulse, .32f+fill*.65f, rear);
+                // Three travelling pinpoints trace the outer orbit, clear of the face.
+                float a = time*8f + phase;
+                var orbit = matrix * Matrix4x4.Rotate(Quaternion.AngleAxis(-a*Mathf.Rad2Deg,Vector3.up));
+                SanyuanBeamVfx.OrbitTrail(orbit, (.72f+.24f*power)*(.88f+.12f*pulse));
+                SanyuanBeamVfx.Starlight(orbit.MultiplyPoint3x4(new Vector3(SanyuanBeamVfx.OrbitRadius,0,0)),
+                    .14f + .09f*power, a*Mathf.Rad2Deg, (.72f+.24f*power)*(.78f+.22f*pulse), rear);
+            }
         }
     }
 
@@ -355,8 +399,9 @@ namespace Yunjianzi
     internal static class SanyuanDamage
     {
         internal static int InsideEffect;
-        private static void Prefix(Thing __instance, ref DamageInfo dinfo)
+        private static void Prefix(Thing __instance, ref DamageInfo dinfo, out bool __state)
         {
+            __state=false;
             int now = Find.TickManager?.TicksGame ?? 0;
             var victim = (__instance as Pawn)?.TryGetComp<CompYunjianziShenji>();
             if (victim != null && dinfo.Def.harmsHealth) victim.sanyuanCombatTick = now;
@@ -364,13 +409,22 @@ namespace Yunjianzi
             var shenji = (dinfo.Instigator as Pawn)?.TryGetComp<CompYunjianziShenji>();
             if (shenji == null) return;
             shenji.sanyuanCombatTick = now;
-            if (shenji.Cultivation?.Sanyuan?.Active == true && __instance.HostileTo(shenji.Owner)) dinfo.SetAmount(dinfo.Amount * 1.3f);
+            var master=shenji.Cultivation;
+            if(master!=null && __instance.HostileTo(shenji.Owner))
+                dinfo.SetAmount(dinfo.Amount*(master.Sanyuan?.Active==true?1.3f:1f)*master.WeaveFire(shenji.Pawn,__instance,dinfo,out __state));
         }
-        private static void Postfix(Thing __instance, DamageInfo dinfo, DamageWorker.DamageResult __result)
+        private static void Postfix(Thing __instance, DamageInfo dinfo, DamageWorker.DamageResult __result, bool __state)
         {
             if (InsideEffect > 0 || __result == null || __result.totalDamageDealt <= 0 || !dinfo.Def.harmsHealth) return;
             Pawn attacker = dinfo.Instigator as Pawn;
-            attacker?.TryGetComp<CompYunjianziShenji>()?.Cultivation?.Sanyuan?.OnHit(attacker, __instance as Pawn, __result.totalDamageDealt);
+            var mech=attacker?.TryGetComp<CompYunjianziShenji>();
+            if(__state)mech?.Cultivation?.TraceWeave(__instance,Stitch.Salvo);
+            if(mech?.Owner!=null && __instance.HostileTo(mech.Owner))
+            {
+                mech.Cultivation?.ConfirmVolley(attacker,__instance);
+                mech.WeaveHit(__result.totalDamageDealt);
+            }
+            mech?.Cultivation?.Sanyuan?.OnHit(attacker, __instance as Pawn, __result.totalDamageDealt);
         }
     }
 }

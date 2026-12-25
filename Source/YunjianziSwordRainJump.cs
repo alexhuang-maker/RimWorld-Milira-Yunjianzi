@@ -27,10 +27,13 @@ namespace Yunjianzi
             caster.rotationTracker.FaceCell(destination);
             SoundDef.Named("Longjump_Jump").PlayOneShot(new TargetInfo(origin, map));
             FleckMaker.ThrowDustPuff(caster.DrawPos, map, 1.2f);
+            // Capture each blade's dock or current attack position before the pawn leaves the map.
+            int blades = ShadowCount;
+            ThingYunjianziSwordShadow.Deploy(caster, blades, forRain: true);
             var flyer = (PawnFlyerYunjianziSwordRain)PawnFlyer.MakeFlyer(
                 YJZDefOf.YJZ_PawnFlyer_SwordRain, caster, destination, null,
                 SoundDef.Named("Longjump_Land"), flyWithCarriedThing: true);
-            flyer.Initialize(damage, radius);
+            flyer.Initialize(damage, radius, blades);
             GenSpawn.Spawn(flyer, origin, map);
         }
     }
@@ -48,9 +51,23 @@ namespace Yunjianzi
         private int impactDamage = 84;
         private float impactRadius = 3.9f;
         private bool impactReleased;
+        private int gatheredBlades;
+        internal int BladeCount => gatheredBlades;
 
-        public void Initialize(int damage, float radius)
+        internal float FlightProgress => Mathf.Clamp01(ticksFlying / (float)Mathf.Max(1, ticksFlightTime));
+        internal Vector3 FlightDirection
         {
+            get
+            {
+                Vector3 direction = DestinationPos - startVec;
+                direction.y = 0f;
+                return direction.sqrMagnitude > .001f ? direction.normalized : Vector3.forward;
+            }
+        }
+
+        public void Initialize(int damage, float radius, int blades)
+        {
+            gatheredBlades = blades;
             impactDamage = Mathf.Max(1, damage);
             impactRadius = Mathf.Max(1f, radius);
             FaceLandingPoint();
@@ -77,6 +94,13 @@ namespace Yunjianzi
             base.DynamicDrawPhaseAt(phase, drawLoc, flip);
         }
 
+        protected override void DrawAt(Vector3 drawLoc, bool flip = false)
+        {
+            base.DrawAt(drawLoc, flip);
+            if (FlyingPawn != null && !impactReleased)
+                BossVfx.DrawGreatSword(DrawPos, DestinationPos-startVec, gatheredBlades, FlightProgress);
+        }
+
         protected override void TickInterval(int delta)
         {
             FaceLandingPoint();
@@ -97,14 +121,17 @@ namespace Yunjianzi
         {
             FaceLandingPoint();
             Pawn caster = FlyingPawn;
+            Vector3 travel = caster != null ? (DestinationPos-startVec).Yto0() : Vector3.zero;
+            Vector3 direction = travel.sqrMagnitude > .001f ? travel.normalized : Vector3.forward;
             base.RespawnPawn();
             if (impactReleased || caster == null || !caster.Spawned || caster.Dead) return;
             impactReleased = true;
             Map map = caster.Map;
             IntVec3 center = caster.Position;
             PlayImpact(map, center.ToVector3Shifted());
+            ThingYunjianziSwordShadow.LandRain(caster, impactRadius, direction);
             var echo = (ThingYunjianziSwordRainEcho)ThingMaker.MakeThing(YJZDefOf.YJZ_Thing_SwordRainEcho);
-            echo.Initialize(caster, impactDamage, impactRadius, center.ToVector3Shifted());
+            echo.Initialize(caster, impactDamage, impactRadius, center.ToVector3Shifted(), travel, gatheredBlades);
             GenSpawn.Spawn(echo, center, map);
         }
 
@@ -132,6 +159,7 @@ namespace Yunjianzi
             Scribe_Values.Look(ref impactDamage, "swordRainImpactDamage", 84);
             Scribe_Values.Look(ref impactRadius, "swordRainImpactRadius", 3.9f);
             Scribe_Values.Look(ref impactReleased, "swordRainImpactReleased", false);
+            Scribe_Values.Look(ref gatheredBlades, "swordRainGatheredBlades", 0);
         }
     }
 

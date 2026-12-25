@@ -4,9 +4,9 @@
     <defName>YJZ_Apparel_YunjianRobe</defName>
     <label>云间道袍</label>
     <comps><li Class="Yunjianzi.CompProperties_CloudWardrobe" /></comps>
-    <description>前代手记中夹着一幅旧衣样，袖角处还留着修补的批注。云间子依样裁衣，以故乡的织材缝合护身符纹，作远行时的常服。
+    <description>我照旧衣样裁了件道袍。穿着挺合身，一展翼就夹毛。腰后再放宽半指，这下舒服了。
 
-灵气蕴于衣中，可御水火，亦避寒暑。历经风霜，衣上针脚仍如初成。脱下道袍后，可在地上右键改裁衣式或还原云锦。</description>
+唯有云间子亲自研读《问道录》、接受传承后，才能穿戴这件道袍。\n\n道袍能御水火、避寒暑。折叠收起后保留修习，不能当作云间织锦使用。穿戴后选中云间子，打开「灵宝鉴」可换形、淬炼与参悟。每次换形需间隔十天。打坐与抚筝可积攒凝神。</description>
     <techLevel>Ultra</techLevel>
     <smeltable>false</smeltable>
     <burnableByRecipe>false</burnableByRecipe>
@@ -59,7 +59,7 @@
   <ThingDef ParentName="ApparelNoQualityBase">
     <defName>YJZ_Apparel_CloudSwordArray</defName>
     <label>云海剑匣</label>
-    <description>以一匣藏锋，养六剑于云海。平日诸锋敛迹，临阵分列肩后；剑意周流，出可破敌，归可护身。\n\n六剑归匣：额外增加6道常随剑影，自行寻敌攻伐。\n灵机周流：灵力自然恢复速度提高50%，移动速度增加0.5格/秒，近战与射击冷却系数各降低0.2。\n剑罡护主：剑罡上限提高50%，单次伤害最高按100点结算。剑罡受损越过三分之一刻度时，向5格内敌人爆发剑气，并将敌方单位击退至多4格。</description>
+    <description>起先我让六柄飞剑排在背后。双翼一展，六柄剑全乱了。改剑匣之前，还是先在图上把翅膀画出来吧。\n\n六剑归匣：额外增加6道常随剑影，自行寻敌攻伐。\n灵机周流：灵力自然恢复速度提高50%，移动速度增加0.5格/秒，近战与射击冷却系数各降低0.2。\n剑罡护主：剑罡上限提高50%，单次伤害最高按100点结算。剑罡受损越过三分之一刻度时，向5格内敌人爆发剑气，并将敌方单位击退至多4格。\n御剑助工：未征召且周围无敌时，双剑协助云间子建造、拆除、维修、采割、采矿、制作、清洁及清雪除沙，到位后出力加倍。余剑清扫十格内家园，随建随筑、随扫随清。佩戴即生效，不耗灵力。征召或遇敌时暂停，安全后自动恢复。</description>
     <techLevel>Ultra</techLevel>
     <smeltable>false</smeltable>
     <burnableByRecipe>false</burnableByRecipe>
@@ -105,7 +105,7 @@
     <defName>YJZ_Apparel_JiuxiaoXianxu</defName>
     <modExtensions><li Class="Yunjianzi.YunjianziDaoArtifactExtension"><daoPath>thunder</daoPath></li></modExtensions>
     <label>九霄仙絮</label>
-    <description>以天丝承霆，织九霄之炁。仙絮轻若流云，雷光隐于经纬；披之风雷相亲，举手群灵应召。\n\n九霄引雷：神霄雷电与雷枪爆发伤害翻倍，强化已掌握的雷法；佩戴本器不会解锁道途或自动落雷。\n仙絮护身：受到的伤害降低50%。每次引下天雷，恢复剑罡上限的0.5%，最低恢复10点。\n雷炁化生：落雷处凝成雷兽，存续30秒，同地图最多20只。雷兽消散时返还对应落雷实际灵力消耗的80%。</description>
+    <description>引雷时，有一点电光从我羽尖跳了过去。我照着那两根羽枝的纹路织了块小样，果然也能引雷。\n\n九霄引雷：神霄雷电与雷枪爆发伤害翻倍，强化已掌握的雷法；佩戴本器不会解锁道途或自动落雷。\n仙絮护身：受到的伤害降低50%。每次引下天雷，恢复剑罡上限的0.5%，最低恢复10点。\n雷炁化生：落雷处凝成雷兽，存续30秒，同地图最多20只。雷兽消散时返还对应落雷实际灵力消耗的80%。</description>
     <techLevel>Ultra</techLevel>
     <smeltable>false</smeltable>
     <burnableByRecipe>false</burnableByRecipe>

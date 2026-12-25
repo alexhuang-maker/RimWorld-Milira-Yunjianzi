@@ -40,7 +40,7 @@ namespace Yunjianzi
         }
     }
 
-    public sealed class CompYunjianziMeditationSeat : ThingComp
+    public sealed partial class CompYunjianziMeditationSeat : ThingComp
     {
         public CompProperties_YunjianziMeditationSeat Props
         {
@@ -59,39 +59,10 @@ namespace Yunjianzi
             }
         }
 
-        private static bool IsOperationalFacility(Thing facility)
-        {
-            if (facility == null || !facility.Spawned) return false;
-            CompPowerTrader power = facility.TryGetComp<CompPowerTrader>();
-            return power == null || (power.PowerOn && power.PowerOutput > 0.01f);
-        }
-
-        private bool HasLinkedOperationalFacility(ThingDef facilityDef)
-        {
-            CompAffectedByFacilities affected = parent.TryGetComp<CompAffectedByFacilities>();
-            return affected != null && affected.LinkedFacilitiesListForReading.Any(
-                facility => facility != null && facility.def == facilityDef && IsOperationalFacility(facility));
-        }
-
-        public bool HasSpiritConvergencePool
-        {
-            get { return HasLinkedOperationalFacility(YunjianziOptionalBuildingDefs.SpiritConvergencePool); }
-        }
-
-        public bool HasCelestialDaoGate
-        {
-            get { return HasLinkedOperationalFacility(YunjianziOptionalBuildingDefs.CelestialDaoGate); }
-        }
-
-        public float AdvancedRecoveryBonus
-        {
-            get { return (HasSpiritConvergencePool ? 0.5f : 0f) + (HasCelestialDaoGate ? 1f : 0f); }
-        }
-
-        public float AdvancedBreakthroughBonus
-        {
-            get { return (HasSpiritConvergencePool ? 0.25f : 0f) + (HasCelestialDaoGate ? 0.5f : 0f); }
-        }
+        public bool HasSpiritConvergencePool => SpringLink.At(parent).pool != null;
+        public bool HasCelestialDaoGate => SpringLink.At(parent).gate != null;
+        public float AdvancedRecoveryBonus => SpringLink.At(parent).PracticeSpeed * 2;
+        public float AdvancedBreakthroughBonus => SpringLink.At(parent).PracticeSpeed;
 
         public float RecoverySupportBonus
         {
@@ -108,11 +79,10 @@ namespace Yunjianzi
 
         public override string CompInspectStringExtra()
         {
-            return string.Format("打坐修行效率：约 {0:0.#} 倍\n云间旗帜：{1} / 4（每面 +25%）\n青灵聚元池：{2}\n云阙问道仪：{3}\n突破总加速：+{4:0}%",
-                TotalRecoveryFactor, LinkedBannerCount,
-                HasSpiritConvergencePool ? "已连接（恢复 +50%，突破 +25%）" : "未连接或未工作",
-                HasCelestialDaoGate ? "已连接（恢复 +100%，突破 +50%）" : "未连接或未工作",
-                (Props.breakthroughPower + LinkedBannerCount * 0.25f + AdvancedBreakthroughBonus) * 100f);
+            var link = SpringLink.At(parent);
+            return $"打坐修行  ×{TotalRecoveryFactor:0.##}  ·  云间之影 {LinkedBannerCount} / 4\n" +
+                $"{link.Name}  ·  池仪修行加速 +{AdvancedRecoveryBonus.ToStringPercent()}\n" +
+                $"突破总加速 +{(Props.breakthroughPower + LinkedBannerCount * .25f + AdvancedBreakthroughBonus).ToStringPercent()}";
         }
 
         public override IEnumerable<FloatMenuOption> CompFloatMenuOptions(Pawn selPawn)
@@ -129,7 +99,7 @@ namespace Yunjianzi
             });
             string disabledReason = null;
             if (selPawn.Downed) disabledReason = "云间子已倒地";
-            else if (!comp.HasOpenedBoundScroll) disabledReason = "尚未研读前代手记";
+            else if (!comp.HasOpenedBoundScroll) disabledReason = "尚未研读《问道录》";
             if (comp.CanBreakthrough && comp.Realm >= 3 && parent.def != YunjianziOptionalBuildingDefs.WhiteJadePlatform)
                 disabledReason = "突破金丹及之后必须使用白玉修行台";
             else if (!selPawn.CanReserveAndReach(parent, PathEndMode.OnCell, Danger.Deadly))
@@ -143,7 +113,7 @@ namespace Yunjianzi
         }
     }
 
-    public sealed class JobDriver_YunjianziMeditate : JobDriver
+    public sealed partial class JobDriver_YunjianziMeditate : JobDriver
     {
         // Yunjianzi's south-facing portrait extends much farther toward the
         // camera than a vanilla pawn.  Move only the rendered body north while
@@ -185,6 +155,8 @@ namespace Yunjianzi
             Toil meditate = ToilMaker.MakeToil("YunjianziMeditate");
             meditate.defaultCompleteMode = ToilCompleteMode.Never;
             meditate.handlingFacing = true;
+            meditate.AddPreInitAction(()=>Tune(Seat?.TryGetComp<CompYunjianziMeditationSeat>()));
+            AddFinishAction(_=>EndPerformance());
             meditate.tickAction = delegate
             {
                 Building seat = Seat;
@@ -197,6 +169,7 @@ namespace Yunjianzi
                 }
 
                 pawn.Rotation = Rot4.South;
+                if (Zither?.IsBeingPlayed==true) pawn.needs.rest?.TickResting(.45f);
                 if (pawn.IsHashIntervalTick(60))
                 {
                     // Ordered right-click meditation remains in force until the
@@ -209,10 +182,12 @@ namespace Yunjianzi
                         return;
                     }
 
-                    cultivation.MeditateForTicks(60, seatComp);
+                    Practice(cultivation,seatComp);
                     if (!cultivation.HasOpenedBoundScroll ||
                         (cultivation.Energy >= cultivation.EnergyMax - 0.01f &&
-                         cultivation.EnergyMax >= cultivation.RealmEnergyCap - 0.01f))
+                         cultivation.EnergyMax >= cultivation.RealmEnergyCap - 0.01f &&
+                         !((job.playerForced || YunjianziCultivationSchedule.IsCultivationTime(pawn)) &&
+                           cultivation.NeedsRobePractice)))
                     {
                         EndJobWith(JobCondition.Succeeded);
                         return;
@@ -299,10 +274,11 @@ namespace Yunjianzi
             if (!pawn.Spawned || pawn.Dead || pawn.Downed || pawn.Drafted || pawn.InMentalState)
                 return false;
             return cultivation.Energy < cultivation.EnergyMax - 0.01f ||
-                   cultivation.EnergyMax < cultivation.RealmEnergyCap - 0.01f;
+                   cultivation.EnergyMax < cultivation.RealmEnergyCap - 0.01f ||
+                   (IsCultivationTime(pawn) && cultivation.NeedsRobePractice);
         }
 
-        internal static Building BestReachableSeat(Pawn pawn)
+        internal static Building BestReachableSeat(Pawn pawn,bool whiteOnly=false)
         {
             if (pawn == null || pawn.Map == null) return null;
             IEnumerable<Thing> candidates =
@@ -312,7 +288,7 @@ namespace Yunjianzi
 
             return candidates
                 .OfType<Building>()
-                .Where(seat => seat.Spawned && seat.Faction == pawn.Faction &&
+                .Where(seat => (!whiteOnly || seat.def==YunjianziOptionalBuildingDefs.WhiteJadePlatform) && seat.Spawned && seat.Faction == pawn.Faction &&
                     !seat.IsForbidden(pawn) &&
                     seat.TryGetComp<CompYunjianziMeditationSeat>() != null &&
                     pawn.CanReserveAndReach(seat, PathEndMode.OnCell, Danger.Deadly))

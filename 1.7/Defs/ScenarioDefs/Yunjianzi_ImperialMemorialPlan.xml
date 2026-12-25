@@ -3,7 +3,7 @@
   <Yunjianzi.YunjianziMemorialLayoutDef>
     <defName>YJZ_ImperialMemorialPlan</defName>
     <label>四殿拱卫式传承陵殿</label>
-    <description>参考原版 SketchResolver_Monument 的对称轮廓、AddInnerMonuments 嵌套殿室、AddColumns 柱列与居中石碑重新编排。35×31；后方折角内殿、四座藏宝偏殿、三对方舟壁龛、单一南门。全铺普通大理石。</description>
+    <description>一条笔直的长廊，三对方舟，四间藏宝偏殿。越过最后一重门，便能看见立在内殿深处的白玉青云碑。香案两侧，一边是青云纳物匣，一边是白玉栏围着的奇宝树。陵殿以大理石砌成，宽 35 格，深 31 格，只有南面一处正门。</description>
     <rows>
       <li>-------------#########-------------</li>
       <li>-----------#############-----------</li>
@@ -58,6 +58,7 @@
       <li><def>SealedCrate</def><offset>(-12,0,-4)</offset><rotation>North</rotation></li>
       <li><def>SteleLarge</def><offset>(12,0,-1)</offset><rotation>North</rotation></li>
       <li><def>SteleLarge</def><offset>(-13,0,-1)</offset><rotation>North</rotation></li>
+      <li><def>YJZ_QibaoTree</def><offset>(3,0,7)</offset><rotation>North</rotation></li>
     </furniture>
   </Yunjianzi.YunjianziMemorialLayoutDef>
 </Defs>

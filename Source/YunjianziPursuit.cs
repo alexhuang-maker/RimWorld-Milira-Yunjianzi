@@ -13,7 +13,7 @@ namespace Yunjianzi
 {
     public sealed class ScenPart_YunjianziPursuit : ScenPart
     {
-        public override string Summary(Scenario scen) => "未知魔神持续追索云间子。迁往新驻地可暂避追踪，修行后可循迹斩断连接。";
+        public override string Summary(Scenario scen) => "承名后，魔神会循迹寻找你的驻地。迁居能暂避追兵，摧毁五处节点可结束追杀。";
     }
 
     public sealed class YunjianziPursuitSettings : Def
@@ -26,7 +26,7 @@ namespace Yunjianzi
     public sealed class YunjianziNodeState : IExposable
     {
         public int index, barsBroken, hitPoints = -1, defenseUntil, nextWave;
-        public bool defending, complete;
+        public bool defending, complete, arrivalSeen;
         public YunjianziNodeBattleStage battleStage;
         public bool entityBossSpawned;
         public bool entityBossDefeated;
@@ -42,6 +42,7 @@ namespace Yunjianzi
             Scribe_Values.Look(ref hitPoints, "hitPoints", -1); Scribe_Values.Look(ref defenseUntil, "defenseUntil");
             Scribe_Values.Look(ref nextWave, "nextWave"); Scribe_Values.Look(ref defending, "defending");
             Scribe_Values.Look(ref battleStage, "battleStage");
+            Scribe_Values.Look(ref arrivalSeen, "arrivalSeen");
             Scribe_Values.Look(ref complete, "complete"); Scribe_Values.Look(ref blocked, "blocked");
             Scribe_Values.Look(ref entityBossSpawned, "entityBossSpawned");
             Scribe_Values.Look(ref entityBossDefeated, "entityBossDefeated");
@@ -82,11 +83,11 @@ namespace Yunjianzi
         public List<YunjianziNodeState> nodes = new List<YunjianziNodeState>();
         public static readonly string[] Names = {"曲理圣所", "葬星碑庭", "吞日魔枢", "万劫魔巢", "终焉界楔"};
         public static readonly string[] NodeDefNames = {"YJZ_PursuitNode_SunlessNexus", "YJZ_PursuitNode_StarTombSeal", "YJZ_PursuitNode_WorldDevouringAbyss", "YJZ_PursuitNode_MyriadDoomNest", "YJZ_PursuitNode_FinalRiftAnchor"};
-        public static string QuestTitle(int index) => (index<2?"斩断邪引·":"天外斩邪·")+Names[index];
+        public static string QuestTitle(int index) => "云中仙途·" + Names[index];
         public static GameComponent_YunjianziPursuit Instance => Current.Game?.GetComponent<GameComponent_YunjianziPursuit>();
         public static YunjianziPursuitSettings Settings => DefDatabase<YunjianziPursuitSettings>.GetNamed("YJZ_PursuitSettings");
         public static int Now => Find.TickManager.TicksGame;
-        public bool SurfaceDone => nodes.Count >= 2 && nodes[0].complete && nodes[1].complete;
+
         public GameComponent_YunjianziPursuit(Game game) { }
         public override void ExposeData()
         {
@@ -101,6 +102,7 @@ namespace Yunjianzi
             Scribe_Values.Look(ref residence,"yjz_residence",PlanetTile.Invalid);
             Scribe_Collections.Look(ref nodes,"yjz_nodes",LookMode.Deep);
             if (Scribe.mode == LoadSaveMode.PostLoadInit && nodes == null) nodes = new List<YunjianziNodeState>();
+            ExposeExpedition();
         }
         public static string Text(string key) => ("YJZ_Story_"+key).Translate();
         public void Letter(string title, string text, LookTargets look = null)
@@ -112,7 +114,7 @@ namespace Yunjianzi
             if(kind=="Warning")
             {
                 int remaining=Math.Max(0,YunjianziPursuitRules.LockTick(cycleStart,SurfaceDone)-Now);
-                body+="\n\n距离锁定驻地还剩"+remaining.ToStringTicksToPeriod(allowSeconds:false)+"。";
+                body+="\n\n距驻地暴露还剩 "+remaining.ToStringTicksToPeriod(allowSeconds:false)+"。";
             }
             Letter(Text(prefix+kind+"Title"),body);
         }
@@ -141,13 +143,20 @@ namespace Yunjianzi
             residence=tile; cycleStart=Now; locked=warned=false;
             nextRaid=YunjianziPursuitRules.LockTick(cycleStart,SurfaceDone);
             nextReminder=nextRaid+8*GenDate.TicksPerDay;
-            if(notify) TrackingLetter("Move");
+            if(notify)
+            {
+                target?.TryGetComp<CompYunjianziCultivation>()?.RememberMoment("我换了住处，暂时甩开了追兵。");
+                TrackingLetter("Move");
+            }
         }
         public override void GameComponentTick()
         {
+            // A map may be generated long before its first visitor steps onto it.
+            if (enabled && !finished && Now % 10 == 0) TryAnnounceArrival();
             if (Now%250!=0) return;
             if (!initialized) Initialize();
             RefreshNarrative();
+            TrackVoyage();
             if (!enabled || finished) return;
             foreach(var node in nodes.ToList()) TickNode(node);
             if (finished) return;
@@ -157,6 +166,7 @@ namespace Yunjianzi
             if(atResidence && map.Tile!=residence) ResetCycle(map.Tile,true);
             TryProgress(map);
             if(!atResidence)return;
+            ArriveHome();
             int warning=YunjianziPursuitRules.WarningTick(cycleStart,SurfaceDone);
             int lockTick=YunjianziPursuitRules.LockTick(cycleStart,SurfaceDone);
             if (!locked && Now>=lockTick)
@@ -166,7 +176,7 @@ namespace Yunjianzi
             }
             else if (!warned && Now>=warning) { warned=true; TrackingLetter("Warning"); }
             else if (locked && Now>=nextReminder) { TrackingLetter("Reminder"); nextReminder=Now+9*GenDate.TicksPerDay; }
-            if (!locked || Now<nextRaid) return;
+            if (!locked || Now<EarliestRaid) return;
             var wave=new YunjianziWave {id="pursuit-"+Now,scheduled=Now};
             bool ok=FireWave(map,wave,null);
             nextRaid=Now+(ok?Settings.raidInterval:Settings.retryInterval);
@@ -176,23 +186,22 @@ namespace Yunjianzi
         {
             int realm=target.TryGetComp<CompYunjianziCultivation>()?.Realm ?? 0;
             if(realm<4) return;
-            if(!revealed) { revealed=true; Letter(Text("RevealTitle"),Text("Reveal")); }
-            int index=nodes.Count(n=>n.complete);
-            if(index>=5 || nodes.Any(n=>!n.complete && n.site!=null && !n.site.Destroyed) || Now<nextSiteTry) return;
+            int index=NextDestination();
+            bool orbit=!IsSurface(index);
+            if(index<0 || nodes.Any(n=>!n.complete && n.site!=null && !n.site.Destroyed) || Now<nextSiteTry) return;
             nextSiteTry=Now+Settings.retryInterval;
-            if(index>=2)
+            if(orbit)
             {
                 if(realm<5 || !SurfaceDone) return;
-                if(!ModsConfig.OdysseyActive) { if(!spaceUnavailableNotified) { Letter("天外任务待办","地表连接已断。后续三处连接需要启用 Odyssey 的真实太空地图与运输能力。"); spaceUnavailableNotified=true; } return; }
-                if(!spaceRevealed) { spaceRevealed=true; Letter(Text("SpaceTitle"),Text("Space")); }
+                if(!ModsConfig.OdysseyActive) { if(!spaceUnavailableNotified) { Letter("余下三处在轨道上","地表节点都已拔除。要前往余下三处节点，需启用 Odyssey，并准备能抵达轨道的飞船。"); spaceUnavailableNotified=true; } return; }
             }
             PlanetLayer layer=null;
-            if(index>=2 && !Find.WorldGrid.TryGetFirstAdjacentLayerOfDef(map.Tile,PlanetLayerDefOf.Orbit,out layer))
+            if(orbit && !Find.WorldGrid.TryGetFirstAdjacentLayerOfDef(map.Tile,PlanetLayerDefOf.Orbit,out layer))
             { if(map.Tile.LayerDef==PlanetLayerDefOf.Orbit) layer=map.Tile.Layer; else return; }
             PlanetTile tile;
-            if(!TileFinder.TryFindNewSiteTile(out tile,map.Tile,3,20,canBeSpace:index>=2,layer:layer))
+            if(!TileFinder.TryFindNewSiteTile(out tile,map.Tile,3,20,canBeSpace:orbit,layer:layer))
             { Log.Warning("[Yunjianzi] No reachable node site; retry scheduled."); return; }
-            var site=(MapParent)WorldObjectMaker.MakeWorldObject(DefDatabase<WorldObjectDef>.GetNamed(index<2?"YJZ_SurfaceNodeSite":"YJZ_SpaceNodeSite"));
+            var site=(MapParent)WorldObjectMaker.MakeWorldObject(DefDatabase<WorldObjectDef>.GetNamed(!orbit?"YJZ_SurfaceNodeSite":"YJZ_SpaceNodeSite"));
             site.Tile=tile;
             var state=nodes.FirstOrDefault(n=>n.index==index);
             if(state==null) {state=new YunjianziNodeState{index=index};nodes.Add(state);}
@@ -206,7 +215,7 @@ namespace Yunjianzi
                 state.quest.AddPart(new QuestPart_YunjianziNode{nodeIndex=index});
                 state.quest.SetInitiallyAccepted();Find.QuestManager.Add(state.quest);
             }
-            Letter(QuestTitle(index),QuestBody(index)+"\n\n"+ProgressText(index),new LookTargets(site));
+            AnnounceDiscovery(state, orbit);
         }
         public YunjianziNodeState State(MapParent parent) => nodes.FirstOrDefault(n=>n.site==parent);
         private void CompleteNode(YunjianziNodeState n)
@@ -215,18 +224,15 @@ namespace Yunjianzi
             n.battleStage=YunjianziNodeBattleStage.Complete;n.defending=false;n.barsBroken=2;
             n.complete=true;
             n.quest?.End(QuestEndOutcome.Success,sendLetter:false);
-            if(n.index==1)
-            {
-                if(!locked) {nextRaid=cycleStart+20*GenDate.TicksPerDay;nextReminder=cycleStart+28*GenDate.TicksPerDay;warned=false;}
-            }
-            if(n.index==4) {finished=true;nextRaid=int.MaxValue;Letter(Text("FinalTitle"),Text("Final")+"\n\n"+ProgressText(n.index));}
+            target?.TryGetComp<CompYunjianziCultivation>()?.RememberMoment(n.index == 4
+                ? "我一剑贯穿两界，伤到了魔神本尊。回去时，我想绕些远，看看沿途的星色。"
+                : "我斩断了"+Names[n.index]+"的邪引。");
+            OnVictory(n.index);
+            if(n.index==4) {finished=true;nextRaid=int.MaxValue;Letter(Text("FinalTitle"),FinalLetter()+"\n\n"+ProgressText(n.index));}
             else
             {
-                string text=Text("Cleared")+"\n\n"+ProgressText(n.index);
-                if(n.index==1)
-                    text+=(locked?"\n\n当前锁定仍在，迁往新驻地后获得二十天准备期。":"\n\n当前周期改为第十五天预警、第二十天锁定。")
-                        +"\n地表节点已全部根除，后续天外节点需达到化神境界。";
-                Letter(Text("ClearedTitle"),text,new LookTargets(n.site));
+                string text=VictoryMessage(n.index);
+                Letter(Names[n.index]+"已毁",text+"\n\n"+ProgressText(n.index),new LookTargets(n.site));
             }
         }
         internal static bool FireWave(Map map,YunjianziWave wave,Faction fixedFaction)
@@ -234,8 +240,8 @@ namespace Yunjianzi
             if(!Find.Storyteller.difficulty.allowBigThreats || !ModsConfig.AnomalyActive || Faction.OfEntities==null) return false;
             bool ok=YunjianziEntities.Realm>=2 ? YunjianziEntities.FireQuestWave(map,wave,null) : FireEntities(map,wave);
             if(ok) Find.LetterStack.ReceiveLetter("邪物追杀", map.Tile.LayerDef.isSpace
-                ? "魔神循着云间子的气息找到了这里。追兵已在轨道平台上显形，正向驻地逼近。"
-                : "驻地边缘出现了邪物的踪影。它们循着云间子的气息而来，正向驻地逼近。",
+                ? "追兵已在轨道平台上现身，正直奔驻地。真空拦不住它们。"
+                : "邪物已从地图边缘闯入，直奔你的驻地。",
                 LetterDefOf.ThreatBig,new LookTargets(wave.enemies));
             return ok;
         }
@@ -320,17 +326,21 @@ namespace Yunjianzi
         public static string Status(MapParent parent)
         {
             var n=GameComponent_YunjianziPursuit.Instance?.State(parent);
-            if(n==null)return "等待连接数据";
+            if(n==null)return "正在辨认节点的位置";
             string progress=GameComponent_YunjianziPursuit.Instance.ProgressText(n.index)+"\n";
             if(n.complete)return progress+"连接已断";
             string phase;
             switch(n.battleStage)
             {
-                case YunjianziNodeBattleStage.FirstDefense:phase="第一波袭击；节点暂不可攻击，须解除本波威胁";break;
-                case YunjianziNodeBattleStage.Exposed:phase="节点可攻击；打至半损毁将触发第二波与额外首领";break;
-                case YunjianziNodeBattleStage.BossDefense:phase="节点半损毁，暂不可攻击；须击败守护者并解除第二波威胁";break;
-                case YunjianziNodeBattleStage.FinalExposed:phase="第二波已解除；摧毁剩余节点即可斩断连接";break;
-                default:phase="攻击节点以触发第一波袭击";break;
+                case YunjianziNodeBattleStage.FirstDefense:phase="先击退第一波守军，节点暂时无法受伤。";break;
+                case YunjianziNodeBattleStage.Exposed:
+                    phase=GameComponent_YunjianziPursuit.CanStrikeGuardian(n.index)
+                        ? "继续攻击节点。打到半毁，守护者会带来第二波邪物。"
+                        : GameComponent_YunjianziPursuit.RealmHint(n.index);
+                    break;
+                case YunjianziNodeBattleStage.BossDefense:phase="节点半毁。先击败守护者，清掉第二波余敌。";break;
+                case YunjianziNodeBattleStage.FinalExposed:phase="守军已尽。现在可以摧毁节点了。";break;
+                default:phase="准备好后，攻击节点引出第一波守军。";break;
             }
             return progress+phase+(n.blocked==null?"":"\n"+n.blocked);
         }

@@ -3,22 +3,23 @@
   <ThingDef ParentName="MusicalInstrumentBase">
     <defName>YJZ_Building_Guzheng</defName>
     <label>云间玉筝</label>
-    <description>远行行装中添置的一架玉筝，依手记所载共鸣之法制成。弦声能经玉座传开，坐在近旁的人也听得清楚。
+    <description>我照着手记做了这架筝。指尖一松，余音顺着玉座传出去，久久才散。
 
 修炼暂歇时拨弦，余音入室，亦可稍解旅途劳顿。</description>
     <thingClass>Building_MusicalInstrument</thingClass>
     <designationCategory>YJZ_QinglingJade</designationCategory>
-    <size>(3,1)</size>
-    <defaultPlacingRot>South</defaultPlacingRot>
+    <size>(1,2)</size>
+    <defaultPlacingRot>West</defaultPlacingRot>
     <rotatable>true</rotatable>
     <graphicData>
       <texPath>Yunjianzi/Buildings/Recreation/Guzheng</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
       <shaderType>CutoutComplex</shaderType>
-      <drawSize>(3.25,1.25)</drawSize>
-      <damageData><rect>(0.12,0.15,0.76,0.70)</rect></damageData>
+      <drawSize>(1,2)</drawSize>
+      <damageData><rect>(0.14,0.06,0.72,0.88)</rect></damageData>
     </graphicData>
-    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(-1,0,0)</interactionCellOffset>
     <building>
       <joyKind>HighCulture</joyKind>
       <instrumentRange>16</instrumentRange>

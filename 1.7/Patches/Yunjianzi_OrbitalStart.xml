@@ -6,18 +6,18 @@
     <xpath>Defs/MapGeneratorDef[defName="OrbitalRelay"]</xpath>
     <match Class="PatchOperationSequence"><operations>
       <li Class="PatchOperationReplace">
-        <xpath>Defs/ScenarioDef[defName="YJZ_YunjianziAnomalyStart"]/label</xpath>
-        <value><label>云间子·孤云遗冢</label></value>
-      </li>
-      <li Class="PatchOperationReplace">
         <xpath>Defs/ScenarioDef[defName="YJZ_YunjianziAnomalyStart"]/description</xpath>
-        <value><description>西娅·阿纳斯塔西亚循古老星图远航，在轨道残骸之间找到一座完整的大理石陵墓。前代云间子曾在这里与大敌同归于尽，幸存的自律机械耗尽最后的能量，为主人修建陵殿，将传承留给后人。
+        <value><description>卡利多的标本室里有三块石片，出自三处相隔很远的遗址。上面刻着同一片星空，连刻错的那颗星都在同一个地方。
 
-墓碑居于殿中，香案供奉宝卷，左侧宝箱仍受封印。推开墓门，研读遗卷，接下云间子之名，再以此身修行，斩断魔神遗留的祸根。</description></value>
+我追了这颗星好几年。今天把飞船停在一座轨道陵墓旁，贴着舷窗展开拓片，又偏了偏头，让光环的倒影挪开。
+
+一颗也没刻错。
+
+陵墓外还飘着断剑和碎甲。门里有盏灯，亮着。</description></value>
       </li>
       <li Class="PatchOperationReplace">
         <xpath>Defs/ScenarioDef[defName="YJZ_YunjianziAnomalyStart"]/scenario/summary</xpath>
-        <value><summary>以未入道的西娅抵达轨道陵墓，研读宝卷后继承云间子之名、修为与剑心，开启左侧宝箱，驾驶飞船踏上修行征途。</summary></value>
+        <value><summary>我叫西娅，在卡利多研究古代遗迹。我来孤云遗冢，只想核对一幅星图。奇怪，这座陵墓里怎么还亮着灯？</summary></value>
       </li>
       <li Class="PatchOperationReplace">
         <xpath>Defs/ScenarioDef[defName="YJZ_YunjianziAnomalyStart"]/scenario/parts/li[@Class="ScenPart_PlayerPawnsArriveMethod"]</xpath>
@@ -41,13 +41,21 @@
           <li Class="ScenPart_StartingThing_Defined"><def>StartingThing_Defined</def><thingDef>Plasteel</thingDef><count>240</count></li>
           <li Class="ScenPart_StartingThing_Defined"><def>StartingThing_Defined</def><thingDef>ComponentSpacer</thingDef><count>2</count></li>
           <li Class="ScenPart_StartingThing_Defined"><def>StartingThing_Defined</def><thingDef>GravlitePanel</thingDef><count>100</count></li>
-          <li Class="ScenPart_GameStartDialog"><def>GameStartDialog</def><text>西娅·阿纳斯塔西亚抵达了星图所指的轨道陵墓。
+          <li Class="ScenPart_GameStartDialog"><def>GameStartDialog</def><text>我把拓片夹回星图集。那根白羽都压扁了，羽尖正指着窗外那颗星。
 
-前代与大敌同归于尽后，幸存的自律机械以最后的能量建成了这座完整的大理石陵殿。
+照旧，先在考察簿上签名。
 
-沿通道从正门进入陵墓。沿正道进入最深处的内殿。选中西娅，右键香案上的宝卷，选择研读，方可接下云间子之名，开启修炼。陵墓正道两侧各有三座碎片方舟，接受传承后方可手动开启，其中只有一座封存着初始青羽机侍。
+西娅·阿纳斯塔西亚。
 
-接受传承后，香案左侧宝箱解除封印，内有云间织锦一匹与奖励翡翠75枚。选中织锦即可挑选衣式，裁成道袍。普通钢铁、塑钢、零部件、开局翡翠、真玉钢、两个高级零部件与100个逆重板，分散存放在四间偏殿的遗迹密封宝箱中，右键开箱后散落周围空地，殖民者可搬回船上。米莉拉材料、燃料、食物和药品留在船上，休息使用船内床铺。飞船自带一台米莉拉清洁无人机与一台搬运无人机，开局即可工作。香案前的云纹蒲团与宝箱均可卸下带走。</text><closeSound>GameStartSting</closeSound></li>
+手一抖，两个名字中间洇了个小墨点。
+
+【研读】沿通道穿过两列方舟，走到白玉碑前。选中西娅，右键香案上的《问道录》，选择「研读传承宝卷」。
+
+【承名后】打开香案左侧的青云纳物匣，取出折叠的云间道袍和 75 枚翡翠。展开道袍时可选衣式。两侧六座碎片方舟里有一位青羽机侍，手动开舱可唤醒它。
+
+【离开前】右键打开四间偏殿的密封宝箱，把钢铁、塑钢、零部件、翡翠、真玉钢、2 个高级零部件和 100 个逆重板搬上船。蒲团和开过的纳物匣也能卸下带走。香案右侧的奇宝树世间仅此一株。船舱拥挤，可以先连树带栏卸下，搬上船，等腾出 2×2 的空位再安装。
+
+米莉拉材料、燃料、食物和药品都在船上。船里有床，清洁和搬运各有一台无人机帮忙。</text><closeSound>GameStartSting</closeSound></li>
         </value>
       </li>
     </operations></match>

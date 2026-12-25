@@ -6,28 +6,28 @@
     <validWhileDespawned>true</validWhileDespawned>
     <stages>
       <li>
-        <label>灵力流通（练气）</label>
-        <description>气息渐渐调匀，心神也清明了些。</description>
+        <label>练气</label>
+        <description>我能感觉到灵气了，连翼尖都暖乎乎的。</description>
         <baseMoodEffect>2</baseMoodEffect>
       </li>
       <li>
-        <label>灵力流通（筑基）</label>
-        <description>行气已经稳固，身心安定下来。</description>
+        <label>筑基</label>
+        <description>走得比以前快，也没那么容易累了。</description>
         <baseMoodEffect>4</baseMoodEffect>
       </li>
       <li>
-        <label>灵力流通（紫府）</label>
-        <description>神识清晰，体内灵力流转顺畅。</description>
+        <label>紫府</label>
+        <description>不饿，也不困。今晚想练多久就练多久。</description>
         <baseMoodEffect>7</baseMoodEffect>
       </li>
       <li>
-        <label>灵力流通（金丹）</label>
-        <description>金丹运转，灵力充足，身心自有满足。</description>
+        <label>金丹</label>
+        <description>金丹缓缓转着，我的心也静了下来。</description>
         <baseMoodEffect>12</baseMoodEffect>
       </li>
       <li>
-        <label>灵力流通（化神）</label>
-        <description>元神与灵脉相合，不眠不食仍然精神充沛。</description>
+        <label>化神</label>
+        <description>以前得飞上天才能看这么远。现在闭上眼就行。</description>
         <baseMoodEffect>16</baseMoodEffect>
       </li>
     </stages>

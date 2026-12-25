@@ -9,7 +9,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>YJZ_TrueJadeSteel</defName>
     <label>真玉钢</label>
-    <description>云间子将翡翠与日盘钢反复熔合，循炼器法调理内中灵脉，才得到这类玉质合金。合玉炉成法之后，所得之材也渐趋稳定。
+    <description>反复熔炼翡翠和日盘钢，试了好几炉，才有了这块真玉钢。
 
 质坚而能承灵，宜作专门器械与阵枢。寻常筑造未通其法，难将它随意裁用。</description>
     <graphicData>
@@ -68,19 +68,22 @@
   <ThingDef ParentName="BuildingBase">
     <defName>YJZ_Building_TrueJadeForge</defName>
     <label>合玉炉</label>
-    <description>为熔合翡翠与日盘钢而设。云间子将故乡的加工工法与炼器符路合参，炉心既可压合金玉，也能调匀成材中的灵机。
+    <description>我在合玉炉里刻上炼器的符路，试着把翡翠和日盘钢熔在一起。
 
 真玉钢由此出炉，神机灵核与诸般器物，亦可在其中升炼。</description>
     <thingClass>Building_WorkTable</thingClass>
-    <size>(3,1)</size>
+    <size>(2,1)</size>
     <rotatable>true</rotatable>
     <defaultPlacingRot>North</defaultPlacingRot>
     <graphicData>
       <texPath>Yunjianzi/Buildings/Production/TrueJadeForge</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
+      <drawRotated>false</drawRotated>
       <shaderType>CutoutComplex</shaderType>
-      <drawSize>(3,1)</drawSize>
+      <!-- The square sprite includes transparent clearance for the raised furnace rim. -->
+      <drawSize>(2.2,2.2)</drawSize>
     </graphicData>
+    <uiIconPath>Yunjianzi/Buildings/Production/TrueJadeForge_Icon</uiIconPath>
     <altitudeLayer>Building</altitudeLayer>
     <designationCategory>YJZ_QinglingJade</designationCategory>
     <uiOrder>3945</uiOrder>

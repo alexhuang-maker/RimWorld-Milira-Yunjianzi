@@ -38,14 +38,23 @@ namespace Yunjianzi
         private static YunjianziWave NewBattleWave(YunjianziNodeState n,int number)
             =>new YunjianziWave{id=$"node-{n.index}-battle-wave-{number}",scheduled=Now};
 
+        private static int GuardianRealm(int index) =>
+            YunjianziEntityRules.BossRealm(YunjianziEntityRules.GuardianForNode(index));
+
+        internal static bool CanStrikeGuardian(int index) => YunjianziEntities.Realm >= GuardianRealm(index);
+
+        internal static string RealmHint(int index) => GuardianRealm(index) == 5
+            ? "需达到化神才能继续攻击。可以先撤，进度会保留。"
+            : "需达到金丹才能继续攻击。可以先撤，进度会保留。";
+
         private void BeginNodeDefense(YunjianziNodeState n,bool boss)
         {
             n.battleStage=boss?YunjianziNodeBattleStage.BossDefense:YunjianziNodeBattleStage.FirstDefense;
             n.defending=true;n.defenseUntil=0;n.nextWave=Now;n.blocked=null;
             n.barsBroken=boss?1:0;n.waves.Clear();n.waves.Add(NewBattleWave(n,boss?2:1));
             Letter(boss?"节点半毁·守护者将临":"节点惊动·第一波袭击",
-                boss?"节点已被击至半损毁。第二波邪物即将抵达，并额外召来一位大首领；首领不占普通袭击的点数预算。击败首领并解除这波袭击后，方可摧毁节点剩余的形体。"
-                    :"攻击惊动了节点，第一波邪物即将抵达。节点暂时无法受伤，解除这波袭击后便可继续攻击。",
+                boss?"裂缝里多了一道影子。守护者来了。\n\n【战斗提示】第二波守军和守护者都会参战。清场后可摧毁节点。"
+                    :"我才出了一剑，节点就封住了。\n\n【战斗提示】第一波守军正在赶来。先击退守军，封锁解除后再攻击节点。",
                 new LookTargets(n.site));
         }
 
@@ -57,8 +66,7 @@ namespace Yunjianzi
                 BeginNodeDefense(n,false);
             else if(n.battleStage==YunjianziNodeBattleStage.Exposed)
             {
-                int required=YunjianziEntityRules.BossRealm(YunjianziEntityRules.GuardianForNode(n.index));
-                if(YunjianziEntities.Realm<required){Messages.Message(required==5?"此节点守护者为化神级，须由云间子达到化神后挑战。":"此节点守护者为金丹级，须由云间子达到金丹后挑战。",building,MessageTypeDefOf.RejectInput,false);return;}
+                if(!CanStrikeGuardian(n.index)){Messages.Message(RealmHint(n.index),building,MessageTypeDefOf.RejectInput,false);return;}
                 int half=YunjianziPursuitRules.HalfHealth(building.MaxHitPoints);
                 n.hitPoints=Math.Max(half,YunjianziPursuitRules.RemainingHealth(n.hitPoints,damage,false,false));
                 if(n.hitPoints==half)BeginNodeDefense(n,true);
@@ -85,7 +93,7 @@ namespace Yunjianzi
             {
                 if(YunjianziEntities.FireQuestWave(map,pending,n))
                 {n.faction=pending.faction;n.blocked=null;n.nextWave=Now;}
-                else {n.nextWave=Now+Settings.retryInterval;n.blocked="袭击暂受阻，正在等待合法来源或到达位置；该波尚未完成。";}
+                else {n.nextWave=Now+Settings.retryInterval;n.blocked="这波守军还没到齐，节点仍被封住。";}
             }
             bool bossPhase=n.battleStage==YunjianziNodeBattleStage.BossDefense;
             if(bossPhase&&(!n.entityBossSpawned||!n.entityBossDefeated))return;
@@ -93,7 +101,9 @@ namespace Yunjianzi
             if(!YunjianziPursuitRules.DefenseComplete(true,n.waves.Count>0&&n.waves.All(w=>w.success),threat))return;
             n.defending=false;n.blocked=null;
             n.battleStage=bossPhase?YunjianziNodeBattleStage.FinalExposed:YunjianziNodeBattleStage.Exposed;
-            Messages.Message(bossPhase?"守护者与第二波袭击已被解除，可以摧毁节点剩余的形体。":"第一波袭击已被解除，节点可以继续攻击；打到半损毁时将引来守护者。",
+            Messages.Message(bossPhase ? "守护者已倒下，第二波也退了。现在就能摧毁"+Names[n.index]+"。"
+                : CanStrikeGuardian(n.index) ? "第一波已退。继续攻击"+Names[n.index]+"，打到半毁就能引出守护者。"
+                : "第一波已退。"+RealmHint(n.index),
                 new LookTargets(n.site),MessageTypeDefOf.NeutralEvent);
         }
     }

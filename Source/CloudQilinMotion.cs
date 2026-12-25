@@ -16,11 +16,13 @@ namespace Yunjianzi
         readonly Material[] art = new Material[4];
         int lastView = -1, sampled = -1000, lastDirection = -1;
         Vector3 lastPos;
-        float stride, travel, trailing, lastCycle, turnImpulse;
+        float stride, travel, trailing, turnImpulse;
         static int Now => Find.TickManager.TicksGame;
         static float Ease(float t) => Mathf.SmoothStep(0f,1f,t);
         static float Mix(float a,float b,float t) => Ease((t-a)/(b-a));
         static float Envelope(int age,int life) => age<0 || age>=life ? 0f : Mathf.Sin(Mathf.PI*age/life);
+        // Wrap each oscillation on its own full cycle, even in a long-running save.
+        static float Phase(int tick,int period) => (tick%period)*(Tau/period);
 
         void Prepare(bool west,bool profile,int stage)
         {
@@ -171,11 +173,20 @@ namespace Yunjianzi
                     hind.x+=.026f*Envelope(now-claw-4,14);
                 }
             }
-            if(gait>.05f)lastCycle=cycle;
             float wind=.22f*gather+.54f*cry+.48f*rake+.71f*recoil+.57f*pressure;
             float turn=turnImpulse*Mathf.Sin(Mathf.PI*Mathf.Abs(turnImpulse));
-            float breeze=time*2.0f;
-            float gust=.52f*wind+.44f*trailing;
+            // Slow swells create lulls. Each coat responds at its own pace,
+            // independent of the breathing and hoof cycles.
+            int id=p.thingIDNumber;
+            float seed=Phase((id%101)*37,101);
+            float swell=Mathf.Sin(Phase(now,487)+seed);
+            float eddy=Mathf.Sin(Phase(now,313)-seed);
+            float draft=Ease(trailing);
+            float flow=.18f+.82f*Ease(.50f+.30f*swell+.20f*eddy)+.28f*draft;
+            float manePhase=Phase(now,207+id%23)+seed+.54f*eddy;
+            float beardPhase=Phase(now,173+id%19)+seed-.48f*swell;
+            float tailPhase=Phase(now,262+id%29)-seed+.65f*swell;
+            float gust=.52f*wind+.44f*draft;
             float pitch=rock+cry*.092f-rake*.092f+gather*.06f+pressure*(.042f+.024f*Mathf.Sin(age*.12f));
             float cos=Mathf.Cos(pitch),sin=Mathf.Sin(pitch);
             float width=rest||side?2:1.5f;
@@ -191,11 +202,11 @@ namespace Yunjianzi
                     float dx=0,dz=0;
                     if(rest)
                     {
-                        // Resting paws and jaw stay planted. Only the ribcage rises.
+                        // Resting paws and jaw stay planted as the ribcage and tail move.
                         dz=air*.014f*Mix(-.19f,.11f,z)*Mix(.28f,-.10f,x);
                         float curl=Mix(-.12f,-.34f,x)*Mix(-.45f,-.27f,z);
-                        dz+=curl*.014f*Mathf.Sin(breeze+5*x);
-                        dx+=curl*.012f*Mathf.Sin(breeze+5*x-.9f);
+                        dz+=curl*.009f*flow*Mathf.Sin(tailPhase+4*x);
+                        dx+=curl*.007f*flow*Mathf.Sin(tailPhase+4*x-.9f);
                     }
                     else if(!inert)
                     {
@@ -209,13 +220,13 @@ namespace Yunjianzi
                         if(tail>0)
                         {
                             float lag=side?(-x*1.16f+z*1.32f+.15f):rear?-.12f-2.4f*z:x+1.65f*z+.46f;
-                            float wave=.036f*Mathf.Sin(breeze-2.4f*lag)+.013f*Mathf.Sin(time*3+lag)
-                                +.043f*trailing*Mathf.Sin(lastCycle-2.85f*lag)
+                            float plume=tailPhase-1.85f*lag;
+                            float wave=.025f*flow*Mathf.Sin(plume)+.014f*draft
                                 +.053f*Envelope(now-claw-(int)(lag*6),21)
                                 +(channel?.048f*pressure*Mathf.Sin(age*.135f-lag*2)+.051f*Envelope(age-(int)(lag*8),30):0);
-                            float flick=.032f*Mathf.Sin(breeze-2.4f*lag-1.5f)+.084f*turn;
+                            float flick=.019f*flow*Mathf.Sin(plume-1.2f)+.084f*turn;
                             dx+=tail*(side?flick-.05f*gust:wave+flick*.45f);
-                            dz+=tail*(side?wave+rock:flick*.62f);
+                            dz+=tail*(side?wave+.25f*rock:flick*.62f);
                         }
                         float anchor=feet*(1-tail);
                         if(side)anchor*=Mix(.018f,.128f,Mathf.Abs(x));
@@ -233,11 +244,11 @@ namespace Yunjianzi
                             // Feathered nape below the antlers, clear of the eye and jaw.
                             float mane=Mix(.24f,-.014f,x)*Mix(-.27f,-.12f,x)
                                 *Mix(-.08f,.06f,z)*Mix(.315f,.226f,z);
-                            float hair=breeze*1.5f+8*x-11*z;
-                            dx+=mane*(.022f*Mathf.Sin(hair)-.079f*gust-.022f*turn);
-                            dz+=mane*((.028f+.037f*gust)*Mathf.Sin(hair+.85f)+.037f*wind+.018f*turn);
+                            float hair=manePhase+5*x-6*z;
+                            dx+=mane*(.013f*flow*Mathf.Sin(hair)-.079f*gust-.022f*turn);
+                            dz+=mane*((.016f*flow+.015f*wind)*Mathf.Sin(hair+.85f)+.037f*wind+.018f*turn);
                             float beard=Mix(.14f,.245f,x)*Mix(.36f,.26f,x)*Mix(-.076f,.012f,z)*Mix(.112f,.025f,z);
-                            dz+=beard*(.013f+.015f*wind)*Mathf.Sin(hair-1.4f);
+                            dz+=beard*(.007f*flow+.015f*wind)*Mathf.Sin(beardPhase+7*z);
                         }
                         else
                         {
@@ -248,9 +259,9 @@ namespace Yunjianzi
                             dz+=anchor*(rise*.62f+step*(rear?.55f:-.55f))+lean*(rear?.62f:-.62f)*weight;
                             float lockWeight=Mix(.055f,.16f,Mathf.Abs(x))*Mix(.38f,.22f,Mathf.Abs(x))
                                 *Mix(.31f,.185f,z)*Mix(-.118f,.02f,z);
-                            float ripple=breeze*1.5f+10*z+x*3;
-                            dx+=lockWeight*(Mathf.Sign(x)*(.049f*gust+.021f*Mathf.Sin(ripple))+.045f*turn);
-                            dz+=lockWeight*(.024f+.023f*gust)*Mathf.Sin(ripple+.84f);
+                            float ripple=manePhase+7*z+x*(3+1.7f*eddy);
+                            dx+=lockWeight*(Mathf.Sign(x)*(.049f*gust+.012f*flow*Mathf.Sin(ripple))+.045f*turn);
+                            dz+=lockWeight*(.014f*flow+.012f*wind)*Mathf.Sin(ripple+.84f);
                         }
                     }
                     vertices[index++]=new Vector3((x+dx)*mirror,0,z+dz);

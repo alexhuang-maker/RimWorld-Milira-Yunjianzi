@@ -88,7 +88,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>YJZ_Building_SwordRainTurret</defName>
     <label>云间养剑台</label>
-    <description>云间子沿前代养剑的工法另设灵池，将蓄养的剑意引入守阵之器。池中之剑不必离台，锋意已能循枢而出。
+    <description>我把池里养出的剑意引到阵中，试着朝远处一指，剑雨就落了下去。
 
 来敌至时，交错剑光遥落阵前，斩过之处，犹闻余鸣。</description>
     <thingClass>Yunjianzi.Building_YunjianziSwordRainTurret</thingClass>
@@ -106,7 +106,7 @@
         <offset>(0,0,-0.05)</offset>
       </shadowData>
     </graphicData>
-    <uiIconPath>Yunjianzi/Buildings/Security/SwordNurturingPool_Base</uiIconPath>
+    <uiIconPath>Yunjianzi/Buildings/Security/SwordNurturingPool_Icon</uiIconPath>
     <uiIconScale>0.9</uiIconScale>
     <altitudeLayer>Building</altitudeLayer>
     <stealable>false</stealable>

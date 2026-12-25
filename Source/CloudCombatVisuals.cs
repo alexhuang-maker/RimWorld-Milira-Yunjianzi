@@ -192,23 +192,10 @@ namespace Yunjianzi
 
         internal static void EnemyTrail(Vector3 p,Quaternion rot) => Comet(p,rot,1.3f,Cinnabar,Ember);
 
-        internal static void SanyuanLights(Pawn wearer,float charge,int age)
+        internal static void SwordLight(Vector3 p,Quaternion rot,float aim)
         {
-            int active=age<0?-1:age/SanyuanRules.SweepTicks;
-            for(int i=0;i<3;i++)
-            {
-                float fill=active<0?Mathf.Clamp01(charge*.03f-i):i==active?1f:.17f;
-                float pulse=.5f+.5f*Mathf.Sin(Now*.09f+i*2);
-                var p=SanyuanAppearance.EmitterPosition(wearer,i);
-                p.y=Over;
-                SanyuanBeamVfx.Starlight(p,.28f+fill*(.36f+.07f*pulse),i*120f+8f*pulse,.54f+.46f*fill);
-            }
-        }
-
-        internal static void SwordLight(Vector3 p,Quaternion rot,int realm,float aim,int index)
-        {
-            var core=LightningPalette.Core(realm);
-            var edge=LightningPalette.Edge(realm);
+            var core=SwordPalette.Core;
+            var edge=SwordPalette.Edge;
             var along=rot*Vector3.forward;
             if(aim<0)
             {
@@ -223,11 +210,11 @@ namespace Yunjianzi
             }
         }
 
-        internal static void SwordCut(Vector3 from,Vector3 p,float size,int realm,float t,bool enemy)
+        internal static void SwordCut(Vector3 from,Vector3 p,float size,float t,bool enemy)
         {
             p.y=from.y=Over;
-            var edge=enemy?Cinnabar:LightningPalette.Edge(realm);
-            var core=enemy?Ember:LightningPalette.Core(realm);
+            var edge=enemy?Cinnabar:SwordPalette.Edge;
+            var core=enemy?Ember:SwordPalette.Core;
             var delta=p-from;
             float angle=Mathf.Atan2(delta.x,delta.z)*Mathf.Rad2Deg;
             float fade=(1-t)*(1-t);
@@ -257,10 +244,10 @@ namespace Yunjianzi
 
     public sealed class MapComponent_CloudCuts : MapComponent
     {
-        struct Cut {public Vector3 from,to;public int born,realm;public float scale;public bool hostile;}
+        struct Cut {public Vector3 from,to;public int born;public float scale;public bool hostile;}
         readonly List<Cut> cuts=new List<Cut>(48);
         public MapComponent_CloudCuts(Map map):base(map){}
-        internal static void Play(Map map,Vector3 from,Vector3 to,float scale,int realm,bool hostile=false)
+        internal static void Play(Map map,Vector3 from,Vector3 to,float scale,bool hostile=false)
         {
             if(map==null || map!=Find.CurrentMap)return;
             var list=map.GetComponent<MapComponent_CloudCuts>().cuts;
@@ -272,7 +259,7 @@ namespace Yunjianzi
                 if(old.hostile==hostile && old.scale>=scale && (old.to-to).sqrMagnitude<.16f)return;
             }
             if(list.Count>=48)list.RemoveAt(0);
-            list.Add(new Cut{from=from,to=to,scale=scale,born=now,realm=realm,hostile=hostile});
+            list.Add(new Cut{from=from,to=to,scale=scale,born=now,hostile=hostile});
         }
         public override void MapComponentUpdate()
         {
@@ -286,7 +273,7 @@ namespace Yunjianzi
                 var cell=c.to.ToIntVec3();
                 var start=c.from.ToIntVec3();
                 if(!cell.InBounds(map)||cell.Fogged(map)||!start.InBounds(map)||start.Fogged(map))continue;
-                BossVfx.SwordCut(c.from,c.to,c.scale,c.realm,t,c.hostile);
+                BossVfx.SwordCut(c.from,c.to,c.scale,t,c.hostile);
             }
         }
     }

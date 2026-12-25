@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- A real construction frame, issued exclusively from the engine. -->
+  <ThingDef ParentName="BuildingBase" MayRequire="Ludeon.RimWorld.Odyssey">
+    <defName>YJZ_EngineRefit</defName>
+    <label>问道仪改造工程</label>
+    <description>为旁边的逆重引擎安装聚灵玉环，使其同时管理洞府。施工期间引擎照常运转。取消工程会退回已送达的材料。</description>
+    <thingClass>Building</thingClass>
+    <designationCategory>YJZ_QinglingJade</designationCategory>
+    <canGenerateDefaultDesignator>false</canGenerateDefaultDesignator>
+    <constructionSkillPrerequisite>12</constructionSkillPrerequisite>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <passability>Standable</passability>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <building><isEdifice>false</isEdifice></building>
+    <graphicData>
+      <texPath>Yunjianzi/Buildings/Flow/DaoGate</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>1000</MaxHitPoints>
+      <WorkToBuild>30000</WorkToBuild>
+      <Flammability>0</Flammability>
+    </statBases>
+    <costList>
+      <YJZ_TrueJadeSteel>240</YJZ_TrueJadeSteel>
+      <Jade>300</Jade>
+      <Milira_SunPlateSteel>150</Milira_SunPlateSteel>
+      <Milira_SolarCrystal>60</Milira_SolarCrystal>
+      <ComponentSpacer>12</ComponentSpacer>
+    </costList>
+  </ThingDef>
+</Defs>

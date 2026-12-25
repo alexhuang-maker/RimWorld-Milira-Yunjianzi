@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <HediffDef Name="YJZ_TimedSpiritBoost" Abstract="True">
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>false</isBad>
+    <initialSeverity>1</initialSeverity>
+    <comps><li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>10000</disappearsAfterTicks><showRemainingTime>true</showRemainingTime></li></comps>
+  </HediffDef>
+  <HediffDef ParentName="YJZ_TimedSpiritBoost">
+    <defName>YJZ_SpiritWork</defName><label>灵力赶工</label>
+    <description>灵力循经入指。四小时内全局工作速度提高 35%。</description>
+    <stages><li><statFactors><WorkSpeedGlobal>1.35</WorkSpeedGlobal></statFactors></li></stages>
+  </HediffDef>
+  <HediffDef ParentName="YJZ_TimedSpiritBoost">
+    <defName>YJZ_ShenjiDrive</defName><label>神机超频</label>
+    <description>灵力引导反应回路。四小时内工作速度提高 50%，移动速度提高 20%。</description>
+    <stages><li><statFactors><WorkSpeedGlobal>1.5</WorkSpeedGlobal><MoveSpeed>1.2</MoveSpeed></statFactors></li></stages>
+  </HediffDef>
+</Defs>

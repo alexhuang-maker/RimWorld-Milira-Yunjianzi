@@ -3,6 +3,7 @@
   <!-- 保留原物品和植入物标识供旧档迁移。两种战术芯片与灵术演算芯片共用头部槽。 -->
   <MilianModification.MilianComponentDef Name="YJZ_ShenjiFittingBase" ParentName="MilianComponentBase_Head" Abstract="True">
     <hiddenWhileUndiscovered>false</hiddenWhileUndiscovered>
+    <recipeMaker><recipeUsers><li>YJZ_Building_TrueJadeForge</li></recipeUsers></recipeMaker>
     <statBases><WorkToMake>8000</WorkToMake></statBases>
     <costList Inherit="False">
       <Milian_UniversalInterfaceUnit>1</Milian_UniversalInterfaceUnit>

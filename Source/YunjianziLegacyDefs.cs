@@ -46,6 +46,14 @@ namespace Yunjianzi
     {
         internal static string RenameDef(string oldName)
         {
+            // Both gestators use Building_MechGestator, the same footprint and
+            // bill type. Resolve the old Def before loading its contents.
+            switch (oldName)
+            {
+                case "YJZ_ShenjiGestator": return "Milian_Gestator";
+                case "Blueprint_YJZ_ShenjiGestator": return "Blueprint_Milian_Gestator";
+                case "Frame_YJZ_ShenjiGestator": return "Frame_Milian_Gestator";
+            }
             for (int i = 0; i < GameComponent_YunjianziPursuit.NodeDefNames.Length; i++)
                 if (oldName == "YJZ_PursuitNode" + i) return GameComponent_YunjianziPursuit.NodeDefNames[i];
             return oldName;
@@ -90,6 +98,18 @@ namespace Yunjianzi
         private static void Postfix(ILoadReferenceable reffable,
             Dictionary<string, ILoadReferenceable> ___allObjectsByLoadID)
         {
+            if (reffable is Thing thing)
+            {
+                string legacy = thing.def?.defName switch
+                {
+                    "Milian_Gestator" => "YJZ_ShenjiGestator",
+                    "Blueprint_Milian_Gestator" => "Blueprint_YJZ_ShenjiGestator",
+                    "Frame_Milian_Gestator" => "Frame_YJZ_ShenjiGestator",
+                    _ => null
+                };
+                if (legacy != null)
+                    ___allObjectsByLoadID["Thing_" + legacy + thing.thingIDNumber] = thing;
+            }
             if (!(reffable is Building_YunjianziNode node)) return;
             int index = Array.IndexOf(GameComponent_YunjianziPursuit.NodeDefNames, node.def.defName);
             if (index < 0) return;

@@ -8,13 +8,26 @@
     <Reference Include="MilianModification" HintPath="$(WorkshopDir)\3496629836\1.7\Assemblies\MilianModification.dll" Private="false" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Tools\RimWorld17Checks\SealPowerAudit.cs" Condition="('$(YunjianziAudit)' == 'true' or '$(PracticeAudit)' == 'true') and '$(RimWorldVersion)' == '1.7'" />
+    <Compile Include="..\Tools\RimWorld17Checks\SwordScriptAudit.cs" Condition="'$(YunjianziAudit)' == 'true' and '$(RimWorldVersion)' == '1.7'" />
+    <Compile Include="..\Tools\RimWorld17Checks\BladeAudit.cs" Condition="'$(YunjianziAudit)' == 'true' and '$(RimWorldVersion)' == '1.7'" />
+    <Compile Include="..\Tools\RimWorld17Checks\RobeBalance.cs" Condition="'$(YunjianziAudit)' == 'true' and '$(RimWorldVersion)' == '1.7'" />
+    <Compile Include="..\Tools\RimWorld17Checks\SwordWorkAudit.cs" Condition="'$(YunjianziAudit)' == 'true' and '$(RimWorldVersion)' == '1.7'" />
+    <Compile Include="..\Tools\RimWorld17Checks\GardenAudit.cs" Condition="'$(YunjianziAudit)' == 'true' and '$(RimWorldVersion)' == '1.7'" />
+    <Compile Include="..\Tools\RimWorld17Checks\AlchemyAudit.cs" Condition="'$(YunjianziAudit)' == 'true' and '$(RimWorldVersion)' == '1.7'" />
+    <Compile Include="..\Tools\RimWorld17Checks\RobeMedicineAudit.cs" Condition="'$(YunjianziAudit)' == 'true' and '$(RimWorldVersion)' == '1.7'" />
+    <Compile Include="..\Tools\RimWorld17Checks\CombatCueAudit.cs" Condition="'$(YunjianziAudit)' == 'true' and '$(RimWorldVersion)' == '1.7'" />
+    <Compile Include="..\Tools\RimWorld17Checks\RobeRefiningAudit.cs" Condition="'$(YunjianziAudit)' == 'true' and '$(RimWorldVersion)' == '1.7'" />
+    <Compile Include="..\Tools\RimWorld17Checks\RobeRuntime.cs" Condition="'$(YunjianziAudit)' == 'true' and '$(RimWorldVersion)' == '1.7'" />
     <Compile Include="..\Tools\RimWorld17Checks\ChestLootChecks.cs" Condition="'$(YunjianziAudit)' == 'true' and '$(RimWorldVersion)' == '1.7'" />
+    <Compile Include="..\Tools\RimWorld17Checks\TreeAudit.cs" Condition="'$(YunjianziAudit)' == 'true' and '$(RimWorldVersion)' == '1.7'" />
     <Compile Include="..\Tools\EntityChecks\HuashenVfxRuntime.cs" Condition="'$(YunjianziAudit)' == 'true' and '$(RimWorldVersion)' == '1.7'" />
     <Compile Include="..\Tools\EntityChecks\HuashenRuntime.cs" Condition="'$(YunjianziAudit)' == 'true' and '$(RimWorldVersion)' == '1.7'" />
     <Compile Include="..\Tools\EntityChecks\JellyfishRuntime.cs" Condition="'$(YunjianziAudit)' == 'true' and '$(RimWorldVersion)' == '1.7'" />
     <Compile Include="..\Tools\EntityChecks\NodeBattleRuntime.cs" Condition="'$(YunjianziAudit)' == 'true' and '$(RimWorldVersion)' == '1.7'" />
     <Compile Include="..\Tools\RimWorld17Checks\OrbitalStartChecks.cs" Condition="'$(YunjianziAudit)' == 'true' and '$(RimWorldVersion)' == '1.7'" />
     <Compile Remove="YunjianziFacialAnimation.cs" />
+    <Compile Include="..\Tools\RimWorld17Checks\Practice*.cs" Condition="'$(PracticeAudit)' == 'true' and '$(RimWorldVersion)' == '1.7'" />
     <Compile Include="..\Tools\EntityChecks\TombDirectionPreview.cs" Condition="'$(YunjianziAudit)' == 'true' and '$(RimWorldVersion)' == '1.7'" />
     <Compile Include="..\Tools\EntityChecks\Runtime.cs" Condition="'$(YunjianziAudit)' == 'true' and '$(RimWorldVersion)' == '1.7'" />
     <Compile Include="..\Tools\EntityChecks\SiegeRuntime.cs" Condition="'$(YunjianziAudit)' == 'true' and '$(RimWorldVersion)' == '1.7'" />

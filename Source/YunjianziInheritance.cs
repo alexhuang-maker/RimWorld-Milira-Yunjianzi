@@ -78,7 +78,7 @@ namespace Yunjianzi
     public sealed class Building_YunjianziInheritanceChest : Building_TreasureCasket, IOpenable, IThingHolder
     {
         public new const int StackCapacity = 30;
-        internal const string LockedHint = "这个精美的匣子似乎被某种古老而玄妙的力量封印着，仍在静静等待那个有缘人的出现。";
+        internal const string LockedHint = "玉扣又合上了。顺着云纹看过去，正好是碑前那卷书。";
         internal const string LockedMenuLabel = "匣上的封印尚未散去";
         private Pawn inheritor;
         private bool rewardsCreated;
@@ -113,7 +113,7 @@ namespace Yunjianzi
             if (!Spawned || !CanOpen) return;
             if (!rewardsCreated)
             {
-                sealedSupplies.TryAdd(ThingMaker.MakeThing(YJZDefOf.YJZ_Item_CloudBrocade));
+                sealedSupplies.TryAdd(ThingMaker.MakeThing(YJZDefOf.YJZ_Item_FoldedCloudRobe));
                 Thing jade = ThingMaker.MakeThing(ThingDefOf.Jade);
                 jade.stackCount = 75;
                 sealedSupplies.TryAdd(jade);
@@ -159,7 +159,7 @@ namespace Yunjianzi
         {
             if (StorageReady) return base.GetInspectString();
             string state = !Unlocked ? LockedHint :
-                !rewardsCreated ? "封印已解：可取用云间织锦一匹及翡翠75枚。" :
+                !rewardsCreated ? "玉扣松开了。开匣可取折叠的云间道袍一件、翡翠 75 枚。" :
                 !StorageReady ? "周围空地不足，仍有物品留在箱中；清理空地后可再次打开。" : base.GetInspectString();
             // An uninstalled/opened storage building may have no base text.
             // MinifiedThing adds its own newline before this text.

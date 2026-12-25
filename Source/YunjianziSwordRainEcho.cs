@@ -13,6 +13,8 @@ namespace Yunjianzi
         private int totalDamage = 84;
         private float radius = 3.9f;
         private int age;
+        private Vector3 cleaveTravel;
+        private int cleaveBlades = -1;
         private Vector3 exactPosition;
         private Vector3 strokeFrom;
         private Vector3 strokeTo;
@@ -26,8 +28,11 @@ namespace Yunjianzi
         public override int UpdateRateTicks => 1;
         public override Vector3 DrawPos => exactPosition;
 
-        public void Initialize(Pawn caster, int damage, float areaRadius, Vector3 center)
+        public void Initialize(Pawn caster, int damage, float areaRadius, Vector3 center,
+            Vector3 travel = default, int blades = -1)
         {
+            cleaveTravel = travel;
+            cleaveBlades = blades;
             owner = caster;
             totalDamage = Mathf.Max(1, damage);
             radius = Mathf.Max(1f, areaRadius);
@@ -116,8 +121,9 @@ namespace Yunjianzi
                 if (SwordRainEchoMotion.DistanceSquared(point.x, point.z, from.x, from.z, to.x, to.z) > halfWidth * halfWidth) continue;
                 if (!GenSight.LineOfSight(to.ToIntVec3(), target.Position, Map, true)) continue;
                 hitThisStroke.Add(target.thingIDNumber);
-                target.TakeDamage(new DamageInfo(DamageDefOf.Cut, SwordRainEchoMotion.DamagePerStroke(totalDamage),
+                var strike=target.TakeDamage(new DamageInfo(DamageDefOf.Cut, SwordRainEchoMotion.DamagePerStroke(totalDamage),
                     .62f, (strokeTo - strokeFrom).AngleFlat(), owner));
+                if(strike.totalDamageDealt>0)owner?.TryGetComp<CompYunjianziCultivation>()?.RainFollow(point);
                 PlaySlash(point, 2f);
                 ShadowAudio.RainImpact(point.ToIntVec3(), Map);
             }
@@ -165,7 +171,17 @@ namespace Yunjianzi
 
         protected override void DrawAt(Vector3 drawLoc, bool flip = false)
         {
-            if (owner == null || owner.Destroyed || owner.Dead || !Spawned || ghostMaterial == null) return;
+            if (owner == null || owner.Destroyed || owner.Dead || !Spawned) return;
+            // The flyer is gone. Finish its stroke at the actual landing point,
+            // independent of both the caster's next command and the moving echo.
+            if (cleaveBlades >= 0)
+            {
+                var root = Position.ToVector3Shifted();
+                if (age < SwordRainStroke.ReleaseTicks)
+                    BossVfx.DrawGreatSword(root, cleaveTravel, cleaveBlades, 1f + age / 90f);
+                BossVfx.DrawBladeContact(root, cleaveTravel, cleaveBlades, age);
+            }
+            if (ghostMaterial == null) return;
             if (ghostProperties == null) ghostProperties = new MaterialPropertyBlock();
             int phase = age <= 0 ? 0 : (age - 1) % SwordRainEchoMotion.StrokeTicks + 1;
             float fade = SwordRainEchoMotion.Opacity(phase);
@@ -207,6 +223,8 @@ namespace Yunjianzi
             Scribe_Values.Look(ref totalDamage, "totalDamage", 84);
             Scribe_Values.Look(ref radius, "radius", 3.9f);
             Scribe_Values.Look(ref age, "age", 0);
+            Scribe_Values.Look(ref cleaveTravel, "cleaveTravel");
+            Scribe_Values.Look(ref cleaveBlades, "cleaveBlades", -1);
             Scribe_Values.Look(ref exactPosition, "exactPosition");
             Scribe_Values.Look(ref strokeFrom, "strokeFrom");
             Scribe_Values.Look(ref strokeTo, "strokeTo");

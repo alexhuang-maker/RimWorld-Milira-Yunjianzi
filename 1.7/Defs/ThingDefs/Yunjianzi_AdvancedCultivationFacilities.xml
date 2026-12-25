@@ -24,28 +24,26 @@
       <destroySound>BuildingDestroyed_Metal_Medium</destroySound>
     </building>
     <comps>
-      <li Class="CompProperties_Facility">
-        <maxSimultaneous>4</maxSimultaneous>
-        <maxDistance>8</maxDistance>
-      </li>
+      <li><compClass>Yunjianzi.CompJadeSpring</compClass></li>
       <li Class="CompProperties_Flickable" />
       <li Class="CompProperties_Breakdownable" />
       <li Class="CompProperties_Forbiddable" />
     </comps>
     <placeWorkers>
       <li>PlaceWorker_ShowFacilitiesConnections</li>
+      <li>Yunjianzi.PlaceWorker_SpringRange</li>
     </placeWorkers>
   </ThingDef>
 
   <ThingDef ParentName="YJZ_AdvancedCultivationFacilityBase">
     <defName>YJZ_Building_SpiritConvergencePool</defName>
     <label>青灵聚元池</label>
-    <description>云间子在修炼时发现，散入周围的灵气尚可收聚。她以真玉钢约束灵流，另设玉枢调和，将聚元池接入落脚处的能源回路。
+    <description>池里的水绕了一圈，又从指缝里涌出来了。我想在池边摆几盆花，跟卡利多的花圃一样。
 
-池中灵机既济，可供灯火百工；坐于近旁，吐纳与破境亦得其助。</description>
+云间子达到紫府境后可建造。\n\n聚元池收拢散逸的灵气，既能供电，也能帮附近的人打坐、突破。\n\n照拂八格内视线可及的药圃、丹房、道场与卧床。池畔己方生灵疼痛减轻35%，播种的作物每十秒消退10个百分点的枯萎病。运转时每小时积蓄 20 点池灵，最多 1200 点。点击燃料框或「洞府总览」中的池灵栏可灭火、行雨、放晴、布雾、唤出极光、催熟庄稼、清理荒地或引落矿星。天外来矿消耗 600 点，每三天可在同一地图引落一片 4 至 9 格的随机矿脉。自动扑小火每次用 5 点。云间子可在池畔存取灵力。\n\n打开「洞府总览」可调配侧重，开关家园区净庭和扑灭小火。\n\n二十四格内自动接通问道仪或已接通的聚元池，可隔墙逐站传灵。接通后，问道仪护院可抽取本池的池灵。断开后仍可独立照拂本院。\n\n启用奥德赛后，池底可储存相当于两个小型燃料储存箱的化合燃料。四格全部位于有效船体上时，聚元池可直接为飞船供油，无需另建储存箱。发电和修行不耗油。</description>
     <size>(2,2)</size>
     <graphicData>
-      <texPath>Yunjianzi/Buildings/CultivationFacilities/SpiritConvergencePool</texPath>
+      <texPath>Yunjianzi/Buildings/Flow/Spring</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <shaderType>CutoutComplex</shaderType>
       <drawSize>(2.65,2.65)</drawSize>
@@ -66,6 +64,10 @@
       <ComponentSpacer>8</ComponentSpacer>
     </costList>
     <comps>
+      <li Class="CompProperties_Facility">
+        <maxSimultaneous>4</maxSimultaneous>
+        <maxDistance>8</maxDistance>
+      </li>
       <li Class="CompProperties_Power">
         <compClass>CompPowerPlant</compClass>
         <basePowerConsumption>-20000</basePowerConsumption>
@@ -80,15 +82,14 @@
 
   <ThingDef ParentName="YJZ_AdvancedCultivationFacilityBase">
     <defName>YJZ_Building_CelestialDaoGate</defName>
+    <placeWorkers><li>Yunjianzi.PlaceWorker_UniqueDaoGate</li></placeWorkers>
     <thingClass>Yunjianzi.Building_CelestialDaoGate</thingClass>
     <drawerType>RealtimeOnly</drawerType>
     <label>云阙问道仪</label>
-    <description>从聚元池的工法继续推演，以环门定枢，引动更深处的灵流。此仪须经云间子亲自参校，方能使周天运转与故乡的能源回路相接。
-
-仪成则灵潮有序，道场得其清气，居处亦受其长明。</description>
+    <description>我照着卡利多掌舵手记风向的法子，把几处聚元池的灵气走向画在一起。哪一段断了，一眼就看得出。\n\n云间子达到金丹境后可建造或改造。每图限一座，建造与改造共用名额。启用奥德赛后兼任逆重引擎。推荐选中己方逆重引擎，点击「改造成问道仪」，施工需要建造 12 级。独立新建需要建造 16 级和一枚逆重核心。\n\n直接照拂十六格内可见的药圃、丹房、道场与居所。借聚元池可以隔墙传灵，每段至多二十四格。打开「洞府总览」可逐院调配。整座仪器安放在有效船体上时，飞船航程提高25%，起飞冷却缩短25%。\n\n护院随云间子正式选定的道途变化，金丹前一席，金丹后最多两席。两席全自动护卫本图，距离、墙壁、房门和屋顶均不影响迎敌。护卫在敌人附近现身，可随战场转移。每席从相连的聚元池抽取 100 点池灵，持续至多十八秒，从发动起冷却三十秒。独立池不参与，闭关或外出时仍可守家。\n\n覆盖内已归属的神机脱战十秒后可缓慢修复。遇火时可施「甘霖救火」，扑灭各院家园区内的普通火焰，冷却六小时。</description>
     <size>(3,3)</size>
     <graphicData>
-      <texPath>Yunjianzi/Buildings/CultivationFacilities/CelestialDaoGate</texPath>
+      <texPath>Yunjianzi/Buildings/Flow/DaoGate</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <shaderType>CutoutComplex</shaderType>
       <drawSize>(4.25,4.25)</drawSize>
@@ -109,8 +110,12 @@
       <ComponentSpacer>20</ComponentSpacer>
     </costList>
     <comps>
+      <li Class="CompProperties_Facility">
+        <maxSimultaneous>4</maxSimultaneous>
+        <maxDistance>8</maxDistance>
+      </li>
       <li Class="CompProperties_Power">
-        <compClass>CompPowerPlant</compClass>
+        <compClass>Yunjianzi.CompDaoGatePower</compClass>
         <basePowerConsumption>-120000</basePowerConsumption>
         <transmitsPower>true</transmitsPower>
       </li>

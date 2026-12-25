@@ -1,4 +1,3 @@
-param([string]$ExtensionRoot = '')
 $ErrorActionPreference = 'Stop'
 $modRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 function Assert-Check($condition, [string]$message) {
@@ -41,7 +40,10 @@ foreach ($id in $required) {
 $definitionFiles = @('Yunjianzi_TreasureCasket.xml', 'Yunjianzi_TrueJadeSteel.xml',
     'Yunjianzi_AdvancedCultivationFacilities.xml', 'Yunjianzi_SwordRainTurret.xml', 'Yunjianzi_Banner.xml')
 $assembly = Get-AssemblyInfo (Join-Path $modRoot '1.6/Assemblies/Yunjianzi.FixedTemplate.dll')
-Assert-Check ($assembly.References -notcontains 'Yunjianzi.Buildings') 'Main DLL depends on the optional extension'
+$currentAssembly = Get-AssemblyInfo (Join-Path $modRoot '1.7/Assemblies/Yunjianzi.FixedTemplate.dll')
+foreach ($build in $assembly, $currentAssembly) {
+    Assert-Check ($build.References -notcontains 'Yunjianzi.Buildings') 'Main DLL depends on the retired extension'
+}
 $textures = @()
 foreach ($filename in $definitionFiles) {
     [xml]$doc = Get-Content -LiteralPath (Join-Path $modRoot "1.6/Defs/ThingDefs/$filename") -Raw
@@ -57,7 +59,15 @@ foreach ($filename in $definitionFiles) {
 }
 foreach ($filename in @('YunjianziTreasureCasket.cs', 'YunjianziSwordRainTurret.cs', 'YunjianziFurnitureDraw.cs')) {
     $source = Get-Content -LiteralPath (Join-Path $modRoot "Source/$filename") -Raw
-    $textures += @([regex]::Matches($source, '"(Yunjianzi/[^"\r\n]+)"') | ForEach-Object { $_.Groups[1].Value })
+    $textures += @([regex]::Matches($source, '"(Yunjianzi/[^"\r\n]+)(?<!/)"') | ForEach-Object { $_.Groups[1].Value })
+    # The 1.7 spring code combines a folder constant with individual sprite names.
+    if ($source -match 'const string Folder = "(Yunjianzi/[^"]+/)"') {
+        $directory = Join-Path $modRoot "1.7/Textures/$($Matches[1])"
+        foreach ($sprite in [regex]::Matches($source, 'Folder \+ "([^"]+)"')) {
+            $file = Join-Path $directory ($sprite.Groups[1].Value + '.png')
+            Assert-Check (Test-Path -LiteralPath $file) "Missing 1.7 main texture: $file"
+        }
+    }
 }
 foreach ($texture in $textures | Sort-Object -Unique) {
     $path = Join-Path $modRoot "Content/Textures/$texture"
@@ -88,19 +98,25 @@ Assert-Check ($links.Count -eq 3) 'Meditation facility links are incomplete or d
 $forgeRecipes = $defs.SelectNodes('/Defs/RecipeDef[recipeUsers/li="YJZ_Building_TrueJadeForge"]')
 Assert-Check ($forgeRecipes.Count -eq 14) 'Forge recipes are incomplete'
 Assert-Check ($defs.SelectNodes('/Defs/WorkGiverDef[fixedBillGiverDefs/li="YJZ_Building_TrueJadeForge"]').Count -eq 1) 'Forge lacks a bill work giver'
-if ($ExtensionRoot) {
-    $extensionDefs = Read-Defs $ExtensionRoot
-    foreach ($node in $extensionDefs.SelectNodes('/Defs/*[defName]')) {
-        $matches = $defs.SelectNodes("/Defs/$($node.Name)[defName='$($node.defName)']")
-        Assert-Check ($matches.Count -eq 0) "Duplicate Def in extension: $($node.defName)"
+foreach ($version in '1.6','1.7') {
+    $tables = @{ TrueJadeSteel = @('YJZ_Building_TrueJadeForge','(2,1)'); Talismans = @('YJZ_Building_TalismanTable','(3,2)') }
+    foreach ($key in $tables.Keys) {
+        $id, $size = $tables[$key]
+        [xml]$doc = Get-Content -LiteralPath "$modRoot/$version/Defs/ThingDefs/Yunjianzi_$key.xml" -Raw
+        $bench = $doc.SelectSingleNode("/Defs/ThingDef[defName='$id']")
+        $drawSize = if ($key -eq 'TrueJadeSteel') { '(2.2,2.2)' } else { $size }
+        Assert-Check ($bench.size -eq $size -and $bench.graphicData.drawSize -eq $drawSize) "$version $id footprint and sprite bounds"
+        Assert-Check ($bench.graphicData.drawRotated -eq 'false') "$version $id needs independent directions"
+        foreach ($dir in 'north','east','south','west') {
+            $path = "$modRoot/Content/Textures/$($bench.graphicData.texPath)_$dir.png"
+            Assert-Check (Test-Path -LiteralPath $path) "Missing $path"
+        }
     }
-    $extensionAssembly = Get-AssemblyInfo (Join-Path $ExtensionRoot '1.6/Assemblies/Yunjianzi.Buildings.dll')
-    foreach ($type in $extensionAssembly.Types) {
-        Assert-Check ($assembly.Types -notcontains $type) "Duplicate compiled type: $type"
+    [xml]$patch = Get-Content -LiteralPath "$modRoot/$version/Patches/Yunjianzi_ShenjiGestator.xml" -Raw
+    $gestation = $patch.SelectSingleNode('/Patch/Operation')
+    Assert-Check ($gestation.xpath -eq 'Defs/ThingDef[defName="Milian_Gestator"]/recipes') "Wrong gestator in $version"
+    foreach ($tier in 'Qingyu','Lingwei','Tianjiang') {
+        Assert-Check ($gestation.SelectNodes("value/li[.='YJZ_Gestate_$tier']").Count -eq 1) "$version gestation recipe $tier"
     }
-    foreach ($id in $required) {
-        Assert-Check ($extensionDefs.SelectNodes("/Defs/ThingDef[defName='$id']").Count -eq 0) "Extension still defines: $id"
-    }
-    'PASS: main + extension have no duplicate Defs or Yunjianzi types.'
 }
-"PASS: six main buildings, standalone DLL types/textures, $patchCount patch operations, 14 forge recipes and three facility links."
+"PASS: six main buildings, standalone DLL types/textures, $patchCount patch operations, 14 forge recipes, three facility links, directional workstations and native gestation."

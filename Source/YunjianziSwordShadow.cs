@@ -15,7 +15,7 @@ namespace Yunjianzi
             Approach, // Legacy save value; now returns to the owner like Idle.
             Windup,
             Charge,
-            Idle, Circling, Returning
+            Idle, Circling, Returning, SwordRain
         }
 
         private Pawn owner;
@@ -27,12 +27,10 @@ namespace Yunjianzi
         private FlightState flightState;
         private Vector3 exitPoint;
         private int windupUntilTick;
-        internal Thing orderedTarget;
         private int nextChargeTick;
         private int launchTick;
         private int flightMechanismVersion;
         private List<Thing> hitThisRun = new List<Thing>();
-        private Material cachedMaterial;
         private BossVfx.SwordWake wake;
         public override void DeSpawn(DestroyMode mode=DestroyMode.Vanish)
         {
@@ -44,16 +42,6 @@ namespace Yunjianzi
 
         public Pawn Owner { get { return owner; } }
         public int ShadowIndex { get { return shadowIndex; } }
-
-        private Material SwordMaterial
-        {
-            get
-            {
-                if (cachedMaterial == null)
-                    cachedMaterial = MaterialPool.MatFrom("Yunjianzi/Weapons/CloudArrayEdge", ShaderDatabase.TransparentPostLight);
-                return cachedMaterial;
-            }
-        }
 
         public void Initialize(Pawn pawn, int index, Thing initialTarget)
         {
@@ -72,6 +60,13 @@ namespace Yunjianzi
             CompYunjianziCultivation comp = owner == null ? null : owner.TryGetComp<CompYunjianziCultivation>();
             CompYangfuBeanSoldier beanComp = owner == null ? null : owner.TryGetComp<CompYangfuBeanSoldier>();
             int activeShadowCount = owner is SuimingEcho echo ? echo.ShadowCount : comp != null ? comp.ShadowCount : beanComp != null ? beanComp.SwordShadowCount : 0;
+            if (flightState == FlightState.SwordRain && Spawned && owner != null && !owner.Dead &&
+                shadowIndex < activeShadowCount && owner.ParentHolder is PawnFlyerYunjianziSwordRain flyer &&
+                flyer.Spawned && flyer.Map == Map && flyer.FlyingPawn == owner)
+            {
+                FollowRain(flyer);
+                return;
+            }
             if (!Spawned || Map == null || owner == null || owner.Dead || !owner.Spawned || owner.Map != Map ||
                 activeShadowCount <= 0 || shadowIndex >= activeShadowCount)
             {
@@ -80,6 +75,16 @@ namespace Yunjianzi
             }
 
             int now = Find.TickManager.TicksGame;
+            if (flightState == FlightState.SwordRain)
+            {
+                if (now < rainReleaseTick)
+                {
+                    ReleaseRain(now);
+                    return;
+                }
+                flightState = FlightState.Circling;
+                wake?.Clear();
+            }
             Vector3 before=exactPosition;
             bool wasAiming=flightState==FlightState.Windup;
             Fly(now,comp,beanComp,activeShadowCount);
@@ -99,7 +104,7 @@ namespace Yunjianzi
                 var heading=Quaternion.AngleAxis(facingAngle,Vector3.up);
                 var emitter=exactPosition-heading*Vector3.forward*.68f;
                 var cloud=FleckMaker.GetDataStatic(emitter,Map,YJZDefOf.YJZ_Fleck_SwordShadowCloudWake,.19f);
-                cloud.instanceColor=LightningPalette.Glow(LightningRealm.Of(owner),.48f);
+                cloud.instanceColor=SwordPalette.Glow(.48f);
                 cloud.rotation=facingAngle;
                 cloud.velocityAngle=facingAngle+180f+32f*Mathf.Sin(now+shadowIndex);
                 cloud.velocitySpeed=.38f;
@@ -217,7 +222,7 @@ namespace Yunjianzi
             startPoint=exactPosition;travel=0;BuildPath();
             launchTick = now;
             hitThisRun.Clear();
-            FleckMaker.ThrowMicroSparks(exactPosition, Map);
+            SwordPalette.Sparks(exactPosition, Map);
         }
 
         private void TickCharge(int now, CompYunjianziCultivation comp, CompYangfuBeanSoldier beanComp, int activeShadowCount)
@@ -249,21 +254,26 @@ namespace Yunjianzi
                 if (!ValidTarget(thing) || hitThisRun.Contains(thing)) continue;
                 if (DistanceToSegment(thing.DrawPos, from, to) > 1.05f) continue;
                 hitThisRun.Add(thing);
-                ShadowAudio.strikeDepth++;
-                try
-                {
-                    if (owner is SuimingEcho echo) echo.Strike(thing,true);
-                    else if (comp!=null) comp.OnShadowProjectileHit(thing,shadowIndex);
-                    else beanComp?.OnSwordShadowHit(thing);
-                }
-                finally { ShadowAudio.strikeDepth--; }
+                Strike(thing,comp,beanComp);
                 if (Map != null)
                 {
-                    FleckMaker.ThrowMicroSparks(thing.DrawPos, Map);
+                    SwordPalette.Sparks(thing.DrawPos, Map);
                     MapComponent_CloudCuts.Play(Map, thing.DrawPos-(to-from).normalized*.65f,
-                        thing.DrawPos, .68f, comp?.Realm ?? 3);
+                        thing.DrawPos, .68f);
                 }
             }
+        }
+
+        private void Strike(Thing thing, CompYunjianziCultivation comp, CompYangfuBeanSoldier beanComp)
+        {
+            ShadowAudio.strikeDepth++;
+            try
+            {
+                if (owner is SuimingEcho echo) echo.Strike(thing,true);
+                else if (comp!=null) comp.OnShadowProjectileHit(thing,shadowIndex,flightState == FlightState.SwordRain);
+                else beanComp?.OnSwordShadowHit(thing);
+            }
+            finally { ShadowAudio.strikeDepth--; }
         }
 
         private bool ValidTarget(Thing thing) => CanEngage(owner,thing);
@@ -291,8 +301,12 @@ namespace Yunjianzi
         {
             // The array renders docked swords. Their flight meshes stay hidden, avoiding
             // duplicate copies during launch and landing.
-            if(!Away||owner==null||!owner.Spawned)return;
-            Vector2 size = def.graphicData.drawSize;
+            bool rain = flightState == FlightState.SwordRain;
+            if (!Away || owner == null || (!owner.Spawned && !rain)) return;
+            float separate = rain ? RainScale : 1f;
+            if (separate <= .01f) return;
+            // CloudSwordSpirit's mesh already includes the narrow blade proportions.
+            float length = def.graphicData.drawSize.y;
             Quaternion rotation = Quaternion.AngleAxis(facingAngle, Vector3.up);
             if(returnTick>=0)
             {
@@ -301,28 +315,28 @@ namespace Yunjianzi
                 rotation=Quaternion.Slerp(rotation,tilt,Mathf.SmoothStep(0,1,1-left/9f));
             }
             var loc=exactPosition;
-            bool active=flightState==FlightState.Charge||flightState==FlightState.Windup;
-            float scale=active?1.13f:.87f;
+            bool active=rain||flightState==FlightState.Charge||flightState==FlightState.Windup;
+            float scale=(active?1.13f:.87f)*separate;
             float momentum=Mathf.Clamp01(velocity.magnitude/.74f);
-            float strength=flightState==FlightState.Charge?.7f+.3f*momentum:
+            float strength=rain ? .18f + .57f*momentum : flightState==FlightState.Charge?.7f+.3f*momentum:
                 flightState==FlightState.Windup?.18f:flightState==FlightState.Returning?.55f*momentum:.24f+.31f*momentum;
-            wake?.Draw(shadowIndex,LightningRealm.Of(owner),strength);
-            if(shadowIndex>=6 || owner?.TryGetComp<CompYunjianziCultivation>()?.WearingCloudSwordArray!=true)
+            wake?.Draw(shadowIndex,strength*separate);
+            bool hasVisibleDock=shadowIndex<6 && owner.TryGetComp<CompYunjianziCultivation>()?.WearingCloudSwordArray==true;
+            if(!hasVisibleDock)
             {
                 if(returnTick>=0)scale*=Mathf.Clamp01((returnLength-(Find.TickManager.TicksGame-returnTick))/8f);
                 else if(launching && flightState==FlightState.Windup)scale*=Mathf.Clamp01(1-(windupUntilTick-Find.TickManager.TicksGame)/8f);
             }
-            var body=Matrix4x4.TRS(loc+Vector3.up*.004f,rotation,new Vector3(size.x*scale,1,size.y*scale));
-            if(active)
-                BossVfx.SwordLight(loc,rotation,LightningRealm.Of(owner),flightState==FlightState.Charge?-Mathf.Clamp((Find.TickManager.TicksGame-launchTick)/8f,.05f,1f):
-                    Mathf.Clamp01(1f-(windupUntilTick-Find.TickManager.TicksGame)/8f),shadowIndex);
-            Graphics.DrawMesh(MeshPool.plane10,body,SwordMaterial,0);
+            var body=Matrix4x4.TRS(loc+Vector3.up*.004f,rotation,new Vector3(length*scale,1,length*scale));
+            if(active && separate > .75f)
+                BossVfx.SwordLight(loc,rotation,rain ? -1f : flightState==FlightState.Charge?-Mathf.Clamp((Find.TickManager.TicksGame-launchTick)/8f,.05f,1f):
+                    Mathf.Clamp01(1f-(windupUntilTick-Find.TickManager.TicksGame)/8f));
+            CloudSwordSpirit.Draw(body,shadowIndex,flightState==FlightState.Windup ? 0 : momentum);
         }
 
         public override void ExposeData()
         {
             base.ExposeData();
-            Scribe_References.Look(ref orderedTarget, "yjz_shadowOrderedTarget");
             Scribe_References.Look(ref owner, "yjz_shadowOwner");
             Scribe_References.Look(ref target, "yjz_shadowTarget");
             Scribe_References.Look(ref previousTarget, "yjz_shadowPreviousTarget");
@@ -346,6 +360,7 @@ namespace Yunjianzi
             Scribe_Values.Look(ref launching,"yjz_sortieLaunch");
             Scribe_Values.Look(ref aimOrigin,"yjz_sortieOrigin");
             Scribe_Values.Look(ref aimAngle,"yjz_sortieHeading");
+            Scribe_Values.Look(ref rainReleaseTick,"yjz_rainReleaseTick");
             Scribe_Values.Look(ref passNumber,"yjz_sortiePass");
             Scribe_Collections.Look(ref hitThisRun, "yjz_shadowHitThisRun", LookMode.Reference);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)

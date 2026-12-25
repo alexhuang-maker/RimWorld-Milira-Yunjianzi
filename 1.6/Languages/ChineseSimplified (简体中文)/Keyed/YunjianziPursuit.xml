@@ -1,83 +1,71 @@
 <?xml version='1.0' encoding='utf-8'?>
 <LanguageData>
   <YJZ_Story_EarlyWarningTitle>旧敌的目光</YJZ_Story_EarlyWarningTitle>
-  <YJZ_Story_EarlyWarning>近日，诛邪在静置时也会发出轻鸣。云间子辨认出了前代记录过的征兆。
+  <YJZ_Story_EarlyWarning>我没碰诛邪，它却自己响了。前代记过这种剑鸣。魔神正在找我。
 
-那个魔神正在寻找新的云间子。它的目光尚未落定，留在这里越久，暴露的可能便越大。该准备守住此地，或收拾行装了。</YJZ_Story_EarlyWarning>
+【追踪】驻地还没暴露，可备战或迁居。</YJZ_Story_EarlyWarning>
   <YJZ_Story_EarlyLockTitle>追兵将至</YJZ_Story_EarlyLockTitle>
-  <YJZ_Story_EarlyLock>诛邪的轻鸣骤然止住。远处传来敌人活动的消息，几条本不相干的动向，开始指向同一个地方。
+  <YJZ_Story_EarlyLock>诛邪忽然不响了。那股寒意却一直贴着后颈。
 
-魔神已循传承的痕迹找到了这里。接下来的袭击可能来自不同的敌人；击退眼前这一批，也未必能换来长久安宁。</YJZ_Story_EarlyLock>
+【追踪】魔神已经找到驻地，追兵会接连来袭。</YJZ_Story_EarlyLock>
   <YJZ_Story_EarlyReminderTitle>追踪仍在继续</YJZ_Story_EarlyReminderTitle>
-  <YJZ_Story_EarlyReminder>诛邪上的异样仍未消退，附近又传来了敌人活动的消息。
+  <YJZ_Story_EarlyReminder>那阵剑鸣还在。我得留神。
 
-追踪并未因先前的战斗中断。只要继续留在这里，就仍需准备迎敌。</YJZ_Story_EarlyReminder>
+【追踪】驻地仍被锁定。</YJZ_Story_EarlyReminder>
   <YJZ_Story_EarlyMoveTitle>暂别追踪</YJZ_Story_EarlyMoveTitle>
-  <YJZ_Story_EarlyMove>旧日落脚之地已远在身后，诛邪终于安静下来。
+  <YJZ_Story_EarlyMove>离开旧住处后，诛邪总算安静了。我也能静下心来练剑了。
 
-这次转移暂时甩开了追踪。云间子还有时间重新安顿，继续尚未完成的修行。</YJZ_Story_EarlyMove>
+【追踪】已暂时甩开追兵。</YJZ_Story_EarlyMove>
   <YJZ_Story_LateWarningTitle>神识中的异动</YJZ_Story_LateWarningTitle>
-  <YJZ_Story_LateWarning>静坐时，云间子察觉神识边缘多了一阵陌生的牵引。她收敛气息，那股牵引却仍在缓慢靠近。
+  <YJZ_Story_LateWarning>我收回神识时，有一缕陌生的气息跟了上来。我停，它也停。
 
-她已经能够辨认这种感觉。魔神正在循迹寻找她，尚未确定位置。该准备迎敌，或另寻落脚之地了。</YJZ_Story_LateWarning>
+【追踪】魔神仍在寻找驻地。</YJZ_Story_LateWarning>
   <YJZ_Story_LateLockTitle>目光落定</YJZ_Story_LateLockTitle>
-  <YJZ_Story_LateLock>那阵若有若无的牵引忽然收紧。云间子睁开眼，察觉自己的气息已被远处某物攫住。
+  <YJZ_Story_LateLock>气息一下绷紧了。它看见我了。
 
-它找到了这里。敌人的行动正在被推向这片地方，接下来的袭击不会轻易停息。</YJZ_Story_LateLock>
+【追踪】驻地已暴露，准备迎敌。</YJZ_Story_LateLock>
   <YJZ_Story_LateReminderTitle>追踪仍在继续</YJZ_Story_LateReminderTitle>
-  <YJZ_Story_LateReminder>云间子试着收回向外探察的神识，那股纠缠仍未松开。眼前的敌人虽已退去，魔神施加的影响却还在。
+  <YJZ_Story_LateReminder>我试着收敛气息，那股牵引还在。看来它还不打算走。
 
-此地仍不安全。</YJZ_Story_LateReminder>
+【追踪】驻地仍被锁定。</YJZ_Story_LateReminder>
   <YJZ_Story_LateMoveTitle>牵引渐远</YJZ_Story_LateMoveTitle>
-  <YJZ_Story_LateMove>随着旧驻地远去，神识中的牵引逐渐松开。云间子静候片刻，确认那股追索已暂时失去方向。
+  <YJZ_Story_LateMove>这一路走来，神识里那股牵引越来越弱。现在连一丝也摸不到了。
 
-她可以在这里重新安顿，也得抓紧这段清静，继续修行。</YJZ_Story_LateMove>
-  <YJZ_Story_Reveal>金丹初成，云间子终于辨清了那道长久纠缠自己的窥视。
+【追踪】新驻地暂时安全。</YJZ_Story_LateMove>
+  <YJZ_Story_Reveal>金丹一转，那几缕邪气的来处便清楚了。
 
-几缕阴冷的气息深入此界，在不同方位凝结成形。魔神正借这些节点延伸意志，追索她的行踪。如今，她已能循着感应找到它们。
+一直都是它在找我。这回，轮到我了。
 
-诛邪轻鸣。既已显露踪迹，便可逐一斩除。</YJZ_Story_Reveal>
-  <YJZ_Story_Space>化神之后，云间子的神识终于触及天外。
+【行程】已发现地表节点，可以前往探查。</YJZ_Story_Reveal>
+  <YJZ_Story_Space>我放开神识，一直追到云层之上。果然，天外还有。
 
-昔日难以辨明的牵引，如今显出清晰的方向。魔神在更远处仍留有节点，将它的意志送入此界。地表的胜利，尚不足以断绝这场追索。
+【行程】余下的节点在轨道上，出发前检查真空防护。</YJZ_Story_Space>
+  <YJZ_Story_SurfaceDone>脚下的邪气已经散了。还有几缕，得往天上找。</YJZ_Story_SurfaceDone>
+  <YJZ_Story_Final>最后一缕邪气就要断了。魔神猛地往回一拽，我顺势递出一剑。
 
-云间子凝定神识，记下方位。
+诛邪响了很久。
 
-修为既至，便向天外再走一程。</YJZ_Story_Space>
-  <YJZ_Story_SurfaceDone>最后一缕邪气散尽，此处节点再无回应。
+我等它安静下来，又坐了一会儿。这些年一直缠着我的那股气息，终于没再回来。
 
-云间子以神识探察，确认它与界外的联系已经断绝。远处仍有牵引传来，尚待继续追索。</YJZ_Story_SurfaceDone>
-  <YJZ_Story_Final>最后一处节点崩散，界外骤然传来沉重的震怒。那道意志沿着将断的联系压来，仍想攫住云间子的神识。
+往后，我想在这里住多久，就住多久。
 
-诛邪长鸣，剑意贯入其中。
+【行程】节点尽毁，追踪结束。</YJZ_Story_Final>
+  <YJZ_Story_Companion>有些旧事，青羽机侍已经记不清了。可我每回要找工具，照着前代的习惯去拿，一找一个准。</YJZ_Story_Companion>
+  <YJZ_Story_Node0>我在图上标出了邪气最重的地方。得过去看看。
 
-最后一缕牵引随之断绝。
+【地表遗址】逐层破坏节点，抵御增援，守到联系断开。</YJZ_Story_Node0>
+  <YJZ_Story_Node1>我以神识遥望那处遗址。邪气一道接着一道，正往阵中汇去。
 
-云间子凝神静候。自承继道号以来便纠缠不休的窥视，这一次终于没有再来。
+【地表遗址】逐层破坏节点，抵御增援，守到联系断开。</YJZ_Story_Node1>
+  <YJZ_Story_Node2>我把神识送到天外，终于找到了这道邪气的来处。
 
-魔神仍在界外，它伸入此界的根基却已尽数拔除。再深的黑暗，也无法循着已经斩断的联系触及她。
+【轨道遗址】守军能在真空中作战。备好防护，逐层破坏节点并抵御增援。</YJZ_Story_Node2>
+  <YJZ_Story_Node3>隔着这么远，我都能感觉到它在往回拽。
 
-云间子收剑入鞘。
+【轨道遗址】守军能在真空中作战。备好防护，逐层破坏节点并抵御增援。</YJZ_Story_Node3>
+  <YJZ_Story_Node4>最后这一处，我想亲手把它斩断。
 
-此界之内，再无它的回声。</YJZ_Story_Final>
-  <YJZ_Story_Companion>它曾替上一代云间子守夜、搬运行装，也在主人修炼时看守驻所。漫长的等待磨损了机体，部分记忆也已无法读取。修复之后，它仍习惯把常用工具放回原来的位置。
-
-新一代传人接过诛邪后，它便跟了上来。对于这个决定，它没有留下更多解释。</YJZ_Story_Companion>
-  <YJZ_Story_Node0>云间子感应到一处魔神节点。晦暗的力量盘踞于此，仍与界外相连。
-
-须前往此地，击溃节点，并守至残余联系彻底消散。魔神不会任其被毁，受它驱使的敌人将不断前来阻挠。</YJZ_Story_Node0>
-  <YJZ_Story_Node1>云间子感应到一处魔神节点。晦暗的力量盘踞于此，仍与界外相连。
-
-须前往此地，击溃节点，并守至残余联系彻底消散。魔神不会任其被毁，受它驱使的敌人将不断前来阻挠。</YJZ_Story_Node1>
-  <YJZ_Story_Node2>云间子在天外辨认出一处魔神节点。此地的联系更为深重，隐约有庞大的意志从另一端压来。
-
-须抵达节点所在之处，逐层击溃其形体，守至联系断尽。受魔神力量维系的实体能够在真空中行动，此战仍需谨慎准备。</YJZ_Story_Node2>
-  <YJZ_Story_Node3>云间子在天外辨认出一处魔神节点。此地的联系更为深重，隐约有庞大的意志从另一端压来。
-
-须抵达节点所在之处，逐层击溃其形体，守至联系断尽。受魔神力量维系的实体能够在真空中行动，此战仍需谨慎准备。</YJZ_Story_Node3>
-  <YJZ_Story_Node4>云间子在天外辨认出一处魔神节点。此地的联系更为深重，隐约有庞大的意志从另一端压来。
-
-须抵达节点所在之处，逐层击溃其形体，守至联系断尽。受魔神力量维系的实体能够在真空中行动，此战仍需谨慎准备。</YJZ_Story_Node4>
+【轨道遗址】守军能在真空中作战。备好防护，逐层破坏节点并抵御增援。</YJZ_Story_Node4>
   <YJZ_Story_RevealTitle>暗中之引</YJZ_Story_RevealTitle>
   <YJZ_Story_SurfaceTask>云间子感应到一处魔神节点。晦暗的力量盘踞于此，仍与界外相连。
 
@@ -88,14 +76,10 @@
 须抵达节点所在之处，逐层击溃其形体，守至联系断尽。受魔神力量维系的实体能够在真空中行动，此战仍需谨慎准备。</YJZ_Story_SpaceTask>
   <YJZ_Story_FinalTitle>此界无声</YJZ_Story_FinalTitle>
   <YJZ_Story_PhaseTitle>遁入虚无</YJZ_Story_PhaseTitle>
-  <YJZ_Story_Phase>节点在剑下崩裂，余下的轮廓逐渐淡去，暂时无法触及。
+  <YJZ_Story_Phase>这一剑下去，眼前的轮廓淡了，神识里却还能感觉到它。
 
-云间子仍能感应到联系尚存。它正退入虚无，召引敌人前来阻挠。
-
-须守住此地，直至节点重新显形，或残余联系彻底消散。</YJZ_Story_Phase>
+【守备】守住此地，等节点重新显形或最后的联系断开。</YJZ_Story_Phase>
   <YJZ_Story_ClearedTitle>邪引已断</YJZ_Story_ClearedTitle>
-  <YJZ_Story_Cleared>最后一缕邪气散尽，此处节点再无回应。
-
-云间子以神识探察，确认它与界外的联系已经断绝。远处仍有牵引传来，尚待继续追索。</YJZ_Story_Cleared>
+  <YJZ_Story_Cleared>这一处的邪气断了。我在星图上划掉一个记号。</YJZ_Story_Cleared>
   <YJZ_Story_TaskInstructions>任务无失效期限。每层破坏后须守备三天，并解除全部增援威胁；最后一层同样需要完成守备。撤退整备保留进度。</YJZ_Story_TaskInstructions>
 </LanguageData>

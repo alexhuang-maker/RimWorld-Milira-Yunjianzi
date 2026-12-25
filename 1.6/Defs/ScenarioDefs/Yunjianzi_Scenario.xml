@@ -35,16 +35,12 @@
 
   <ScenarioDef ParentName="ScenarioBase" MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_YunjianziAnomalyStart</defName>
-    <label>云间子·孤云异象</label>
-    <description>星图把云间子带到这颗星球。前代曾在笔记中记录过这里的异常，离去时仍有几处未能查明。如今，地表的远古巨石已经苏醒，她也沿着旧日坐标抵达。
+    <label>云中仙途</label>
+    <description>星图上那块巨石已经醒了。青羽机侍替我卸下行李，我又把前代的手记摊开。这里有几处记号，得一一走过才知道是什么意思。
 
-青羽机侍替她卸下行装。它曾跟随上一代云间子走过这条路，关于此地的记录却已残缺。她只好把笔记重新摊开，先从还能辨认的地方开始。
-
-旅途近来并不平静。某些追兵来得太巧，几次转移之后，身后的动静又短暂消失。她逐渐明白，自从诛邪回应自己，那个与前代为敌的魔神便已察觉传承未绝。它尚未看清她身在何处，却正在借各方敌人的脚步逼近。
-
-这一次，她需要在这里停留，修行，查明异常，也为可能到来的袭击作好准备。若追踪再度迫近，她便带上同伴离开，去星图上的下一处地方。</description>
+诛邪又响了。魔神追得这么紧，我也得尽快找个地方安顿下来。</description>
     <scenario>
-      <summary>循前代笔记而来的米莉拉传人，与留下的青羽机侍一同调查苏醒的异象。诛邪已认新主，魔神的追踪也随之而来。建立落脚之地，接纳同伴，在追兵逼近时再次启程。</summary>
+      <summary>我和青羽机侍循着星图来到巨石附近。趁魔神还没找到这里，我想把前代没查完的事弄清楚。</summary>
       <playerFaction Inherit="false">
         <def>PlayerFaction</def>
         <factionDef>Milira_PlayerFaction</factionDef>

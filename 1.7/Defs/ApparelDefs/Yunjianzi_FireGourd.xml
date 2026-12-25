@@ -2,7 +2,9 @@
 <Defs>
   <ThingDef ParentName="ApparelNoQualityBase">
     <defName>YJZ_Apparel_FireGourd</defName><label>栖霞葫芦</label>
-    <description>系于腰间的燧焰法宝。葫芦巡飞三处，将火液斜斜倾下。前两处的地火横向铺开，第三处自落点向斜前方流淌。葫芦飞往下一处时，先前的火泊仍会蔓延。每处留地二十四秒，灼伤踏入其中的敌人。多片火泊的灼烧可叠加，余火熄灭后为主人回补剑罡。</description>
+    <description>试了几回，才摸准葫芦该往哪边倾。差一点就烧着了羽尖。
+
+系于腰间的燧焰法宝。葫芦巡飞三处，将火液斜斜倾下。每片地火宽3格、长5格，前两处横向铺开，第三处向前纵向铺开。墙后和灭火地形除外。葫芦飞往下一处时，先前的火泊仍会蔓延。每处留地二十四秒，灼伤踏入其中的敌人。火泊消散前，覆盖的每一格都会窜起地火，对仍在其中的敌人造成一次爆发伤害。多片火泊的伤害可叠加，余火熄灭时为主人回补剑罡。</description>
     <modExtensions><li Class="Yunjianzi.YunjianziDaoArtifactExtension"><daoPath>fire</daoPath></li></modExtensions>
     <techLevel>Ultra</techLevel><useHitPoints>false</useHitPoints><smeltable>false</smeltable><burnableByRecipe>false</burnableByRecipe>
     <graphicData><texPath>Yunjianzi/Suiming/Gourd</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>0.8</drawSize></graphicData>

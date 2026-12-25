@@ -7,7 +7,7 @@
 
 雷势不能久驻，维系之力散尽，便还作电光。
 
-紫府雷意凝聚的普通雷元素。炼气、筑基凝成更弱小的青霆雷元素；金丹及以上凝成更强大的金霆雷元素。三种雷元素合计每张地图最多20个。</description>
+紫府雷意凝聚的普通雷元素。练气、筑基凝成更弱小的青霆雷元素；金丹及以上凝成更强大的金霆雷元素。三种雷元素合计每张地图最多20个。</description>
     <comps>
       <li Class="Yunjianzi.CompProperties_ThunderBeast">
         <lifetimeTicks>1800</lifetimeTicks>
@@ -142,7 +142,7 @@
   <ThingDef ParentName="YJZThunderElementalBase">
     <defName>YJZ_ThunderBeastRace_Weak</defName>
     <label>青霆雷元素</label>
-    <description>炼气、筑基雷意凝成的弱小雷元素，身形轻小，雷爪与扰乱机枢的力量也较弱。
+    <description>练气、筑基雷意凝成的弱小雷元素，身形轻小，雷爪与扰乱机枢的力量也较弱。
 
 维持30秒。与其他雷元素共享每张地图20个的上限。</description>
     <comps Inherit="False">

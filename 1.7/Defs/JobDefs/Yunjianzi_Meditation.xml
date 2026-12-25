@@ -3,7 +3,7 @@
   <JobDef>
     <defName>YJZ_Meditate</defName>
     <driverClass>Yunjianzi.JobDriver_YunjianziMeditate</driverClass>
-    <reportString>正在TargetB吐纳周天。</reportString>
+    <reportString>正在TargetB上打坐。</reportString>
     <casualInterruptible>true</casualInterruptible>
     <checkOverrideOnDamage>Always</checkOverrideOnDamage>
   </JobDef>
@@ -17,7 +17,7 @@
   <JobDef>
     <defName>YJZ_Breakthrough</defName>
     <driverClass>Yunjianzi.JobDriver_YunjianziBreakthrough</driverClass>
-    <reportString>正在TargetB闭关叩境。</reportString>
+    <reportString>正在TargetB上闭关。</reportString>
     <casualInterruptible>false</casualInterruptible>
     <playerInterruptible>false</playerInterruptible>
     <checkOverrideOnDamage>Never</checkOverrideOnDamage>

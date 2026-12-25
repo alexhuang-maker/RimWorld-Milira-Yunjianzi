@@ -3,28 +3,32 @@
   <ThingDef ParentName="MusicalInstrumentBase">
     <defName>YJZ_Building_Guzheng</defName>
     <label>云间玉筝</label>
-    <description>远行行装中添置的一架玉筝，依手记所载共鸣之法制成。弦声能经玉座传开，坐在近旁的人也听得清楚。
+    <description>小时候，同学给我理羽，听隔壁练琴听入了神，左边梳了两遍。如今轮到我抚筝，也爱把门留条缝。
 
-修炼暂歇时拨弦，余音入室，亦可稍解旅途劳顿。</description>
+青玉镶在琴头。抚筝能稍解疲乏，云间子承名后也能借此调息。把云纹蒲团放在琴头旁的演奏位，就能边弹边修行，享受蒲团所连设施的加成。白玉修行台与玉筝同处一室时，还能坐在台上御气抚筝。</description>
     <thingClass>Building_MusicalInstrument</thingClass>
     <designationCategory>YJZ_QinglingJade</designationCategory>
-    <size>(3,1)</size>
-    <defaultPlacingRot>South</defaultPlacingRot>
+    <size>(1,2)</size>
+    <defaultPlacingRot>West</defaultPlacingRot>
     <rotatable>true</rotatable>
     <graphicData>
       <texPath>Yunjianzi/Buildings/Recreation/Guzheng</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
       <shaderType>CutoutComplex</shaderType>
-      <drawSize>(3.25,1.25)</drawSize>
-      <damageData><rect>(0.12,0.15,0.76,0.70)</rect></damageData>
+      <drawSize>(1,2)</drawSize>
+      <damageData><rect>(0.14,0.06,0.72,0.88)</rect></damageData>
     </graphicData>
-    <interactionCellOffset>(0,0,-1)</interactionCellOffset>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(-1,0,0)</interactionCellOffset>
     <building>
       <joyKind>HighCulture</joyKind>
       <instrumentRange>16</instrumentRange>
       <isEdifice>false</isEdifice>
       <paintable>false</paintable>
     </building>
+    <comps>
+      <li><compClass>Yunjianzi.CompJadeZither</compClass></li>
+    </comps>
     <recipeMaker IsNull="True" />
     <costList>
       <WoodLog>110</WoodLog>

@@ -2,7 +2,15 @@
 <Defs>
   <ThingDef ParentName="BuildingBase">
     <defName>YJZ_AlchemyFurnace</defName><label>炼丹炉</label>
-    <description>一炉青玉承丹火，三足镇其身。云间子筑基后悟得炉法，可立一座。于账单中择定丹方，备齐炉料，丹火便自行温养，到时出丹。</description>
+    <description>炉边这几道刻度，一半是前代留下的，一半是我试出来的。
+
+云间子筑基后悟得炉法，可立一座。于账单中择定丹方，备齐炉料，丹火便自行温养，到时出丹。
+
+云粳米入灵气丹、归元丹。望舒花入续脉丹、凝神丹。灵芝入坐忘丹、道源丹。
+
+身披道袍服丹，可留下相应丹引。在「灵宝鉴」参悟或洗纹时点选丹引即可预览，定纹后消耗。三味各存一份。
+
+默认自动化尸添火，搬运者会就近收取敌方人形、虫族和实体尸体，卸下遗物后化为丹火。炼制中余火不足6小时，优先于日常工作。点「立即添火」可直接派人。可在「添火」页调整筛选或指定单具。体型越大、越完整，所得越多。丹火可蓄24小时，燃烧时炼制速度翻倍。关火、停单或闲置时不耗火。</description>
     <thingClass>Yunjianzi.Building_AlchemyFurnace</thingClass><tickerType>Normal</tickerType>
     <size>(1,1)</size><rotatable>false</rotatable><passability>PassThroughOnly</passability><pathCost>35</pathCost>
     <graphicData><texPath>Yunjianzi/Alchemy/Furnace</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1,1)</drawSize><drawRotated>false</drawRotated></graphicData>
@@ -10,9 +18,26 @@
     <costList><Steel>40</Steel><Jade>12</Jade></costList>
     <designationCategory>YJZ_QinglingJade</designationCategory>
     <hasInteractionCell>true</hasInteractionCell><interactionCellOffset>(0,0,-1)</interactionCellOffset>
-    <inspectorTabs><li>ITab_Bills</li></inspectorTabs>
+    <inspectorTabs><li>ITab_Bills</li><li>Yunjianzi.ITab_AlchemyFuel</li></inspectorTabs>
     <placeWorkers><li>Yunjianzi.PlaceWorker_AlchemyFurnace</li><li>PlaceWorker_PreventInteractionSpotOverlap</li></placeWorkers>
-    <building><spawnedConceptLearnOpportunity>BillsTab</spawnedConceptLearnOpportunity><ai_chillDestination>false</ai_chillDestination></building>
+    <building><spawnedConceptLearnOpportunity>BillsTab</spawnedConceptLearnOpportunity><ai_chillDestination>false</ai_chillDestination>
+      <fixedStorageSettings>
+        <filter>
+          <categories><li>Corpses</li></categories>
+          <disallowedCategories>
+            <li>CorpsesMechanoid</li>
+            <li MayRequire="Ludeon.RimWorld.Odyssey">CorpsesDrone</li>
+          </disallowedCategories>
+        </filter>
+      </fixedStorageSettings>
+      <defaultStorageSettings>
+        <filter><categories>
+          <li>CorpsesHumanlike</li>
+          <li>CorpsesInsect</li>
+          <li MayRequire="Ludeon.RimWorld.Anomaly">CorpsesEntity</li>
+        </categories></filter>
+      </defaultStorageSettings>
+    </building>
   </ThingDef>
   <ThingDef Name="YJZ_AlchemyPillBase" ParentName="ResourceBase" Abstract="True">
     <thingClass>ThingWithComps</thingClass><stackLimit>20</stackLimit><tradeability>None</tradeability><generateCommonality>0</generateCommonality>
@@ -25,11 +50,41 @@
     </comps>
   </ThingDef>
   <ThingDef ParentName="YJZ_AlchemyPillBase"><defName>YJZ_LingqiPill</defName><label>灵气丹</label>
-    <description>日光果和素食之气凝于翠玉。每枚增加本境修为上限的百分之二，至少八十点，至本境圆满为止。</description>
+    <description>在卡利多，日光果实是拿来炼燃料的。我头一回把它放进丹炉，特意往后退了两步。
+
+练气、筑基、紫府、金丹、化神分别增加10、40、80、160、640点修为，至本境圆满为止。
+
+身披道袍服用，留下「云粳」丹引，偏向回灵、回盾与修复。同味只存一份。参悟或洗纹时可预览，选定才消耗。</description>
     <graphicData><texPath>Yunjianzi/Alchemy/Lingqi</texPath></graphicData><statBases><MarketValue>48</MarketValue></statBases>
   </ThingDef>
   <ThingDef ParentName="YJZ_AlchemyPillBase"><defName>YJZ_DaoyuanPill</defName><label>道源丹</label>
-    <description>以金入玉，洗却所问之道。服后清去全部已选道途及其节点，可重选道途，并将当前灵力回满。境界、修为、主线与杂线仍在。</description>
+    <description>灵芝与黄金一同入炉。成丹时，丹上留了一圈细细的年轮。
+
+服后清去全部已选道途及其节点，可重选道途，并将当前灵力回满。境界、修为、主线与杂线仍在。\n\n身披道袍服用，留下「灵芝」丹引，偏向攻势、反击与招式回转。同味只存一份。参悟或洗纹时可预览，选定才消耗。</description>
     <graphicData><texPath>Yunjianzi/Alchemy/Daoyuan</texPath></graphicData><statBases><MarketValue>180</MarketValue></statBases>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_AlchemyPillBase">
+    <defName>YJZ_GuiyuanPill</defName><label>归元丹</label>
+    <description>一缕清凉沿经络回转。立即回复自身灵力上限的40%，至多回满。修为上限不变。\n\n身披道袍服用，留下「云粳」丹引，偏向回灵、回盾与修复。同味只存一份。参悟或洗纹时可预览，选定才消耗。</description>
+    <graphicData><texPath>Yunjianzi/Alchemy/Guiyuan</texPath></graphicData>
+    <statBases><MarketValue>38</MarketValue></statBases>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_AlchemyPillBase">
+    <defName>YJZ_XumaiPill</defName><label>续脉丹</label>
+    <description>药力循血而行，先至出血最重处。合计治愈最多12点普通伤势，不能消除旧疤、疾病或再生缺失部位。\n\n身披道袍服用，留下「望舒」丹引，偏向守御与静修。同味只存一份。参悟或洗纹时可预览，选定才消耗。</description>
+    <graphicData><texPath>Yunjianzi/Alchemy/Xumai</texPath></graphicData>
+    <statBases><MarketValue>68</MarketValue></statBases>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_AlchemyPillBase">
+    <defName>YJZ_NingshenPill</defName><label>凝神丹</label>
+    <description>神思澄明，衣纹历历。为所穿道袍增加一次普通重抽和一次洗纹，各存三次。单项容量不足时只补另一项。在「灵宝鉴」道袍页点「洗纹」，可指定一条已悟衣纹，三选一换成不低于原品级的新衣纹。同名叠加只换所选一条，不消耗绝品保底。\n\n身披道袍服用，留下「望舒」丹引，偏向守御与静修。同味只存一份。参悟或洗纹时可预览，选定才消耗。</description>
+    <graphicData><texPath>Yunjianzi/Alchemy/Ningshen</texPath></graphicData>
+    <statBases><MarketValue>85</MarketValue></statBases>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_AlchemyPillBase">
+    <defName>YJZ_ZuowangPill</defName><label>坐忘丹</label>
+    <description>心静而忘时。接下来六小时有效修行期间，打坐或抚筝获得的修为提高50%，每小时另得本境修为上限的0.6%。仅在灵力充盈、修为增长时消耗药力。中断可续，药力未尽时不能再服。\n\n身披道袍服用，留下「灵芝」丹引，偏向攻势、反击与招式回转。同味只存一份。参悟或洗纹时可预览，选定才消耗。</description>
+    <graphicData><texPath>Yunjianzi/Alchemy/Zuowang</texPath></graphicData>
+    <statBases><MarketValue>128</MarketValue></statBases>
   </ThingDef>
 </Defs>

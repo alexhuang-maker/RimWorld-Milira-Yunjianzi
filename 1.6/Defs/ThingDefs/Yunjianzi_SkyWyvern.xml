@@ -2,9 +2,9 @@
 <Defs>
   <ThingDef Name="YJZ_SkyWyvern_Base" ParentName="AnimalThingBase" Abstract="True">
     <label>云麒麟</label>
-    <description>前代曾在远行中照料过一头负伤幼麟。伤愈之后，她仍留在身边，陪他走过荒星与雷海。那段旧约也被记入手记，随传承留到今日。
+    <description>前代在手记里画了一头伤了前爪的小麒麟。我循着旧约唤她，她便把额角搁进我手心。
 
-新一代云间子循约相唤，她便再度同行。平日可伴人运物，临阵则踏雷迎敌，将瑞气分予近旁同伴。紫府显灵麟之形，金丹负霆，化神而九天真形渐全。
+平时帮忙搬运，临阵踏雷迎敌，也能以瑞气护住友方。紫府显出灵麟之形，金丹负霆，化神时显露真容。
 
 瑞兽凝身于云炁，伤重则散，待旧约再续时重来。不可取其肉皮，惟有吐纳凝露，自愿相赠。</description>
     <thingClass>Pawn</thingClass>

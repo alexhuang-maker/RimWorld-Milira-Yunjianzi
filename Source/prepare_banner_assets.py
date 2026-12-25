@@ -1,4 +1,5 @@
 from pathlib import Path
+from subprocess import run
 
 from PIL import Image
 
@@ -30,20 +31,11 @@ def prepare_base() -> Image.Image:
     return canvas
 
 
-def prepare_projection() -> Image.Image:
-    source = crop_visible(Image.open(SOURCE / "projection_alpha.png").convert("RGBA"))
-    sprite = fit(source, 500, 1900)
-    canvas = Image.new("RGBA", (512, 2048), (0, 0, 0, 0))
-    x = (canvas.width - sprite.width) // 2
-    y = (canvas.height - sprite.height) // 2
-    canvas.alpha_composite(sprite, (x, y))
-    return canvas
-
-
 def main() -> None:
     DESTINATION.mkdir(parents=True, exist_ok=True)
     prepare_base().save(DESTINATION / "YunjianziBannerBase.png", optimize=True)
-    prepare_projection().save(DESTINATION / "YunjianziBannerProjection.png", optimize=True)
+    exporter = ROOT / "Tools" / "Export-CultivationSprites.ps1"
+    run(["pwsh", "-NoProfile", "-File", str(exporter), "-Only", "Banner"], check=True)
     print(DESTINATION)
 
 

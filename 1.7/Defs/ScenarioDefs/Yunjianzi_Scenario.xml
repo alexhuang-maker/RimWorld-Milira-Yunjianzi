@@ -25,7 +25,7 @@
   <ScenPartDef>
     <defName>YJZ_StartingShenji</defName>
     <label>随行青羽机侍</label>
-    <description>初始青羽机侍。孤云遗冢开局中，须先研读宝卷、接受传承，再手动开启陵墓正道两侧六座方舟中唯一有机侍的一座后获得，并接入云间灵脉的控制组。</description>
+    <description>一位曾陪前代远行的青羽机侍。地表开局时随行。孤云遗冢开局时，先接受传承，再手动打开六座方舟中仍有人沉睡的那一座。机侍醒来后会接入云间灵脉的控制组。</description>
     <category>Rule</category>
     <scenPartClass>Yunjianzi.ScenPart_YunjianziStartingShenji</scenPartClass>
     <selectionWeight>0</selectionWeight>
@@ -35,16 +35,16 @@
 
   <ScenarioDef ParentName="ScenarioBase" MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_YunjianziAnomalyStart</defName>
-    <label>云间子·孤云异象</label>
-    <description>星图把云间子带到这颗星球。前代曾在笔记中记录过这里的异常，离去时仍有几处未能查明。如今，地表的远古巨石已经苏醒，她也沿着旧日坐标抵达。
+    <label>云中仙途</label>
+    <description>风把星图吹翻了。我捡块石头压住纸角，照着前代留下的圈记又对了一遍。
 
-青羽机侍替她卸下行装。它曾跟随上一代云间子走过这条路，关于此地的记录却已残缺。她只好把笔记重新摊开，先从还能辨认的地方开始。
+没走错。眼前这块巨石已经醒了。
 
-旅途近来并不平静。某些追兵来得太巧，几次转移之后，身后的动静又短暂消失。她逐渐明白，自从诛邪回应自己，那个与前代为敌的魔神便已察觉传承未绝。它尚未看清她身在何处，却正在借各方敌人的脚步逼近。
-
-这一次，她需要在这里停留，修行，查明异常，也为可能到来的袭击作好准备。若追踪再度迫近，她便带上同伴离开，去星图上的下一处地方。</description>
+圈旁那半行小字，我总觉得在哪儿见过。先翻翻《问道录》。</description>
     <scenario>
-      <summary>循前代笔记而来的米莉拉传人，与留下的青羽机侍一同调查苏醒的异象。诛邪已认新主，魔神的追踪也随之而来。建立落脚之地，接纳同伴，在追兵逼近时再次启程。</summary>
+      <summary>我循着星图找到了这块巨石。它已经醒了。
+
+【起步】选中西娅，右键身旁的《问道录》研读。</summary>
       <playerFaction Inherit="false">
         <def>PlayerFaction</def>
         <factionDef>Milira_PlayerFaction</factionDef>

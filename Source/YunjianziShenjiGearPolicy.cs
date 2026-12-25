@@ -53,11 +53,16 @@ namespace Yunjianzi
 
         internal static bool Allows(ThingDef gear, Pawn pawn)
         {
+            // Reuse the equipment, outfit AI and direct wear checks for the cloud robe.
+            if (gear != null && gear == YJZDefOf.YJZ_Apparel_YunjianRobe)
+                return CompCloudWardrobe.CanWear(pawn);
             return Allows(gear?.defName, pawn?.def?.defName);
         }
 
         internal static string RejectionReason(ThingDef gear)
         {
+            if (gear != null && gear == YJZDefOf.YJZ_Apparel_YunjianRobe)
+                return CompCloudWardrobe.InheritanceRequired;
             switch (RequiredModel(gear?.defName))
             {
                 case 1: return "仅青羽机侍可以穿戴。";
@@ -74,6 +79,20 @@ namespace Yunjianzi
             if (item == null || item.Destroyed || item.Spawned || item.ParentHolder != null) return;
             if (pawn?.MapHeld != null && GenPlace.TryPlaceThing(item, pawn.PositionHeld, pawn.MapHeld, ThingPlaceMode.Near)) return;
             pawn?.inventory?.innerContainer.TryAdd(item);
+        }
+    }
+
+    // The Lingwei lens clips to the temples. It has no band across the hair.
+    [HarmonyPatch]
+    internal static class ShenjiVisorFacing
+    {
+        private static MethodBase TargetMethod() =>
+            AccessTools.Method("Milira.PawnRenderNodeWorker_MilianApparel_Head:CanDrawNow");
+
+        private static void Postfix(PawnRenderNode n, PawnDrawParms parms, ref bool __result)
+        {
+            if (__result && parms.facing == Rot4.North && n.apparel?.def == YJZDefOf.YJZ_Apparel_ShenjiVisor)
+                __result = false;
         }
     }
 

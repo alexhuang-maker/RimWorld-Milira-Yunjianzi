@@ -41,9 +41,9 @@ namespace Yunjianzi
                 Hit(t, caster, damage);
         }
 
-        internal static void Kindle(Map map, IntVec3 cell, Pawn caster, bool fromGourd = false)
+        internal static SuimingFlame Kindle(Map map, IntVec3 cell, Pawn caster, bool fromGourd = false)
         {
-            if (!cell.InBounds(map) || cell.GetTerrain(map).extinguishesFire) return;
+            if (!cell.InBounds(map) || cell.GetTerrain(map).extinguishesFire) return null;
             var flame = cell.GetThingList(map).OfType<SuimingFlame>().FirstOrDefault(f => f.Source == caster);
             if (flame == null)
             {
@@ -53,6 +53,7 @@ namespace Yunjianzi
                 GenSpawn.Spawn(flame, cell, map);
             }
             flame.Refresh(fromGourd);
+            return flame;
         }
 
         internal static bool Enemy(Pawn p, Pawn source) => p != null && p.Spawned && !p.Dead &&
@@ -66,6 +67,8 @@ namespace Yunjianzi
         internal Pawn Source;
         private int end;
         private bool returnLight;
+        internal bool fromMeteor;
+        internal int meteorTick=-1;
         internal void Refresh(bool fromGourd)
         {
             end = Find.TickManager.TicksGame + 600;
@@ -75,9 +78,18 @@ namespace Yunjianzi
         protected override void TickInterval(int delta)
         {
             if (!Spawned) return;
-            if (Find.TickManager.TicksGame >= end || Source == null || Source.Destroyed ||
+            if (Source == null || Source.Destroyed ||
                 (!Position.Roofed(Map) && Map.weatherManager.RainRate > .1f && this.IsHashIntervalTick(90)))
             { Destroy(); return; }
+            // Only the natural end of the last refresh should flare up.
+            // Extinguishers and other removals go through Destroy directly.
+            if (HolyLight.Now >= end)
+            {
+                Map.GetComponent<SuimingEffects>().Finish(Position.ToVector3Shifted(),
+                    fromMeteor ? FireFinish.Meteor : FireFinish.Coal);
+                Destroy();
+                return;
+            }
             if (this.IsHashIntervalTick(60))
             {
                 GenTemperature.PushHeat(Position, Map, 12f);
@@ -88,7 +100,10 @@ namespace Yunjianzi
         }
         protected override void DrawAt(Vector3 loc, bool flip = false)
         {
-            ElementMotionArt.DrawLoop(SpellShape.Coals,loc,HolyLight.Now+thingIDNumber,1.7f,0);
+            int left=end-HolyLight.Now;
+            float gather=Mathf.Clamp01(1f-left/12f);
+            ElementMotionArt.DrawLoop(SpellShape.Coals,loc,HolyLight.Now+thingIDNumber,1.7f-.42f*gather,0);
+            if(gather>0f)FirePlume.Gather(loc,gather);
         }
         public override void Destroy(DestroyMode mode = DestroyMode.Vanish)
         {
@@ -107,6 +122,8 @@ namespace Yunjianzi
             Scribe_References.Look(ref Source, "suimingSource");
             Scribe_Values.Look(ref end, "suimingFlameEnd");
             Scribe_Values.Look(ref returnLight, "suimingReturn");
+            Scribe_Values.Look(ref fromMeteor, "suimingMeteorFlame");
+            Scribe_Values.Look(ref meteorTick, "yjzLastMeteor",-1);
         }
     }
 
@@ -143,7 +160,8 @@ namespace Yunjianzi
             {
                 if (meteor) SuimingFire.Area(Map, at, source, 2.9f, SuimingFire.BoltDamage(realm,true));
                 else if (target?.Spawned == true && target.Map == Map) SuimingFire.Hit(target, source, SuimingFire.BoltDamage(realm,false));
-                SuimingFire.Kindle(Map, at, source);
+                var flame=SuimingFire.Kindle(Map, at, source);
+                if(meteor && flame!=null){flame.fromMeteor=true;flame.meteorTick=HolyLight.Now;}
                 SuimingFX.Pulse(Map, "Splash", last, meteor ? 3f : 1.45f);
             }
             Destroy();
@@ -191,13 +209,21 @@ namespace Yunjianzi
                 fireTargets.AddRange(Pawn.Map.mapPawns.AllPawnsSpawned.Where(p => SuimingFire.Enemy(p, Pawn)));
                 fireCombat = fireTargets.Count > 0 && (Pawn.Drafted || Pawn.mindState?.enemyTarget != null ||
                     fireTargets.Any(p => p.Position.DistanceToSquared(Pawn.Position) <= 900 || p.mindState?.enemyTarget == Pawn));
-                if (!fireCombat) { orbitStars = 0; mantleLayers = 0; mantleCell = IntVec3.Invalid; }
+                if (!fireCombat)
+                {
+                    // The unfired stars disperse into the caster, without launching a volley.
+                    for(int i=0;i<orbitStars;i++)
+                        SuimingFX.Trail(Pawn.Map,emberArt[EmberStyle(i)],StarPoint(i),Pawn.DrawPos,.48f,14+2*i);
+                    if(mantleLayers>0)
+                        SuimingFX.Trail(Pawn.Map,"Mantle",Pawn.DrawPos,Pawn.DrawPos,1.3f+mantleLayers*.045f,15);
+                    orbitStars = 0; mantleLayers = 0; mantleCell = IntVec3.Invalid;
+                }
             }
             if (!fireCombat) return;
             if (orbitStars < Realm && now >= nextStar) {
                 orbitStars++;
                 nextEmberStyle = (nextEmberStyle + 1) % emberArt.Length;
-                nextStar = now + 120;
+                nextStar = now + ElementDelay(120);
             }
             if (autoFireVolley && orbitStars >= Realm && CanCycleElement && Pawn.IsHashIntervalTick(30) &&
                 HasSkill(YunjianziSkills.FireVolley) && Energy >= ElementCost(YunjianziSkills.FireVolley))
@@ -232,8 +258,10 @@ namespace Yunjianzi
                 float sway = style == 1 ? 16f * flicker : style == 2 ? -7f * flicker : 0f;
                 SuimingFX.Draw(emberArt[style], star + new Vector3(0, 0, -.09f), .43f + .035f * flicker, lean + sway);
             }
-            if (mantleLayers > 0 || mantleUntil > Find.TickManager.TicksGame)
+            if (mantleLayers > 0)
                 SuimingFX.Draw("Mantle", Pawn.DrawPos, 1.3f + mantleLayers * .045f, 0);
+            else if (mantleUntil > HolyLight.Now)
+                SuimingFX.Draw("Mantle", Pawn.DrawPos, 1.3f * Mathf.SmoothStep(0f,1f,(mantleUntil-HolyLight.Now)/14f), 0);
         }
         private bool AbsorbSuimingDamage(ref DamageInfo damage)
         {
@@ -277,7 +305,7 @@ namespace Yunjianzi
             var gourd = Pawn.apparel?.WornApparel.Select(a => a.TryGetComp<CompFireGourd>()).FirstOrDefault(c => c != null);
             if (gourd != null)
             {
-                var cmd = new Command_Action { defaultLabel = "栖霞葫芦·倾火", defaultDesc = "一次巡飞三处倾火，各倾一秒，转场半秒。首处可指定，后两处优先选择先前火泊未覆盖的敌群，无敌可选时在附近铺火。火液贴地缓慢蔓延，每处留地二十四秒。每片地火每半秒对其上的敌人造成6点基础伤害。多片重叠时分别结算，同一葫芦留下的火迹也可叠加。自动施放优先选择火泊能覆盖最多敌人的落点，仅有单个目标时追踪敌人。手动与自动共用十二秒冷却。",
+                var cmd = new Command_Action { defaultLabel = "栖霞葫芦·倾火", defaultDesc = $"一次巡飞三处倾火，各倾一秒，转场半秒。首处可指定，后两处优先选择先前火泊未覆盖的敌群，无敌可选时在附近铺火。火液由落点铺开，每片宽3格、长5格，前两片横铺，第三片纵铺。墙后和灭火地形除外。每处留地二十四秒。每片火泊每半秒灼烧敌人，造成{GourdPools.Burn}点基础伤害。到期时，火泊覆盖的每格都会喷出地火，每个敌人受到一次{GourdPools.BurstDamage}点基础伤害，随后火焰消散。多片重叠时分别结算，同一葫芦留下的火迹也可叠加。自动施放优先选择火泊能覆盖最多敌人的落点，仅有单个目标时追踪敌人。手动与自动共用十二秒冷却。",
                     icon = gourd.parent.def.uiIcon, action = () => AimFire(aim => { if (Pawn.apparel.WornApparel.Contains(gourd.parent)) gourd.BeginPour(aim); }) };
                 if (!CanCastElement) cmd.Disable("需要清醒且能行动。");
                 else if (HolyLight.Now < gourd.Ready) cmd.Disable(CooldownText(gourd.Ready));
@@ -285,24 +313,19 @@ namespace Yunjianzi
             }
             if (HasSkill(YunjianziSkills.MeteorRain))
             {
-                var cmd = FireCommand("星落如雨", YunjianziSkills.MeteorRain, "三轮星火落向全图可见敌人。四周无敌时可点选地面引落星雨。冷却20秒。", CastMeteorRain);
-                cmd.defaultDesc += $"\n每轮三星，每星对落点周围 2.9 格内的敌人造成 {SuimingFire.BoltDamage(Realm,true)} 点基础伤害。";
-                if (HolyLight.Now < rainReady) cmd.Disable(CooldownText(rainReady));
+                var cmd=new Command_Action {defaultLabel="燧焰诀·星落如雨",icon=ElementSkillArt.For(YunjianziSkills.MeteorRain),
+                    defaultDesc=$"三轮星火落向全图可见敌人。无敌时可点选地面引落星雨。冷却{ElementSeconds(1200)}。\n每轮三星，每星对落点周围2.9格内的敌人造成{SuimingFire.BoltDamage(Realm,true)}点基础伤害。",
+                    action=CastMeteorRain};
+                if(linkEcho && HasSkill(YunjianziSkills.FlameEcho))cmd.defaultDesc+="\n已开启落星化身，末轮落地后若附近仍有敌人，另按分焰化身的消耗结算一次。";
+                DescribeCast(cmd,YunjianziSkills.MeteorRain);
+                if(!CanCastElement)cmd.Disable("需要清醒且能行动。");
+                else if (HolyLight.Now < rainReady) cmd.Disable(CooldownText(rainReady));
                 yield return cmd;
             }
             if (HasSkill(YunjianziSkills.FlameEcho))
-            {
-                var cmd = FireCommand("分焰化身", YunjianziSkills.FlameEcho, "从火焰处唤出至多五具分身，持续30秒，冷却30秒。", CastFireEchoes);
-                if (HolyLight.Now < echoReady) cmd.Disable(CooldownText(echoReady));
-                yield return cmd;
-            }
-        }
-        private Command_Action FireCommand(string label, string id, string desc, Action action)
-        {
-            var cmd = new Command_Action { defaultLabel = "燧焰诀·" + label, defaultDesc = desc, icon = ElementSkillArt.For(id), action = action };
-            DescribeCast(cmd, id);
-            if (!CanCastElement) cmd.Disable("需要清醒且能行动。");
-            return cmd;
+                yield return FollowCommand("分焰化身",YunjianziSkills.FlameEcho,
+                    $"从火焰处唤出至多五具分身，持续30秒，冷却{ElementSeconds(1800)}。开启落星化身后，手动星雨的末轮落地时从本轮余焰旁起身。只尝试一次，十二格内无可见敌人时跳过。",
+                    "落星化身",linkEcho,()=>{linkEcho=!linkEcho;if(!linkEcho)echoAfterRain=0;},()=>CastFireEchoes(),echoReady);
         }
 
         private bool ValidFireAim(LocalTargetInfo aim) =>
@@ -327,10 +350,12 @@ namespace Yunjianzi
         private void LaunchVolley(LocalTargetInfo aim)
         {
             if (!CanCastElement || !HasSkill(YunjianziSkills.FireVolley) || !ValidFireAim(aim) ||
-                (orbitStars == 0 && HolyLight.Now < nextStar) || !TrySpend(ElementCost(YunjianziSkills.FireVolley))) return;
+                (orbitStars == 0 && HolyLight.Now < nextStar) || !CastWithRobe(ElementCost(YunjianziSkills.FireVolley))) return;
             for (int i = 0; i < Math.Max(1, orbitStars); i++)
                 SuimingBolt.Launch(Pawn, aim, StarPoint(i), false, 0, Realm);
-            orbitStars = 0; nextStar = HolyLight.Now + 120;
+            int fired=Math.Max(1,orbitStars);
+            orbitStars = 0; nextStar = HolyLight.Now + ElementDelay(120);
+            InvokeTraits(Omen.Fire,point:aim.Cell.ToVector3Shifted(),value:fired);
         }
 
         private void CastMeteorRain()
@@ -345,33 +370,56 @@ namespace Yunjianzi
         private void ReleaseMeteors(List<LocalTargetInfo> targets)
         {
             if (!CanCastElement || !HasSkill(YunjianziSkills.MeteorRain) || HolyLight.Now < rainReady ||
-                !targets.All(ValidFireAim) || targets.Count == 0 || !TrySpend(ElementCost(YunjianziSkills.MeteorRain))) return;
+                !targets.All(ValidFireAim) || targets.Count == 0 || !CastWithRobe(ElementCost(YunjianziSkills.MeteorRain))) return;
             for (int i = 0; i < 9; i++)
             {
                 var aim = targets[i % targets.Count];
                 var origin = (aim.Pawn?.DrawPos ?? aim.Cell.ToVector3Shifted()) + new Vector3(.6f, 0, 5f);
                 SuimingBolt.Launch(Pawn, aim, origin, true, i / 3 * 30 + i % 3 * 4, Realm);
             }
-            rainReady = HolyLight.Now + 1200;
+            rainReady = HolyLight.Now + ElementDelay(1200);
+            // Last of the nine bolts lands after 2*30 + 2*4 + 26 ticks.
+            if(linkEcho && HasSkill(YunjianziSkills.FlameEcho))echoAfterRain=HolyLight.Now+95;
         }
-        private void CastFireEchoes()
+
+        private IEnumerable<IntVec3> MeteorEchoSites()
+        {
+            var map=Pawn.Map;
+            foreach(var flame in map.listerThings.ThingsOfDef(SuimingDefs.YJZ_SuimingFlame).OfType<SuimingFlame>())
+            {
+                if(flame.Source!=Pawn || flame.meteorTick<0 || flame.meteorTick<HolyLight.Now-95 || flame.Position.Fogged(map)) continue;
+                var at=flame.Position;
+                if(!map.mapPawns.AllPawnsSpawned.Any(p=>p.Position.InHorDistOf(at,12) && BattleEnemy(p) &&
+                    GenSight.LineOfSight(at,p.Position,map,true))) continue;
+                foreach(var tile in GenRadial.RadialCellsAround(at,1.5f,true))
+                    if(tile.InBounds(map) && tile.Standable(map) && !tile.Fogged(map) && tile.GetFirstPawn(map)==null &&
+                        GenSight.LineOfSight(at,tile,map,true)) { yield return tile; break; }
+            }
+        }
+
+        private void CastFireEchoes(bool linked=false)
         {
             if (!CanCastElement || !HasSkill(YunjianziSkills.FlameEcho) || HolyLight.Now < echoReady) return;
             fireEchoes.RemoveAll(p => p == null || p.Destroyed || p.Dead);
-            var cells = Pawn.Map.listerThings.ThingsOfDef(ThingDefOf.Fire)
+            IEnumerable<IntVec3> candidates=linked ? MeteorEchoSites() : Pawn.Map.listerThings.ThingsOfDef(ThingDefOf.Fire)
                 .Concat(Pawn.Map.listerThings.ThingsOfDef(SuimingDefs.YJZ_SuimingFlame))
                 .Where(f => f.Spawned && !f.Position.Fogged(Pawn.Map)).Select(f => f.Position).Distinct()
-                .Where(c => c.Standable(Pawn.Map) && !fireEchoes.Any(p => p.Spawned && p.Position == c))
-                .InRandomOrder().Take(Math.Max(0, 5 - fireEchoes.Count)).ToList();
-            if (cells.Count == 0) { Messages.Message("需要可显化的火焰与空余化身名额。", Pawn, MessageTypeDefOf.RejectInput, false); return; }
-            if (!TrySpend(ElementCost(YunjianziSkills.FlameEcho))) return;
+                .Where(c => c.Standable(Pawn.Map) && !fireEchoes.Any(p => p.Spawned && p.Position == c)).InRandomOrder();
+            var cells=candidates.Distinct().Take(Math.Max(0,5-fireEchoes.Count)).ToList();
+            if(cells.Count==0)
+            {
+                if(!linked)Messages.Message("需要可显化的火焰与空余化身名额。",Pawn,MessageTypeDefOf.RejectInput,false);
+                return;
+            }
+            if(!CastWithRobe(ElementCost(YunjianziSkills.FlameEcho),!linked))return;
+            echoAfterRain=0;
             foreach (var cell in cells)
             {
                 var echo = (SuimingEcho)PawnGenerator.GeneratePawn(SuimingDefs.YJZ_SuimingEcho, Pawn.Faction);
                 echo.Source = Pawn; GenSpawn.Spawn(echo, cell, Pawn.Map); fireEchoes.Add(echo);
                 SuimingFX.Pulse(Pawn.Map, "Wave", cell.ToVector3Shifted(), 2f);
             }
-            echoReady = Find.TickManager.TicksGame + 1800;
+            echoReady = Find.TickManager.TicksGame + ElementDelay(1800);
         }
         private void ExposeSuiming()
         {

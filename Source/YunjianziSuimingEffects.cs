@@ -49,7 +49,7 @@ namespace Yunjianzi
         {
             if(map==null || !map.GetComponent<ElementFlecks>().Admit(ParticleGroup.FireImpact,point,6,7,8))return;
             var motion=map.GetComponent<ElementMotion>();
-            if(sprite=="Wave" || sprite=="Burst" || sprite=="Splash" && size>=2.5f)
+            if(sprite=="Wave" || sprite=="Splash" && size>=2.5f)
                 motion.Play(SpellShape.Crown,point,size*1.22f,size,42);
             else if(sprite=="Splash" || sprite=="Heat")
                 motion.Play(SpellShape.Torch,point,size*1.22f,size*1.55f,34);
@@ -83,7 +83,7 @@ namespace Yunjianzi
             => map?.GetComponent<SuimingEffects>()?.Add(sprite, start, end, size, duration);
     }
 
-    public sealed class SuimingEffects : MapComponent
+    public sealed partial class SuimingEffects : MapComponent
     {
         private struct Trace
         {
@@ -109,9 +109,11 @@ namespace Yunjianzi
         public override void MapComponentTick()
         {
             if (traces.Count > 0) traces.RemoveAll(t => t.end <= Find.TickManager.TicksGame);
+            TickFinishes(HolyLight.Now);
         }
         public override void MapComponentUpdate()
         {
+            if (departures.Count>0) DrawDepartures();
             if (map != Find.CurrentMap) return;
             int now = Find.TickManager.TicksGame;
             var view=Find.CameraDriver.CurrentViewRect.ExpandedBy(2);
@@ -120,6 +122,7 @@ namespace Yunjianzi
                     caster.DrawSuiming();
             foreach (var echo in echoes) echo.DrawProjection();
             foreach (var gourd in pouring) gourd.DrawPour();
+            DrawFinishes(now,view);
             foreach (var t in traces)
             {
                 float a = Mathf.Clamp01((now - t.start) / (float)(t.end - t.start));
@@ -367,8 +370,14 @@ namespace Yunjianzi
             base.Tick();
             if (!Spawned || Dead) return;
             int now = Find.TickManager.TicksGame;
-            if (now >= expires || Source?.Spawned != true || Source.Dead || Source.Map != Map)
+            if (Source?.Spawned != true || Source.Dead || Source.Map != Map)
             { Destroy(); return; }
+            if (now >= expires)
+            {
+                Map.GetComponent<SuimingEffects>().Finish(DrawPos,FireFinish.Recall);
+                Destroy();
+                return;
+            }
             if (appearances[Rotation.AsInt] == null) CaptureProjection();
             if (!Downed) TickFireBlade(now);
             if ((now + thingIDNumber) % 5 == 0)
@@ -446,24 +455,38 @@ namespace Yunjianzi
 
         public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
         {
-            Map?.GetComponent<SuimingEffects>()?.Unregister(this);
+            var effects=Map?.GetComponent<SuimingEffects>();
+            effects?.Unregister(this);
             for (int i = 0; i < appearances.Length; i++)
             {
                 var material = appearances[i];
                 if (material == null) continue;
-                UnityEngine.Object.Destroy(material.mainTexture);
-                UnityEngine.Object.Destroy(material); appearances[i] = null;
+                // A draw for this facing may still be queued for the current frame.
+                if(effects!=null && i==Rotation.AsInt)
+                {
+                    bool fade=exploded || (expires>0 && HolyLight.Now>=expires && Source?.Map==Map);
+                    effects.RetireProjection(material,DrawPos,Rotation,WingBeat,fade);
+                }
+                else SuimingEffects.DisposeProjection(material);
+                appearances[i] = null;
             }
             base.DeSpawn(mode);
         }
 
         // Share the original eight cel drawings, not a frozen sample of Source.
         static readonly Material[,] wingFrames=new Material[3,8];
-        void DrawFireWings(Vector3 p)
+        private int WingBeat => Source!=null && (Source.Drafted || Source.Flying)
+            ? (HolyLight.Now+thingIDNumber*7)%36 : -1;
+        private static MaterialPropertyBlock projectionTint;
+        internal static void DrawImage(Material image,Vector3 p,Rot4 facing,int t,float opacity)
         {
-            int t=(Find.TickManager.TicksGame+thingIDNumber*7)%36;
+            p.y=AltitudeLayer.Pawn.AltitudeFor();
+            var tint=projectionTint ??= new MaterialPropertyBlock();
+            tint.SetColor(ShaderPropertyIDs.Color,new Color(1,1,1,opacity));
+            Graphics.DrawMesh(MeshPool.plane10,Matrix4x4.TRS(p,Quaternion.identity,new Vector3(2,1,2)),image,0,null,0,tint);
+            if(t<0)return;
             int frame=t<3?0:t<9?1:t<12?2:t<15?3:t<21?4:t<25?5:t<30?6:7;
-            int view=Rotation.IsHorizontal?1:Rotation==Rot4.North?0:2;
+            int view=facing.IsHorizontal?1:facing==Rot4.North?0:2;
             var wing=wingFrames[view,frame];
             if(wing==null)
             {
@@ -474,9 +497,10 @@ namespace Yunjianzi
             }
             p.y+=view==0?.025f:-.025f;
             p.z+=.15f;
-            if(view==1)p.x+=Rotation==Rot4.East?.07f:-.07f;
-            var mesh=Rotation==Rot4.West?MeshPool.plane10Flip:MeshPool.plane10;
-            Graphics.DrawMesh(mesh,Matrix4x4.TRS(p,Quaternion.identity,new Vector3(4.65f,1,4.65f)),wing,0);
+            if(view==1)p.x+=facing==Rot4.East?.07f:-.07f;
+            var mesh=facing==Rot4.West?MeshPool.plane10Flip:MeshPool.plane10;
+            tint.SetColor(ShaderPropertyIDs.Color,new Color(1f,.51f,.16f,.78f*opacity));
+            Graphics.DrawMesh(mesh,Matrix4x4.TRS(p,Quaternion.identity,new Vector3(4.65f,1,4.65f)),wing,0,null,0,tint);
         }
 
         internal void DrawProjection()
@@ -486,11 +510,11 @@ namespace Yunjianzi
             if (material == null) return;
             var drawLoc = DrawPos;
             drawLoc.y = AltitudeLayer.Pawn.AltitudeFor();
-            Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(drawLoc, Quaternion.identity,
-                new Vector3(2,1,2)), material, 0);
-            if(Source.Drafted || Source.Flying)DrawFireWings(drawLoc);
+            DrawImage(material,drawLoc,Rotation,WingBeat,1f);
             if(hasFireHalo)DrawFireHalo(drawLoc);
             if (!Downed) DrawFireBlade(drawLoc);
+            int left=expires-HolyLight.Now;
+            if(left>0 && left<=12)FirePlume.Gather(drawLoc,1f-left/12f);
         }
         public override void Kill(DamageInfo? dinfo, Hediff exactCulprit = null)
         {
@@ -499,7 +523,7 @@ namespace Yunjianzi
             exploded = true;
             if (map != null && Source != null)
             {
-                SuimingFX.Pulse(map, "Burst", DrawPos, 5f);
+                map.GetComponent<SuimingEffects>().Finish(DrawPos,FireFinish.Shatter);
                 SuimingFire.Area(map, cell, Source, 3.9f, 80f);
                 SuimingFire.Kindle(map, cell, Source);
             }

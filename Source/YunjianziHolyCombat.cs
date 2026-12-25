@@ -9,7 +9,7 @@ using Verse.AI;
 namespace Yunjianzi
 {
     // Track only the unique cultivator(s) on this map. No colony-wide pawn scan per bullet.
-    public sealed class HolyMap : MapComponent
+    public sealed partial class HolyMap : MapComponent
     {
         internal readonly List<CompYunjianziCultivation> casters = new List<CompYunjianziCultivation>();
         public HolyMap(Map map):base(map){}
@@ -28,10 +28,21 @@ namespace Yunjianzi
             __state=default;
             if(!__instance.Spawned || !dinfo.Def.harmsHealth || dinfo.Amount<=0) return;
             var victim=__instance as Pawn;
+            // Only a gate defender braces against the initial volley. Ordinary escorts are unchanged.
+            if(victim is MingshengGuardian {gateWard:true} guard && guard.End-HolyLight.Now>GateWard.Duration-180)
+                dinfo.SetAmount(dinfo.Amount*.4f);
             var ward=victim?.health.hediffSet.GetFirstHediffOfDef(HolyDefs.YJZ_HolyWard);
             if(ward!=null)
             {
                 float absorbed=Mathf.Min(dinfo.Amount,ward.Severity);
+                if(absorbed>0)
+                {
+                    var source=dinfo.Instigator;
+                    var at=victim.DrawPos;
+                    var from=source?.Map==victim.Map ? source.DrawPos : at+Vector3.forward;
+                    victim.Map.GetComponent<HolyMap>().Shine(absorbed>=ward.Severity ? Radiance.Break : Radiance.Block,
+                        at,26,victim,from);
+                }
                 dinfo.SetAmount(dinfo.Amount-absorbed);
                 if(absorbed>=ward.Severity) victim.health.RemoveHediff(ward); else ward.Severity-=absorbed;
             }
@@ -62,7 +73,8 @@ namespace Yunjianzi
                     if(stacks==3)
                     {
                         striker.health.RemoveHediff(striker.health.hediffSet.GetFirstHediffOfDef(HolyDefs.YJZ_HolyPraise));
-                        c.Shield+=18; HolyLight.Sparks(owner,4);
+                        c.Shield+=18;
+                        owner.Map.GetComponent<HolyMap>().Shine(Radiance.Return,owner.DrawPos,38,owner,striker.DrawPos);
                     }
                 }
                 if(__state.standing && (enemyOrAlly.Dead || enemyOrAlly.Downed)) c.Relieve(enemyOrAlly,attacker);
@@ -92,8 +104,7 @@ namespace Yunjianzi
             var caster = Wearer;
             if (wishes < 10 || caster?.Spawned != true || caster.Dead) return;
             wishes -= 10;
-            caster.Map.GetComponent<ElementMotion>().Play(SpellShape.Pearls,caster.DrawPos,4.8f,4.8f,51);
-            HolyLight.Show(caster.Map,caster.DrawPos,HolyDefs.YJZ_HolyLotus,1.65f);
+            caster.Map.GetComponent<HolyMap>().Shine(Radiance.Answer,caster.DrawPos,64,caster);
             foreach(var target in caster.Map.mapPawns.AllPawnsSpawned.Where(p=>SuimingFire.Enemy(p,caster))
                 .OrderBy(p=>p.Position.DistanceToSquared(caster.Position)).Take(20).ToList())
                 HolyLight.Strike(target,caster,32);
@@ -108,8 +119,7 @@ namespace Yunjianzi
             var pursuers=map.mapPawns.AllPawnsSpawned.Where(p=>p.HostileTo(caster) && p.CurJobDef==JobDefOf.AttackMelee && p.CurJob.targetA.Thing==ally).ToList();
             caster.Position=b; ally.Position=a; caster.Notify_Teleported(); ally.Notify_Teleported();
             foreach(var enemy in pursuers) MingshengGuardian.Pursue(enemy,caster);
-            HolyLight.Show(map,caster.DrawPos,HolyDefs.YJZ_HolyCrossing,2);
-            HolyLight.Show(map,ally.DrawPos,HolyDefs.YJZ_HolyCrossing,2);
+            map.GetComponent<HolyMap>().Shine(Radiance.Swap,b.ToVector3Shifted(),43,from:a.ToVector3Shifted());
             swapReady=HolyLight.Now+1200; return true;
         }
         internal int Borrow(Pawn target)
@@ -121,11 +131,13 @@ namespace Yunjianzi
                 int n=CompYunjianziCultivation.Stacks(ally);
                 if(n<2) continue;
                 ally.health.hediffSet.GetFirstHediffOfDef(HolyDefs.YJZ_HolyPraise).Severity=1;
-                HolyLight.Sparks(ally,2); total+=n-1;
+                target.Map.GetComponent<HolyMap>().Shine(Radiance.Borrow,target.DrawPos,40,target,ally.DrawPos,ally.thingIDNumber,n-1);
+                total+=n-1;
             }
             if(total>0)
             {
                 HolyLight.Restore(target,total*12); HolyLight.Show(target.Map,target.DrawPos,HolyDefs.YJZ_HolyLotus,1.8f);
+                target.Map.GetComponent<HolyMap>().Shine(Radiance.Mend,target.DrawPos,58,target);
                 borrowReady=HolyLight.Now+600;
             }
             else Messages.Message("同图友方尚无可借的第二层锋颂。",Wearer,MessageTypeDefOf.RejectInput,false);
@@ -158,8 +170,10 @@ namespace Yunjianzi
         }
     }
 
+    [StaticConstructorOnStartup]
     internal sealed class GizmoWishMeter:Gizmo
     {
+        private static readonly Texture2D pearl=HolyLight.Icon("GraceGlint");
         private readonly CompWishNecklace item;
         internal GizmoWishMeter(CompWishNecklace item){this.item=item;}
         public override float GetWidth(float maxWidth)=>140;
@@ -168,9 +182,15 @@ namespace Yunjianzi
             var rect=new Rect(topLeft.x,topLeft.y,GetWidth(maxWidth),75);
             Widgets.DrawWindowBackground(rect);
             Widgets.Label(new Rect(rect.x+8,rect.y+6,125,26),"众愿  "+item.Wishes+" / 10");
-            var bar=new Rect(rect.x+8,rect.y+40,rect.width-16,13);
-            Widgets.DrawBoxSolid(bar,new Color(.2f,.2f,.18f));
-            Widgets.DrawBoxSolid(new Rect(bar.x,bar.y,bar.width*item.Wishes/10f,bar.height),new Color(.96f,.82f,.49f));
+            // Two groups of five mirror the ten lights released by the necklace.
+            for(int i=0;i<10;i++)
+            {
+                float x=rect.x+14+i*12+(i>=5 ? 4 : 0);
+                float y=rect.y+42+9*Mathf.Sin(i*Mathf.PI/9f);
+                bool lit=i<item.Wishes;
+                float size=lit ? 16 : 12;
+                Widgets.DrawTextureFitted(new Rect(x-size*.5f,y-size*.5f,size,size),pearl,1f,lit ? 1f : .25f);
+            }
             TooltipHandler.TipRegion(rect,"友方每新得一层锋颂积一愿。满十点时，最多二十名敌人各受32点圣光伤害。");
             return new GizmoResult(GizmoState.Clear);
         }

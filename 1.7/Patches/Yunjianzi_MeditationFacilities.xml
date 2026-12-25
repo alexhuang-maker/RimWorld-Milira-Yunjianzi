@@ -6,7 +6,6 @@
       <li Class="CompProperties_AffectedByFacilities">
         <linkableFacilities>
           <li>YJZ_Building_YunjianziBanner</li>
-          <li>YJZ_Building_SpiritConvergencePool</li>
           <li>YJZ_Building_CelestialDaoGate</li>
         </linkableFacilities>
       </li>
@@ -19,5 +18,80 @@
         <li>PlaceWorker_ShowFacilitiesConnections</li>
       </placeWorkers>
     </value>
+  </Operation>
+  <!-- Odyssey pools use their facility slot for the engine. SpringLink evaluates
+       meditation independently, with the original 8-cell sight check. -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName="GravEngine"]</xpath>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>Defs/ThingDef[@Name="YJZ_MeditationBuildingBase"]/comps/li[@Class="CompProperties_AffectedByFacilities"]/linkableFacilities</xpath>
+      <value><li>YJZ_Building_SpiritConvergencePool</li></value>
+    </nomatch>
+    <match Class="PatchOperationSequence"><operations>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[defName="GravEngine"]/comps</xpath>
+        <value><li><compClass>Yunjianzi.CompDaoRefit</compClass></li></value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[defName="GravEngine"]</xpath>
+        <value><placeWorkers><li>Yunjianzi.PlaceWorker_UniqueDaoGate</li></placeWorkers></value>
+      </li>
+      <li Class="PatchOperationReplace">
+        <xpath>Defs/ThingDef[defName="YJZ_Building_CelestialDaoGate"]/thingClass</xpath>
+        <value><thingClass>Yunjianzi.Building_DaoEngineProject</thingClass></value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[defName="YJZ_Building_CelestialDaoGate"]</xpath>
+        <value><constructionSkillPrerequisite>16</constructionSkillPrerequisite></value>
+      </li>
+      <li Class="PatchOperationReplace">
+        <xpath>Defs/ThingDef[defName="YJZ_Building_CelestialDaoGate"]/statBases/WorkToBuild</xpath>
+        <value><WorkToBuild>80000</WorkToBuild></value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[defName="YJZ_Building_CelestialDaoGate"]/costList</xpath>
+        <value><Gravcore>1</Gravcore></value>
+      </li>
+      <li Class="PatchOperationReplace">
+        <xpath>Defs/ThingDef[defName="YJZ_Building_SpiritConvergencePool"]/comps/li[@Class="CompProperties_Facility"]</xpath>
+        <value>
+          <li Class="CompProperties_GravshipFacility">
+            <compClass>Yunjianzi.CompPoolTank</compClass>
+            <providesFuel>true</providesFuel>
+            <componentTypeDef>FuelStorage</componentTypeDef>
+            <requiresLOS>false</requiresLOS>
+            <showMaxSimultaneous>false</showMaxSimultaneous>
+            <maxSimultaneous>9999</maxSimultaneous>
+            <maxDistance>500</maxDistance>
+          </li>
+        </value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[defName="GravEngine"]/comps/li[@Class="CompProperties_AffectedByFacilities"]/linkableFacilities</xpath>
+        <value><li>YJZ_Building_SpiritConvergencePool</li></value>
+      </li>
+      <li Class="PatchOperationReplace">
+        <xpath>Defs/ThingDef[defName="YJZ_Building_SpiritConvergencePool"]/comps/li[@Class="CompProperties_Power"]/compClass</xpath>
+        <value><compClass>Yunjianzi.CompPoolPower</compClass></value>
+      </li>
+      <li Class="PatchOperationAdd">
+        <xpath>Defs/ThingDef[defName="YJZ_Building_SpiritConvergencePool"]/comps</xpath>
+        <value>
+          <li Class="Yunjianzi.CompProperties_PoolFuel">
+            <fuelFilter><thingDefs><li>Chemfuel</li></thingDefs></fuelFilter>
+            <targetFuelLevelConfigurable>true</targetFuelLevelConfigurable>
+            <fuelLabel>化合燃料</fuelLabel>
+            <fuelGizmoLabel>化合燃料</fuelGizmoLabel>
+            <consumeFuelOnlyWhenUsed>true</consumeFuelOnlyWhenUsed>
+            <fuelConsumptionRate>0</fuelConsumptionRate>
+            <autoRefuelPercent>1</autoRefuelPercent>
+            <showFuelGizmo>true</showFuelGizmo>
+            <drawOutOfFuelOverlay>false</drawOutOfFuelOverlay>
+            <showAllowAutoRefuelToggle>true</showAllowAutoRefuelToggle>
+            <canEjectFuel>true</canEjectFuel>
+          </li>
+        </value>
+      </li>
+    </operations></match>
   </Operation>
 </Patch>

@@ -5,9 +5,9 @@
   <ThingDef ParentName="Milian_MiddleBase">
     <defName>YJZ_Apparel_ShenjiArmor_Base</defName>
     <label>青羽玉甲</label>
-    <description>前代为青羽机侍留下的甲式，连同替换关节、检修铳机的方法记在同一册手稿里。云间子修复旧机侍时逐处核对，后来新造的甲衣也沿用了这套工法。
+    <description>听说舰队里有人爱给米莉安打扮。我还笑过人家。
 
-玉甲护住机枢，灵路贯通臂腕，受击可守，举铳亦稳。</description>
+这副腕甲的青边，我已经拆了三回了。</description>
     <tradeability>None</tradeability>
     <smeltable>false</smeltable>
     <recipeMaker Inherit="False" IsNull="True" />
@@ -43,9 +43,9 @@
   <ThingDef ParentName="Milian_MiddleBase">
     <defName>YJZ_Apparel_ShenjiArmor_Intermediate</defName>
     <label>玄翎灵铠</label>
-    <description>青羽甲式之外，前代另记有一道卸力阵纹。云间子开辟紫府后，才有余力将它炼入日盘钢，制成供玄翎灵卫披挂的灵铠。
+    <description>我在肩甲上试了好几次卸力的阵纹。最后这一锤落下去，底下的木架总算没倒。
 
-外力至时，余势沿甲而散；灵机流贯全身，行止、发铳皆少滞碍。</description>
+以日盘钢承接冲击，关节处给举铳和转身留足了余地。</description>
     <tradeability>None</tradeability>
     <smeltable>false</smeltable>
     <recipeMaker Inherit="False" IsNull="True" />
@@ -81,9 +81,9 @@
   <ThingDef ParentName="Milian_MiddleBase">
     <defName>YJZ_Apparel_ShenjiArmor_Final</defName>
     <label>九霄天铠</label>
-    <description>这是前代神机器图中最后留下的甲式。炼制时须将甲衣与机体灵路反复参校，直到护身、运力与御器同出一息，方可交付九霄天将披用。
+    <description>这身甲到底该归在哪一册？我想了半天，还是填了两张卡片。
 
-甲成之后，周身气机相应，临阵可拒重击，执器不碍百工。</description>
+一张放在护甲里，一张夹进器图。都写上「九霄天将专用」。</description>
     <tradeability>None</tradeability>
     <smeltable>false</smeltable>
     <recipeMaker Inherit="False" IsNull="True" />
@@ -121,9 +121,9 @@
   <ThingDef ParentName="Milian_OverheadBase">
     <defName>YJZ_Apparel_ShenjiVisor</defName>
     <label>神机战术目镜</label>
-    <description>云间子在修复机侍的旧视窗时，沿用了前代滤去杂光的符式，又将阵令接入其中。此后战场烟尘与交错辉光之下，灵卫也能辨清敌影。
+    <description>我戴了一回才明白，灵卫开火前为什么总要偏一下头。镜片边上正好有一点反光。
 
-镜能明察，不能代甲承锋。</description>
+如今镜片能滤去战场上的杂光，便于辨认敌影。它挡不住迎面飞来的刀刃。</description>
     <tradeability>None</tradeability>
     <smeltable>false</smeltable>
     <recipeMaker Inherit="False" IsNull="True" />
@@ -158,9 +158,9 @@
   <ThingDef ParentName="Milian_OverheadBase">
     <defName>YJZ_Apparel_JiuxiaoImmortalCrown</defName>
     <label>九霄仙冠</label>
-    <description>以日棱晶为枢，承接九霄天铠未尽的护身灵路。前代器图将冠与甲分记两页，炼成时却须合参，不能各自运转。
+    <description>我把冠图和甲图拼在一起。接缝上的灵纹刚好相连，日凌晶的光顺着纹路一直亮到冠顶。
 
-戴冠则灵机上聚，护住首脑，纷乱敌影亦可辨明。</description>
+配合铠甲，帮助九霄天将分辨烟尘中的敌人。</description>
     <tradeability>None</tradeability>
     <smeltable>false</smeltable>
     <recipeMaker Inherit="False" IsNull="True" />

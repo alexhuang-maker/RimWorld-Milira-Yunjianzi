@@ -7,20 +7,65 @@ namespace Yunjianzi
 {
     public sealed class WaterTrack : IExposable
     {
+        internal const int ExpansionTicks = 60, HoldTicks = 90;
         public Pawn owner;
         public IntVec3 cell;
-        public int until;
+        internal int start;
+        internal int style;
+        internal int facing;
+        // Zero belongs to the caster or their water spirit. A friend carries
+        // a weaker wake attributed to the caster, even after leaving the aura.
+        internal int escortId;
+        private int RealmPenalty => escortId==0 ? 0 : 2;
+        internal int End => start + ExpansionTicks + HoldTicks;
+
+        internal float RadiusAt(int now)
+        {
+            float t = Mathf.Clamp01((now - start) / (float)ExpansionTicks);
+            int realm = owner is WaterSpirit {gateWard:true} ? 4 : owner.TryGetComp<CompYunjianziCultivation>()?.Realm ?? 1;
+            // Only the travel of the front varies. All styles reach the same
+            // radius on tick 60 and hold it for the next 90 ticks.
+            float progress = style switch
+            {
+                1 => t * (2f - t),
+                2 => t * t * (3f - 2f * t),
+                _ => t * (1.6f - .6f * t)
+            };
+            return Mathf.Lerp(.4f, WaterMap.RippleRadius(realm - RealmPenalty), progress);
+        }
+
         public void ExposeData()
         {
             Scribe_References.Look(ref owner,"owner");
             Scribe_Values.Look(ref cell,"cell");
-            Scribe_Values.Look(ref until,"until");
+            Scribe_Values.Look(ref start,"start",-1);
+            Scribe_Values.Look(ref style,"style",0);
+            Scribe_Values.Look(ref facing,"facing",-1);
+            Scribe_Values.Look(ref escortId,"escortId");
+            if (Scribe.mode == LoadSaveMode.LoadingVars)
+            {
+                // Keep existing wakes alive when their old sprite was retired.
+                if (style == 3) style = 0;
+                if (facing < 0) facing = (cell.x * 23 + cell.z * 41) % 180;
+            }
+            if (Scribe.mode == LoadSaveMode.LoadingVars && start == -1)
+            {
+                // Previous saves recorded the end of a six-second footprint.
+                int until = 0;
+                Scribe_Values.Look(ref until,"until");
+                start = until - 360;
+            }
         }
     }
 
     public sealed class WaterMap : MapComponent
     {
         internal const int LastTidePriority=3;
+        internal const int BoatLayers = 3;
+
+        // Both the caster's steps and the spirits' wakes use the owner's
+        // current realm. Old tracks and saves need no stored radius.
+        internal static float RippleRadius(int realm) => 3f + .75f * (Mathf.Clamp(realm, 1, 5) - 1);
         private struct Crest
         {
             internal IntVec3 cell;
@@ -29,9 +74,14 @@ namespace Yunjianzi
         }
         private readonly List<Crest> crests = new List<Crest>();
         private List<WaterTrack> tracks = new List<WaterTrack>();
-        private static readonly string[] waterArt = { "Ripple", "RippleEcho", "RippleCrescent", "RippleRain" };
+        private readonly List<(WaterTrack track, float radius)> active = new List<(WaterTrack, float)>();
+        private HashSet<Pawn> recipients = new HashSet<Pawn>(), covered = new HashSet<Pawn>();
+        private bool reconcileBoat;
+        private static readonly string[] waterArt = { "Ripple", "RippleEcho", "RippleCrescent" };
         private static readonly Material[,] water = new Material[waterArt.Length,8];
-        private readonly VisualStyleCycle rippleStyles = new VisualStyleCycle(4, 0x47DC92AFu);
+        private static Mesh crescent;
+        // Sample with replacement, independently of the game's random stream.
+        private readonly System.Random rippleRandom = new System.Random();
         private readonly VisualStyleCycle finalSurfForms = new VisualStyleCycle(3, 0xE249C173u);
         public WaterMap(Map map) : base(map) { }
 
@@ -96,12 +146,37 @@ namespace Yunjianzi
                 fx.Throw(WaterDefs.YJZ_Fleck_WaterSpray,contact,i==0?.57f:.41f,back+i*48f,back+i*48f,i==0?2.8f:2.1f,i*24f);
         }
 
-        internal void Mark(Pawn owner, IntVec3 cell)
+        internal bool FreshEscort(Pawn owner,Pawn ally)
         {
-            var track = tracks.Find(t => t.owner == owner && t.cell == cell);
-            if (track == null)
-                tracks.Add(track = new WaterTrack { owner=owner, cell=cell });
-            track.until = HolyLight.Now + 360;
+            int now=HolyLight.Now;
+            for(int i=tracks.Count-1;i>=0 && tracks[i].start==now;i--)
+            {
+                var t=tracks[i];
+                if(t.owner==owner && t.escortId==ally.thingIDNumber && t.cell==ally.Position) return true;
+            }
+            return false;
+        }
+
+        internal void Mark(Pawn owner, IntVec3 cell, Pawn escort=null)
+        {
+            // A stationary caster calls Mark every six ticks. Let the original
+            // wave finish before the next one starts at the same point.
+            int now = HolyLight.Now;
+            int escortId=escort?.thingIDNumber ?? 0;
+            bool latest=true;
+            for (int i=tracks.Count-1; i>=0; i--)
+            {
+                var track=tracks[i];
+                if (track.owner != owner || track.escortId != escortId) continue;
+                if (now >= track.End) break;
+                if (track.cell == cell || (latest && escort?.pather?.Moving==true && track.cell.DistanceToSquared(cell)<4)) return;
+                latest=false;
+            }
+            tracks.Add(new WaterTrack
+            {
+                owner = owner, cell = cell, start = now, escortId = escortId,
+                style = rippleRandom.Next(waterArt.Length), facing = rippleRandom.Next(360)
+            });
         }
 
         internal void CrestAt(IntVec3 cell, float radius, int priority)
@@ -109,8 +184,10 @@ namespace Yunjianzi
             int now = HolyLight.Now;
             float separation = priority == LastTidePriority ? 1f : priority == 0 ? 1.5f : radius * .85f;
             if (crests.Any(c => c.priority >= priority && now-c.start < 16 && c.cell.InHorDistOf(cell,separation))) return;
-            int style = priority == LastTidePriority ? 5 : priority == 0 && radius<=1f ? rippleStyles.Next() :
+            bool ripple = priority == 0 && radius <= 1f;
+            int style = priority == LastTidePriority ? 5 : ripple ? rippleRandom.Next(waterArt.Length) :
                 priority==0 ? 6 : priority==1 ? 7 : 4;
+            float facing = ripple ? rippleRandom.Next(360) : (cell.x*29+cell.z*17+now%360*7)%360;
             var at=cell.ToVector3Shifted();
             var fx=map.GetComponent<ElementFlecks>();
             if(priority==LastTidePriority)ThrowLastTide(cell,0);
@@ -119,13 +196,13 @@ namespace Yunjianzi
                 int beads=priority==0?2:4;
                 for(int i=0;i<beads;i++)
                 {
-                    float angle=(cell.x*19+cell.z*31+now+i*(priority==0 && style==3 ? 62f : 360f/beads))%360f,rad=angle*Mathf.Deg2Rad;
+                    float angle=((ripple ? facing : cell.x*19+cell.z*31+now)+i*360f/beads)%360f,rad=angle*Mathf.Deg2Rad;
                     var outward=new Vector3(Mathf.Sin(rad),0,Mathf.Cos(rad));
                     fx.Throw(WaterDefs.YJZ_Fleck_WaterSpray,at+outward*.32f,priority==0?.35f:.50f,angle-12f,angle,1.3f+i*.14f,18f);
                 }
             }
             int form=priority==LastTidePriority ? finalSurfForms.Next() : priority==2 ? 0 : priority==1 ? 2 : 1;
-            crests.Add(new Crest { cell=cell, radius=radius, facing=(cell.x*29+cell.z*17+now%360*7)%360, surfForm=form, start=now, life=priority==LastTidePriority?54:priority==0 ? 28 : 44, priority=priority, style=style });
+            crests.Add(new Crest { cell=cell, radius=radius, facing=facing, surfForm=form, start=now, life=priority==LastTidePriority?54:priority==0 ? 28 : 44, priority=priority, style=style });
         }
 
         public override void MapComponentTick()
@@ -137,15 +214,45 @@ namespace Yunjianzi
                 int age=now-crest.start;
                 if(crest.priority==LastTidePriority && age>0 && age<=40 && age%5==0)ThrowLastTide(crest.cell,age);
             }
-            if (tracks.Count == 0 || now % 12 != 0) return;
-            tracks.RemoveAll(t => t.until <= now || t.owner?.Map != map);
-            foreach (var track in tracks)
+            if (tracks.Count == 0 && recipients.Count == 0 && !reconcileBoat) return;
+            active.Clear();
+            for (int i = tracks.Count - 1; i >= 0; i--)
             {
+                var track = tracks[i];
+                if (track?.owner?.Map != map || now >= track.End)
+                {
+                    tracks.RemoveAt(i);
+                    continue;
+                }
                 var cult=track.owner.TryGetComp<CompYunjianziCultivation>();
-                if (cult?.HasSkill(YunjianziSkills.Boat)!=true) continue;
-                foreach (var pawn in GenRadial.RadialDistinctThingsAround(track.cell,map,1.05f,true).OfType<Pawn>())
-                    if (HolyLight.Ally(pawn,track.owner)) HolyLight.SetTimed(pawn,WaterDefs.YJZ_WaterBoat,1,300);
+                if (track.owner is not WaterSpirit {gateWard:true} && cult?.HasSkill(YunjianziSkills.Boat)!=true) continue;
+                active.Add((track, track.RadiusAt(now)));
             }
+            if (active.Count == 0 && recipients.Count == 0 && !reconcileBoat) return;
+            // Check pawn cells directly. No radial thing searches or delayed
+            // refreshes: crossing the front or losing a wave changes this tick.
+            foreach (var pawn in map.mapPawns.AllPawnsSpawned)
+            {
+                if (reconcileBoat && pawn.health.hediffSet.HasHediff(WaterDefs.YJZ_WaterBoat))
+                    recipients.Add(pawn);
+                int layers = 0, remaining = 0;
+                foreach (var (track, radius) in active)
+                {
+                    if (!pawn.Position.InHorDistOf(track.cell, radius) || !HolyLight.Ally(pawn, track.owner)) continue;
+                    // Newest first. The last covering wave sets the expiry.
+                    if (layers == 0) remaining = track.End - now;
+                    if (++layers == BoatLayers) break;
+                }
+                if (layers == 0) continue;
+                covered.Add(pawn);
+                HolyLight.SetTimed(pawn, WaterDefs.YJZ_WaterBoat, layers, remaining);
+            }
+            reconcileBoat = false;
+            foreach (var pawn in recipients)
+                if (!covered.Contains(pawn) && pawn.health?.hediffSet.GetFirstHediffOfDef(WaterDefs.YJZ_WaterBoat) is Hediff h)
+                    pawn.health.RemoveHediff(h);
+            recipients.Clear();
+            (recipients, covered) = (covered, recipients);
         }
 
         private static void Draw(IntVec3 cell, float diameter, float alpha, bool wave, int style, float phase,float facing=0f,int surfForm=0)
@@ -155,17 +262,79 @@ namespace Yunjianzi
                 WaterSurf.Draw(cell,diameter,alpha,phase,facing,surfForm);
                 return;
             }
+            float turn = facing + phase * (style == 2 ? 26f : 6f);
+            DrawSprite(cell, style, diameter, diameter, turn, alpha);
+        }
+
+        private static void DrawSprite(IntVec3 cell, int style, float width, float depth, float turn, float alpha, Mesh sprite = null)
+        {
             int k=Mathf.Clamp(Mathf.RoundToInt(alpha*7),0,7);
             if(k==0) return;
-            int index = style;
-            var mat=water[index,k] ?? (water[index,k]=MaterialPool.MatFrom(
-                WaterDefs.Folder+waterArt[index],ShaderDatabase.TransparentPostLight,
+            var mat=water[style,k] ?? (water[style,k]=MaterialPool.MatFrom(
+                WaterDefs.Folder+waterArt[style],ShaderDatabase.TransparentPostLight,
                 new Color(1f,1f,1f,k/7f)));
             var pos=cell.ToVector3Shifted();
             pos.y=AltitudeLayer.Filth.AltitudeFor()+.007f;
-            float turn = ((cell.x * 23 + cell.z * 41) % 180) + phase * (style == 2 ? 26f : 6f);
-            Graphics.DrawMesh(MeshPool.plane10,Matrix4x4.TRS(pos,Quaternion.AngleAxis(turn, Vector3.up),
-                new Vector3(diameter,1,diameter)),mat,0);
+            Graphics.DrawMesh(sprite ?? MeshPool.plane10,Matrix4x4.TRS(pos,Quaternion.AngleAxis(turn, Vector3.up),
+                new Vector3(width,1,depth)),mat,0);
+        }
+
+        // Reproject the shallow painted crescent without stretching its brush width.
+        private static Mesh FitCrescent()
+        {
+            const int steps = 80;
+            var vertices = new Vector3[(steps+1)*2];
+            var uv = new Vector2[vertices.Length];
+            var triangles = new int[steps*6];
+            var center = new Vector2(79.5f, 80.6f);
+            var axes = new Vector2(66f, 19.5f);
+            for (int i=0; i<=steps; i++)
+            {
+                float angle = 2f * Mathf.PI * i / steps;
+                var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                var sample = Vector2.Scale(axes, direction);
+                int j = i*2;
+                for (int side=0; side<2; side++)
+                {
+                    var pixel = center + sample * (side==0 ? .45f : 1.2f);
+                    uv[j+side] = new Vector2(pixel.x/160f, 1f-pixel.y/160f);
+                    var point = direction * (side==0 ? .755f : 1.12f);
+                    vertices[j+side] = new Vector3(point.x, 0, -point.y);
+                }
+                if (i==steps) break;
+                int k = i*6;
+                triangles[k]=j; triangles[k+1]=j+1; triangles[k+2]=j+3;
+                triangles[k+3]=j; triangles[k+4]=j+3; triangles[k+5]=j+2;
+            }
+            var mesh = new Mesh { name="YJZ_CrescentUV", vertices=vertices, uv=uv, triangles=triangles };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        private static void DrawFootstep(WaterTrack track, int now)
+        {
+            var cell = track.cell;
+            float radius = track.RadiusAt(now);
+            float phase = (now - track.start) / (float)WaterTrack.ExpansionTicks;
+            float angle = track.facing;
+            float fade = Mathf.Clamp((track.End - now) / 16f, .30f, 1f);
+            float alpha = Mathf.Lerp(.82f, .48f, phase) * fade;
+
+            // Scale the original brushwork by its visible half-axes in pixels,
+            // not by the transparent padding on the square sprite.
+            switch (track.style)
+            {
+                case 1: // Echo, with the inner stroke trailing the leading edge.
+                    DrawSprite(cell, 1, radius * (160f/66f), radius * (160f/58f), angle - 12f*phase, alpha);
+                    break;
+                case 2: // The crest in the original side-on crescent is very flat.
+                    DrawSprite(cell, 2, radius, radius, angle + 26f*phase, alpha*.93f, crescent ??= FitCrescent());
+                    break;
+                default:
+                    DrawSprite(cell, 0, radius * (512f/204f), radius * (512f/204f), angle + 6f*phase, alpha);
+                    break;
+            }
         }
 
         public override void MapComponentUpdate()
@@ -173,14 +342,11 @@ namespace Yunjianzi
             if(map!=Find.CurrentMap || (crests.Count==0 && tracks.Count==0)) return;
             int now=HolyLight.Now;
             var view=Find.CameraDriver.CurrentViewRect.ExpandedBy(8);
-            int shown=0;
-            for(int i=tracks.Count-1;i>=0 && shown<16;i--)
+            for(int i=tracks.Count-1;i>=0;i--)
             {
                 var t=tracks[i];
-                if(t.until<=now || !view.Contains(t.cell) || t.cell.Fogged(map)) continue;
-                float phase=(now+t.cell.x*17+t.cell.z*11)%84/84f;
-                Draw(t.cell,.78f+.12f*phase,Mathf.Min(1f,(t.until-now)/75f)*(.70f+.13f*Mathf.Sin(phase*6.28f)),false,(t.cell.x*13+t.cell.z*7)&3,phase);
-                shown++;
+                if(t?.owner?.Map != map || t.End<=now || !view.Contains(t.cell) || t.cell.Fogged(map)) continue;
+                DrawFootstep(t, now);
             }
             int large=0,small=0;
             for(int priority=LastTidePriority;priority>=0;priority--)
@@ -190,7 +356,7 @@ namespace Yunjianzi
                     if(c.priority!=priority || !view.Contains(c.cell) || c.cell.Fogged(map)) continue;
                     if(priority==0 ? small>=5 : large>=4) break;
                     float t=Mathf.Clamp01((now-c.start)/(float)c.life);
-                    float expansion = c.style == 1 ? t*(2f-t) : c.style == 3 ? t*t : t;
+                    float expansion = c.style == 1 ? t*(2f-t) : t;
                     // Keep the summon ripple compact. A combat surge reaches its
                     // actual radius before fading, with a quieter opacity than the main wave.
                     float size=priority==0 && c.radius<=1f ? .55f+.72f*expansion :
@@ -204,7 +370,12 @@ namespace Yunjianzi
         public override void ExposeData()
         {
             Scribe_Collections.Look(ref tracks,"lianyanWaterTracks",LookMode.Deep);
-            if(Scribe.mode==LoadSaveMode.PostLoadInit) tracks ??= new List<WaterTrack>();
+            if(Scribe.mode==LoadSaveMode.PostLoadInit)
+            {
+                tracks ??= new List<WaterTrack>();
+                reconcileBoat = true;
+            }
         }
     }
+
 }

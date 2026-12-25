@@ -36,8 +36,29 @@ namespace Yunjianzi
             Scribe_Collections.Look(ref strikes,"crowStrikes",LookMode.Value);Scribe_Collections.Look(ref diveHits,"crowDiveHits",LookMode.Value);
             if(Scribe.mode==LoadSaveMode.PostLoadInit){if(strikes==null)strikes=new List<IntVec3>();if(diveHits==null)diveHits=new List<int>();}
         }
+        private static GameConditionDef NightDef=>DefDatabase<GameConditionDef>.GetNamed("YJZ_CrowNight");
+        private void EnsureNight()
+        {
+            var manager=Pawn.Map.gameConditionManager;
+            var night=NightDef;
+            if(!manager.ActiveConditions.Any(condition=>condition.def==night))
+                manager.RegisterCondition(GameConditionMaker.MakeConditionPermanent(night));
+        }
         public void OnPawnSpawned(bool loaded)
-        {if(!loaded)nextSkill=Now+180;if(Airborne)Pawn.flight?.StartFlying();}
+        {
+            if(!loaded)nextSkill=Now+180;
+            if(Pawn.Spawned && !Pawn.Dead)EnsureNight();
+            if(Airborne)Pawn.flight?.StartFlying();
+        }
+        public override void PostDeSpawn(Map map,DestroyMode mode=DestroyMode.Vanish)
+        {
+            base.PostDeSpawn(map,mode);
+            // Pawn.DeSpawn deregisters the pawn after this callback. Only lift our
+            // map-local night when the last living crow has actually gone.
+            if(map.mapPawns.AllPawnsSpawned.Any(p=>p!=Pawn && p.Spawned && !p.Dead && p.TryGetComp<CompCrow>()!=null))return;
+            var night=NightDef;
+            map.gameConditionManager.ActiveConditions.FirstOrDefault(condition=>condition.def==night)?.End();
+        }
         public IEnumerable<Pawn> Enemies(float range=40)=>Pawn.Map.mapPawns.AllPawnsSpawned.Where(p=>p!=Pawn&&!p.Dead&&!p.Downed&&p.HostileTo(Pawn)&&p.Position.DistanceTo(Pawn.Position)<=range);
         public bool OpenTarget(Pawn p)=>p!=null&&p.Spawned&&p.Map==Pawn.Map&&!p.Dead&&!p.Downed&&p.HostileTo(Pawn)&&!p.Position.Roofed(Pawn.Map);
         void SetAction(CrowAction value,int duration)
@@ -102,6 +123,7 @@ namespace Yunjianzi
         public override void CompTick()
         {
             if(!Active)return;
+            if(Pawn.IsHashIntervalTick(120))EnsureNight();
             if(Pawn.stances?.stunner.Stunned==true){if(Busy)Finish();return;}
             if(!enraged&&Pawn.health.summaryHealth.SummaryHealthPercent<=.5f)
             {

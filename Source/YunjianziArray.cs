@@ -164,7 +164,7 @@ namespace Yunjianzi
             point.z += Mathf.Sin(angle * Mathf.Deg2Rad) * distance;
             FleckCreationData blade = FleckMaker.GetDataStatic(point, Map, YJZDefOf.YJZ_Fleck_SwordRainBlade,
                 Rand.Range(.78f, 1.22f));
-            blade.rotation = Rand.Range(-14f, 14f);
+            blade.rotation = 180f + Rand.Range(-14f, 14f);
             Map.flecks.CreateFleck(blade);
             if (Rand.Chance(.25f)) FleckMaker.ThrowLightningGlow(point, Map, Rand.Range(.35f, .75f));
         }
@@ -218,15 +218,16 @@ namespace Yunjianzi
             && HasSkill(YunjianziSkills.ArrayCore);
         private float DomainRadius => (4f + Realm) * 3f;
 
-        private bool DomainCovers(IntVec3 cell) => DomainActive && cell.InBounds(Pawn.Map)
-            && cell.DistanceTo(Pawn.Position) <= DomainRadius;
+        private bool InDomainRange(IntVec3 cell) => cell.InBounds(Pawn.Map) && cell.InHorDistOf(Pawn.Position,DomainRadius);
 
         private void TickThunderDomain()
         {
             if (domainEndTick > 0 && !DomainActive)
             {
-                CloseThunderDomain();
-                return;
+                // The player already paid for a spear. Natural expiry must not cancel
+                // its windup or truncate the twenty-second barrage.
+                if (!HasSkill(YunjianziSkills.ArrayCore)) CloseThunderDomain();
+                else domainEndTick=0;
             }
             TickArrayStormBarrage();
             if (domainEndTick > 0 && Pawn.IsHashIntervalTick(24))
@@ -235,52 +236,62 @@ namespace Yunjianzi
 
         private IEnumerable<Gizmo> GetThunderDomainGizmos()
         {
-            bool active = DomainActive;
-            var toggle = new Command_Action
+            bool active=DomainActive;
+            var toggle=new Command_Action
             {
-                defaultLabel = active ? "霄雷诀·收起领域" : "霄雷诀·领域展开",
-                defaultDesc = "以自身为中心展开霄雷领域，移动与遁行时领域随身。当前半径" + DomainRadius.ToString("0") +
-                    "格。展开消耗50点灵力，持续60秒，可提前收起。" +
-                    (active ? "\n领域剩余 " + CombatSeconds(domainEndTick - Find.TickManager.TicksGame) : ""),
-                icon = YunjianziAbilityTextures.ImmortalArray,
-                action = active ? (Action)CloseThunderDomain : OpenThunderDomain
+                defaultLabel=active ? "霄雷诀·收起领域" : "霄雷诀·领域展开",
+                defaultDesc=$"以自身为中心展开 {DomainRadius:0} 格的随身领域。开阵消耗50点灵力，持续60秒。也可直接指定雷遁或雷枪落点，确认后一起开阵。"+
+                    (active ? "\n领域剩余 "+CombatSeconds(domainEndTick-HolyLight.Now)+"。主动收起会结束蓄力与落雷。" : ""),
+                icon=YunjianziAbilityTextures.ImmortalArray,
+                action=()=>
+                {
+                    if(DomainActive) CloseThunderDomain();
+                    else if(CanCastElement && HasSkill(YunjianziSkills.ArrayCore) && CastWithRobe(DomainCost)) OpenThunderDomain();
+                }
             };
-            if (!active && Energy + .001f < DomainCost) toggle.Disable("灵力不足：需要50点。");
+            if(!active && (!CanCastElement || Energy+.001f<DomainCost)) toggle.Disable("需要清醒且能行动，并有50点灵力。");
             yield return toggle;
-            if (active && CanUseThunderStep)
+            if (CanUseThunderStep)
             {
                 Command_Action blink = new Command_Action
                 {
                     defaultLabel = "霄雷诀·雷遁",
-                    defaultDesc = "化作电光，瞬移到领域内的可站立位置。掌握相应法门后，落定时还会释放震雷，推开近敌并扰乱机械。\n\n消耗100点灵力，冷却20秒。",
+                    defaultDesc = $"瞬移到 {DomainRadius:0} 格内的可站立位置。掌握紫电惊雷后，落定时推开近敌并扰乱机械。\n\n雷遁消耗{ElementCost(YunjianziSkills.ArrayTeleport)}点灵力，冷却"+RobeSeconds(1200)+"。"+
+                        (DomainActive ? "\n领域剩余 "+CombatSeconds(domainEndTick-HolyLight.Now) : "\n尚未展开领域，选定落点时额外消耗50点灵力开阵。"),
                     icon = YunjianziAbilityTextures.ArrayTeleport,
                     action = BeginArrayBlink
                 };
                 int remaining = arrayBlinkReadyTick - Find.TickManager.TicksGame;
                 if (remaining > 0) blink.Disable("冷却中：" + (remaining / 60f).ToString("0.0") + "秒");
-                else if (Energy + .001f < 100f) blink.Disable("灵力不足：需要100点。");
+                else if (!CanCastElement) blink.Disable("需要清醒且能行动。");
+                else if (Energy + .001f < BlinkCost) blink.Disable($"灵力不足，需要{BlinkCost:0}点。");
                 yield return blink;
             }
-            if (active && HasSkill(YunjianziSkills.ArrayStorm))
+            if(HasSkill(YunjianziSkills.ArrayStorm))
             {
-                Command_Action storm = new Command_Action
+                var storm=new Command_Action
                 {
-                    defaultLabel = "霄雷诀·万钧天狱",
-                    defaultDesc = "在手中凝聚紫电雷枪并直线掷向领域内目标。沿途半径3格贯穿、落点半径7.5格爆发，每段基础伤害" + ThingYunjianziThunderSpear.DamageAtRealm(Realm).ToString("0") + "、穿甲1000%，可伤及敌方建筑；同一目标沿途只命中一次，落点独立结算。九霄仙絮的雷伤加成仍然生效。随后枪尖斜插入地，持续20秒引动天雷轰击。\n\n蓄力不超过2秒，消耗500点灵力，冷却10秒。",
-                    icon = YunjianziAbilityTextures.ThunderWind,
-                    action = BeginArrayStormBarrage
+                    defaultLabel="霄雷诀·万钧天狱",
+                    defaultDesc=$"手动选定 {DomainRadius:0} 格内的落点。蓄力两秒后掷出雷枪，沿途半径3格贯穿，落点半径7.5格爆发，可伤及敌方建筑。沿途每个目标最多命中一次，落点独立结算。九霄仙絮的雷伤加成仍然生效。每段基础伤害{ThingYunjianziThunderSpear.DamageAtRealm(Realm):0}，穿甲1000%。落地后持续引雷二十秒。\n消耗{ElementCost(YunjianziSkills.ArrayStorm)}点灵力，冷却"+RobeSeconds(600)+"。"+
+                        (active ? "" : "\n尚未展开领域，选定落点时额外消耗50点灵力开阵。"),
+                    icon=YunjianziAbilityTextures.ThunderWind,
+                    action=BeginArrayStormBarrage
                 };
-                int remaining = arrayStormReadyTick - Find.TickManager.TicksGame;
-                if (remaining > 0) storm.Disable("冷却中：" + (remaining / 60f).ToString("0.0") + "秒");
-                else if (Energy + .001f < 500f) storm.Disable("灵力不足：需要500点。");
+                if(!CanCastElement) storm.Disable("需要清醒且能行动。");
+                else if(thunderSpearChargeEndTick>0)storm.Disable("雷枪正在蓄力。");
+                else if(HolyLight.Now<arrayStormReadyTick)storm.Disable(CooldownText(arrayStormReadyTick));
+                else if(Energy+.001f<SpearCost)storm.Disable($"灵力不足，需要{SpearCost:0}点。");
                 yield return storm;
             }
         }
 
+        private float BlinkCost => ElementCost(YunjianziSkills.ArrayTeleport) + (DomainActive ? 0f : DomainCost);
+        private float SpearCost => ElementCost(YunjianziSkills.ArrayStorm) + (DomainActive ? 0f : DomainCost);
+
         private void OpenThunderDomain()
         {
-            if (DomainActive || Realm < 1 || !Pawn.Spawned || !HasSkill(YunjianziSkills.ArrayCore) || !TrySpend(DomainCost)) return;
             domainEndTick = Find.TickManager.TicksGame + DomainDuration;
+            InvokeTraits(Omen.Thunder);
             YunjianziPurpleLightning.Burst(Pawn.DrawPos, Pawn.Map, 1.4f, Realm);
             YunjianziPurpleLightning.ImpactWave(Pawn.DrawPos, Pawn.Map, DomainRadius, 1f, Realm);
         }
@@ -290,6 +301,7 @@ namespace Yunjianzi
             Bell?.Cancel(Pawn);
             map?.GetComponent<HolyMap>()?.casters.Remove(this);
             prayerStart = -1;
+            ClearFollowUps();
             CloseThunderDomain();
             base.PostDeSpawn(map, mode);
         }
@@ -311,25 +323,27 @@ namespace Yunjianzi
             TargetingParameters parms = new TargetingParameters();
             parms.canTargetLocations = true;
             parms.canTargetPawns = false;
-            Find.Targeter.BeginTargeting(parms, delegate(LocalTargetInfo target) { TryArrayBlink(target.Cell); });
+            var map=Pawn.Map;
+            Find.Targeter.BeginTargeting(parms, target=>{if(Pawn.Map==map) TryArrayBlink(target.Cell);});
         }
 
         private void TryArrayBlink(IntVec3 cell)
         {
-            if (!CanUseThunderStep) return;
-            if (!DomainCovers(cell) || !cell.Standable(Pawn.Map))
+            if (!CanCastElement || !HasSkill(YunjianziSkills.ArrayCore) || !CanUseThunderStep || HolyLight.Now<arrayBlinkReadyTick) return;
+            if (!InDomainRange(cell) || !cell.Standable(Pawn.Map))
             {
                 Messages.Message("目标必须是霄雷领域内的可站立位置。", Pawn, MessageTypeDefOf.RejectInput);
                 return;
             }
-            if (!TrySpend(100f)) return;
+            if (!CastWithRobe(BlinkCost)) return;
+            if (!DomainActive) OpenThunderDomain();
             Map map = Pawn.Map;
             IntVec3 originCell = Pawn.Position;
             Vector3 origin = Pawn.DrawPos;
             Pawn.pather.StopDead();
             Pawn.Position = cell;
             Pawn.Notify_Teleported(false, true);
-            arrayBlinkReadyTick = Find.TickManager.TicksGame + 1200;
+            arrayBlinkReadyTick = Find.TickManager.TicksGame + RobeCooldown(1200);
             YunjianziCombatEffects.ShowThunderStep(origin, Pawn.DrawPos, map, Realm);
             ThunderBeastUtility.TrySummon(Pawn, originCell, map, true);
             ThunderBeastUtility.TrySummon(Pawn, cell, map, true);
@@ -342,27 +356,28 @@ namespace Yunjianzi
 
         private void BeginArrayStormBarrage()
         {
-            if (Find.TickManager.TicksGame < arrayStormReadyTick || Energy + .001f < 500f) return;
-            TargetingParameters parms = new TargetingParameters();
-            parms.canTargetLocations = true;
-            parms.canTargetPawns = true;
-            Find.Targeter.BeginTargeting(parms, delegate(LocalTargetInfo target) { TryStartArrayStormBarrage(target.Cell); });
+            if(thunderSpearChargeEndTick>0 || HolyLight.Now<arrayStormReadyTick || Energy+.001f<SpearCost)return;
+            var map=Pawn.Map;
+            Find.Targeter.BeginTargeting(new TargetingParameters{canTargetLocations=true,canTargetPawns=true},
+                target=>{if(Pawn.Map==map)TryStartArrayStormBarrage(target.Cell);});
         }
 
         private void TryStartArrayStormBarrage(IntVec3 cell)
         {
-            if (!DomainCovers(cell))
+            if(!CanCastElement || !HasSkill(YunjianziSkills.ArrayStorm) || !HasSkill(YunjianziSkills.ArrayCore) ||
+                thunderSpearChargeEndTick>0 || HolyLight.Now<arrayStormReadyTick)return;
+            if(!InDomainRange(cell))
             {
-                Messages.Message("目标地点必须位于霄雷领域内。", Pawn, MessageTypeDefOf.RejectInput);
+                Messages.Message("目标地点必须位于霄雷领域范围内。",Pawn,MessageTypeDefOf.RejectInput,false);
                 return;
             }
-            if (!TrySpend(500f)) return;
-            thunderSpearChargeTarget = cell;
-            thunderSpearChargeEndTick = Find.TickManager.TicksGame + 120;
-            arrayStormTarget = IntVec3.Invalid;
-            arrayStormEndTick = 0;
-            arrayStormReadyTick = Find.TickManager.TicksGame + 600;
-            Messages.Message("紫电聚形，万钧雷枪正在凝成。", Pawn, MessageTypeDefOf.ThreatBig, false);
+            if(!CastWithRobe(SpearCost))return;
+            if(!DomainActive)OpenThunderDomain();
+            thunderSpearChargeTarget=cell;
+            thunderSpearChargeEndTick=HolyLight.Now+120;
+            arrayStormTarget=IntVec3.Invalid;
+            arrayStormEndTick=0;
+            arrayStormReadyTick=HolyLight.Now+RobeCooldown(600);
         }
 
         private void TickArrayStormBarrage()
@@ -394,7 +409,7 @@ namespace Yunjianzi
             if (arrayStormEndTick <= Find.TickManager.TicksGame || !arrayStormTarget.IsValid ||
                 Pawn == null || Pawn.Map == null || !Pawn.Spawned) return;
             if (Find.TickManager.TicksGame < arrayStormNextStrikeTick) return;
-            if (!DomainActive)
+            if (!HasSkill(YunjianziSkills.ArrayCore))
             {
                 arrayStormEndTick = 0;
                 arrayStormTarget = IntVec3.Invalid;
@@ -433,7 +448,6 @@ namespace Yunjianzi
             // A spear arriving from the left keeps its tail to the upper-left,
             // while its spearhead is buried toward the lower-right.
             anchor.Initialize(arrivedFromLeft, 1200, Realm);
-            Messages.Message("雷枪镇地，万钧天狱展开。", new TargetInfo(cell, Pawn.Map), MessageTypeDefOf.ThreatBig, false);
         }
 
         private void DrawThunderSpearCharge(Vector3 pawnDrawPos)

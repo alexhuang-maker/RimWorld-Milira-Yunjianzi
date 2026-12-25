@@ -2,7 +2,7 @@
 <Defs>
   <ThingDef Name="YJZ_Shenji_RaceBase" ParentName="Milira_MilianBase_Pawn" Abstract="True">
     <label>青羽机侍</label>
-    <description>前代与米莉安同行时留下了神机器图，修补与重制之法都记在其中。云间子修复旧伴后，也逐渐掌握了培育新机的方法。
+    <description>修好旧机侍以后，我再翻那些器图，总算明白怎么培育新的神机了。
 
 机身自有灵机周流，不借常规带宽维系。佩甲执铳，可守驻所，亦可随行远征。</description>
     <statBases><BandwidthCost MayRequire="Ludeon.Rimworld.Biotech">0</BandwidthCost><MechEnergyLossPerHP MayRequire="Ludeon.Rimworld.Biotech">0</MechEnergyLossPerHP></statBases>
@@ -113,7 +113,7 @@
     <generateCommonality>0</generateCommonality>
     <weaponTags Inherit="False" />
     <label>青芒灵铳</label>
-    <description>前代留给青羽机侍的铳式，保留了米莉拉制式武装的机括，又以符路接通机体能源。旧驻所中尚有拆检的记录，故而重制时颇有章法可循。
+    <description>我拆开青芒灵铳，熟悉的米莉拉机括底下，还刻着前代留下的符路。
 
 青芒随指而发，点射相续，最宜伴机侍守夜与远行。</description>
     <graphicData>
@@ -133,7 +133,7 @@
     <label>连星机括</label>
     <!-- 标准持续 DPS：原 25*8/(2.5+24*5/60+1.5) = 新 3*45/(2.5+2*5/60+83/60) = 33.3333。 -->
     <statBases><RangedWeapon_Cooldown>1.383333333</RangedWeapon_Cooldown></statBases>
-    <description>云间子依手记中的连星器图改炼铳机，使三枚星梭共承灵流，每次依序三连击，将原先的密集弹流凝为三道重击。
+    <description>我照着连星器图调了三道灵流。扣一次扳机，三发接连出膛。
 
 临阵展开，星芒密落，聚集之敌难以从容近身。</description>
     <graphicData>
@@ -210,7 +210,7 @@
     <generateCommonality>0</generateCommonality>
     <weaponTags Inherit="False" />
     <label>贯日光铳</label>
-    <description>器图以日棱晶束光，符纹约其去向。云间子以紫府神识参校各处灵路，才使这道辉光能够出铳而不散。
+    <description>我把日凌晶转过一点，靶上的光斑就小了一圈。
 
 光至则甲穿，远处之敌亦难蔽形。</description>
     <graphicData>

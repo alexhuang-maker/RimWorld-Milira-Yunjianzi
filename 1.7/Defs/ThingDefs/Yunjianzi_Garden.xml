@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <HediffDef>
+    <defName>YJZ_JadeComfort</defName>
+    <label>清泉抚伤</label>
+    <description>伤处凉丝丝的，没那么疼了。
+
+伤口仍需治疗。离开清泉照拂的范围后，凉意很快散去。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>false</isBad>
+    <comps>
+      <li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>90</disappearsAfterTicks></li>
+    </comps>
+    <stages><li><painFactor>0.65</painFactor></li></stages>
+  </HediffDef>
+  <ThingDef ParentName="PlantBase" Name="YJZ_GardenBase" Abstract="True">
+    <thingClass>Yunjianzi.Plant_JadeHerb</thingClass>
+    <selectable>true</selectable><pathCost>12</pathCost>
+    <statBases><MaxHitPoints>85</MaxHitPoints><Nutrition>0.16</Nutrition></statBases>
+    <graphicData><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <plant>
+      <sowTags><li>Ground</li><li>Hydroponic</li><li>YJZ_JadeHerb</li></sowTags>
+      <maxMeshCount>1</maxMeshCount><harvestTag>Standard</harvestTag>
+      <visualSizeRange>0.36~1.0</visualSizeRange><dieIfLeafless>true</dieIfLeafless>
+    </plant>
+  </ThingDef>
+  <ThingDef ParentName="OrganicProductBase" Name="YJZ_GardenHerb" Abstract="True">
+    <thingCategories><li>PlantMatter</li></thingCategories>
+    <graphicData><drawSize>0.72</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_GardenBase">
+    <defName>YJZ_Plant_CloudRice</defName><label>云穗稻</label>
+    <description>我轻轻一碰稻穗，米粒就挤在谷壳里沙沙响。
+
+收获云粳米，可煮饭，也可炼制灵气丹和归元丹。</description>
+    <graphicData><texPath>Yunjianzi/Garden/CloudRice</texPath></graphicData>
+    <uiIconPath>Yunjianzi/Garden/CloudRice</uiIconPath>
+    <plant>
+      <immatureGraphicPath>Yunjianzi/Garden/CloudRiceYoung</immatureGraphicPath>
+      <harvestedThingDef>YJZ_CloudGrain</harvestedThingDef><harvestYield>8</harvestYield>
+      <sowMinSkill>3</sowMinSkill><sowWork>230</sowWork><growDays>4.5</growDays>
+      <purpose>Food</purpose><humanFoodPlant>true</humanFoodPlant>
+    </plant>
+  </ThingDef>
+  <ThingDef ParentName="PlantFoodRawBase">
+    <defName>YJZ_CloudGrain</defName><label>云粳米</label>
+    <description>每回开炉前，我都先捻几粒米，看看晒透了没有。\n\n云穗稻脱出的米，可作主粮。炼一枚灵气丹需六份，归元丹需十份。云海剑匣用四份熬浆合匣，栖霞葫芦用四份酿酒温器。</description>
+    <graphicData><texPath>Yunjianzi/Garden/CloudRiceYield</texPath></graphicData>
+    <uiIconPath>Yunjianzi/Garden/CloudRiceYield</uiIconPath>
+    <statBases><MarketValue>1.2</MarketValue></statBases>
+    <ingestible><foodType>Seed</foodType></ingestible>
+    <soundDrop>Grain_Drop</soundDrop><soundInteract>Grain_Drop</soundInteract>
+    <comps><li Class="CompProperties_Rottable"><daysToRotStart>40</daysToRotStart><rotDestroys>true</rotDestroys></li></comps>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_GardenBase">
+    <defName>YJZ_Plant_MoonOrchid</defName><label>望舒兰</label>
+    <description>卡利多的调香师托我找几种少见的花。我照着望舒兰画了一朵，又把信纸夹在花间，搁了一夜。
+
+采下的望舒花可用于炼制续脉丹和凝神丹。</description>
+    <graphicData><texPath>Yunjianzi/Garden/MoonOrchid</texPath></graphicData>
+    <uiIconPath>Yunjianzi/Garden/MoonOrchid</uiIconPath>
+    <plant>
+      <immatureGraphicPath>Yunjianzi/Garden/MoonOrchidYoung</immatureGraphicPath>
+      <harvestedThingDef>YJZ_MoonBloom</harvestedThingDef><harvestYield>2</harvestYield>
+      <sowMinSkill>5</sowMinSkill><sowWork>515</sowWork><growDays>6</growDays>
+      <purpose>Health</purpose>
+    </plant>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_GardenHerb">
+    <defName>YJZ_MoonBloom</defName><label>望舒花</label>
+    <description>采完花洗过手，指缝里还留着香。
+
+炼一枚续脉丹需一朵，凝神丹需两朵。也可用两朵浸制沧浪佩，或用一朵熏制应愿璎珞的锦线。</description>
+    <graphicData><texPath>Yunjianzi/Garden/MoonOrchidYield</texPath></graphicData>
+    <uiIconPath>Yunjianzi/Garden/MoonOrchidYield</uiIconPath>
+    <statBases><MarketValue>7</MarketValue></statBases>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_GardenBase">
+    <defName>YJZ_Plant_Lingzhi</defName><label>赤灵芝</label>
+    <description>菌柄短，赤盖厚，盖上的金纹像一圈圈指印。种在普通农田里，成熟稍慢。收获的灵芝可炼制坐忘丹和道源丹。</description>
+    <graphicData><texPath>Yunjianzi/Garden/Lingzhi</texPath></graphicData>
+    <uiIconPath>Yunjianzi/Garden/Lingzhi</uiIconPath>
+    <plant>
+      <immatureGraphicPath>Yunjianzi/Garden/LingzhiYoung</immatureGraphicPath>
+      <harvestedThingDef>YJZ_Lingzhi</harvestedThingDef><harvestYield>2</harvestYield>
+      <sowMinSkill>7</sowMinSkill><sowWork>760</sowWork><growDays>9</growDays>
+      <purpose>Health</purpose>
+    </plant>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_GardenHerb">
+    <defName>YJZ_Lingzhi</defName><label>灵芝</label>
+    <description>赤灵芝的菌盖和短柄。炼一枚坐忘丹需一朵，道源丹需三朵。炼制栖霞葫芦还需一朵。</description>
+    <graphicData><texPath>Yunjianzi/Garden/LingzhiYield</texPath></graphicData>
+    <uiIconPath>Yunjianzi/Garden/LingzhiYield</uiIconPath>
+    <statBases><MarketValue>9</MarketValue></statBases>
+  </ThingDef>
+  <ThingDef ParentName="BuildingBase">
+    <defName>YJZ_Building_JadeHerbBasin</defName>
+    <label>青玉灵药槽</label>
+    <description>一方青玉盛一泓清泉。槽沿嵌有日凌晶，通电即可在室内栽种望舒兰、赤灵芝或云穗稻。仍需适温，断电会使作物逐渐枯死。\n\n同图已承传的云间子每升一境，生长速度增加10%。八格内每面云间之影再加5%，最多四面。青灵聚元池加25%，云阙问道仪加35%，药圃侧重另加30%。同类设施只计一次。可在聚元池或问道仪打开「洞府总览」。</description>
+    <thingClass>Yunjianzi.Building_JadeHerbBasin</thingClass>
+    <category>Building</category><tickerType>Rare</tickerType>
+    <size>(1,1)</size><rotatable>false</rotatable><canOverlapZones>false</canOverlapZones>
+    <altitudeLayer>LowPlant</altitudeLayer><drawerType>MapMeshOnly</drawerType>
+    <graphicData><texPath>Yunjianzi/Garden/JadeHerbBasin</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>(1.02,1.02)</drawSize></graphicData>
+    <designationCategory>YJZ_QinglingJade</designationCategory>
+    <researchPrerequisites><li>Hydroponics</li></researchPrerequisites>
+    <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded><constructionSkillPrerequisite>5</constructionSkillPrerequisite>
+    <passability>PassThroughOnly</passability><pathCost>25</pathCost><fillPercent>0.25</fillPercent>
+    <fertility>2.8</fertility><noRightClickDraftAttack>true</noRightClickDraftAttack>
+    <statBases><MaxHitPoints>210</MaxHitPoints><WorkToBuild>1800</WorkToBuild><Beauty>6</Beauty><Flammability>0</Flammability></statBases>
+    <costList><Steel>30</Steel><Jade>12</Jade><Milira_SolarCrystal>2</Milira_SolarCrystal><ComponentIndustrial>1</ComponentIndustrial></costList>
+    <building>
+      <defaultPlantToGrow>YJZ_Plant_MoonOrchid</defaultPlantToGrow><sowTag>YJZ_JadeHerb</sowTag>
+      <buildingTags><li>Production</li></buildingTags>
+    </building>
+    <comps>
+      <li Class="CompProperties_Power"><compClass>CompPowerTrader</compClass><basePowerConsumption>80</basePowerConsumption></li>
+      <li Class="CompProperties_Flickable" />
+      <!-- The light source itself is at flood distance 1. Adjacent cells start at 2. -->
+      <li Class="CompProperties_Glower"><glowRadius>1.4</glowRadius><overlightRadius>1.1</overlightRadius><glowColor>(192,255,244,0)</glowColor></li>
+      <li Class="CompProperties_Forbiddable" />
+    </comps>
+  </ThingDef>
+</Defs>

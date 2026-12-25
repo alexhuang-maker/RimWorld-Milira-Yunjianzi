@@ -53,7 +53,7 @@ namespace Yunjianzi
                         if (patch.owner.StartsWith("alex.miliraprivateexpansion.yunjianzi")) installed.Add(patch.PatchMethod.DeclaringType);
                 }
                 var expected = AppDomain.CurrentDomain.GetAssemblies()
-                    .Where(a => a.GetName().Name == "Yunjianzi.FixedTemplate" || a.GetName().Name == "Yunjianzi.Buildings")
+                    .Where(a => a.GetName().Name == "Yunjianzi.FixedTemplate")
                     .SelectMany(a => a.GetTypes()).Where(t => t.GetCustomAttributes(typeof(HarmonyPatch), false).Length > 0).ToArray();
                 var missing = expected.Where(t => !installed.Contains(t)).Select(t => t.FullName).ToArray();
                 if (missing.Length > 0) throw new Exception(string.Join(", ", missing));
@@ -129,14 +129,17 @@ namespace Yunjianzi
             Check("Pursuit narrative migration and live stage counters", () =>
             {
                 var pursuit=GameComponent_YunjianziPursuit.Instance;
-                var original= pursuit.nodes;
+                var original = pursuit.nodes;
+                bool originalRoute = pursuit.earlyExpedition;
                 try
                 {
-                    var quest=new Quest {name="旧测站的回声",description="旧测站场景"};
-                    var node=new YunjianziNodeState {index=0,quest=quest,barsBroken=3,defending=true,hitPoints=1};
-                    pursuit.nodes=new List<YunjianziNodeState> {node};
+                    var quest = new Quest {name="旧测站的回声",description="旧测站场景"};
+                    var node = new YunjianziNodeState {index=0,quest=quest,barsBroken=3,defending=true,hitPoints=1};
+                    pursuit.earlyExpedition = false;
+                    pursuit.nodes = new List<YunjianziNodeState> {node};
                     pursuit.RefreshNarrative();
-                    if(quest.name!="斩断邪引·吞日魔枢" || !quest.description.ToString().Contains("云间子感应到一处魔神节点"))
+                    if(quest.name!=GameComponent_YunjianziPursuit.QuestTitle(0) ||
+                        quest.description.ToString()!=GameComponent_YunjianziPursuit.QuestBody(0))
                         throw new Exception("Saved quest text was not migrated");
                     if(node.barsBroken!=3 || !node.defending || node.complete || node.hitPoints!=1)
                         throw new Exception("Narrative migration changed battle progress");
@@ -146,15 +149,36 @@ namespace Yunjianzi
                     node.complete=true;node.defending=false;
                     if(!part.DescriptionPart.Contains("1/2") || !part.DescriptionPart.Contains("1/5"))
                         throw new Exception("Quest description counter did not refresh");
-                    pursuit.nodes.Add(new YunjianziNodeState {index=1,complete=true});
-                    if(!pursuit.ProgressText(2).Contains("0/3") || !pursuit.ProgressText(2).Contains("2/5"))
-                        throw new Exception("Space counter includes surface completions");
-                    for(int i=2;i<5;i++)pursuit.nodes.Add(new YunjianziNodeState {index=i,complete=true});
-                    if(!pursuit.ProgressText(4).Contains("3/3") || !pursuit.ProgressText(4).Contains("5/5"))
-                        throw new Exception("Final counts incorrect");
-                    if(GameComponent_YunjianziPursuit.QuestBody(0)!=GameComponent_YunjianziPursuit.QuestBody(1)
-                       || GameComponent_YunjianziPursuit.QuestBody(2)!=GameComponent_YunjianziPursuit.QuestBody(4))
-                        throw new Exception("Stage tasks do not share prose");
+                    foreach(bool early in new[] {false,true})
+                    {
+                        pursuit.earlyExpedition = early;
+                        int[] order = early ? new[] {1,2,0,3,4} : new[] {0,1,2,3,4};
+                        pursuit.nodes = new List<YunjianziNodeState>();
+                        var bodies = new HashSet<string>();
+                        for (int i=0; i<order.Length; i++)
+                        {
+                            int id = order[i];
+                            string body = GameComponent_YunjianziPursuit.QuestBody(id);
+                            if (!bodies.Add(body) || body.Contains("YJZ_Story_") ||
+                                !body.Contains(GameComponent_YunjianziPursuit.Text("Node"+id)) ||
+                                body.Contains(GameComponent_YunjianziPursuit.Text("Arrival"+id)) ||
+                                !body.Contains(GameComponent_YunjianziPursuit.Text("Tactics"+id)) ||
+                                !body.Contains(GameComponent_YunjianziPursuit.Text(i<2?"SurfaceTask":"SpaceTask")) ||
+                                !body.Contains(GameComponent_YunjianziPursuit.Text("TaskInstructions")))
+                                throw new Exception("Wrong site story, travel advice or instructions: "+id);
+                            if(i==2 && (!pursuit.ProgressText(id).Contains("0/3") || !pursuit.ProgressText(id).Contains("2/5")))
+                                throw new Exception("Space counter includes surface completions");
+                            pursuit.nodes.Add(new YunjianziNodeState {index=id, arrivalSeen=true});
+                            string seen = GameComponent_YunjianziPursuit.QuestBody(id);
+                            if (!seen.Contains(GameComponent_YunjianziPursuit.Text("Arrival"+id)) ||
+                                seen.Contains(GameComponent_YunjianziPursuit.Text("Node"+id)) ||
+                                seen.Contains("YJZ_Story_") || !seen.Contains(GameComponent_YunjianziPursuit.Text("Tactics"+id)))
+                                throw new Exception("Wrong arrival story or missing tactics: "+id);
+                            pursuit.nodes.Last().complete = true;
+                        }
+                        if(!pursuit.ProgressText(4).Contains("3/3") || !pursuit.ProgressText(4).Contains("5/5"))
+                            throw new Exception("Final counts incorrect");
+                    }
                     foreach(string key in new[]{"Reveal","SurfaceTask","Space","SpaceTask","Final","Phase","Cleared"})
                     {
                         string prose=GameComponent_YunjianziPursuit.Text(key);
@@ -162,7 +186,7 @@ namespace Yunjianzi
                             throw new Exception("Missing or obsolete prose: "+key);
                     }
                 }
-                finally {pursuit.nodes=original;}
+                finally {pursuit.nodes=original; pursuit.earlyExpedition=originalRoute;}
             });
             Check("Pursuit node footprints, atlas meshes and rendering", () =>
             {

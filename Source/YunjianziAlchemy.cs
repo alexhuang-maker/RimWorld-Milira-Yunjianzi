@@ -27,7 +27,7 @@ namespace Yunjianzi
         }
     }
 
-    public sealed class Building_AlchemyFurnace : Building_WorkTableAutonomous
+    public sealed partial class Building_AlchemyFurnace : Building_WorkTableAutonomous
     {
         public override void Notify_FormingCompleted()
         {
@@ -43,42 +43,106 @@ namespace Yunjianzi
 
     public sealed class AlchemyPillEffect : CompUseEffect
     {
-        private bool Cleanses => parent.def.defName == "YJZ_DaoyuanPill";
+        internal const string Lingqi="YJZ_LingqiPill", Daoyuan="YJZ_DaoyuanPill",
+            Guiyuan="YJZ_GuiyuanPill", Xumai="YJZ_XumaiPill",
+            Ningshen="YJZ_NingshenPill", Zuowang="YJZ_ZuowangPill";
+
         public override AcceptanceReport CanBeUsedBy(Pawn pawn)
         {
             var c = pawn?.TryGetComp<CompYunjianziCultivation>();
             if (c?.IsYunjianzi != true || !c.HasOpenedBoundScroll) return "须由承续手记的云间子服用。";
-            if (Cleanses && !c.HasDaoChoice) return "尚未择途。";
-            if (!Cleanses && c.EnergyMax >= c.RealmEnergyCap) return "本境修为已圆满。";
+            switch (parent.def.defName)
+            {
+                case Daoyuan:
+                    if (!c.HasDaoChoice) return "尚未择途。";
+                    break;
+                case Guiyuan:
+                    if (c.Energy >= c.EnergyMax - .001f) return "灵力已满。";
+                    break;
+                case Xumai:
+                    if (!pawn.health.hediffSet.hediffs.OfType<Hediff_Injury>().Any(h => h.Severity > 0 && !h.IsPermanent()))
+                        return "没有可疗愈的普通伤势。";
+                    break;
+                case Ningshen:
+                    var robe=c.WornRobe;
+                    if (robe == null || !robe.CanUse(pawn)) return "须穿着自己的云间道袍。";
+                    if (!robe.CanAddFocus && !robe.CanAddWash) return "洗纹已满，凝神也不足以再存一次重抽。";
+                    break;
+                case Zuowang:
+                    if (c.zuowangTicks > 0) return "坐忘丹药力尚存。" + c.ZuowangTip;
+                    goto case Lingqi;
+                case Lingqi:
+                    if (c.EnergyMax >= c.RealmEnergyCap - .001f) return "本境修为已圆满。";
+                    break;
+                default: return false;
+            }
             return true;
         }
-        public override TaggedString ConfirmMessage(Pawn p) => Cleanses
-            ? $"服下道源丹，将洗去{p.TryGetComp<CompYunjianziCultivation>().ChosenDaoNames}及其已悟节点。境界、修为、主线与杂线保留，当前灵力回满。可愿重问道途？"
-            : (TaggedString)null;
+
+        public override TaggedString ConfirmMessage(Pawn p)
+        {
+            var c=p.TryGetComp<CompYunjianziCultivation>();
+            if (parent.def.defName == Daoyuan)
+                return $"服下道源丹，将洗去{c.ChosenDaoNames}及其已悟节点。专属词条退回参悟次数，可免费重选。境界、修为、主线与杂线保留，当前灵力回满。可愿重问道途？";
+            if (parent.def.defName == Ningshen && c?.WornRobe is CompCloudWardrobe robe)
+            {
+                if (!robe.CanAddFocus) return "凝神余量不足以再存一次重抽。这枚丹药只能增加一次洗纹，仍要服下吗？";
+                if (!robe.CanAddWash) return "洗纹已存满三次。这枚丹药只能增加一次普通重抽，仍要服下吗？";
+            }
+            return (TaggedString)null;
+        }
+
         public override void DoEffect(Pawn usedBy)
         {
-            if (!CanBeUsedBy(usedBy)) return;
-            var c = usedBy.TryGetComp<CompYunjianziCultivation>();
-            if (Cleanses)
+            // Recheck after the use job's 90 ticks. A recovered pawn keeps the pill.
+            if (parent.Destroyed || !CanBeUsedBy(usedBy)) return;
+            var c=usedBy.TryGetComp<CompYunjianziCultivation>();
+            switch (parent.def.defName)
             {
-                c.ClearDaoChoices();
-                c.Energy = c.EnergyMax;
+                case Daoyuan: c.ClearDaoChoices(); c.Energy=c.EnergyMax; break;
+                case Lingqi:
+                    float gain=c.PillGain;
+                    if (!c.AddCultivation(gain,true)) return;
+                    break;
+                case Guiyuan: c.Energy+=.4f*c.EnergyMax; break;
+                case Xumai: HolyLight.Restore(usedBy,12f); break;
+                case Ningshen:
+                    var robe=c.WornRobe;
+                    if (robe.CanAddFocus) robe.focus+=CompCloudWardrobe.FocusCost;
+                    if (robe.CanAddWash) robe.washes++;
+                    Messages.Message($"凝神丹入衣  ·  重抽 {robe.focus/CompCloudWardrobe.FocusCost}/3　洗纹 {robe.washes}/3。可在灵宝鉴选择衣纹。",usedBy,MessageTypeDefOf.PositiveEvent,false);
+                    break;
+                case Zuowang: c.zuowangTicks=6*GenDate.TicksPerHour; break;
+                default: return;
             }
-            else if (!c.AddCultivation(UnityEngine.Mathf.Max(80f, c.RealmEnergyCap * 0.02f), true)) return;
+            // No infusion from failed uses, direct offerings or pills consumed by recipes.
+            var kind=CompCloudWardrobe.InfusionOf(parent.def.defName);
             parent.SplitOff(1).Destroy();
+            var worn=c.WornRobe;
+            if (worn!=null && worn.CanUse(usedBy))
+                c.TakeMedicine(worn,kind);
         }
     }
 
     public sealed partial class CompYunjianziCultivation
     {
+        internal int zuowangTicks;
+        internal string ZuowangTip => zuowangTicks > 0
+            ? $"\n坐忘丹  ·  修为增长 +50%，每小时再得本境上限的 0.6%　剩余 {zuowangTicks.ToStringTicksToPeriod()} 有效修行时间。" : "";
+
         internal bool HasDaoChoice => selectedDaoPaths?.Count > 0;
         internal string ChosenDaoNames => string.Join("、", selectedDaoPaths.Select(p => "「" + YunjianziSkills.DaoName(p) + "」"));
         internal void ClearDaoChoices()
         {
+            var garment=WornRobe;
+            var sword=Blade?.path;
+            int oldRobe=garment?.PendingReturns??0,oldSword=sword?.Returned??0;
             learnedSkills.RemoveAll(id => YunjianziSkills.DaoPathFor(YunjianziSkills.Get(id)) != null);
             selectedDaoPaths.Clear();
+            SyncInsights(true);
             CloseThunderDomain();
             autoFireVolley = autoWaterWave = fireCombat = waterCombat = false;
+            ClearFollowUps();
             orbitStars = mantleLayers = mantleUntil = wishUntil = hymnUntil = orderUntil = windUntil = 0;
             windTarget = previousWindSword = null;
             chorusWaiting.Clear();
@@ -86,7 +150,11 @@ namespace Yunjianzi
             lastRipple = mantleCell = IntVec3.Invalid;
             prayerStart = -1;
             if (Pawn.CurJobDef == HolyDefs.YJZ_HolyPrayer) Pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
-            Messages.Message("丹华散尽，旧途已释，可再问道。", Pawn, MessageTypeDefOf.PositiveEvent, false);
+            int cloth=(garment?.PendingReturns??0)-oldRobe, arts=(sword?.Returned??0)-oldSword;
+            string notice="丹华散尽，旧途已释。";
+            if(cloth>0)notice+=$" 衣纹重悟 ×{cloth}";
+            if(arts>0)notice+=$" 剑法重悟 ×{arts}";
+            Messages.Message(notice, Pawn, MessageTypeDefOf.PositiveEvent, false);
         }
     }
 }

@@ -3,9 +3,9 @@
   <ThingDef ParentName="ResourceBase">
     <defName>YJZ_QilinSaliva</defName>
     <label>麟涎</label>
-    <description>云麒麟吐纳清炁，积久凝露，赠予照料她的同行者。前代曾将它收在远行药囊中，留待伤病沉重时取用。
+    <description>云麒麟低下角，把凝好的清露送到我手边。
 
-清露入腹，能愈沉疴，续残肢；须有所伤病，方可受其滋养。</description>
+麟涎能治疗重病、再生缺失的肢体。有伤病时才能使用。</description>
     <thingClass>ThingWithComps</thingClass>
     <techLevel>Ultra</techLevel>
     <graphicData>

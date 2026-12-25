@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <RecipeDef>
-    <defName>YJZ_Make_WaterJade</defName><label>炼制沧浪佩</label><description>将潮息封入一对水纹玉佩。</description><jobString>正在炼制沧浪佩。</jobString>
+    <defName>YJZ_Make_WaterJade</defName><label>炼制沧浪佩</label><description>取两朵望舒花浸玉，待两道水纹浮现，再将潮息封入玉佩。</description><jobString>正在炼制沧浪佩。</jobString>
     <researchPrerequisite>YJZ_Research_WaterJade</researchPrerequisite>
     <workAmount>24000</workAmount><workSkill>Crafting</workSkill><workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <effectWorking>Smith</effectWorking><soundWorking>Recipe_Smith</soundWorking><skillRequirements><Crafting>12</Crafting></skillRequirements>
     <ingredients>
       <li><filter><thingDefs><li>Plasteel</li></thingDefs></filter><count>80</count></li>
       <li><filter><thingDefs><li>Jade</li></thingDefs></filter><count>40</count></li>
-      <li><filter><thingDefs><li>Milira_SolarCrystal</li></thingDefs></filter><count>20</count></li>
+      <li><filter><thingDefs><li>Milira_SolarCrystal</li></thingDefs></filter><count>19</count></li>
       <li><filter><thingDefs><li>ComponentSpacer</li></thingDefs></filter><count>4</count></li>
+      <li><filter><thingDefs><li>YJZ_MoonBloom</li></thingDefs></filter><count>2</count></li>
     </ingredients>
-    <fixedIngredientFilter><thingDefs><li>Plasteel</li><li>Jade</li><li>Milira_SolarCrystal</li><li>ComponentSpacer</li></thingDefs></fixedIngredientFilter>
+    <fixedIngredientFilter><thingDefs><li>Plasteel</li><li>Jade</li><li>Milira_SolarCrystal</li><li>ComponentSpacer</li><li>YJZ_MoonBloom</li></thingDefs></fixedIngredientFilter>
     <products><YJZ_Apparel_WaterJade>1</YJZ_Apparel_WaterJade></products>
     <recipeUsers><li>YJZ_Building_TalismanTable</li></recipeUsers>
   </RecipeDef>

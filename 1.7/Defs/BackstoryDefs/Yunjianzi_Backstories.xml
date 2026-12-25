@@ -4,11 +4,13 @@
     <defName>YJZ_Backstory_Childhood</defName>
     <title>旧史求知者</title>
     <titleShort>旧史求知者</titleShort>
-    <description>[PAWN_nameDef]在大学学习考古时，常在标本室帮忙。她替残片编号，誊写出土记录，再把它们送回库房。若有材料缺了出处，就得抱着旧目录一册册查。
+    <description>老师带来一块石头，本来要讲里面的贝壳。我瞧见壳上刻了字，一路追着他问到了标本室。
 
-有一批器物始终没能归档。不同遗址出土的石片上，刻着同一组星位；按现有测算，那些星星从未在天空中排成过那样。记录里有人提过这个问题，后来的报告却没有再谈。
+后来我留在那里给藏品编目。三处遗址送来的石片，都把同一颗星刻偏了，偏的方向和距离也一样。目录上写着「误刻」。
 
-她把相关目录记了下来。毕业后，她留校从事考古研究，继续追查这批材料的来历。</description>
+隔得那么远，他们怎么商量好错在一处的？
+
+——[PAWN_nameDef]，标本室值日记</description>
     <slot>Childhood</slot>
     <skillGains>
       <Crafting>3</Crafting>
@@ -25,11 +27,17 @@
     <defName>YJZ_Backstory_Adulthood</defName>
     <title>云间传人</title>
     <titleShort>云间传人</titleShort>
-    <description>西娅·阿纳斯塔西亚曾是一名循星图远行的遗迹探索者。她测绘废弃驻所，修复沉默的仪器，从破碎的记录中寻找古人的去向。一组反复出现的坐标，最终将她引到一座轨道陵墓。
+    <description>我在《问道录》里认出了一段碑文。我当年花了好几个下午才辨出几个字，前代路过时，碑上的字还清清楚楚。
 
-前代云间子在此与大敌同归于尽。幸存的自律机械在能量耗尽前清理战场，以大理石筑成陵殿，将白玉青云碑安置于正中，又在碑前供奉宝卷，为后来者留下一条承接道统的路。殿外的残骸仍凝固在最后一战，殿内却整洁如初。
+再翻一页，画着个耸肩打坐的小人，旁边打了个大叉。我一看，赶紧把肩放下来。灵气就是那时候通到指尖的。
 
-西娅推开墓门，读尽宝卷，依卷中法门引气入体。旧日不解的剑诀与炼器之理渐次贯通，纯白的发梢与羽翼染上清青。她将“云间子”置于自己的名字之中，接过前代未竟之志。自此，考察古迹之外，她更要以所学修行，持剑荡尽那尊魔神遗留的祸根。</description>
+我接下了云间子的道号，也得查清前代那一战留下的祸患。
+
+前代每次远行，都记了怎么回来。唯独最后一趟，写到出发就停了。
+
+我在卷末缝了张白纸，先题两个字。
+
+「归途」</description>
     <slot>Adulthood</slot>
     <skillGains>
       <Melee>3</Melee>
@@ -46,7 +54,11 @@
   <AlienRace.AlienBackstoryDef>
     <defName>YJZ_Backstory_Explorer</defName>
     <title>遗迹探索者</title><titleShort>探索者</titleShort>
-    <description>毕业后，西娅·阿纳斯塔西亚离开熟悉的标本室，循着古老星图走访散落各地的遗迹。她记录遗址、修复仪器，试着还原那些被时间掩埋的故事。一次远航将她带到一座保存完好的轨道陵墓；墓门之后，尚有她未曾读懂的传承。</description>
+    <description>我在卡利多研究遗迹。出门总带两支笔，一支画我看见的东西，一支划掉我猜错的地方。
+
+这回为了核对石片上的星位，我又借了那本星图集。翻到夹着白羽的那页，才发现上回借书的也是我。
+
+都过了二十年了，这根羽毛还在。</description>
     <slot>Adulthood</slot>
     <spawnCategories><li>YJZ_Backstory_Explorer_Category</li></spawnCategories>
     <bodyTypeFemale>Female</bodyTypeFemale><bodyTypeMale>Female</bodyTypeMale>

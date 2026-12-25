@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/StatDef[defName="MoveSpeed"]/parts</xpath>
+    <value>
+      <li Class="Yunjianzi.StatPart_CultivatorPace" />
+      <li Class="Yunjianzi.StatPart_ShenjiMarch" />
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/StatDef[defName="WorkSpeedGlobal"]/parts</xpath>
+    <value><li Class="Yunjianzi.StatPart_SanyuanWork" /></value>
+  </Operation>
+</Patch>

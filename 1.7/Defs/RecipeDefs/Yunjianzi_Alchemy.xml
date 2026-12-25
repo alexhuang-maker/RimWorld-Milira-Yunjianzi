@@ -8,25 +8,90 @@
     <recipeUsers><li>YJZ_AlchemyFurnace</li></recipeUsers>
   </RecipeDef>
   <RecipeDef ParentName="YJZ_AlchemyRecipeBase">
-    <defName>YJZ_RefineLingqi</defName><label>炼制灵气丹</label><description>取日光果、素食与翡翠入炉，温养八小时得一丹。</description>
-    <formingTicks>20000</formingTicks><allowMixingIngredients>true</allowMixingIngredients>
+    <defName>YJZ_RefineLingqi</defName><label>炼制灵气丹</label><description>取日光果实四枚、云粳米六份入炉，温养十小时得一丹。依境界增加修为，至本境圆满为止。</description>
+    <formingTicks>25000</formingTicks>
     <ingredients>
       <li><filter><thingDefs><li>Milira_SunLightFruit</li></thingDefs></filter><count>4</count></li>
-      <li><filter><thingDefs><li>Jade</li></thingDefs></filter><count>2</count></li>
-      <li><filter><categories><li>PlantFoodRaw</li><li>FoodMeals</li></categories><specialFiltersToDisallow><li>YJZ_NonVegetarianMeal</li></specialFiltersToDisallow></filter><count>6</count></li>
+      <li><filter><thingDefs><li>YJZ_CloudGrain</li></thingDefs></filter><count>6</count></li>
     </ingredients>
-    <fixedIngredientFilter><thingDefs><li>Milira_SunLightFruit</li><li>Jade</li></thingDefs><categories><li>PlantFoodRaw</li><li>FoodMeals</li></categories><specialFiltersToDisallow><li>YJZ_NonVegetarianMeal</li></specialFiltersToDisallow></fixedIngredientFilter>
+    <fixedIngredientFilter><thingDefs><li>Milira_SunLightFruit</li><li>YJZ_CloudGrain</li></thingDefs></fixedIngredientFilter>
     <products><YJZ_LingqiPill>1</YJZ_LingqiPill></products>
   </RecipeDef>
   <RecipeDef ParentName="YJZ_AlchemyRecipeBase">
-    <defName>YJZ_RefineDaoyuan</defName><label>炼制道源丹</label><description>取翡翠与黄金入炉，温养一昼夜得一丹。</description><formingTicks>60000</formingTicks>
+    <defName>YJZ_RefineDaoyuan</defName><label>炼制道源丹</label><description>取灵芝三朵、黄金十份入炉，温养三十小时得一丹。</description><formingTicks>75000</formingTicks>
     <ingredients>
-      <li><filter><thingDefs><li>Jade</li></thingDefs></filter><count>12</count></li>
+      <li><filter><thingDefs><li>YJZ_Lingzhi</li></thingDefs></filter><count>3</count></li>
       <li><filter><thingDefs><li>Gold</li></thingDefs></filter><count>1</count></li>
     </ingredients>
-    <fixedIngredientFilter><thingDefs><li>Jade</li><li>Gold</li></thingDefs></fixedIngredientFilter>
+    <fixedIngredientFilter><thingDefs><li>YJZ_Lingzhi</li><li>Gold</li></thingDefs></fixedIngredientFilter>
     <products><YJZ_DaoyuanPill>1</YJZ_DaoyuanPill></products>
   </RecipeDef>
+  <RecipeDef ParentName="YJZ_AlchemyRecipeBase">
+    <defName>YJZ_RefineGuiyuan</defName><label>炼制归元丹</label>
+    <description>取云粳米十份、日光果实五枚，温养六小时得一丹。一缕清凉沿经络回转。立即回复自身灵力上限的40%，至多回满。修为上限不变。</description><formingTicks>15000</formingTicks>
+    <ingredients>
+      <li><filter><thingDefs><li>Milira_SunLightFruit</li></thingDefs></filter><count>5</count></li>
+      <li><filter><thingDefs><li>YJZ_CloudGrain</li></thingDefs></filter><count>10</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>Milira_SunLightFruit</li><li>YJZ_CloudGrain</li></thingDefs></fixedIngredientFilter>
+    <products><YJZ_GuiyuanPill>1</YJZ_GuiyuanPill></products>
+  </RecipeDef>
+  <RecipeDef ParentName="YJZ_AlchemyRecipeBase">
+    <defName>YJZ_RefineXumai</defName><label>炼制续脉丹</label>
+    <description>取望舒花一朵、草药三份、日光果实六枚，温养八小时得一丹。药力循血而行，先至出血最重处。合计治愈最多12点普通伤势，不能消除旧疤、疾病或再生缺失部位。</description><formingTicks>20000</formingTicks>
+    <ingredients>
+      <li><filter><thingDefs><li>MedicineHerbal</li></thingDefs></filter><count>3</count></li>
+      <li><filter><thingDefs><li>YJZ_MoonBloom</li></thingDefs></filter><count>1</count></li>
+      <li><filter><thingDefs><li>Milira_SunLightFruit</li></thingDefs></filter><count>6</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>MedicineHerbal</li><li>YJZ_MoonBloom</li><li>Milira_SunLightFruit</li></thingDefs></fixedIngredientFilter>
+    <products><YJZ_XumaiPill>1</YJZ_XumaiPill></products>
+  </RecipeDef>
+  <RecipeDef ParentName="YJZ_AlchemyRecipeBase">
+    <defName>YJZ_RefineNingshen</defName><label>炼制凝神丹</label>
+    <description>取望舒花两朵、精神茶两份、日凌晶一枚，温养十二小时得一丹。神思澄明，衣纹历历。为所穿道袍增加一次普通重抽和一次洗纹，各存三次。单项容量不足时只补另一项。在「灵宝鉴」道袍页点「洗纹」，可指定一条已悟衣纹，三选一换成不低于原品级的新衣纹。同名叠加只换所选一条，不消耗绝品保底。</description><formingTicks>30000</formingTicks>
+    <ingredients>
+      <li><filter><thingDefs><li>PsychiteTea</li></thingDefs></filter><count>2</count></li>
+      <li><filter><thingDefs><li>Milira_SolarCrystal</li></thingDefs></filter><count>1</count></li>
+      <li><filter><thingDefs><li>YJZ_MoonBloom</li></thingDefs></filter><count>2</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>PsychiteTea</li><li>Milira_SolarCrystal</li><li>YJZ_MoonBloom</li></thingDefs></fixedIngredientFilter>
+    <products><YJZ_NingshenPill>1</YJZ_NingshenPill></products>
+  </RecipeDef>
+  <RecipeDef ParentName="YJZ_AlchemyRecipeBase">
+    <defName>YJZ_RefineZuowang</defName><label>炼制坐忘丹</label>
+    <description>取灵芝一朵、仙馐果三枚、日凌晶两枚、日光果实八枚，温养十八小时得一丹。心静而忘时。接下来六小时有效修行期间，打坐或抚筝获得的修为提高50%，每小时另得本境修为上限的0.6%。仅在灵力充盈、修为增长时消耗药力。中断可续，药力未尽时不能再服。</description><formingTicks>45000</formingTicks>
+    <ingredients>
+      <li><filter><thingDefs><li>Ambrosia</li></thingDefs></filter><count>3</count></li>
+      <li><filter><thingDefs><li>Milira_SolarCrystal</li></thingDefs></filter><count>2</count></li>
+      <li><filter><thingDefs><li>Milira_SunLightFruit</li></thingDefs></filter><count>8</count></li>
+      <li><filter><thingDefs><li>YJZ_Lingzhi</li></thingDefs></filter><count>1</count></li>
+    </ingredients>
+    <fixedIngredientFilter><thingDefs><li>Ambrosia</li><li>Milira_SolarCrystal</li><li>Milira_SunLightFruit</li><li>YJZ_Lingzhi</li></thingDefs></fixedIngredientFilter>
+    <products><YJZ_ZuowangPill>1</YJZ_ZuowangPill></products>
+  </RecipeDef>
+  <JobDef>
+    <defName>YJZ_FuelAlchemy</defName><driverClass>Yunjianzi.JobDriver_FuelAlchemy</driverClass>
+    <reportString>正在把TargetA送至TargetB化火。</reportString>
+  </JobDef>
+  <JobDef>
+    <defName>YJZ_AutoFuelAlchemy</defName><driverClass>Yunjianzi.JobDriver_FuelAlchemy</driverClass>
+    <reportString>正在把TargetA送至TargetB自动添火。</reportString>
+    <suspendable>false</suspendable>
+  </JobDef>
+  <WorkGiverDef>
+    <defName>YJZ_PriorityAlchemyFuel</defName><label>丹炉急需添火</label>
+    <giverClass>Yunjianzi.WorkGiver_PriorityAlchemy</giverClass><workType>Hauling</workType><priorityInType>981</priorityInType>
+    <verb>添火</verb><gerund>正在为丹炉添火</gerund>
+    <directOrderable>false</directOrderable>
+    <requiredCapacities><li>Manipulation</li></requiredCapacities>
+  </WorkGiverDef>
+  <WorkGiverDef>
+    <defName>YJZ_HaulAlchemyFuel</defName><label>丹炉化火</label>
+    <giverClass>Yunjianzi.WorkGiver_FuelAlchemy</giverClass><workType>Hauling</workType><priorityInType>98</priorityInType>
+    <verb>添火</verb><gerund>正在为丹炉添火</gerund>
+    <requiredCapacities><li>Manipulation</li></requiredCapacities>
+  </WorkGiverDef>
   <WorkGiverDef><defName>YJZ_FillAlchemyFurnace</defName><label>丹炉投料</label><giverClass>WorkGiver_DoBill</giverClass><workType>Crafting</workType><priorityInType>99</priorityInType>
     <fixedBillGiverDefs><li>YJZ_AlchemyFurnace</li></fixedBillGiverDefs><verb>投料</verb><gerund>正在向丹炉投料</gerund><requiredCapacities><li>Manipulation</li></requiredCapacities>
   </WorkGiverDef>

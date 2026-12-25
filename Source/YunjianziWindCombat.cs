@@ -118,9 +118,11 @@ namespace Yunjianzi
     {
         private static void Prefix(Pawn_StanceTracker __instance,Stance newStance)
         {
-            if(newStance is not Stance_Busy busy || busy.focusTarg.Pawn==null || busy.verb?.CasterPawn is not Pawn p || !p.Spawned)return;
+            if(newStance is not Stance_Busy busy || busy.verb?.CasterPawn is not Pawn p || !p.Spawned)return;
             // Vanilla melee has no wind-up; its first recovery is the adjustable part of the attack.
             if(newStance is not Stance_Warmup && !(newStance is Stance_Cooldown && busy.verb.IsMeleeAttack))return;
+            p.TryGetComp<CompYunjianziShenji>()?.QuickStart(busy);
+            if (busy.focusTarg.Pawn == null) return;
             foreach(var c in p.Map.GetComponent<HolyMap>().casters)
                 if(c.WindActive && c.BorrowOpening(p,busy.focusTarg.Pawn))
                 {busy.ticksLeft=Mathf.Max(1,Mathf.RoundToInt(busy.ticksLeft*.7f));break;}

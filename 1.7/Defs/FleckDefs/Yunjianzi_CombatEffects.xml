@@ -7,9 +7,9 @@
     <solidTime>0.04</solidTime>
     <fadeOutTime>0.26</fadeOutTime>
     <graphicData>
-      <texPath>Yunjianzi/Weapons/SwordShadow</texPath>
+      <texPath>Yunjianzi/Apparel/CloudSwordArray/CloudSwordBlade</texPath>
       <shaderType>TransparentPostLight</shaderType>
-      <drawSize>1.34</drawSize>
+      <drawSize>(0.447,1.34)</drawSize>
       <color>(190,250,255)</color>
     </graphicData>
   </FleckDef>
@@ -50,9 +50,9 @@
     <solidTime>0.10</solidTime>
     <fadeOutTime>0.34</fadeOutTime>
     <graphicData>
-      <texPath>Yunjianzi/Weapons/SwordShadow</texPath>
+      <texPath>Yunjianzi/Apparel/CloudSwordArray/CloudSwordBlade</texPath>
       <shaderType>MoteGlow</shaderType>
-      <drawSize>(0.62,2.45)</drawSize>
+      <drawSize>(0.817,2.45)</drawSize>
       <color>(205,250,255)</color>
     </graphicData>
   </FleckDef>

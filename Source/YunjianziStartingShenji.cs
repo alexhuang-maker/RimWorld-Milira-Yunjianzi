@@ -18,7 +18,7 @@ namespace Yunjianzi
 
         public override string Summary(Scenario scen)
         {
-            return "陵墓正道两侧各列三座碎片方舟，须先研读宝卷、接受传承才能开启；仅一座封存着青羽机侍，开启后获得并接入云间灵脉的控制组。";
+            return "一位装有破损反应炉的青羽机侍随行。若从孤云遗冢出发，记得在承名后打开正道两侧的方舟，接它一起走。";
         }
 
         public override void PostGameStart()
@@ -62,6 +62,9 @@ namespace Yunjianzi
             GenSpawn.Spawn(mech, CellFinder.RandomClosewalkCellNear(position, owner.Map, 3), owner.Map);
             granted = true;
             Current.Game.GetComponent<GameComponent_YunjianziPursuit>().companion = mech;
+#if NET10_0_OR_GREATER
+            mech.GetComp<CompYunjianziShenji>().EnsureStarterReactor();
+#endif
             // Direct binding is the one-time starting allowance; do not grant
             // ShenjiSummon or weaken the production/gestation skill checks.
             if (!mech.TryGetComp<CompYunjianziShenji>().BindTo(owner) &&
