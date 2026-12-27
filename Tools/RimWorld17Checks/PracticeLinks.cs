@@ -101,8 +101,9 @@ namespace Yunjianzi
             Check(f.ActiveBill==null && f.BillStack[0]==first,"completed one recipe");
             GenSpawn.Spawn(pawn,Cell(2,-6),map);
             var dose=map.listerThings.ThingsOfDef(Def(AlchemyPillEffect.Zuowang)).Single();
+            int washes=c.WornRobe.washes;
             dose.TryGetComp<CompUsable>().UsedBy(pawn);
-            Check(c.zuowangTicks==15000 && c.WornRobe.HasInfusion(Infusion.Fungus),"furnace to pill and robe");
+            Check(c.zuowangTicks==15000 && c.WornRobe.washes==washes,"furnace to pill without a wash");
             float before=c.EnergyMax;
             var jMeditate=JobMaker.MakeJob(YJZDefOf.YJZ_Meditate,platform.Position,platform);jMeditate.playerForced=true;
             Move(pawn,platform.Position);pawn.jobs.StartJob(jMeditate,JobCondition.InterruptForced);

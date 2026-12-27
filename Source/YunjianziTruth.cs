@@ -26,6 +26,8 @@ namespace Yunjianzi
         public int Now=>Find.TickManager.TicksGame;
         public float Radius=>Pawn.TryGetComp<CompTruthBarrier>().Props.radius;
         public bool Has(int shape)=>secondPhase?complete>0:(shape==0?triangle:shape==1?square:circle)>0;
+        internal bool StoneLit(int i)=>(scanUntil>Now&&scanShape==i)||(i==2&&mendUntil>Now)||
+            (i==0&&triangleWeakUntil>Now)||(secondPhase&&i==(Now/240)%3);
         public Vector3 Center=>Pawn.Position.ToVector3Shifted();
         public bool Outside(Vector3 pos)=>TruthRules.Outside(pos.x-Center.x,pos.z-Center.z,Radius);
         public override void PostExposeData()
@@ -167,8 +169,7 @@ namespace Yunjianzi
             for(int i=0;i<3;i++)
             {
                 if(!Has(i))continue;
-                bool lit=(scanUntil>Now&&scanShape==i)||(i==2&&mendUntil>Now)||(i==0&&triangleWeakUntil>Now)||(secondPhase&&i==(Now/240)%3);
-                TruthVisuals.StoneFrame(BossVfx.Stone(this,i),i,Pawn.Rotation,lit);
+                TruthVisuals.StoneFrame(BossVfx.Stone(this,i),i,Pawn.Rotation,StoneLit(i));
             }
             BossVfx.DrawTruth(this);
         }
@@ -185,7 +186,12 @@ namespace Yunjianzi
             var source=DefDatabase<ThingDef>.GetNamedSilentFail("Mech_Centurion")?.GetCompProperties<CompProperties_ProjectileInterceptor>();
             props=new CompProperties_TruthBarrier{radius=(source?.radius??6)*TruthRules.RadiusMultiplier};
         }
-        public override void PostDraw(){if(Truth?.BarrierActive==true)base.PostDraw();}
+        public override void PostDraw()
+        {
+            // Keep interception intact, but draw the boundary below the pawns.
+            var c=Truth;
+            if(c?.BarrierActive==true&&!c.Pawn.Position.Fogged(c.Pawn.Map))BossVfx.TruthEdge(c);
+        }
         public override string CompInspectStringExtra()=>null;
     }
     [HarmonyPatch(typeof(CompProjectileInterceptor),"Active",MethodType.Getter)]
@@ -273,8 +279,9 @@ namespace Yunjianzi
         static bool Near(Rot4 r,int i)=>i==(r==Rot4.East?0:1);
         internal static Vector3 CrownStone(Pawn pawn,int shape)
         {
-            var pos=pawn.DrawPos+(pawn.TryGetComp<CompYunjianziEntity>()?.pose?.CrownOffset??Vector3.zero);
-            float beat=Find.TickManager.TicksGame*.025f;
+            var pose=pawn.TryGetComp<CompYunjianziEntity>()?.pose;
+            var pos=pawn.DrawPos+(pose?.CrownOffset??Vector3.zero);
+            float beat=pose?.CrownBeat??Find.TickManager.TicksGame*.025f;
             var r=pawn.Rotation;
             bool key=shape==2;
             if(r.IsHorizontal)

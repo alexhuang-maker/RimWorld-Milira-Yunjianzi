@@ -15,6 +15,8 @@ namespace Yunjianzi
         static Building_AlchemyFurnace stove;
         static void PrepareAlchemy()
         {
+            // These dose and practice fixtures use the pre-slider base rates.
+            YunjianziStrength.Settings.SetAll(100);
             pawn.drafter.Drafted=false;
             stove=Place<Building_AlchemyFurnace>(D("YJZ_AlchemyFurnace"),91,97);
             var recipes=stove.def.AllRecipes;
@@ -54,6 +56,9 @@ namespace Yunjianzi
                 var crop=ingredients.Single(t=>t.def==D(herb));
                 Req(crop.stackCount==need && recipe.fixedIngredientFilter.Allows(crop.def),"crop quantity "+recipe);
                 Req(!recipe.fixedIngredientFilter.Allows(D("RawRice")) && recipe.ingredients.All(i=>i.IsFixedIngredient),"generic "+recipe);
+                if(target.defName==AlchemyPillEffect.Ningshen)
+                    Req(ingredients.Single(t=>t.def==D("Milira_SunLightFruit")).stackCount==8 &&
+                        !recipe.fixedIngredientFilter.Allows(D("PsychiteTea")), "Ningshen fruit cost");
                 if(target.defName==AlchemyPillEffect.Xumai)
                     Req(ingredients.Single(t=>t.def==D("MedicineHerbal")).stackCount==3,"herbal cost");
                 var rice=Place<Thing>(D("RawRice"),90,93);
@@ -90,6 +95,7 @@ namespace Yunjianzi
             FireTests();
         }
 
+        static int savedWashCount;
         static void CheckPillBalance()
         {
             var growth=AccessTools.Field(c.GetType(),"cultivatedEnergyMax");
@@ -100,13 +106,14 @@ namespace Yunjianzi
             var bladePicks=sword.path.picks.ToArray();
             int merit=sword.merit,kills=sword.kills;
             var clothes=(Apparel)r.parent;
+            int previousWashes=r.washes;
             pawn.apparel.Remove(clothes);
             Req(c.WornRobe==null,"remove robe");
             c.Energy=0;
             foreach(var id in new[]{AlchemyPillEffect.Ningshen,AlchemyPillEffect.Guiyuan}){
                 var dose=Place<Thing>(D(id),94,103);dose.stackCount=2;dose.SetForbidden(false,false);
                 dose.TryGetComp<CompUsable>().UsedBy(pawn);
-                Req(dose.stackCount==(id==AlchemyPillEffect.Guiyuan?1:2) && r.infusions==Infusion.None,"unworn "+id);
+                Req(dose.stackCount==(id==AlchemyPillEffect.Guiyuan?1:2) && r.washes==previousWashes,"unworn "+id);
                 dose.Destroy();
             }
             pawn.apparel.Wear(clothes,true);
@@ -122,15 +129,10 @@ namespace Yunjianzi
                 var thing=Place<Thing>(D(id),94,103);thing.stackCount=2;thing.SetForbidden(false,false);
                 var usable=thing.TryGetComp<CompUsable>();
                 Req(usable!=null && usable.Props.useDuration==90,"use "+id);
-                r.infusions=Infusion.None;
+                int beforeWash=r.washes;
                 usable.UsedBy(pawn);
-                Infusion expected=id switch {
-                    AlchemyPillEffect.Lingqi or AlchemyPillEffect.Guiyuan => Infusion.Grain,
-                    AlchemyPillEffect.Xumai or AlchemyPillEffect.Ningshen => Infusion.Bloom,
-                    AlchemyPillEffect.Zuowang or AlchemyPillEffect.Daoyuan => Infusion.Fungus,
-                    _ => throw new Exception(id)
-                };
-                Req(r.infusions==(consumes?expected:Infusion.None),"infusion "+id);
+                int gain=consumes && id==AlchemyPillEffect.Ningshen && beforeWash<3 ? 1 : 0;
+                Req(r.washes==beforeWash+gain,"wash count "+id);
                 Req(!thing.Destroyed && thing.stackCount==(consumes?1:2),c.RealmLabel+" "+id+" consumes="+consumes);
                 thing.Destroy();
             }
@@ -210,7 +212,7 @@ namespace Yunjianzi
             Say("PASS unrobed recovery, unrobed focus rejection, no sword credit or boss unlocks");
             File.WriteAllLines(Path.Combine(dir,"pill-balance.tsv"),rows);
             low.Destroy();high.Destroy();
-            c.RealmHediff.Severity=realm;Reset(original);c.Energy=originalEnergy;r.infusions=Infusion.None;
+            c.RealmHediff.Severity=realm;Reset(original);c.Energy=originalEnergy;
         }
 
         static void CheckPills()
@@ -259,6 +261,9 @@ namespace Yunjianzi
         }
 
         static int[] cutWash,cutRoll;
+        // The legacy fragment below may contain grade 1, but a new wash must
+        // start at the current grade or Attune will migrate it on reload.
+        static int SiphonCard => (int)Stitch.Siphon*4+Insight.Grade((int)Stitch.Siphon);
         static void CheckCuts()
         {
             // A version-less four-group fragment, including an unfinished third-style wash.
@@ -287,7 +292,7 @@ namespace Yunjianzi
                 Req(r.Shift(pawn,k) && !r.Shift(pawn,(k+1)%10) && r.Remaining==600000,"ten-day lock "+k);
                 Req(r.Active.Level==0 && r.Active.picks.Count==0 && c.ThreadPower(Stitch.Siphon)==0,"passive leak "+k);
                 r.Active.xp=RobePath.Cost(k);
-                r.Active.picks.Add((int)Stitch.Siphon*4+1);
+                r.Active.picks.Add(SiphonCard);
                 r.Active.finePicks=k;
                 if(k==4){
                     Req(r.BeginWash(pawn,4,0,r.Active.picks[0]),"wash form 4");
@@ -318,11 +323,12 @@ namespace Yunjianzi
             float before=c.Shield;
             var target=Enemy("Colonist",Faction.OfAncientsHostile);
             var dealt=target.TakeDamage(new DamageInfo(DamageDefOf.Blunt,3f,10f,instigator:mechs[0]));
-            Req(gear[0].ShieldEnergy==2 && gear[1].ShieldEnergy==0 && c.Shield==before,$"siphon source dmg={dealt.totalDamageDealt}, enemy={target.HostileTo(pawn)} {gear[0].ShieldEnergy}/{gear[0].ShieldMax} {gear[1].ShieldEnergy} {c.Shield}/{before}");
+            float expectedShield=2f*Mathf.Sqrt(SiphonCard%4);
+            Req(Mathf.Approximately(gear[0].ShieldEnergy,expectedShield) && gear[1].ShieldEnergy==0 && c.Shield==before,$"siphon source dmg={dealt.totalDamageDealt}, enemy={target.HostileTo(pawn)} {gear[0].ShieldEnergy}/{gear[0].ShieldMax} {gear[1].ShieldEnergy} {c.Shield}/{before}");
             gear[0].WeaveHit(4);gear[1].WeaveHit(4);
-            Req(gear.All(m=>m.ShieldEnergy==2) && c.Shield==before,"per mech proc lockout");
+            Req(gear.All(m=>Mathf.Approximately(m.ShieldEnergy,expectedShield)) && c.Shield==before,"per mech proc lockout");
             target.Destroy();foreach(var m in mechs)m.Destroy();
-            Say("PASS real damage -> attacker shield only +2, second machine independent");
+            Say($"PASS real damage -> attacker shield only +{expectedShield}, second machine independent");
         }
 
         static void VerifyCuts()
@@ -332,7 +338,7 @@ namespace Yunjianzi
                 r.Cards.SequenceEqual(cutRoll),"ten cuts save/wash");
             for(int k=1;k<10;k++)
                 Req(r.PathAt(k).Level==k && r.PathAt(k).finePicks==k && r.PathAt(k).picks.Count==1,"save cut "+k);
-            Req(r.FinishWash(pawn,4,r.Active.washRoll,cutWash[0]) && r.PathAt(5).picks[0]==(int)Stitch.Siphon*4+1,"save resume");
+            Req(r.FinishWash(pawn,4,r.Active.washRoll,cutWash[0]) && r.PathAt(5).picks[0]==SiphonCard,"save resume");
             Say("PASS 10 cuts after save/load, locks and filter restored");
         }
 
@@ -436,7 +442,16 @@ namespace Yunjianzi
             Req(Math.Abs(2*Building_AlchemyFurnace.Fuel(body)-power)<=1,"rot");
             rot.RotProgress=rot.PropsRot.TicksToDessicated+5;
             Req(!stove.Queue(body),"dry");
+            body.SetForbidden(true,false);
+            Req(stove.ManualFuelProblem(body)?.Contains("白骨")==true,"a dry body cannot be fixed by unforbidding");
+            stove.autoFeed=true;
+            Req(stove.FeedStatus().Contains("白骨")&&!stove.HasCandidate(),"report dry remains before forbidden marks");
+            stove.autoFeed=false;
             rot.RotProgress=0;
+            Req(stove.ManualFuelProblem(body)?.Contains("禁用")==true,"recoverable forbidden mark on fresh remains");
+            body.SetForbidden(false,false);
+            Req(stove.ManualFuelProblem(body)==null,"fresh unmarked corpse has no manual rejection");
+            Say("PASS fuel explanations for dry, forbidden, and available remains");
             var owned=Enemy("Colonist",Faction.OfPlayer);owned.Kill(null);
             Req(owned.Corpse!=null && Building_AlchemyFurnace.Fuel(owned.Corpse)==0,"own corpse");
             owned.Corpse.Destroy();
@@ -580,7 +595,7 @@ namespace Yunjianzi
                     Req(InspectPaneUtility.OpenTab(typeof(ITab_AlchemyFuel))!=null,"fuel table UI");
                 }
                 if(frame==16)ScreenshotTaker.TakeNonSteamShot("auto-feed");
-                if(frame==23){ GameDataSaveLoader.SaveGame("AlchemyAudit");stage=52;frame=0;GameDataSaveLoader.LoadGame("AlchemyAudit"); }
+                if(frame==23){ savedWashCount=c.WornRobe.washes; GameDataSaveLoader.SaveGame("AlchemyAudit");stage=52;frame=0;GameDataSaveLoader.LoadGame("AlchemyAudit"); }
             }else if(frame>15){
                 map=Find.CurrentMap;pawn=map.mapPawns.AllPawnsSpawned.Single(p=>p.thingIDNumber==tid);
                 c=pawn.TryGetComp<CompYunjianziCultivation>();stove=(Building_AlchemyFurnace)map.listerThings.ThingsOfDef(D("YJZ_AlchemyFurnace")).Single();
@@ -588,7 +603,7 @@ namespace Yunjianzi
                 int elapsed=15000-stove.fireTicks;
                 Req(stove.takeForbiddenEnemies && stove.autoFeed && stove.FuelFilter.Allows(D("Muffalo").race.corpseDef),"auto save");
                 VerifyCuts();
-                Req(c.WornRobe.infusions==(Infusion.Grain|Infusion.Bloom|Infusion.Fungus),"infusions lost on reload");
+                Req(c.WornRobe.washes==savedWashCount,"wash count after reload");
                 Req(c.zuowangTicks==6120 && elapsed>=0 && elapsed==Find.TickManager.TicksGame-60000 && stove.Offering!=null && stove.ActiveBill?.formingTicks==24997-2*elapsed,"save");
                 var savedCorpse=stove.Offering;
                 stove.Cancel();

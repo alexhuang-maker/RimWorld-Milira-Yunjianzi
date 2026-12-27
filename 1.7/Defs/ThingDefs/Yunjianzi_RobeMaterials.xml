@@ -19,7 +19,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>YJZ_Item_VineScale</defName>
     <label>长生藤甲片</label>
-    <description>将灵气丹化入药汁，浸透魔菇布，再以日光果实的浆液封住经络。甲片曲折如意，断口处偶有新芽。\n\n紫府起，在《问道录》「丹器」中参悟后，由云间子在仙器炼制台亲制。制作九霄天铠或九霄镇岳铠时，每副用一片。纳入轻甲或均衡道袍，可得4800点淬炼值及一次绝品三选一。异形制仅得1200点，不保底。</description>
+    <description>将灵气丹化入药汁，浸透羽仿布，再以日光果实的浆液封住经络。甲片曲折如意，断口处偶有新芽。\n\n紫府起，在《问道录》「丹器」中参悟后，由云间子在仙器炼制台亲制。制作九霄天铠或九霄镇岳铠时，每副用一片。纳入轻甲或均衡道袍，可得4800点淬炼值及一次绝品三选一。异形制仅得1200点，不保底。</description>
     <category>Item</category>
     <thingClass>ThingWithComps</thingClass>
     <stackLimit>25</stackLimit>

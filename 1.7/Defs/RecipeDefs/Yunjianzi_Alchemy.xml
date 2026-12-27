@@ -49,13 +49,13 @@
   </RecipeDef>
   <RecipeDef ParentName="YJZ_AlchemyRecipeBase">
     <defName>YJZ_RefineNingshen</defName><label>炼制凝神丹</label>
-    <description>取望舒花两朵、精神茶两份、日凌晶一枚，温养十二小时得一丹。神思澄明，衣纹历历。为所穿道袍增加一次普通重抽和一次洗纹，各存三次。单项容量不足时只补另一项。在「灵宝鉴」道袍页点「洗纹」，可指定一条已悟衣纹，三选一换成不低于原品级的新衣纹。同名叠加只换所选一条，不消耗绝品保底。</description><formingTicks>30000</formingTicks>
+    <description>取望舒花两朵、日光果实八枚、日凌晶一枚，温养十二小时得一丹。神思澄明，衣纹历历。为所穿道袍增加一次普通重抽和一次洗纹，各存三次。单项容量不足时只补另一项。在「灵宝鉴」道袍页点「洗纹」，可指定一条已悟衣纹，三选一换成不低于原品级的新衣纹。同名叠加只换所选一条，不消耗绝品保底。</description><formingTicks>30000</formingTicks>
     <ingredients>
-      <li><filter><thingDefs><li>PsychiteTea</li></thingDefs></filter><count>2</count></li>
+      <li><filter><thingDefs><li>Milira_SunLightFruit</li></thingDefs></filter><count>8</count></li>
       <li><filter><thingDefs><li>Milira_SolarCrystal</li></thingDefs></filter><count>1</count></li>
       <li><filter><thingDefs><li>YJZ_MoonBloom</li></thingDefs></filter><count>2</count></li>
     </ingredients>
-    <fixedIngredientFilter><thingDefs><li>PsychiteTea</li><li>Milira_SolarCrystal</li><li>YJZ_MoonBloom</li></thingDefs></fixedIngredientFilter>
+    <fixedIngredientFilter><thingDefs><li>Milira_SunLightFruit</li><li>Milira_SolarCrystal</li><li>YJZ_MoonBloom</li></thingDefs></fixedIngredientFilter>
     <products><YJZ_NingshenPill>1</YJZ_NingshenPill></products>
   </RecipeDef>
   <RecipeDef ParentName="YJZ_AlchemyRecipeBase">

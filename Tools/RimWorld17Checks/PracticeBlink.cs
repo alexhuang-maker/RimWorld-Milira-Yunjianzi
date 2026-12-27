@@ -13,6 +13,9 @@ namespace Yunjianzi
         internal int BlinkAuditTime=>blinkReadyTick;
         internal void BlinkAuditArm()=>autoBlink=true;
         internal bool BlinkAuditCast(Thing target)=>TryBlink(target,true);
+        internal float BlinkAuditDamage(Thing target)=>BlinkStrikeDamage(target);
+        internal int BlinkAuditWindow=>autoBlinkOpeningUntil;
+        internal string BlinkAuditTip=>BlinkDescription+SwordRainDescription;
     }
 
     internal static partial class PracticeRuntime
@@ -101,9 +104,43 @@ namespace Yunjianzi
             if(!victim.Dead)victim.Kill(dinfo);
         }
 
+        static int tideSetAt, tideAttempts;
+        static void CountReturningTide(Thing __instance,DamageInfo __0)
+        {
+            if (__instance is Pawn && __0.Instigator==pawn && __0.Def==WaterDefs.YJZ_TideImpact && __0.Amount==28f)
+                tideAttempts++;
+        }
         static bool BlinkSpecial(int id)
         {
-            BlinkSetup(id==19?3:2);
+            if(id==26)
+            {
+                WardRealm(4);c.AddCultivation(c.Missing,false);
+                foreach(var node in new[]{YunjianziSkills.WindSign,YunjianziSkills.TraceWound,YunjianziSkills.WindOrder,
+                        YunjianziSkills.Tread,YunjianziSkills.Wave})Perk(node);
+                var foe=BlinkFoe(6,-12);
+                c.Energy=c.EnergyMax;
+                c.GiveWindOrder(foe);
+                Check(c.UnderOrder(foe) && c.OrderDamage==6f,"wind opening");
+                tideSetAt=Now;
+                Move(pawn,Cell(2,-12));
+                map.GetComponent<WaterMap>().LeaveUndertow(pawn,false);
+                GameDataSaveLoader.SaveGame("PracticeUndertow");
+                Reload(4027,"PracticeUndertow");return false;
+            }
+            if(id==27)
+            {
+                new Harmony("local.yjz.practice.undertow").Patch(AccessTools.Method(typeof(Thing),nameof(Thing.TakeDamage)),
+                    prefix:new HarmonyMethod(typeof(PracticeRuntime),nameof(CountReturningTide)));
+                var water=map.GetComponent<WaterMap>();
+                At(tideSetAt+179);water.MapComponentTick();
+                Check(tideAttempts==0 && c.OrderDamage==6f,"no early return across reload");
+                At(tideSetAt+180);water.MapComponentTick();
+                Check(tideAttempts==0 && c.OrderDamage==10f,"wind rises after three seconds");
+                At(tideSetAt+270);water.MapComponentTick();water.MapComponentTick();
+                Check(tideAttempts==1,"one returning hit after four and a half seconds");
+                return true;
+            }
+            BlinkSetup(id>=23?4:id==19?3:2);
             var e=BlinkFoe(6,-12);
             switch(id)
             {
@@ -161,7 +198,38 @@ namespace Yunjianzi
                     c.BlinkAuditArm();
                     for(int i=0;i<20 && c.BlinkAuditTime<=Now;i++)Find.TickManager.DoSingleTick();
                     Check(c.BlinkAuditTime>Now && firstSwing==Now && swungAt==e && swings==1,"immediate opening against moving enemy");
-                    return true;
+                    break;
+                case 23:
+                case 24:
+                    Perk(YunjianziSkills.SwordShadowsI);
+                    c.Energy=c.EnergyMax;
+                    Check(c.AuditSwordFactors(.07f,.05f) && Mathf.Abs(c.MeleeEdge-20f)<.01f && Mathf.Abs(c.BlinkAuditDamage(e)-12.75f)<.01f,"golden core healthy opening");
+                    Check(c.BlinkAuditTip.Contains("手动施展") && c.BlinkAuditTip.Contains("直击一敌"),"cast tooltips");
+                    c.BlinkAuditArm();
+                    for(int i=0;i<18 && c.BlinkAuditWindow==0;i++)Find.TickManager.DoSingleTick();
+                    Check(c.BlinkAuditWindow==Now+120 && c.BlinkAuditTime<=Now,"open with shadows at range");
+                    if(id==23)
+                    {
+                        c.BeginRainEcho();
+                        Move(e,Cell(-7,-12));
+                        for(int i=0;i<30;i++)Find.TickManager.DoSingleTick();
+                        Check(c.BlinkAuditTime<=Now && swings==0,"echo holds automatic blink even in close quarters");
+                        Check(c.BlinkAuditCast(e) && firstSwing==Now,"manual blink bypasses opening and echo");
+                    }
+                    else
+                    {
+                        Move(e,Cell(-7,-12));
+                        for(int i=0;i<16 && c.BlinkAuditTime<=Now;i++)Find.TickManager.DoSingleTick();
+                        Check(c.BlinkAuditTime>Now && firstSwing==Now,"closing foe bypasses opening");
+                    }
+                    c.AdvanceBlink(10000);
+                    Check(c.BlinkAuditTime==Now+30 && c.BlinkAuditWindow<=Now,"cooldown refund keeps only normal 30-tick floor");
+                    break;
+                case 25:
+                    var boss=PawnGenerator.GeneratePawn(PawnKindDef.Named("YJZ_Entity_"+YunjianziEntities.Ids[CompZhuxie.Roles[0]]),Faction.OfEntities);
+                    GenSpawn.Spawn(boss,Cell(-8,12),map);
+                    c.CheckSealCombinations(boss,Note);
+                    break;
             }
             Reload(phase+1);return false;
         }

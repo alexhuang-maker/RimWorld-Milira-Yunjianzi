@@ -137,15 +137,16 @@ namespace Yunjianzi
             r.focus=r.washes=0;c.Energy=c.EnergyMax;
             Dose(AlchemyPillEffect.Guiyuan,false);
             Req(Marks.Count==0,"failed pill displayed");
-            Req(p.tasted==0 && p.pillReady==0 && r.infusions==0 && w1.Severity==12,"failed pill proc");
+            Req(p.tasted==0 && p.pillReady==0 && r.focus==0 && r.washes==0 && w1.Severity==12,"failed pill proc");
             c.Energy=0;Dose(AlchemyPillEffect.Guiyuan);
             Req(Math.Abs(w1.Severity-2)<.01 && w2.Severity==3 && w3.Severity==14,"repair "+w1.Severity);
             Req(Math.Abs(w4.Severity-3)<.01 && w5.Severity==4,"ally priority "+w4.Severity);
             Req(Math.Abs(a.ShieldEnergy-10-.12f*a.ShieldMax)<.01 && b.ShieldEnergy==0 &&
                 b.ShieldBrokenTicksRemaining==1200-Remedy.Restart(c.ThreadPower(Stitch.Rekindle)),"shields "+a.ShieldEnergy+"/"+b.ShieldBrokenTicksRemaining);
-            Req(p.pillReady==now+600 && p.tasted==Infusion.Grain && r.focus==0,"first dose");
+            int aroma=Remedy.Focus(c.ThreadPower(Stitch.Lingering))*GenDate.TicksPerHour/60;
+            Req(p.pillReady==now+600 && p.tasted==PillFlavor.Grain && r.focus==aroma && r.washes==0,"first dose");
             Req(Pulses(Stitch.GoldThread,first)==1 && Pulses(Stitch.Rekindle)==2 &&
-                Pulses(Stitch.ShareScent,patient)==1 && Marks.Count==4,"actual recipients "+Marks.Count);
+                Pulses(Stitch.ShareScent,patient)==1 && Marks.Count==5,"actual recipients "+Marks.Count);
             Say("PASS 金缕 分香 借火: target order, distance, broken vs active, failed dose");
             var hit=new DamageInfo(DamageDefOf.Bullet,20,0,-1,first);
             float Shot(Pawn source)=>c.WeaveFire(source,foe,new DamageInfo(DamageDefOf.Bullet,20,0,-1,source));
@@ -156,7 +157,7 @@ namespace Yunjianzi
             float before=c.Energy;
             float back=RobePath.Refund(Remedy.Sweet(c.ThreadPower(Stitch.Aftertaste)));
             Req(Spend(100) && Spend(100) && Math.Abs(c.Energy-before+200-100*back)<.002f,"aftertaste");
-            Req(Pulses(Stitch.Torch,foe)==1 && Pulses(Stitch.Aftertaste,pawn)==1 && Marks.Count==6,"attack/cast marks");
+            Req(Pulses(Stitch.Torch,foe)==1 && Pulses(Stitch.Aftertaste,pawn)==1 && Marks.Count==7,"attack/cast marks");
             Say("PASS 传炬 回甘: different shooters, same target, one charge, no free cast");
             c.Shield=100;c.Energy=0;
             hit=new DamageInfo(DamageDefOf.Bullet,20,0,-1,other);
@@ -171,14 +172,13 @@ namespace Yunjianzi
             c.PostPreApplyDamage(ref hit,out var absorbed);
             Req(!absorbed && hit.Amount==19 && foe.stances.stunner.Stunned && !away.stances.stunner.Stunned &&
                 !first.stances.stunner.Stunned && !p.Armed(Stitch.ThunderSeed),"break seed");
-            Req(Pulses(Stitch.ThunderSeed,foe)==1 && Pulses(Stitch.Salve,pawn)==1 && Marks.Count==8,"defense marks");
+            Req(Pulses(Stitch.ThunderSeed,foe)==1 && Pulses(Stitch.Salve,pawn)==1 && Marks.Count==9,"defense marks");
             Say("PASS 化瘀 伏雷: hostile, shield, stun range, overflow");
             Dose(AlchemyPillEffect.Guiyuan);
-            const int aroma=59*2500/60; // sqrt(96) = 9.798, 59 minutes at this quality.
-            Req(p.tasted==Infusion.Grain && r.focus==aroma && !p.Armed(Stitch.Torch) && w2.Severity==3,
+            Req(p.tasted==PillFlavor.Grain && r.focus==2*aroma && !p.Armed(Stitch.Torch) && w2.Severity==3,
                 $"repeat cooldown {p.tasted}, focus={r.focus}, torch={p.Armed(Stitch.Torch)}, wound={w2.Severity}");
             Dose(AlchemyPillEffect.Ningshen); Dose(AlchemyPillEffect.Zuowang);
-            Req(r.washes==1 && r.focus==15000+aroma && p.BlendCount(50)==3 && p.pillReady==now+600,"flavors");
+            Req(r.washes==1 && r.focus==15000+4*aroma && p.BlendCount(50)==3 && p.pillReady==now+600,"flavors");
             Req(Pulses(Stitch.Lingering,pawn)==1 && Pulses(Stitch.Blend,pawn)==1 && Marks.Count==10,"taste marks "+Marks.Count);
             Req(c.RecentCueTip.Contains("金缕") || c.RecentCueTip.Contains("伏雷"),"medicine in hovered history");
             Say("PASS event-driven visuals for nine traits, no marks on priming");
@@ -189,14 +189,14 @@ namespace Yunjianzi
             Req(Marks.Count==0,"full focus or cooldown flashed");
             r.focus=priorFocus;
             Say("PASS full focus and cooldown stay quiet");
-            Req(r.Refresh() && r.focus==aroma && p.BlendCount(50)==3 && r.Cards.All(v=>v%4>1),"refresh");
+            Req(r.Refresh() && r.focus==4*aroma && p.BlendCount(50)==3 && r.Cards.All(v=>v%4>1),"refresh");
             p.finePicks=1;
             Req(r.Cards.All(v=>v%4==3) && r.Pick(r.Cards[0]) && p.BlendCount(50)==3,"fine consumed blend");
             Req(r.BeginWash(pawn,0,1,p.picks[1]) && r.FinishWash(pawn,0,p.washRoll,0) && p.BlendCount(50)==3,"wash consumed blend");
             r.seed=Enumerable.Range(1,2000).First(seed=>p.Hand(0,seed,applyBlend:false).All(x=>x%4>=2));
             Req(!r.UsesBlend && r.Pick(r.Cards[1]) && p.tasted==RobePath.ThreeFlavors,"natural rare kept");
             r.seed=Enumerable.Range(1,2000).First(seed=>p.Hand(0,seed,applyBlend:false).All(x=>x%4==1));
-            Req(r.UsesBlend && r.Cards.All(x=>x%4==2) && r.Pick(r.Cards[1]) && p.tasted==Infusion.None,"blend consumed");
+            Req(r.UsesBlend && r.Cards.All(x=>x%4==2) && r.Pick(r.Cards[1]) && p.tasted==PillFlavor.None,"blend consumed");
             Say("PASS natural all-rare preserved + three ordinary promoted without gold");
             Say("PASS 余馥 合香: distinct herbs, focus, wash, reroll, priority of fine picks");
             for(int i=1;i<=5;i++)
@@ -233,7 +233,7 @@ namespace Yunjianzi
             p.picks=medicinal.Select(s=>4*(int)s+1).ToList();
             p.xp=RobePath.Cost(12);
             c.Energy=0;Dose(AlchemyPillEffect.Guiyuan);
-            Req(p.Armed(Stitch.Aftertaste) && p.tasted==Infusion.Grain,"re-arm");
+            Req(p.Armed(Stitch.Aftertaste) && p.tasted==PillFlavor.Grain,"re-arm");
             r.washes=1;
             Req(r.BeginWash(pawn,0,6,p.picks[6]) && r.FinishWash(pawn,0,p.washRoll,p.washCards[0]) &&
                !p.Armed(Stitch.Aftertaste),"wash removed charge");
@@ -245,7 +245,7 @@ namespace Yunjianzi
             p.picks=medicinal.Select(s=>4*(int)s+1).ToList();
             Find.TickManager.DebugSetTicksGame(now+2500);
             c.Energy=0;Dose(AlchemyPillEffect.Guiyuan);
-            Req(p.Armed(Stitch.Aftertaste) && p.tasted==Infusion.Grain,"save preparation");
+            Req(p.Armed(Stitch.Aftertaste) && p.tasted==PillFlavor.Grain,"save preparation");
             Req(r.Shift(pawn,4) && !r.Active.Armed(Stitch.Aftertaste) && r.Active.tasted==0,"form");
             r.ready=0;Req(r.Shift(pawn,0) && p.Armed(Stitch.Aftertaste),"return");
             r.focus=0;r.washes=0;Dose(AlchemyPillEffect.Ningshen);c.zuowangTicks=0;Dose(AlchemyPillEffect.Zuowang);

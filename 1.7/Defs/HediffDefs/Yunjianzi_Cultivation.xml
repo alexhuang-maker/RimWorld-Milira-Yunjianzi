@@ -3,7 +3,7 @@
   <HediffDef>
     <defName>YJZ_CultivationRealm</defName>
     <label>云间灵脉</label>
-    <description>最早只有掌心发暖。现在我心念一动，灵气就顺着经脉走到指尖，轻轻一拨，筝弦就响了。</description>
+    <description>云间一脉，以气养剑，以剑证道。初则引气入身，及其大成，神游太虚，剑问诸天。</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>false</isBad>
     <tendable>false</tendable>
@@ -12,7 +12,9 @@
     <maxSeverity>5</maxSeverity>
     <stages>
       <li>
-        <minSeverity>1</minSeverity><label>云间灵脉（练气）</label><becomeVisible>true</becomeVisible>
+        <minSeverity>1</minSeverity><label>练气境</label><becomeVisible>true</becomeVisible>
+        <overrideTooltip>一息引来天地气，惊起匣中三尺霜。</overrideTooltip>
+        <extraTooltip>昔读古卷，见有以心驭剑者，尝疑其妄。今日一念方生，诛邪已鸣。</extraTooltip>
         <painFactor>0.95</painFactor><totalBleedFactor>0.95</totalBleedFactor>
         <statOffsets><MoveSpeed>0.15</MoveSpeed><MechBandwidth MayRequire="Ludeon.RimWorld.Biotech">6</MechBandwidth><MechControlGroups MayRequire="Ludeon.RimWorld.Biotech">1</MechControlGroups></statOffsets>
         <statFactors>
@@ -28,7 +30,9 @@
         </capMods>
       </li>
       <li>
-        <minSeverity>2</minSeverity><label>云间灵脉（筑基）</label><becomeVisible>true</becomeVisible>
+        <minSeverity>2</minSeverity><label>筑基境</label><becomeVisible>true</becomeVisible>
+        <overrideTooltip>百脉归元筑道基，山河可撼我难移。</overrideTooltip>
+        <extraTooltip>吾敛双翼，立于长空。足下无寸土，身中自有根。</extraTooltip>
         <painFactor>0.85</painFactor><totalBleedFactor>0.85</totalBleedFactor>
         <statOffsets><MoveSpeed>0.25</MoveSpeed><MechBandwidth MayRequire="Ludeon.RimWorld.Biotech">6</MechBandwidth><MechControlGroups MayRequire="Ludeon.RimWorld.Biotech">1</MechControlGroups></statOffsets>
         <statFactors>
@@ -46,7 +50,10 @@
         </capMods>
       </li>
       <li>
-        <minSeverity>3</minSeverity><label>云间灵脉（紫府）</label><becomeVisible>true</becomeVisible>
+        <minSeverity>3</minSeverity><label>紫府境</label><becomeVisible>true</becomeVisible>
+        <overrideTooltip>紫府门开日月悬，始知身内别有天。</overrideTooltip>
+        <extraTooltip>昔遍考舆图，求紫府而不得。今日闭目入定，已在府中。
+此间不知饥倦，吾犹恋人间一饭一梦。</extraTooltip>
         <painFactor>0.60</painFactor><totalBleedFactor>0.60</totalBleedFactor>
         <statOffsets><MoveSpeed>0.35</MoveSpeed><MechBandwidth MayRequire="Ludeon.RimWorld.Biotech">12</MechBandwidth><MechControlGroups MayRequire="Ludeon.RimWorld.Biotech">1</MechControlGroups></statOffsets>
         <statFactors>
@@ -68,7 +75,10 @@
         </capMods>
       </li>
       <li>
-        <minSeverity>4</minSeverity><label>云间灵脉（金丹）</label><becomeVisible>true</becomeVisible>
+        <minSeverity>4</minSeverity><label>金丹境</label><becomeVisible>true</becomeVisible>
+        <overrideTooltip>万缕真元凝一粒，金丹虽小压千山。</overrideTooltip>
+        <extraTooltip>昔仰观星斗，叹其周行不息。今吾收功已久，金丹犹自转。
+周天之妙，尽在一丸。</extraTooltip>
         <painFactor>0.25</painFactor><totalBleedFactor>0.25</totalBleedFactor>
         <statOffsets><MoveSpeed>0.45</MoveSpeed><MechBandwidth MayRequire="Ludeon.RimWorld.Biotech">12</MechBandwidth><MechControlGroups MayRequire="Ludeon.RimWorld.Biotech">1</MechControlGroups></statOffsets>
         <statFactors>
@@ -90,7 +100,10 @@
         </capMods>
       </li>
       <li>
-        <minSeverity>5</minSeverity><label>云间灵脉（化神）</label><becomeVisible>true</becomeVisible>
+        <minSeverity>5</minSeverity><label>化神境</label><becomeVisible>true</becomeVisible>
+        <overrideTooltip>一念神游星海外，敢凭三尺问诸天。</overrideTooltip>
+        <extraTooltip>吾游太虚，回望人间，恰似一灯悬于万古长夜。
+欲灭此灯者，且来试剑。</extraTooltip>
         <painFactor>0.05</painFactor><totalBleedFactor>0.05</totalBleedFactor>
         <statOffsets><MoveSpeed>0.55</MoveSpeed><MechBandwidth MayRequire="Ludeon.RimWorld.Biotech">24</MechBandwidth><MechControlGroups MayRequire="Ludeon.RimWorld.Biotech">1</MechControlGroups></statOffsets>
         <statFactors>

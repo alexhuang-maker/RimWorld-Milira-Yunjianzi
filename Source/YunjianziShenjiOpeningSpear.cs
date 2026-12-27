@@ -97,8 +97,11 @@ namespace Yunjianzi
             int t=Find.TickManager.TicksGame-pose.startedTick;
             float reach=t<17 ? -.15f*Mathf.Clamp01(t/12f) : .25f*(1f-Mathf.Clamp01((t-18)/8f));
             var size=eq.Graphic.drawSize;
-            Graphics.DrawMesh(MeshPool.plane10,Matrix4x4.TRS(drawLoc+d*reach,Quaternion.AngleAxis(d.AngleFlat()-90,Vector3.up),
-                new Vector3(size.x,1,size.y)),eq.Graphic.MatSingleFor(eq),0);
+            var matrix=Matrix4x4.TRS(drawLoc+d*reach,Quaternion.AngleAxis(d.AngleFlat()-90,Vector3.up),
+                new Vector3(size.x,1,size.y));
+            var material=eq.Graphic.MatSingleFor(eq);
+            EquipmentInk.Draw(MeshPool.plane10,matrix,material,false);
+            Graphics.DrawMesh(MeshPool.plane10,matrix,material,0);
             return false;
         }
     }
@@ -134,6 +137,8 @@ namespace Yunjianzi
             if(!blockedByShield)ShenjiSpearArt.EmitImpact(map,center.ToVector3Shifted(),dir,High,props.explosionRadius);
             base.Impact(hitThing,blockedByShield);
             if(blockedByShield || map==null)return;
+            if (High && instigator is Pawn { Spawned: true } general && general.Map == map)
+                general.TryGetComp<CompYunjianziShenji>()?.PlantFlag(center, GenTicks.TicksGame);
             // Snapshot before damaging destructible targets. The point target is hit by Bullet.Impact only.
             var spill=new System.Collections.Generic.List<Thing>();
             foreach(var t in GenRadial.RadialDistinctThingsAround(center,map,props.explosionRadius,true))

@@ -52,10 +52,19 @@ namespace Yunjianzi
             n.battleStage=boss?YunjianziNodeBattleStage.BossDefense:YunjianziNodeBattleStage.FirstDefense;
             n.defending=true;n.defenseUntil=0;n.nextWave=Now;n.blocked=null;
             n.barsBroken=boss?1:0;n.waves.Clear();n.waves.Add(NewBattleWave(n,boss?2:1));
-            Letter(boss?"节点半毁·守护者将临":"节点惊动·第一波袭击",
-                boss?"裂缝里多了一道影子。守护者来了。\n\n【战斗提示】第二波守军和守护者都会参战。清场后可摧毁节点。"
-                    :"我才出了一剑，节点就封住了。\n\n【战斗提示】第一波守军正在赶来。先击退守军，封锁解除后再攻击节点。",
-                new LookTargets(n.site));
+            var notice=DefenseNotice(n.index,boss,Witnessing(n));
+            Letter(notice.title,notice.body,new LookTargets(n.site));
+        }
+
+        internal static (string title,string body) DefenseNotice(int index,bool boss,bool present)
+        {
+            string site=Names[index];
+            if(!boss) return (site+"守军来袭",
+                $"{site}受到攻击，护阵符文已封住节点。第一波守军正在赶来。\n\n【破阵】先击退守军。封锁解除前，攻击节点无效。");
+            string scene=present ? Text("Guardian"+index)
+                : $"{site}的节点已被攻至半毁，守护者即将率第二波守军出战。";
+            return (site+"半毁，守护者将临",
+                scene+"\n\n【破阵】节点已再次封锁。击败守护者和第二波守军，方可摧毁节点。");
         }
 
         internal void DamageNode(YunjianziNodeState n,Building_YunjianziNode building,float damage)
@@ -101,9 +110,9 @@ namespace Yunjianzi
             if(!YunjianziPursuitRules.DefenseComplete(true,n.waves.Count>0&&n.waves.All(w=>w.success),threat))return;
             n.defending=false;n.blocked=null;
             n.battleStage=bossPhase?YunjianziNodeBattleStage.FinalExposed:YunjianziNodeBattleStage.Exposed;
-            Messages.Message(bossPhase ? "守护者已倒下，第二波也退了。现在就能摧毁"+Names[n.index]+"。"
-                : CanStrikeGuardian(n.index) ? "第一波已退。继续攻击"+Names[n.index]+"，打到半毁就能引出守护者。"
-                : "第一波已退。"+RealmHint(n.index),
+            Messages.Message(bossPhase ? Names[n.index]+"的守护者与第二波守军已被击败。封锁已解，可摧毁节点。"
+                : Names[n.index]+"的第一波守军已被击退。"+(CanStrikeGuardian(n.index)
+                    ? "继续攻击节点，打至半毁可引出守护者。" : RealmHint(n.index)),
                 new LookTargets(n.site),MessageTypeDefOf.NeutralEvent);
         }
     }

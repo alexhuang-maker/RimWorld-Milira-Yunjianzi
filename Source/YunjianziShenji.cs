@@ -128,12 +128,8 @@ namespace Yunjianzi
         {
             get
             {
-                CompYunjianziCultivation c = Cultivation;
-                if (c == null || !c.HasSkill(YunjianziSkills.ShenjiShield)) return 0f;
-                if (c.HasSkill(YunjianziSkills.ShenjiDarkShield)) return 2000f * MeleeArmorShieldMultiplier*(1+.03f*Weave(Stitch.Capacity));
-                // Match Milira Imperium's 6.0-energy shield belts in the
-                // integer energy scale used by this component (6.0 = 600).
-                return 600f * MeleeArmorShieldMultiplier*(1+.03f*Weave(Stitch.Capacity));
+                float capacity = ShenjiDeflection.Capacity(ShenjiDeflection.Tier(Cultivation));
+                return capacity <= 0f ? 0f : capacity * MeleeArmorShieldMultiplier * (1 + .03f * Weave(Stitch.Capacity));
             }
         }
 
@@ -161,6 +157,7 @@ namespace Yunjianzi
             SynchronizeTier(!respawningAfterLoad);
 #if NET10_0_OR_GREATER
             MigrateLegacyChips();
+            Pawn.Map.GetComponent<JiuxiaoField>().Register(this);
             ShenjiChest.Migrate(Pawn);
 #endif
             // 旧版把“监督关系存在”误当成“已经进入控制组”。读档时重新核对一次，
@@ -203,7 +200,7 @@ namespace Yunjianzi
         {
             float maximum = ShieldMax;
             string history = GameComponent_YunjianziPursuit.Instance?.companion == Pawn
-                ? GameComponent_YunjianziPursuit.Text("Companion") + "\n\n" : string.Empty;
+                ? GameComponent_YunjianziPursuit.Text("Companion") + "\n" : string.Empty;
 #if NET10_0_OR_GREATER
             history += ReactorStatus() + ChipStatus();
 #endif
@@ -226,8 +223,20 @@ namespace Yunjianzi
         public override void PostDraw()
         {
             base.PostDraw();
-            Pawn pawn = Pawn;
-            float maximum = ShieldMax;
+            if (shield <= 0f) return;
+#if NET10_0_OR_GREATER
+            // Tactical implants already signal guard, rescue and restoration.
+            // Leave the original deflection surface visible only at the hit.
+            int elapsed=GenTicks.TicksGame-lastShieldHitTick;
+            if (elapsed>90 && !Pawn.Drafted) return;
+            if (elapsed>8 && Pawn.kindDef==YJZDefOf.YJZ_Shenji_Tianjiang &&
+                (ActiveChip!=null || Pawn.health?.hediffSet.HasHediff(YJZDefOf.YJZ_Hediff_CloudCommandChip)==true)) return;
+#endif
+            DrawDeflection(Pawn, shield, ShieldMax, RequiredShieldModelVersion == 2, lastShieldHitTick);
+        }
+
+        internal static void DrawDeflection(Pawn pawn, float shield, float maximum, bool darkMatter, int lastShieldHitTick)
+        {
             if (pawn == null || !pawn.Spawned || shield <= 0f || maximum <= 0f) return;
 
             // Keep the map quiet during ordinary work.  The shield surface is
@@ -235,7 +244,6 @@ namespace Yunjianzi
             int ticksSinceHit = Find.TickManager.TicksGame - lastShieldHitTick;
             if (!pawn.Drafted && ticksSinceHit > 90) return;
 
-            bool darkMatter = Cultivation != null && Cultivation.HasSkill(YunjianziSkills.ShenjiDarkShield);
             bool hitFlash = ticksSinceHit <= 8;
             Material material = darkMatter
                 ? (hitFlash ? DarkMatterShieldHitMaterial : DarkMatterShieldMaterial)
@@ -262,6 +270,7 @@ namespace Yunjianzi
             if (pawn == null || pawn.Dead) return;
             WeaveRepair();
             if (pawn.IsHashIntervalTick(10)) SenseBattle();
+            if (pawn.Spawned && !pawn.Downed) TickRelics(GenTicks.TicksGame);
             if (pawn.IsHashIntervalTick(3)) TickOpeningSpear(pawn);
             if (pawn.IsHashIntervalTick(60))
             {
@@ -275,7 +284,7 @@ namespace Yunjianzi
                 if (Find.TickManager.TicksGame >= shieldBrokenUntil && ShieldMax > 0f)
                     // MI belts recharge at 0.15 against a 6.0 capacity: 2.5%
                     // per second, or about 40 seconds from empty to full.
-                    shield = Mathf.Min(ShieldMax, shield + ShieldMax / 40f * (1+.04f*Weave(Stitch.Dynamo)) * (Cultivation?.Sanyuan?.Active == true ? 1.5f : 1f));
+                    shield = Mathf.Min(ShieldMax, shield + ShenjiDeflection.Recharge(ShieldMax) * (1+.04f*Weave(Stitch.Dynamo)) * (Cultivation?.Sanyuan?.Active == true ? 1.5f : 1f));
                 if (!HasSpearChargeOrder(pawn)) TryAutomaticRocketJump();
             }
         }
@@ -310,8 +319,7 @@ namespace Yunjianzi
                 if (owner.mechanitor == null)
                     owner.mechanitor = new Pawn_MechanitorTracker(owner);
 
-                // RimWorld 1.6 exposes this public lifecycle notification.  With
-                // respawningAfterLoad=true it refreshes bandwidth and control
+                // Passing respawningAfterLoad=true refreshes bandwidth and control
                 // groups, avoiding reflection into the private tracker method.
                 owner.mechanitor.Notify_PawnSpawned(true);
                 if (owner.mechanitor.TotalAvailableControlGroups <= 0)
@@ -463,8 +471,7 @@ namespace Yunjianzi
                 .Where(enemy => enemy != pawn && enemy.Spawned && !enemy.Dead && enemy.HostileTo(pawn))
                 .ToList();
 
-            FleckMaker.Static(pawn.Position, map, FleckDefOf.PsycastAreaEffect, 2.35f);
-            FleckMaker.ThrowLightningGlow(pawn.DrawPos, map, 3.1f);
+            Trace(SkyFx.Rebuild,pawn.DrawPos,pawn.DrawPos,35);
             for (int index = 0; index < enemies.Count; index++)
             {
                 Pawn enemy = enemies[index];
@@ -485,7 +492,7 @@ namespace Yunjianzi
                         candidate.GetFirstPawn(map) != null) break;
                     destination = candidate;
                 }
-                if (destination == enemy.Position) continue;
+                if (destination == enemy.Position || PairedMelee.Active(enemy)) continue;
                 Vector3 from = enemy.DrawPos;
                 enemy.pather?.StopDead();
                 enemy.Position = destination;
@@ -590,9 +597,6 @@ namespace Yunjianzi
     [StaticConstructorOnStartup]
     internal sealed class Gizmo_YunjianziShenjiShieldStatus : Gizmo
     {
-        private static readonly Texture2D SolarBar = SolidColorMaterials.NewSolidColorTexture(new Color(0.28f, 0.82f, 0.86f));
-        private static readonly Texture2D DarkBar = SolidColorMaterials.NewSolidColorTexture(new Color(0.52f, 0.28f, 0.78f));
-        private static readonly Texture2D EmptyBar = SolidColorMaterials.NewSolidColorTexture(new Color(0.08f, 0.10f, 0.13f));
         private readonly CompYunjianziShenji shield;
 
         internal Gizmo_YunjianziShenjiShieldStatus(CompYunjianziShenji shield)
@@ -607,27 +611,35 @@ namespace Yunjianzi
         {
             Rect outer = new Rect(topLeft.x, topLeft.y, GetWidth(maxWidth), 75f);
             Rect inner = outer.ContractedBy(6f);
-            Widgets.DrawWindowBackground(outer);
+            BookInk.Strip(outer);
+            var color=GUI.color;
+            var font=Text.Font;
+            var anchor=Text.Anchor;
+            Text.Anchor=TextAnchor.MiddleCenter;
             Text.Font = GameFont.Tiny;
             Rect title = inner;
             title.height = 28f;
             int brokenTicks = shield.ShieldBrokenTicksRemaining;
+            GUI.color = brokenTicks>0 ? BookInk.Cinnabar : BookInk.Walnut;
             Widgets.Label(title, brokenTicks > 0 ? "神机护盾（重聚中）" : "神机护盾");
+            GUI.color = color;
 
             Rect bar = inner;
             bar.yMin = inner.y + 34f;
             float maximum = Mathf.Max(1f, shield.ShieldMax);
             float current = Mathf.Clamp(shield.ShieldEnergy, 0f, maximum);
             bool darkMatter = shield.Cultivation != null && shield.Cultivation.HasSkill(YunjianziSkills.ShenjiDarkShield);
-            Widgets.FillableBar(bar, current / maximum, darkMatter ? DarkBar : SolarBar, EmptyBar, false);
+            BookInk.Meter(bar,current / maximum,darkMatter ? BookInk.Umber : BookInk.Jade);
             Text.Font = GameFont.Small;
-            Text.Anchor = TextAnchor.MiddleCenter;
+            GUI.color = BookInk.Ink;
             string value = brokenTicks > 0
                 ? string.Format("0 / {0:0}  {1:0.0}s", maximum, brokenTicks / 60f)
                 : string.Format("{0:0.#} / {1:0}", current, maximum);
             Widgets.Label(bar, value);
-            Text.Anchor = TextAnchor.UpperLeft;
-            TooltipHandler.TipRegion(inner, "神机偏射护盾：当前近战甲容量倍率 ×" + shield.MeleeArmorShieldMultiplier.ToString("0.#") + "。玉光结盾基础容量600，普通/远程/爆炸每次扣50、明确近战扣300；太阴天幕基础容量2000，分别扣10/50。只要尚有护盾能量，即使本次扣费耗尽护盾，也完整挡下这一击，不按原始伤害漏伤。玉光结盾会被EMP击破，太阴天幕不消耗能量抵挡EMP。破盾后需20秒重聚，再逐步充能。" );
+            GUI.color = color;
+            Text.Font = font;
+            Text.Anchor = anchor;
+            TooltipHandler.TipRegion(inner, "神机偏射护盾：当前近战甲容量倍率 ×" + shield.MeleeArmorShieldMultiplier.ToString("0.#") + "。玉光结盾基础容量600，普通/远程/爆炸每次扣50、明确近战扣300；太阴天幕基础容量2000，分别扣20/50。只要尚有护盾能量，即使本次扣费耗尽护盾，也完整挡下这一击，不按原始伤害漏伤。玉光结盾会被EMP击破，太阴天幕不消耗能量抵挡EMP。破盾后需20秒重聚，再逐步充能。" );
             return new GizmoResult(GizmoState.Clear);
         }
     }
@@ -638,6 +650,18 @@ namespace Yunjianzi
     /// </summary>
     public sealed class Projectile_YunjianziShenjiLaser : AncotLibrary.Beam
     {
+        private int volley;
+        public override void Launch(Thing launcher, Vector3 origin, LocalTargetInfo usedTarget, LocalTargetInfo intendedTarget,
+            ProjectileHitFlags hitFlags, bool preventFriendlyFire=false, Thing equipment=null, ThingDef targetCoverDef=null)
+        {
+            volley = (launcher as Pawn)?.TryGetComp<CompYunjianziShenji>()?.chipVolley ?? 0;
+            base.Launch(launcher,origin,usedTarget,intendedTarget,hitFlags,preventFriendlyFire,equipment,targetCoverDef);
+        }
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref volley,"yjzVolley");
+        }
         protected override void Impact(Thing hitThing, bool blockedByShield = false)
         {
             Map map = Map;
@@ -645,14 +669,16 @@ namespace Yunjianzi
             Pawn firingPawn = firingThing as Pawn;
             Vector3 firstOrigin = hitThing != null ? hitThing.DrawPos : ExactPosition;
             if (map != null && firingThing != null && ShenjiWeaponLight.Kind(equipmentDef) == 4)
-                map.GetComponent<MapComponent_YunjianziPurpleLightning>().AddHelix(
+                map.GetComponent<JiuxiaoField>().SolarBeam(
                     firingThing.thingIDNumber, origin, blockedByShield ? ExactPosition : firstOrigin);
             if (!blockedByShield) ShenjiWeaponLight.Impact(ShenjiWeaponLight.Kind(equipmentDef), map, firstOrigin);
             CompYunjianziShenji shenji = firingPawn == null ? null : firingPawn.TryGetComp<CompYunjianziShenji>();
             bool canRicochet = !blockedByShield && hitThing != null && map != null && shenji != null &&
                 shenji.Cultivation != null && shenji.Cultivation.HasSkill(YunjianziSkills.ShenjiRicochetLaser);
 
-            base.Impact(hitThing, blockedByShield);
+            shenji?.BeginChipRay(thingIDNumber,volley,origin,blockedByShield ? ExactPosition : firstOrigin);
+            try { base.Impact(hitThing, blockedByShield); }
+            finally { shenji?.EndChipRay(); }
             if (!canRicochet) return;
 
             List<Thing> visited = new List<Thing> { hitThing };
@@ -669,6 +695,7 @@ namespace Yunjianzi
 
                 Projectile beam = ThingMaker.MakeThing(YJZDefOf.YJZ_Projectile_ShenjiChainLaser) as Projectile;
                 if (beam == null) break;
+                if (beam is Projectile_JiuxiaoBranch branch) branch.sourceRay = thingIDNumber;
                 GenSpawn.Spawn(beam, center, map);
                 beam.Launch(firingThing, source, next, next, ProjectileHitFlags.IntendedTarget, false, equipment, equipmentDef);
                 visited.Add(next);
@@ -729,30 +756,39 @@ namespace Yunjianzi
 
         private IEnumerable<Gizmo> GetShenjiGizmos()
         {
-            int count = BoundShenji().Count;
-            int worldTotal = CountWorldShenjiAndCores();
+            int count = BoundShenjiCount;
+            int worldTotal = CountShenjiQuotaUsed();
             if (worldTotal >= ShenjiLimit) yield break;
             Command_Action production = new Command_Action
             {
                 defaultLabel = "凝成青羽神机核心",
-                defaultDesc = "凝成供培育青羽机侍使用的核心。现役神机与各类核心共用额度，未满时才能继续凝成；核心可升炼后投入米莉安培育器。\n\n全世界神机与核心：" + worldTotal + "/" + ShenjiLimit + "。\n当前受控神机：" + count + "/" + ShenjiLimit + "。",
+                defaultDesc = "青羽核心可用于培育青羽机侍，也可在合玉炉升炼。选中神机，右键点击下一阶核心即可改装。当前能改装的机体不占凝核额度。\n\n已用凝核额度：" + worldTotal + "/" + ShenjiLimit + "。\n当前受控神机：" + count + "/" + ShenjiLimit + "。",
                 icon = YunjianziAbilityTextures.SummonShenji,
                 action = TryGenerateShenjiCore
             };
             yield return production;
         }
 
-        internal int BoundShenjiCount { get { return BoundShenji().Count; } }
+        internal int BoundShenjiCount
+        {
+            get
+            {
+                int count = 0;
+                foreach (Pawn unit in PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_OfPlayerFaction)
+                    if (unit.TryGetComp<CompYunjianziShenji>()?.IsBoundTo(Pawn) == true) count++;
+                return count;
+            }
+        }
         internal bool CanAcceptShenji { get { return BoundShenjiCount < ShenjiLimit; } }
 
         private void TryGenerateShenjiCore()
         {
             if (Pawn == null || !Pawn.Spawned || !HasSkill(YunjianziSkills.ShenjiSummon)) return;
-            int existing = CountWorldShenjiAndCores();
+            int existing = CountShenjiQuotaUsed();
             issuedShenjiCores = existing;
             if (existing >= ShenjiLimit)
             {
-                Messages.Message("全世界的神机与三类核心总量已达到当前额度上限。", Pawn,
+                Messages.Message("凝核额度已满。", Pawn,
                     MessageTypeDefOf.RejectInput, false);
                 return;
             }
@@ -766,11 +802,11 @@ namespace Yunjianzi
                 return;
             }
             issuedShenjiCores = existing + 1;
-            Messages.Message("《神机篇》的灵机凝成一枚青羽神机核心。请在合玉炉升炼，或投入米莉安培育器。",
+            Messages.Message("《神机篇》的灵机凝成一枚青羽神机核心。可在合玉炉升炼后用于改装，或投入米莉安培育器。",
                 core, MessageTypeDefOf.PositiveEvent, false);
         }
 
-        private static int CountWorldShenjiAndCores()
+        private int CountShenjiQuotaUsed()
         {
             HashSet<Thing> things = new HashSet<Thing>();
             List<Thing> heldThings = new List<Thing>();
@@ -812,6 +848,9 @@ namespace Yunjianzi
                      defName == "YJZ_Shenji_Race_Lingwei" ||
                      defName == "YJZ_Shenji_Race_Tianjiang"))
                 {
+                    // A core can replace an existing chassis without filling a new control slot.
+                    var unit = mech.TryGetComp<CompYunjianziShenji>();
+                    if (unit?.IsBoundTo(Pawn) == true && unit.CanAdvance(this)) continue;
                     total++;
                 }
             }
@@ -853,13 +892,19 @@ namespace Yunjianzi
             string requiredSkill;
             Requirements(out realm, out requiredSkill);
             Map map = thing == null ? null : thing.Map;
+            bool gestation = recipe?.defName?.StartsWith("YJZ_Gestate_", StringComparison.Ordinal) == true;
+            bool full = false;
             bool available = map != null && map.mapPawns.FreeColonistsSpawned.Any(p =>
             {
                 CompYunjianziCultivation c = p.TryGetComp<CompYunjianziCultivation>();
-                return c != null && c.IsYunjianzi && c.Realm >= realm &&
-                    (requiredSkill == null || c.HasSkill(requiredSkill));
+                if (c == null || !c.IsYunjianzi || c.Realm < realm ||
+                    (requiredSkill != null && !c.HasSkill(requiredSkill))) return false;
+                if (!gestation || c.CanAcceptShenji) return true;
+                full = true;
+                return false;
             });
             if (available) return true;
+            if (full) return "神机已满编。选中在役神机，右键点击下一阶核心可直接改装。";
             string detail = realm > 0 ? CompYunjianziCultivation.RealmName(realm) + "境" : "神机诀";
             string label = YunjianziSkills.Get(requiredSkill)?.Label;
             return "需要地图上的云间子达到" + detail + (label == null ? "。" : $"并参悟神机诀「{label}」。");
@@ -875,22 +920,16 @@ namespace Yunjianzi
             string id = recipe == null ? string.Empty : recipe.defName;
             realm = 1;
             skill = YunjianziSkills.ShenjiSummon;
-            if (id == "YJZ_UpgradeCore_Lingwei" || id == "YJZ_Gestate_Lingwei")
-            {
-                realm = 3; skill = YunjianziSkills.ShenjiAdvancement;
-            }
-            else if (id == "YJZ_UpgradeCore_Tianjiang" || id == "YJZ_Gestate_Tianjiang")
-            {
-                realm = 4; skill = YunjianziSkills.ShenjiAdvancement;
-            }
-            else if (id == "YJZ_Make_ShenjiMeleeArmor_Lingwei" || id == "YJZ_Make_ShenjiShield_Lingwei" ||
+            if (id == "YJZ_UpgradeCore_Lingwei" || id == "YJZ_Gestate_Lingwei" ||
+                id == "YJZ_Make_ShenjiMeleeArmor_Lingwei" || id == "YJZ_Make_ShenjiShield_Lingwei" ||
                 id == "YJZ_Make_ShenjiSpear_Lingwei" ||
                 id == "YJZ_Make_ShenjiArmor_Intermediate" ||
                 id == "YJZ_Make_Shenji_Gauss" || id == "YJZ_Make_ShenjiVisor")
             {
                 realm = 3; skill = YunjianziSkills.ShenjiGauss;
             }
-            else if (id == "YJZ_Make_ShenjiMeleeArmor_Tianjiang" || id == "YJZ_Make_ShenjiShield_Tianjiang" ||
+            else if (id == "YJZ_UpgradeCore_Tianjiang" || id == "YJZ_Gestate_Tianjiang" ||
+                id == "YJZ_Make_ShenjiMeleeArmor_Tianjiang" || id == "YJZ_Make_ShenjiShield_Tianjiang" ||
                 id == "YJZ_Make_ShenjiSpear_Tianjiang" ||
                 id == "YJZ_Make_ShenjiArmor_Final" ||
                 id == "YJZ_Make_Shenji_Legendary" || id == "YJZ_Make_JiuxiaoImmortalCrown")

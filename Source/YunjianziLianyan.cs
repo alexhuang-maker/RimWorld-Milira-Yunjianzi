@@ -19,7 +19,6 @@ namespace Yunjianzi
         public static DamageDef YJZ_TideImpact;
         public static FleckDef YJZ_Fleck_WaterSpray, YJZ_Fleck_TidePearl, YJZ_Fleck_TideFoam;
         internal const string Folder="Yunjianzi/Lianyan/";
-        internal static Texture2D Icon(string sprite) => ContentFinder<Texture2D>.Get(Folder+sprite);
     }
 
     public sealed class CompProperties_WaterJade : CompProperties
@@ -96,8 +95,10 @@ namespace Yunjianzi
         {
             if(HasSkill(YunjianziSkills.Wave))
             {
+                bool high=HasSkill(YunjianziSkills.HighTide);
                 var cmd = CycleCommand("排浪", YunjianziSkills.Wave,
-                    "悬停可预览浪势所及的地格，墙后不受波及。手动空放也消耗灵力，并进入"+ElementSeconds(720)+"冷却。排浪消耗灵力上限的6%，重澜为8%，至少12点。自动时仅在浪能命中敌人时起浪。",
+                    $"初浪对{WaveRadius(true,high)}格内的敌人造成伤害并将其推开{(high ? 6 : 4)}格。"+
+                    "初浪命中4.5秒后，回潮自当前所在处涌出，再次造成伤害，不再推敌。悬停可预览浪势所及的地格，墙后不受首浪波及。手动空放也消耗灵力，并进入"+ElementSeconds(720)+"冷却。排浪消耗灵力上限的6%，重澜为8%，至少12点。自动时仅在浪能命中敌人时起浪。",
                     autoWaterWave, () => autoWaterWave = !autoWaterWave, ReleaseWave);
                 cmd.onHover = PreviewWave;
                 if (!CanCastElement) cmd.Disable("需要清醒且能行动。");
@@ -105,18 +106,11 @@ namespace Yunjianzi
                 yield return cmd;
             }
             var jade=WaterJade;
-            if (jade != null && Pawn.Spawned)
-            {
-                var spirits = Pawn.Map.mapPawns.AllPawnsSpawned.OfType<WaterSpirit>().Where(spirit => spirit.owner == Pawn).ToList();
-                if (spirits.Count > 0)
-                    yield return WaterCommand("水灵起浪", "命令已就绪的水灵各起一道浪，与每只水灵的自动起浪共用三秒冷却。", "Wave",
-                        () => { if (CanCastElement && WaterJade != null) foreach (var spirit in spirits) spirit.Surge(Pawn); }, spirits.Min(spirit => spirit.Ready));
-            }
-            if(jade!=null) yield return WaterCommand("沧浪佩 · 唤水灵","在身边召出三只水元素，巡护二十四秒，冷却四十秒。每只每1.5秒向8格内最近的可见敌人发射一枚水弹，造成6点基础伤害，近身时还能起浪驱敌。被击溃时爆发一次归潮，冲击六格内的可见敌人，造成32点基础伤害并推开四格。时限结束时静静消散。","Jade",CallWaters,jade.ready);
+            if(jade!=null) yield return WaterCommand("召唤水灵","沧浪佩·唤水灵\n在身边召出三只水元素，巡护二十四秒，冷却四十秒。每只出场时披上48点水衣，持续六秒。每只每1.5秒向8格内最近的可见敌人发射一枚水弹，造成伤害，三格内有可见敌人时自动起浪驱敌，每只独立冷却三秒。被击溃时爆发一次归潮，冲击六格内的可见敌人，造成伤害并推开四格。时限结束时静静消散。",YunjianziAbilityTextures.CallWaters,CallWaters,jade.ready);
         }
-        private Command_Action WaterCommand(string label,string desc,string sprite,Action act,int ready)
+        private Command_Action WaterCommand(string label,string desc,Texture2D art,Action act,int ready)
         {
-            var cmd=new Command_Action {defaultLabel=label, defaultDesc=desc, icon=WaterDefs.Icon(sprite),action=act};
+            var cmd=new Command_Action {defaultLabel=label, defaultDesc=desc, icon=art,action=act};
             if(!Pawn.Spawned || Pawn.Downed || !Pawn.Awake()) cmd.Disable("需要清醒且能行动。");
             else if(ready>HolyLight.Now) cmd.Disable(CooldownText(ready));
             return cmd;
@@ -198,9 +192,10 @@ namespace Yunjianzi
                 bool wall=displaced.Add(hit.target) && WaterSurge.Push(hit.target,hit.source,hit.distance);
                 bool slammed=hit.wall && wall;
                 if(slammed)effects.WallSplash(hit.source,hit.target);
-                float damage=(high ? 64f : 32f)+(slammed ? 32f : 0f);
-                WaterSurge.Impact(hit.target,Pawn,damage);
+                float initial=ocean ? (high ? 64f : 32f) : WaterSurge.CrestDamage(Realm,high);
+                WaterSurge.Impact(hit.target,Pawn,initial+(slammed ? 32f : 0f));
             }
+            if (!ocean && displaced.Count>0) effects.LeaveUndertow(Pawn,high,Realm);
             if(displaced.Count>0)InvokeTraits(Omen.Water,wave:displaced);
         }
         internal void CallWaters()
@@ -219,6 +214,7 @@ namespace Yunjianzi
                 var spirit=(WaterSpirit)PawnGenerator.GeneratePawn(WaterDefs.YJZ_WaterSpirit,Pawn.Faction);
                 spirit.owner=Pawn;spirit.until=HolyLight.Now+1440;spirit.slot=i;
                 GenSpawn.Spawn(spirit,at,map);
+                WaterSurge.GiveWaterWard(spirit);
                 map.GetComponent<ElementMotion>().Play(SpellShape.Spring,at.ToVector3Shifted(),2.9f,3.8f,42);
                 map.GetComponent<WaterMap>().CrestAt(at,1,0);
                 count++;
@@ -241,11 +237,22 @@ namespace Yunjianzi
 
     internal static class WaterSurge
     {
+        internal static int CrestDamage(int realm, bool high) =>
+            realm == 4 ? (high ? 26 : 22) : (high ? 32 : 12);
+        internal static int ReturnDamage(int realm, bool high) =>
+            realm == 4 ? (high ? 72 : 42) : (high ? 40 : 28);
         private static readonly AccessTools.FieldRef<CompShield,float> Energy=AccessTools.FieldRefAccess<CompShield,float>("energy");
         private static readonly AccessTools.FieldRef<CompShield,int> Reset=AccessTools.FieldRefAccess<CompShield,int>("ticksToReset");
         internal static void Impact(Pawn target,Pawn owner,float damage)
         {
-            target.TakeDamage(new DamageInfo(WaterDefs.YJZ_TideImpact,damage,.55f,-1,owner));
+            target.TakeDamage(new DamageInfo(WaterDefs.YJZ_TideImpact,YunjianziStrength.Damage(damage),.55f,-1,owner));
+        }
+        internal static CompShield PersonalShield(Pawn p)
+        {
+            if (p.apparel != null)
+                foreach (var item in p.apparel.WornApparel)
+                    if (item.TryGetComp<CompShield>() is CompShield worn) return worn;
+            return p.TryGetComp<CompShield>();
         }
         internal static void Refill(Pawn p)
         {
@@ -253,16 +260,19 @@ namespace Yunjianzi
             if(cultivator?.ShieldMax>0) { cultivator.Shield+=48; return; }
             var mech=p.TryGetComp<CompYunjianziShenji>();
             if(mech?.ShieldMax>0) { mech.RestoreWaterShield(48); return; }
-            var shield=p.apparel?.WornApparel.Select(a=>a.TryGetComp<CompShield>()).FirstOrDefault(c=>c!=null) ?? p.TryGetComp<CompShield>();
+            if(p.TryGetComp<CompSummonShield>()?.Refill(48)==true) return;
+            var shield=PersonalShield(p);
             if(shield!=null)
             {
                 float max=shield.parent.GetStatValue(StatDefOf.EnergyShieldEnergyMax);
                 if(max>0) { Energy(shield)=Mathf.Min(max,shield.Energy+48*shield.Props.energyLossPerDamage); Reset(shield)=-1; return; }
             }
-            HolyLight.SetTimed(p,WaterDefs.YJZ_WaterWard,48,360);
+            GiveWaterWard(p);
         }
+        internal static void GiveWaterWard(Pawn p) => HolyLight.SetTimed(p,WaterDefs.YJZ_WaterWard,48,360);
         internal static bool Push(Pawn target,IntVec3 from,int steps)
         {
+            if (PairedMelee.Active(target)) return false;
             var map=target.Map;
             var start=target.Position;
             var dir=(start-from).ToVector3();
@@ -346,7 +356,8 @@ namespace Yunjianzi
                 }
             }
             var ward=health.GetFirstHediffOfDef(WaterDefs.YJZ_WaterWard);
-            if(ward==null) return;
+            // A whole-hit deflection leaves the temporary water layer untouched.
+            if(ward==null || p.TryGetComp<CompSummonShield>()?.Active==true) return;
             float absorbed=Mathf.Min(ward.Severity,dinfo.Amount);
             dinfo.SetAmount(dinfo.Amount-absorbed);
             if(absorbed>=ward.Severity) p.health.RemoveHediff(ward); else ward.Severity-=absorbed;
@@ -416,19 +427,14 @@ namespace Yunjianzi
             }
         }
         internal int Ready => ready;
-        internal void Surge(Pawn source) => TrySurge(source,false);
-        private void TrySurge(Pawn source,bool automatic)
-        {
-            if (!Spawned || Downed || owner != source || owner?.Map != Map || HolyLight.Now < ready || HolyLight.Now >= until) return;
-            if(WaterSurge.Small(owner,this,3,2,requireEnemy:automatic))ready=HolyLight.Now+180;
-        }
         internal void Patrol()
         {
             if(CurJobDef!=WaterDefs.YJZ_WaterPatrol)
                 jobs.StartJob(JobMaker.MakeJob(WaterDefs.YJZ_WaterPatrol),JobCondition.InterruptForced);
             var effects=Map.GetComponent<WaterMap>();
             effects.Mark(owner,Position);
-            TrySurge(owner,true);
+            if(HolyLight.Now>=ready && WaterSurge.Small(owner,this,3,2,requireEnemy:true))
+                ready=HolyLight.Now+3*GenTicks.TicksPerRealSecond;
             // Orbit separate stations around the owner. Wakes on intervening tiles also grant Boat.
             var angle=(slot*120+(HolyLight.Now/180%6)*60)*Mathf.Deg2Rad;
             var station=owner.Position+new IntVec3(Mathf.RoundToInt(Mathf.Sin(angle)*3),0,Mathf.RoundToInt(Mathf.Cos(angle)*3));

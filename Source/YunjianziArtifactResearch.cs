@@ -1,5 +1,6 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using HarmonyLib;
+using RimWorld;
 using Verse;
 
 namespace Yunjianzi
@@ -19,54 +20,60 @@ namespace Yunjianzi
             if (!unlockedProjects.Contains(project)) unlockedProjects.Add(project);
         }
 
+        public override void FinalizeInit()
+        {
+            base.FinalizeInit();
+            // Older versions let any pawn equip artifacts. Wait for all gear,
+            // realm hediffs, and saved path selections to finish loading.
+            foreach (var pawn in PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive.ToArray())
+            {
+                YunjianziDaoArtifacts.ReturnUnattuned(pawn);
+                YunjianziDaoArtifacts.ResolveLegacySlots(pawn);
+            }
+        }
+
         public override void ExposeData()
         {
-            Scribe_Collections.Look(ref unlockedProjects, "yjz_artifactResearch", LookMode.Value);
+            Scribe_Collections.Look(ref unlockedProjects, "yjz_artifactRecipes", LookMode.Value);
             if (Scribe.mode == LoadSaveMode.PostLoadInit && unlockedProjects == null)
                 unlockedProjects = new List<string>();
         }
     }
 
-    internal static class YunjianziArtifactResearch
+    internal static class ArtifactCrafting
     {
-        internal static string ProjectFor(string skill)
+        internal static readonly Dictionary<string,string> Recipes = new()
         {
-            if (skill == YunjianziSkills.Alchemy) return skill;
-            if (skill == YunjianziSkills.WindBell) return "YJZ_Research_WindBell";
-            if (skill == YunjianziSkills.Jade) return "YJZ_Research_WaterJade";
-            if (skill == YunjianziSkills.Necklace) return "YJZ_Research_WishNecklace";
-            if (skill == YunjianziSkills.FireGourd) return "YJZ_Research_FireGourd";
-            if (skill == YunjianziSkills.SanyuanMiyi) return "YJZ_Research_SanyuanMiyi";
-            if (skill == YunjianziSkills.CloudSwordArray) return "YJZ_Research_CloudSwordArray";
-            if (skill == YunjianziSkills.JiuxiaoXianxu) return "YJZ_Research_JiuxiaoXianxu";
-            return null;
-        }
+            {"YJZ_Make_WindBell",YunjianziSkills.WindBell},
+            {"YJZ_Make_WaterJade",YunjianziSkills.Jade},
+            {"YJZ_Make_WishNecklace",YunjianziSkills.Necklace},
+            {"YJZ_Make_FireGourd",YunjianziSkills.FireGourd},
+            {"YJZ_Make_SanyuanMiyi",YunjianziSkills.SanyuanMiyi},
+            {"YJZ_Make_CloudSwordArray",YunjianziSkills.CloudSwordArray},
+            {"YJZ_Make_JiuxiaoXianxu",YunjianziSkills.JiuxiaoXianxu}
+        };
+
+        internal static bool IsArtifact(string skill) => Recipes.ContainsValue(skill);
 
         internal static void UnlockLearned(IEnumerable<string> skills)
         {
             var knowledge = Current.Game?.GetComponent<YunjianziArtifactKnowledge>();
             if (knowledge == null || skills == null) return;
             foreach (string skill in skills)
-            {
-                string project = ProjectFor(skill);
-                if (project != null) knowledge.Unlock(project);
-            }
+                if (skill==YunjianziSkills.Alchemy || IsArtifact(skill)) knowledge.Unlock(skill);
         }
 
-        internal static bool IsUnlocked(ResearchProjectDef project)
-        {
-            if (project.defName != "YJZ_Research_WindBell" && project.defName != "YJZ_Research_WaterJade" && project.defName != "YJZ_Research_WishNecklace" && project.defName != "YJZ_Research_FireGourd" && project.defName != "YJZ_Research_CloudSwordArray" &&
-                project.defName != "YJZ_Research_JiuxiaoXianxu" && project.defName != "YJZ_Research_SanyuanMiyi") return true;
-            return Current.Game?.GetComponent<YunjianziArtifactKnowledge>()?.Contains(project.defName) == true;
-        }
+        internal static bool Allowed(RecipeDef recipe) =>
+            recipe?.defName==null || !Recipes.TryGetValue(recipe.defName,out var skill) ||
+            Current.Game?.GetComponent<YunjianziArtifactKnowledge>()?.Contains(skill)==true;
     }
 
-    [HarmonyPatch(typeof(ResearchProjectDef), "CanStartNow", MethodType.Getter)]
-    internal static class Patch_YunjianziArtifactResearchGate
+    [HarmonyPatch(typeof(RecipeDef),nameof(RecipeDef.AvailableNow),MethodType.Getter)]
+    internal static class Patch_ArtifactRecipes
     {
-        private static void Postfix(ResearchProjectDef __instance, ref bool __result)
+        static void Postfix(RecipeDef __instance,ref bool __result)
         {
-            __result = __result && YunjianziArtifactResearch.IsUnlocked(__instance);
+            if(__result)__result=ArtifactCrafting.Allowed(__instance);
         }
     }
 }

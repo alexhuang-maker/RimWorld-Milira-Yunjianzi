@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <RecipeDef>
-    <defName>YJZ_Make_WindBell</defName><label>炼制候风铎</label><description>用天工机簧悬住铎舌，编青绦以候八方之风。</description><jobString>正在炼制候风铎。</jobString>
-    <researchPrerequisite>YJZ_Research_WindBell</researchPrerequisite>
+    <defName>YJZ_Make_WindBell</defName><label>炼制候风铎</label><description>用天工机簧悬住铎舌，编青绦以候八方之风。\n\n须由金丹境及以上、当前实修「引巽诀」的云间子参悟此宝后亲制。</description><jobString>正在炼制候风铎。</jobString>
+    <workerClass>Yunjianzi.RecipeWorker_DaoArtifact</workerClass>
     <workAmount>24000</workAmount><workSkill>Crafting</workSkill><workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <effectWorking>Smith</effectWorking><soundWorking>Recipe_Smith</soundWorking><skillRequirements><Crafting>12</Crafting></skillRequirements>
     <ingredients>

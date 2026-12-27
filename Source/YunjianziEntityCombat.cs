@@ -22,6 +22,9 @@ namespace Yunjianzi
         public int nextSkill, windupUntil, motionStart=-1000, motionEnd, linkUntil;
         public IntVec3 aim=IntVec3.Invalid;
         public Vector3 motionDirection;
+        internal bool meleeSwing;
+        internal int shotTick=-1000;
+        internal Vector3 shotPoint;
         public List<IntVec3> strikes=new List<IntVec3>();
         public Pawn linked;
         public Pawn jellyMaster;
@@ -72,6 +75,7 @@ namespace Yunjianzi
         }
         public void Animate(Vector3 toward,int duration=25)
         {
+            meleeSwing=false;
             motionStart=Now;motionEnd=Now+duration;motionDirection=toward-Pawn.DrawPos;motionDirection.y=0;
             if(motionDirection.sqrMagnitude>.001f)motionDirection.Normalize();
         }
@@ -169,10 +173,11 @@ namespace Yunjianzi
             if(Role!=1 || !Active || dinfo.Instigator==null || !dinfo.Def.isRanged)return;
             Vector3 dir=dinfo.Instigator.DrawPos-Pawn.DrawPos;dir.y=0;
             if(dir.sqrMagnitude>.001f && Vector3.Dot(dir.normalized,Pawn.Rotation.FacingCell.ToVector3())>.45f)
-            {dinfo.SetAmount(dinfo.Amount*.4f);EntityVisuals.Pulse(Pawn.Map,Pawn.DrawPos,.8f);}
+            {braceUntil=Now+5;dinfo.SetAmount(dinfo.Amount*.4f);EntityVisuals.Pulse(Pawn.Map,Pawn.DrawPos,.8f);}
         }
         SiphonGait gait;
-        internal BossPose pose;
+        internal int braceUntil;
+        internal EntityPose pose;
         public override void PostDeSpawn(Map map,DestroyMode mode=DestroyMode.Vanish)
         {
             if(pose!=null)UnityEngine.Object.Destroy(pose.Surface);
@@ -182,7 +187,9 @@ namespace Yunjianzi
         public override void PostDraw()
         {
             if(!Active)return;
-            if(Role==6)(gait??=new SiphonGait()).Draw(Pawn);
+            if(Now>=shotTick&&Now-shotTick<8)
+                BossVfx.MuzzleFlash(shotPoint,(Now-shotTick)/8f,Role==6);
+            if(Role==6)(gait??=new SiphonGait()).Draw(Pawn,pose);
             if(windupUntil>Now)
             {
                 float progress=Mathf.Clamp01(1f-(windupUntil-Now)/(Role==0?48f:Role==5?105f:Role==6?180f:150f));
@@ -202,7 +209,7 @@ namespace Yunjianzi
             if((Role==3 || Role==6) && stance!=null && stance.focusTarg.IsValid)
             {
                 if(Role==6)BossVfx.Warning(stance.focusTarg.CenterVector3,2.8f,1,Role);
-                else BossVfx.Channel(Pawn.DrawPos,stance.focusTarg.CenterVector3,Mathf.Clamp01(1-stance.ticksLeft/120f),false);
+                else BossVfx.Channel(EntityVisuals.Emitter(this),stance.focusTarg.CenterVector3,Mathf.Clamp01(1-stance.ticksLeft/120f),false,true);
             }
         }
     }
@@ -214,7 +221,9 @@ namespace Yunjianzi
             if(fired && CasterIsPawn)
             {
                 CasterPawn.TryGetComp<CompYunjianziEntity>()?.Animate(currentTarget.CenterVector3,30);
-                FleckMaker.ThrowDustPuffThick(CasterPawn.DrawPos,CasterPawn.Map,.7f,new Color(.45f,.15f,.19f));
+                var entity=CasterPawn.TryGetComp<CompYunjianziEntity>();
+                FleckMaker.ThrowDustPuffThick(entity?.shotPoint??CasterPawn.DrawPos,CasterPawn.Map,
+                    entity?.Role==6?.6f:.26f,new Color(.45f,.15f,.19f));
             }
             return fired;
         }
@@ -229,7 +238,10 @@ namespace Yunjianzi
             var comp=__instance.CasterPawn?.TryGetComp<CompYunjianziEntity>();
             if(comp==null || !comp.Active)return;
             var target=__instance.CurrentTarget;
+            // Vanilla has already applied damage and added its melee jitter.
+            // This pose starts at contact, then recovers independently of cooldown.
             comp.Animate(target.CenterVector3);
+            comp.meleeSwing=true;
             if(__result)
             {
                 if(comp.Role==10)BossVfx.Emit(comp.Pawn.Map,BossVfxKind.FeatherImpact,target.CenterVector3,target.CenterVector3,.8f,25,0,comp.Pawn);

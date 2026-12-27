@@ -110,19 +110,23 @@ namespace Yunjianzi
 
         private static bool NeedsGuardian(string p)=>p is "thunder" or "water" or "holy";
         // A connected pool funds the ward. It is never a range or sight requirement.
-        // Rank threats by distance to the base without scanning terrain or drawing a ray from the gate.
+        // Prioritize invaded courtyards. Unconnected or distant threats stay eligible.
         private Pawn FindIntruder(JadeCourtyards courts,CompJadeSpring gate,string selected,out IntVec3 station)
         {
             var map=gate.parent.Map;
             Pawn best=null;
+            (int urgent, int low) priority=default;
             int distance=int.MaxValue;
             station=IntVec3.Invalid;
             foreach(var entry in map.attackTargetsCache.TargetsHostileToColony)
             {
                 if(entry.Thing is not Pawn p || !courts.Intruder(p) ||
                     (selected=="fire" && p.Position.GetTerrain(map).extinguishesFire))continue;
+                var alert=courts.AlertAt(p.Position);
+                int order=alert.CompareTo(priority);
                 int d=gate.location.DistanceToSquared(p.Position);
-                if(best!=null && (d>distance || d==distance && p.thingIDNumber>=best.thingIDNumber))continue;
+                if(best!=null && (order<0 || order==0 &&
+                    (d>distance || d==distance && p.thingIDNumber>=best.thingIDNumber)))continue;
                 var arrival=IntVec3.Invalid;
                 if(NeedsGuardian(selected) && (summon==null || !summon.Position.InHorDistOf(p.Position,10f) ||
                     !GenSight.LineOfSight(summon.Position,p.Position,map,true)))
@@ -133,6 +137,7 @@ namespace Yunjianzi
                 }
                 station=arrival;
                 best=p;
+                priority=alert;
                 distance=d;
             }
             return best;
@@ -171,7 +176,7 @@ namespace Yunjianzi
             summon=pawn;
             if(pawn is WaterSpirit)
             {
-                HolyLight.SetTimed(pawn,WaterDefs.YJZ_WaterWard,48,360);
+                WaterSurge.GiveWaterWard(pawn);
                 map.GetComponent<WaterMap>().CrestAt(cell,2,1);
             }
             else if(pawn is MingshengGuardian)HolyLight.Show(map,pawn.DrawPos,HolyDefs.YJZ_HolyVeil,1.8f);
@@ -207,7 +212,7 @@ namespace Yunjianzi
             {
                 YunjianziEmp.Apply(p,summon,10);
                 if(p.Spawned && !p.Dead && !p.Downed)
-                    p.TakeDamage(new DamageInfo(YJZDefOf.YJZ_ShenxiaoLightning,14+realm*2,.6f,-1,summon));
+                    p.TakeDamage(new DamageInfo(YJZDefOf.YJZ_ShenxiaoLightning,YunjianziStrength.Damage(14+realm*2),.6f,-1,summon));
             }
             victims.Clear();
         }
@@ -232,7 +237,7 @@ namespace Yunjianzi
             Nearby(courts,map,fire,1.5f);
             foreach(var p in victims)
                 if(courts.Intruder(p) && !p.Position.GetTerrain(map).extinguishesFire)
-                    p.TakeDamage(new DamageInfo(SuimingDefs.YJZ_SuimingSpell,burst?18:4,0,-1,gate));
+                    p.TakeDamage(new DamageInfo(SuimingDefs.YJZ_SuimingSpell,YunjianziStrength.Damage(burst?18:4),0,-1,gate));
             victims.Clear();
         }
 
@@ -256,12 +261,12 @@ namespace Yunjianzi
             Nearby(courts,map,at,5);
             if(!enemy.health.hediffSet.HasHediff(WindDefs.YJZ_WindBind))
                 HolyLight.SetTimed(enemy,WindDefs.YJZ_WindBind,1,150);
-            enemy.TakeDamage(new DamageInfo(WindDefs.YJZ_WindCut,19,.65f,-1,source));
+            enemy.TakeDamage(new DamageInfo(WindDefs.YJZ_WindCut,YunjianziStrength.Damage(19),.65f,-1,source));
             foreach(var p in victims)
                 if(p!=enemy && courts.Intruder(p))
                 {
                     fx.Carry(at.ToVector3Shifted(),p.DrawPos);
-                    p.TakeDamage(new DamageInfo(WindDefs.YJZ_WindCut,10,.5f,-1,source));
+                    p.TakeDamage(new DamageInfo(WindDefs.YJZ_WindCut,YunjianziStrength.Damage(10),.5f,-1,source));
                     break;
                 }
             victims.Clear();

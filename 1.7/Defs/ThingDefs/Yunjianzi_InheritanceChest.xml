@@ -8,7 +8,7 @@
 
 四间偏殿的密封宝箱另装着钢铁、塑钢、零部件、翡翠、真玉钢、2 个高级零部件和 100 个逆重板。米莉拉材料、燃料、食物和药品在船上。
 
-开匣时请在周围留出空地。清空后可筛选、存放 30 组物品，总重量不限。匣子占一格，自重 8 kg，可卸下带走。搬走前要把里面的东西另外收好。</description>
+取完传承物品后，可把匣子卸下装到船上。它只占一格，能冷藏 200 组货物。在「储存筛选」里选好要收的东西，殖民者就会往里搬，也能直接从匣中取料。想把货物放到匣外，可在「内容」页按量取出。卸下匣子时，货物会留在原地。</description>
     <inspectorTabs><li>Yunjianzi.ITab_YunjianziCasketContents</li></inspectorTabs>
     <thingClass>Yunjianzi.Building_YunjianziInheritanceChest</thingClass>
     <size>(1,1)</size><rotatable>false</rotatable><defaultPlacingRot>North</defaultPlacingRot><passability>PassThroughOnly</passability>
@@ -18,7 +18,10 @@
     <stuffCategories Inherit="False"/><costList><Jade>30</Jade><Gold>5</Gold></costList>
     <statBases><MaxHitPoints>250</MaxHitPoints><Mass>8</Mass><WorkToBuild>600</WorkToBuild><Beauty>15</Beauty><Flammability>0</Flammability></statBases>
     <building>
-      <maxItemsInCell>30</maxItemsInCell><preventDeteriorationOnTop>true</preventDeteriorationOnTop><ignoreStoredThingsBeauty>true</ignoreStoredThingsBeauty><storageGroupTag>YJZ_BeginnerChest</storageGroupTag><paintable>false</paintable>
+      <maxItemsInCell>200</maxItemsInCell>
+      <fixedStorageSettings Inherit="False" IsNull="True"/>
+      <defaultStorageSettings><priority>Important</priority></defaultStorageSettings>
+      <preventDeteriorationOnTop>true</preventDeteriorationOnTop><ignoreStoredThingsBeauty>true</ignoreStoredThingsBeauty><storageGroupTag>YJZ_BeginnerChest</storageGroupTag><paintable>false</paintable>
     </building>
   </ThingDef>
 </Defs>

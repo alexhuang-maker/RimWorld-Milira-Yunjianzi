@@ -21,7 +21,21 @@
   <MilianModification.MilianComponentDef ParentName="YJZ_ShenjiFittingBase">
     <defName>YJZ_MilianFitting_Windstep</defName>
     <label>踏云御阵芯片</label>
-    <description>九霄天将专用头部芯片。以近战武器近身击伤敌人时，凝出三道云罡。在接下来的 4 秒内，每道云罡可挡下一次敌人的攻击，并回复机体护盾上限的 3%。电磁脉冲不触发云罡。自发动起冷却 10 秒。</description>
+    <description>九霄天将专用近战芯片。自动拦截敌袭，牵制敌人，掩护同契神机。电磁脉冲不触发格挡或减耗。
+
+【御阵云罡】抵挡敌方远程伤害时，护盾消耗降低 25%。主武器近战击伤敌人时，获得 3 道云罡，持续 4 秒，冷却 10 秒。每道云罡抵挡 1 次敌袭，恢复护盾上限的 3%。
+
+【镇天门】获得云罡时在目标处开门，持续 6 秒。若 10 格内有视线相通的同阵营天门，则并入最近的一座，升 1 阶并刷新至 6 秒。至多 3 阶，满阶后仅刷新持续时间。高阶保留低阶效果。
+
+一阶·云关　两侧各延伸 3 格，宽 1 格。范围内敌人移动速度降低 30%，离开后至多持续 0.5 秒。
+二阶·镇岳　两侧各延伸 5 格，宽 3 格。额外打断敌人的远程攻击预热。每座门对同一敌人每 2 秒至多打断 1 次。
+三阶·龙阙　两侧各延伸 7 格，宽 5 格。升至三阶后每 2 秒镇压 1 次，将范围内敌人向门心牵引至多 2 格并眩晕 0.6 秒。
+
+参与机体抵挡敌袭的护盾消耗降低 50%，与常驻减耗取最高值。敌人首次触门时眩晕 1.5 秒，向门心移动至多 2 格，并使各参与机体恢复护盾上限的 4%。合门和重复镇压均不重置首次触门记录。消耗云罡或天门消散时，双矛合击范围内的敌人，造成 4 点切割伤害和 1 秒眩晕。每座门同一时刻仅结算 1 次。
+
+【藏锋炉】云罡抵挡近战时蓄积环斩，抵挡远程时蓄积风刃。下次近战命中或云罡到期时释放。环斩使 3 格内敌人眩晕 1 秒，每多 1 道延长 0.5 秒。风刃优先追击射手。首枚立即命中，其余每隔 0.2 秒依次命中，每枚使目标眩晕 1.25 秒。每道环斩或风刃造成 6 点切割伤害。到期时剩余云罡转为风刃。
+
+【留影旗】镇岳天投落地或近战命中时，在目标处留下战影，持续 8 秒，冷却 10 秒。战影每 2 秒可为 4 格内其他同契神机抵挡 1 次敌袭。本机在范围内时，战影随近战命中追刺。离开后，战影自主迎击，优先攻击锁定后排神机的敌人。每刺造成 6 点切割伤害和 0.6 秒眩晕，每秒最多 1 次。</description>
     <descriptionHyperlinks><HediffDef>YJZ_Hediff_Windstep</HediffDef></descriptionHyperlinks>
     <graphicData><texPath>Yunjianzi/Items/Components/Windstep</texPath></graphicData>
     <milianComponent><installHediff>YJZ_Hediff_Windstep</installHediff></milianComponent>
@@ -30,24 +44,39 @@
     <defName>YJZ_Hediff_Windstep</defName>
     <label>踏云御阵芯片</label>
     <hediffClass>Yunjianzi.Hediff_JiuxiaoTacticalChip</hediffClass>
-    <description>近身命中凝聚三道云罡，持续 4 秒。每次抵挡敌袭回复 3% 机体护盾，冷却 10 秒。</description>
+    <description>九霄天将专用近战芯片。自动拦截敌袭，牵制敌人，掩护同契神机。电磁脉冲不触发格挡或减耗。
+
+【御阵云罡】抵挡敌方远程伤害时，护盾消耗降低 25%。主武器近战击伤敌人时，获得 3 道云罡，持续 4 秒，冷却 10 秒。每道云罡抵挡 1 次敌袭，恢复护盾上限的 3%。
+
+【镇天门】获得云罡时在目标处开门，持续 6 秒。若 10 格内有视线相通的同阵营天门，则并入最近的一座，升 1 阶并刷新至 6 秒。至多 3 阶，满阶后仅刷新持续时间。高阶保留低阶效果。
+
+一阶·云关　两侧各延伸 3 格，宽 1 格。范围内敌人移动速度降低 30%，离开后至多持续 0.5 秒。
+二阶·镇岳　两侧各延伸 5 格，宽 3 格。额外打断敌人的远程攻击预热。每座门对同一敌人每 2 秒至多打断 1 次。
+三阶·龙阙　两侧各延伸 7 格，宽 5 格。升至三阶后每 2 秒镇压 1 次，将范围内敌人向门心牵引至多 2 格并眩晕 0.6 秒。
+
+参与机体抵挡敌袭的护盾消耗降低 50%，与常驻减耗取最高值。敌人首次触门时眩晕 1.5 秒，向门心移动至多 2 格，并使各参与机体恢复护盾上限的 4%。合门和重复镇压均不重置首次触门记录。消耗云罡或天门消散时，双矛合击范围内的敌人，造成 4 点切割伤害和 1 秒眩晕。每座门同一时刻仅结算 1 次。
+
+【藏锋炉】云罡抵挡近战时蓄积环斩，抵挡远程时蓄积风刃。下次近战命中或云罡到期时释放。环斩使 3 格内敌人眩晕 1 秒，每多 1 道延长 0.5 秒。风刃优先追击射手。首枚立即命中，其余每隔 0.2 秒依次命中，每枚使目标眩晕 1.25 秒。每道环斩或风刃造成 6 点切割伤害。到期时剩余云罡转为风刃。
+
+【留影旗】镇岳天投落地或近战命中时，在目标处留下战影，持续 8 秒，冷却 10 秒。战影每 2 秒可为 4 格内其他同契神机抵挡 1 次敌袭。本机在范围内时，战影随近战命中追刺。离开后，战影自主迎击，优先攻击锁定后排神机的敌人。每刺造成 6 点切割伤害和 0.6 秒眩晕，每秒最多 1 次。</description>
     <descriptionHyperlinks><ThingDef>YJZ_MilianFitting_Windstep</ThingDef></descriptionHyperlinks>
     <spawnThingOnRemoved>YJZ_MilianFitting_Windstep</spawnThingOnRemoved>
     <renderNodeProperties>
       <li>
         <debugLabel>YJZ_WindstepHalo</debugLabel>
-        <workerClass>Yunjianzi.PawnRenderNodeWorker_JiuxiaoHalo</workerClass>
+        <workerClass>PawnRenderNodeWorker</workerClass>
         <pawnType>Any</pawnType>
         <texPath>Yunjianzi/Pawn/JiuxiaoChips/Windstep</texPath>
         <shaderTypeDef>MoteGlow</shaderTypeDef>
         <drawSize>(1,1)</drawSize>
-        <baseLayer>80</baseLayer>
+        <!-- Match the adult Milira head offset. Hair is layer 62, headgear starts at 70. -->
+        <baseLayer>65</baseLayer>
         <drawData>
-          <defaultData><offset>(0, 0, 0.48)</offset></defaultData>
+          <defaultData><offset>(0, 0, -0.06)</offset></defaultData>
           <scale>1</scale>
           <dataNorth><layer>-10</layer></dataNorth>
         </drawData>
-        <parentTagDef>Body</parentTagDef>
+        <parentTagDef>Head</parentTagDef>
       </li>
     </renderNodeProperties>
   </HediffDef>
@@ -55,7 +84,15 @@
   <MilianModification.MilianComponentDef ParentName="YJZ_ShenjiFittingBase">
     <defName>YJZ_MilianFitting_Starseer</defName>
     <label>观星定轨芯片</label>
-    <description>九霄天将专用头部芯片。4 秒内以远程武器连续击伤同一敌人三次，给目标和它周围 5 格内至多两名可见敌人刻下星印。受印者行动迟缓，承受来自全队的伤害提高。星印持续 6 秒，自发动起冷却 10 秒。切换目标重新计数。</description>
+    <description>九霄天将专用远程芯片。星印相连成阵，单镜分射，余光循原路折返。下列效果均自动触发。
+
+【观星定轨】远程主武器在 4 秒内连续击伤同一敌人 3 次，标记目标及其 5 格内至多 2 名可见敌人。受印者移速降低 35%，受到的伤害增加 30%，持续 6 秒。切换目标重新计数。冷却 10 秒。
+
+【星罗网】星印在落印处连成三角星网，缺位由悬星补足。三名受印者共线时，以两端为底边，另补 1 颗悬星。敌人首次触线时受到 15 点伤害并停步 0.6 秒。每轮射击首次击伤受印者时，星线扫射造成 18 点伤害。主目标倒地或星印到期时收网，对阵内敌人造成 36 点伤害。
+
+【返照镜】落印时立即分射 2 束镜光，此后每 2 秒分射 1 轮，共 3 轮。分射及追击时，水镜在机体右侧显现。每束造成 16 点伤害，分别优先攻击瞄准友方神机的射手和逼近后排的敌人。无对应目标时追击受印者。
+
+水镜记录触发星印的主束及后续每轮首束的实际路径，含折射段，最多 3 条。3 秒后或主目标倒地时沿原路逆扫。每条路径对同一敌人最多造成 1 次 24 点伤害。主目标仍在射程和视野内时，额外追击 1 次，造成 32 点伤害。</description>
     <descriptionHyperlinks><HediffDef>YJZ_Hediff_Starseer</HediffDef></descriptionHyperlinks>
     <graphicData><texPath>Yunjianzi/Items/Components/Starseer</texPath></graphicData>
     <milianComponent><installHediff>YJZ_Hediff_Starseer</installHediff></milianComponent>
@@ -64,24 +101,33 @@
     <defName>YJZ_Hediff_Starseer</defName>
     <label>观星定轨芯片</label>
     <hediffClass>Yunjianzi.Hediff_JiuxiaoTacticalChip</hediffClass>
-    <description>4 秒内远程连续击伤同一敌人三次，标记至多三名敌人。星印持续 6 秒，冷却 10 秒。</description>
+    <description>九霄天将专用远程芯片。星印相连成阵，单镜分射，余光循原路折返。下列效果均自动触发。
+
+【观星定轨】远程主武器在 4 秒内连续击伤同一敌人 3 次，标记目标及其 5 格内至多 2 名可见敌人。受印者移速降低 35%，受到的伤害增加 30%，持续 6 秒。切换目标重新计数。冷却 10 秒。
+
+【星罗网】星印在落印处连成三角星网，缺位由悬星补足。三名受印者共线时，以两端为底边，另补 1 颗悬星。敌人首次触线时受到 15 点伤害并停步 0.6 秒。每轮射击首次击伤受印者时，星线扫射造成 18 点伤害。主目标倒地或星印到期时收网，对阵内敌人造成 36 点伤害。
+
+【返照镜】落印时立即分射 2 束镜光，此后每 2 秒分射 1 轮，共 3 轮。分射及追击时，水镜在机体右侧显现。每束造成 16 点伤害，分别优先攻击瞄准友方神机的射手和逼近后排的敌人。无对应目标时追击受印者。
+
+水镜记录触发星印的主束及后续每轮首束的实际路径，含折射段，最多 3 条。3 秒后或主目标倒地时沿原路逆扫。每条路径对同一敌人最多造成 1 次 24 点伤害。主目标仍在射程和视野内时，额外追击 1 次，造成 32 点伤害。</description>
     <descriptionHyperlinks><ThingDef>YJZ_MilianFitting_Starseer</ThingDef></descriptionHyperlinks>
     <spawnThingOnRemoved>YJZ_MilianFitting_Starseer</spawnThingOnRemoved>
     <renderNodeProperties>
       <li>
         <debugLabel>YJZ_StarseerHalo</debugLabel>
-        <workerClass>Yunjianzi.PawnRenderNodeWorker_JiuxiaoHalo</workerClass>
+        <workerClass>PawnRenderNodeWorker</workerClass>
         <pawnType>Any</pawnType>
         <texPath>Yunjianzi/Pawn/JiuxiaoChips/Starseer</texPath>
         <shaderTypeDef>MoteGlow</shaderTypeDef>
         <drawSize>(1,1)</drawSize>
-        <baseLayer>80</baseLayer>
+        <!-- Match the adult Milira head offset. Hair is layer 62, headgear starts at 70. -->
+        <baseLayer>65</baseLayer>
         <drawData>
-          <defaultData><offset>(0, 0, 0.48)</offset></defaultData>
+          <defaultData><offset>(0, 0, -0.06)</offset></defaultData>
           <scale>1</scale>
           <dataNorth><layer>-10</layer></dataNorth>
         </drawData>
-        <parentTagDef>Body</parentTagDef>
+        <parentTagDef>Head</parentTagDef>
       </li>
     </renderNodeProperties>
   </HediffDef>
@@ -95,5 +141,16 @@
     <initialSeverity>1</initialSeverity>
     <comps><li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>360</disappearsAfterTicks></li></comps>
     <stages><li><statFactors><MoveSpeed>0.65</MoveSpeed><IncomingDamageFactor>1.30</IncomingDamageFactor></statFactors></li></stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>YJZ_Hediff_JiuxiaoGateWeight</defName>
+    <label>天门重压</label>
+    <description>受镇天门压制，移动速度降低 30%。离开范围后至多持续 0.5 秒。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>true</isBad><tendable>false</tendable><scenarioCanAdd>false</scenarioCanAdd>
+    <initialSeverity>1</initialSeverity>
+    <comps><li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>30</disappearsAfterTicks></li></comps>
+    <stages><li><statFactors><MoveSpeed>0.70</MoveSpeed></statFactors></li></stages>
   </HediffDef>
 </Defs>

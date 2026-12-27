@@ -12,7 +12,7 @@ namespace Yunjianzi
     {
         private readonly CompYunjianziCultivation c;
         private readonly CompCloudWardrobe robe;
-        private int preview, filter, quantity=1;
+        private int preview, filter, quantity;
         private string search="";
         private Vector2 inventoryScroll, traitScroll;
         private List<RobeLot> stock, materials, visibleStock;
@@ -24,20 +24,20 @@ namespace Yunjianzi
             .Cast<QualityCategory>().Select(q=>q.GetLabel()+" "+RobeOffering.ReturnPercent(q)+"%"));
         private static string GearTip => "装备折算率\n"+
             GearRates+"\n无品质按一般折算。";
-        private static readonly Color ink=BookInk.Dark, panel=new Color(.035f,.085f,.112f,.96f),
-            on=new Color(.095f,.216f,.235f), jade=BookInk.Green,
-            mist=BookInk.Mist, gold=BookInk.Brass;
+        private static readonly Color paper=BookInk.Cream, panel=BookInk.Fade(BookInk.Cream,.64f),
+            on=BookInk.Honey, jade=BookInk.Jade,
+            mist=BookInk.Walnut, rust=BookInk.Cinnabar;
         private static readonly string[] styles={"兼修三系","神机强化","护体御伤","回灵施术"};
         private static readonly string[] grades={"","凡","珍","绝"};
-        private static readonly Color[] colors={mist,mist,jade,gold};
+        private static readonly Color[] colors={mist,mist,jade,rust};
         private int Tab => GroupOf(preview);
         private bool Active => preview==robe.Cut;
 
         private void PreviewCut(int style)
         {
             preview=style;
-            washList=false; previewHerb=Infusion.None;
-            filter=0; selected=null; quantity=1;
+            washList=false;
+            filter=0; selected=null; quantity=0;
             washScroll=traitScroll=inventoryScroll=Vector2.zero;
         }
 
@@ -66,19 +66,10 @@ namespace Yunjianzi
         private static bool Button(Rect r,string name,bool chosen=false,bool enabled=true,string tip=null)
         {
             bool hover=enabled && Mouse.IsOver(r);
-            if(chosen&&r.height>=31&&enabled)
-            {
-                var fill=hover?new Color(.12f,.26f,.26f):new Color(.075f,.16f,.18f);
-                if(r.width>250){
-                    Widgets.DrawBoxSolid(r,fill);
-                    BookInk.Rule(new Rect(r.x,r.y,r.width,1),Dim(gold,.66f));
-                    BookInk.Rule(new Rect(r.x,r.yMax-1,r.width,1),Dim(gold,.66f));
-                }
-                else BookInk.Tablet(r,fill,Dim(gold,hover?.96f:.54f));
-            }
-            else BookInk.SelectLine(r,chosen?gold:jade,chosen,hover);
-            Label(r,name,!enabled?Dim(mist,.72f):chosen?gold:hover?BookInk.Paper:mist,true);
             if(tip!=null) TooltipHandler.TipRegion(r,tip);
+            if(chosen && r.height>=31) return BookInk.ActionButton(r,name,jade,enabled,solid:true);
+            BookInk.SelectLine(r,chosen?rust:jade,chosen,hover);
+            Label(r,name,!enabled?BookInk.FadedInk:chosen?rust:hover?BookInk.Ink:mist,true);
             return enabled && Widgets.ButtonInvisible(r);
         }
         private static void Confirm(string title,string question,Action yes)
@@ -96,8 +87,7 @@ namespace Yunjianzi
             }
             var path=robe.Active;
             int[] next=robe.NextCards;
-            var cards=previewHerb==Infusion.None ? next : GuideCards(path,next,previewHerb);
-            string names=string.Join("\n",cards.Select(id=>Titles[id/4]+"　"+Insight.Label(id/4,grades[id%4]+"品")));
+            string names=string.Join("\n",next.Select(id=>Titles[id/4]+"　"+Insight.Label(id/4,grades[id%4]+"品")));
             Confirm("未竟公理 · 预见衣纹",names+"\n\n消耗一次重抽，换成这三条衣纹？",()=>
             {
                 if (robe.Active==path && next.SequenceEqual(robe.NextCards)) robe.Refresh();
@@ -108,8 +98,29 @@ namespace Yunjianzi
         {
             stock=RobeLot.Inventory(c.Pawn);
             materials=visibleStock=null;
-            selected=selected!=null && !selected.Gear ? stock.FirstOrDefault(row=>row.Def==selected.Def) : null;
-            quantity=1;
+            SelectStock(selected!=null && !selected.Gear ? stock.FirstOrDefault(row=>row.Def==selected.Def) : null);
+        }
+
+        private int MaxQuantity(RobeLot lot) => Math.Min(lot.Count,
+            RobeOffering.Capacity(robe.PathAt(preview),robe.Limit,lot.Unit(Tab,robe.Limit)));
+
+        private void SelectStock(RobeLot lot)
+        {
+            selected=lot;
+            // Start round lots at zero so five Shift-clicks yield exactly 500.
+            quantity=lot!=null && MaxQuantity(lot)==1 ? 1 : 0;
+        }
+
+        public override void OnAcceptKeyPressed()
+        {
+            if(!swordPage && !washList && selected?.Count>0)
+            {
+                // Enter finishes editing. Absorption still requires an explicit confirmation.
+                GUI.FocusControl(null);
+                Event.current.Use();
+                return;
+            }
+            base.OnAcceptKeyPressed();
         }
 
         private List<RobeLot> StockRows()
@@ -136,7 +147,7 @@ namespace Yunjianzi
             if(!c.Pawn.Spawned || c.Pawn.Dead){Close();return;}
             if(r.width>=940f && r.height>=625f){DrawBook(r);return;}
             var canvas=new Rect(0,0,Mathf.Max(940f,r.width-18f),Mathf.Max(625f,r.height-18f));
-            Widgets.BeginScrollView(r,ref bookScroll,canvas);
+            BookInk.BeginList(r,ref bookScroll,canvas);
             try{DrawBook(canvas);}
             finally{Widgets.EndScrollView();}
         }
@@ -153,11 +164,11 @@ namespace Yunjianzi
             {
                 Rect lane=new Rect(10+i*(w-15)/4,65,(w-15)/4-5,32);
                 bool selectedLane=i==Tab;
-                BookInk.SelectLine(lane,gold,selectedLane,Mouse.IsOver(lane));
+                BookInk.SelectLine(lane,rust,selectedLane,Mouse.IsOver(lane));
                 BookInk.Glyph(new Rect(lane.center.x-84,lane.y+3,25,25),BookInk.SchoolGlyph(i),selectedLane?1f:.73f);
-                Label(new Rect(lane.center.x-54,lane.y,52,31),Schools[i],selectedLane?gold:BookInk.Paper,true);
+                Label(new Rect(lane.center.x-54,lane.y,52,31),Schools[i],selectedLane?rust:BookInk.Ink,true);
                 Label(new Rect(lane.center.x+2,lane.y,68,31),styles[i],selectedLane?jade:mist,true,GameFont.Tiny);
-                if(i==robe.Group)CloudBookFrame.Gem(new Vector2(lane.center.x+77,lane.center.y),4,gold);
+                if(i==robe.Group)CloudBookFrame.Gem(new Vector2(lane.center.x+77,lane.center.y),4,rust);
                 if(Widgets.ButtonInvisible(lane))
                     PreviewCut(i==robe.Group?robe.Cut:i==0?0:i*3-2);
             }
@@ -171,9 +182,9 @@ namespace Yunjianzi
         private void DrawWardrobe(Rect b)
         {
             Widgets.DrawBoxSolid(b,panel);
-            BookInk.Rule(new Rect(b.x,b.y,b.width,1),Dim(gold,.5f));
+            BookInk.Rule(new Rect(b.x,b.y,b.width,1),Dim(rust,.5f));
             float x=b.x+10,w=b.width-20,y=b.y+6;
-            Label(new Rect(x,y,w,30),Names[preview]+(preview==robe.Cut?"":"  ·  预览"),BookInk.Paper,true,GameFont.Medium);
+            Label(new Rect(x,y,w,30),Names[preview]+(preview==robe.Cut?"":"  ·  预览"),BookInk.Ink,true,GameFont.Medium);
             float size=Math.Min(w-12,Math.Max(98,b.height*.36f));
             Portrait(new Rect(b.x,y+32,b.width,size),Icon(preview),hues[Tab]);
             y+=size+40;
@@ -183,7 +194,7 @@ namespace Yunjianzi
                 var slot=new Rect(x+w*i/3,y,w/3-3,30);
                 if(Button(slot,Names[k]+"  "+robe.PathAt(k).Level+"重",preview==k,true,
                           CutSummary(k))) PreviewCut(k);
-                if(k==robe.Cut) CloudBookFrame.Gem(new Vector2(slot.center.x,slot.yMax-1),3,gold);
+                if(k==robe.Cut) CloudBookFrame.Gem(new Vector2(slot.center.x,slot.yMax-1),3,rust);
             }
             if(Tab!=0)y+=36;
             if(Button(new Rect(x,y,w,35),preview==robe.Cut?"正在穿戴":robe.Remaining>0?"换形冷却中":"换作「"+Names[preview]+"」",
@@ -196,48 +207,12 @@ namespace Yunjianzi
             }
             y+=43;
             var path=robe.PathAt(preview);
-            Label(new Rect(x,y,w-94,26),showAll?"衣纹谱":"已悟衣纹    "+path.picks.Count,gold);
+            Label(new Rect(x,y,w-94,26),showAll?"衣纹谱":"已悟衣纹    "+path.picks.Count,rust);
             if(Button(new Rect(x+w-90,y,90,26),showAll?"已悟衣纹":"查看全谱",showAll))
             {showAll=!showAll;traitScroll=Vector2.zero;}
             y+=30;
             var ids=showAll ? RobePath.Pools[0].OrderBy(i=>RobePath.School(i)==Tab?0:RobePath.School(i)).ToList() : path.picks.Select(v=>v/4).Distinct().OrderBy(i=>i).ToList();
             DrawTraits(new Rect(x,y,w,Math.Max(36,b.yMax-y-8)),ref traitScroll,path,ids,robe.Limit,showAll,Tab);
-        }
-
-        private Infusion previewHerb;
-        private static readonly (Infusion kind,string item,string label,string source,string effect)[] herbs =
-        {
-            (Infusion.Grain,"YJZ_CloudGrain","云粳 · 生息","灵气丹、归元丹","神机维修与回盾，护体回春，施术返灵。"),
-            (Infusion.Bloom,"YJZ_MoonBloom","望舒 · 固本","续脉丹、凝神丹","神机护盾，护体减伤，凝神与静修。"),
-            (Infusion.Fungus,"YJZ_Lingzhi","灵芝 · 乘势","坐忘丹、道源丹","神机攻势，受击反制，招式回转。")
-        };
-
-        private void DrawInfusions(Rect row,bool usable)
-        {
-            Label(new Rect(row.x,row.y,46,30),"丹引",gold);
-            TooltipHandler.TipRegion(new Rect(row.x,row.y,46,30),
-                "云粳 · 金缕、分香、回甘\n望舒 · 借火、化瘀、余馥\n灵芝 · 传炬、伏雷、合香"+
-                (robe.Active.Power(Stitch.Blend,robe.Limit)>0?"\n"+Remedy.Flavors(robe.Active.tasted):""));
-            float width=(row.width-46f)/3f;
-            for(int i=0;i<herbs.Length;i++)
-            {
-                var h=herbs[i];
-                var slot=new Rect(row.x+46+i*width,row.y,width-5,30);
-                bool held=robe.HasInfusion(h.kind);
-                bool selected=previewHerb==h.kind;
-                bool hover=Mouse.IsOver(slot);
-                BookInk.SelectLine(slot,selected?gold:jade,selected,hover && held);
-                Color old=GUI.color;
-                if(!held) GUI.color=Dim(Color.white,.39f);
-                Widgets.DefIcon(new Rect(slot.center.x-55,slot.y+2,26,26),DefDatabase<ThingDef>.GetNamed(h.item));
-                GUI.color=old;
-                Label(new Rect(slot.center.x-28,slot.y,88,30),h.label,selected?gold:held?jade:Dim(mist,.61f),true);
-                TooltipHandler.TipRegion(slot,h.label+(held?"　已存一份":"　未持有")+"\n"+h.effect+
-                    "\n服用"+h.source+"可得。"+
-                    "\n点击预览，再点取消。定纹时消耗。");
-                if(held && usable && Widgets.ButtonInvisible(slot))
-                    previewHerb=selected?Infusion.None:h.kind;
-            }
         }
 
         private void DrawGrowth(Rect b)
@@ -246,31 +221,34 @@ namespace Yunjianzi
             RobePath path=robe.PathAt(preview);
             int level=path.Level, limit=robe.Limit, n=BookChoices.Left(path,limit);
             bool usable=Active && counts.CanWeave,full=level>=limit;
-            if (!Active || !robe.HasInfusion(previewHerb)) previewHerb=Infusion.None;
             if (Active && (path.Washing || washList)) { DrawWash(b,path,usable);return; }
-            Label(new Rect(x,y,w*.55f,25),$"淬炼    ·    {level} / {limit} 重",gold);
-            Label(new Rect(x+w*.55f,y,w*.45f,25),full?"本境已满":$"{path.xp-RobePath.Cost(level)} / {RobePath.Cost(level+1)-RobePath.Cost(level)}",mist,true);
-            CloudBookFrame.Progress(new Rect(x,y+30,w,5),full?1f:(path.xp-RobePath.Cost(level))/(200f*level+100),jade);
+            Label(new Rect(x,y,w*.55f,25),$"淬炼    ·    {level} / {limit} 重",rust);
+            int have=path.xp-RobePath.Cost(level),need=RobePath.Cost(level+1)-RobePath.Cost(level);
+            Label(new Rect(x+w*.55f,y,w*.45f,25),full?"本境已满":$"{have} / {need}",mist,true);
+            CloudBookFrame.Progress(new Rect(x,y+30,w,5),full?1f:have/(float)need,jade);
+            if(!full)TooltipHandler.TipRegion(new Rect(x,y,w,35),$"再积 {need-have} 点淬炼值，可参悟一次衣纹。\n十重之后，每重所需淬炼值逐渐增加。");
             y+=42;
-            var picksRect=new Rect(x,y,w-173,30);
+            var picksRect=new Rect(x,y,w-267,30);
             string pending=n==0?"衣纹预览":usable?"参悟衣纹":$"衣纹预览   ·   待选 {n} 次";
-            if (previewHerb!=Infusion.None) pending=n>0?$"丹引定纹   ·   待选 {n} 次":"丹引预览";
+            if(!Active && path.Washing) pending="洗纹待定";
             if(path.Returned>0 && usable && n>0)pending=$"重悟衣纹   ·   {path.Returned} 次";
             bool blend=path.Returned==0 && path.finePicks<=0 && path.BlendCount(limit)>0;
             bool upgrade=blend && Active && robe.UsesBlend;
             if (blend) pending+=upgrade?"   ·   合香升珍":"   ·   合香待用";
-            Label(picksRect,pending+(path.finePicks>0 && path.Returned==0?$"    绝品 ×{path.finePicks}":""),path.finePicks>0?gold:Color.white);
+            Label(picksRect,pending+(path.finePicks>0 && path.Returned==0?$"    绝品 ×{path.finePicks}":""),path.finePicks>0?rust:BookInk.Ink);
             if(path.Returned>0)TooltipHandler.TipRegion(picksRect,"重悟不消耗已存的绝品次数。");
             else if(path.finePicks>0)TooltipHandler.TipRegion(picksRect,"下次参悟必出三张绝品。");
             else if (blend) TooltipHandler.TipRegion(picksRect,upgrade?"本次凡品已升珍。":"没有凡品时合香留到下一手。");
             string focusTip="打坐或抚琴积攒凝神，每六小时可重抽一次。";
             if(GameComponent_YunjianziPursuit.Instance?.MayForesee(c.Pawn)==true)
                 focusTip+="\n未竟公理 · 重抽前可预览。";
-            if(Button(new Rect(x+w-168,y,168,30),$"重抽  {robe.focus/FocusCost}/3"+(robe.focus%FocusCost>0?$"  ·  {robe.focus%FocusCost*100/FocusCost}%":""),false,usable && n>0 && robe.focus>=FocusCost,focusTip)) AskRefresh();
+            if(Button(new Rect(x+w-262,y,152,30),$"重抽  {robe.focus/FocusCost}/3"+(robe.focus%FocusCost>0?$"  ·  {robe.focus%FocusCost*100/FocusCost}%":""),false,usable && n>0 && robe.focus>=FocusCost,focusTip)) AskRefresh();
+            WashLink(new Rect(x+w-106,y,106,30),path,usable);
             y+=37;
             int[] cards=robe.CardsFor(preview);
-            if (previewHerb!=Infusion.None) cards=GuideCards(path,cards,previewHerb);
             float height=Mathf.Clamp(b.height*.24f,124f,136f);
+            if(!Text.TinyFontSupported && cards.Any(card=>InlineDodge(card/4)))
+                height=Mathf.Max(height,134f);
             for(int i=0;i<3;i++)
             {
                 int card=cards[i],id=card/4,q=card%4;
@@ -279,15 +257,11 @@ namespace Yunjianzi
                 bool pick=usable && n>0;
                 int school=RobePath.School(id);
                 string result=Explain(id,after);
-                Choice(tile,Titles[id],Insight.Label(id,grades[q]+"品 · "+schools[school]),result,Accent(id,colors[q]),pick,BookInk.TraitIcon(id,false));
-                TooltipHandler.TipRegion(tile,ChoiceTip(path,id,before,after));
-                if(pick && Widgets.ButtonInvisible(tile) && robe.Pick(card,previewHerb)) previewHerb=Infusion.None;
+                Choice(tile,Titles[id],Insight.Label(id,grades[q]+"品 · "+schools[school]),result,Accent(id,colors[q]),pick,BookInk.TraitIcon(id,false),id);
+                if(!InlineDodge(id))TooltipHandler.TipRegion(tile,Detail(path,id,after));
+                if(pick && Widgets.ButtonInvisible(tile)) robe.Pick(card);
             }
-            y+=height+7;
-            if (Active) DrawInfusions(new Rect(x,y,w-124,30),usable);
-            else Label(new Rect(x,y,w-124,28),path.Washing?"洗纹待定":"未穿戴",mist);
-            WashLink(new Rect(x,y,w,30),path,usable);
-            y+=35;
+            y+=height+10;
             DrawStock(new Rect(x,y,w,b.yMax-y),usable && !full);
         }
 
@@ -303,19 +277,20 @@ namespace Yunjianzi
                           true,i==GearFilter?GearTip:null))
                 {filter=i;inventoryScroll=Vector2.zero;selected=null;}
             var field=new Rect(x+360,y,w-360,30);
-            var oldBg=GUI.backgroundColor;GUI.backgroundColor=new Color(.23f,.42f,.43f,.55f);
-            string query=Widgets.TextField(field,search);
-            GUI.backgroundColor=oldBg;
+            var oldBg=GUI.backgroundColor;
+            string query;
+            try { GUI.backgroundColor=BookInk.FieldTint; query=Widgets.TextField(field,search); }
+            finally { GUI.backgroundColor=oldBg; }
             if(query!=search){search=query;inventoryScroll=Vector2.zero;selected=null;}
             var list=StockRows();
-            if(search.Length==0) Label(field.ContractedBy(4),filter==GearFilter?"搜装备或品质":catalog?"搜图鉴 · "+list.Count+" 项":"搜索库存",Color.gray);
+            if(search.Length==0) Label(field.ContractedBy(4),filter==GearFilter?"搜装备或品质":catalog?"搜图鉴 · "+list.Count+" 项":"搜索库存",BookInk.Card);
             y+=36;
             float footer=selected==null?0:selected.Count==0?36:68;
             var area=new Rect(x,y,w,Math.Max(32,b.yMax-y-footer));
-            Widgets.DrawBoxSolid(area,ink);
+            Widgets.DrawBoxSolid(area,paper);
             if(list.Count==0) Label(area,catalog?"未找到符合条件的物品。":"暂无可用库存",mist,true);
             var view=new Rect(0,0,w-18,list.Count*34);
-            Widgets.BeginScrollView(area,ref inventoryScroll,view);
+            BookInk.BeginList(area,ref inventoryScroll,view);
             for(int i=0;i<list.Count;i++)
             {
                 if(i*34+34 < inventoryScroll.y || i*34>inventoryScroll.y+area.height) continue;
@@ -323,7 +298,7 @@ namespace Yunjianzi
                 var row=new Rect(0,34*i,view.width,33);
                 if(item==selected||Mouse.IsOver(row)){
                     Widgets.DrawBoxSolid(row,item==selected?on:Dim(on,.47f));
-                    Widgets.DrawBoxSolid(new Rect(0,row.y+4,2,row.height-8),item==selected?gold:jade);
+                    Widgets.DrawBoxSolid(new Rect(0,row.y+4,2,row.height-8),item==selected?rust:jade);
                 }else if(i%2==0)Widgets.DrawBoxSolid(row,Dim(mist,.042f));
                 var icon=new Rect(7,row.y+2,29,29);
                 bool actual=item.Gear && item.Count>0;
@@ -332,16 +307,16 @@ namespace Yunjianzi
                 if (actual && d.useHitPoints && item.Items[0].HitPoints<item.Items[0].MaxHitPoints)
                     title+=$"  ·  耐久 {item.Items[0].HitPoints}/{item.Items[0].MaxHitPoints}";
                 int unit=item.Unit(Tab,robe.Limit);
-                Label(new Rect(46,row.y,view.width-311,33),title.Truncate(view.width-313),Color.white);
+                Label(new Rect(46,row.y,view.width-311,33),title.Truncate(view.width-313),BookInk.Ink);
                 Label(new Rect(view.width-261,row.y,65,33),"× "+item.Count,mist);
                 string kind=actual ? item.Grade+" "+item.Rate+"%" : item.Gear?"装备":Sources[school];
                 Label(new Rect(view.width-192,row.y,94,33),kind,item.Gear || Tab==0 || Tab==school?jade:mist);
-                Label(new Rect(view.width-98,row.y,98,33),item.Gear && !actual?"按实物计":"+"+unit+" / 件",gold);
+                Label(new Rect(view.width-98,row.y,98,33),item.Gear && !actual?"按实物计":"+"+unit+" / 件",rust);
                 TooltipHandler.TipRegion(row,item.Label+" · "+d.modContentPack?.Name+
                     (actual?$"\n{item.Grade}  ·  每件淬炼 +{unit}":"")+
                     (item.Gear?"\n"+GearTip:"")+
                     (RobeOffering.Refined(d)?"\n紫府起，用于均衡或"+Schools[school]+"时，每件保底一次绝品三选一。":""));
-                if(Widgets.ButtonInvisible(row)){selected=item;quantity=1;}
+                if(Widgets.ButtonInvisible(row) && selected!=item) SelectStock(item);
             }
             Widgets.EndScrollView();
             y=area.yMax+6;
@@ -354,25 +329,21 @@ namespace Yunjianzi
             var quote=selected;
             var def=quote.Def;
             int value=quote.Unit(Tab,robe.Limit),room=Math.Max(0,RobePath.Cost(robe.Limit)-robe.PathAt(preview).xp);
-            int max=Math.Min(quote.Count,RobeOffering.Capacity(robe.PathAt(preview),robe.Limit,value));
-            quantity=Math.Min(max,Math.Max(1,quantity));
+            int max=MaxQuantity(quote);
+            DrawQuantity(new Rect(x,y+28,w-144,32),max,use && max>0);
             int count=quantity,gain=Math.Min(room,value*count),waste=value*count-gain,cut=preview;
-            int next=(int)Math.Sqrt((robe.PathAt(preview).xp+gain)/100d);
+            int next=InsightGrowth.Robe.LevelAt(robe.PathAt(preview).xp+gain);
             int fine=RobeOffering.Guarantee(def,Tab,robe.Limit,robe.PathAt(preview),count);
             string reward=!RobeOffering.Refined(def)?"":fine>0?"    绝品 ×"+fine:robe.Limit<30?"    紫府前无保底":Tab!=0 && Tab!=RobeOffering.School(def)?"    异类无保底":"    保底已满";
             string guarantee=!RobeOffering.Refined(def)?"":fine>0
                 ? $"新增 {fine} 次绝品三选一，未升重可留用。"+(fine<count?"已达本境可选上限，超出的保底不累计。":"")
                 : reward.Trim()+"。";
-            string total=" × "+count+"    淬炼 +"+gain+"    → "+next+" 重"+reward+(waste>0?"    溢出 "+waste:"");
-            Label(new Rect(x,y,w,24),quote.Label.Truncate(Mathf.Max(48,w-Text.CalcSize(total).x-4))+total,gold);
+            string total=count==0 ? "    每件淬炼 +"+value :
+                " × "+count+"    淬炼 +"+gain+"    → "+next+" 重"+reward+(waste>0?"    溢出 "+waste:"");
+            Label(new Rect(x,y,w-116,24),quote.Label.Truncate(Mathf.Max(48,w-Text.CalcSize(total).x-120))+total,rust);
+            Label(new Rect(x+w-116,y,116,24),"最多 "+max+" 件",mist,true);
             y+=28;
-            Widgets.DrawBoxSolid(new Rect(x,y,282,32),Dim(ink,.88f));
-            for(int i=1;i<=4;i++)Widgets.DrawBoxSolid(new Rect(x+i*53-2,y+7,1,18),Dim(mist,.23f));
-            int[] steps={-10,-1,1,10};
-            for(int i=0;i<4;i++)
-                if(Button(new Rect(x+i*53,y,50,32),steps[i].ToString("+0;-0"),false,use))quantity=Mathf.Clamp(quantity+steps[i],1,max);
-            if(Button(new Rect(x+212,y,73,32),"最大",false,use))quantity=max;
-            if(Button(new Rect(x+288,y,w-288,32),"吸收 × "+count,true,use && count>0))
+            if(Button(new Rect(x+w-138,y,138,32),"吸收 × "+count,true,use && count>0))
                 Confirm("纳物 · "+Names[preview],$"将从储存区消耗 {quote.Label} × {count}，增加 {gain} 淬炼值。"+
                     (quote.Gear?$"\n{quote.Grade}  ·  每件 {value} 点。\n":"")+guarantee+(waste>0?$"超额 {waste} 点将损失。":"")+(def.defName==AlchemyPillEffect.Lingqi ? "\n"+c.PillChoice(count)+"\n":"")+"物品无法取回，确认吸收？",
                 ()=>{
@@ -380,6 +351,47 @@ namespace Yunjianzi
                         Messages.Message("库存或道袍状态已变化，未吸收。",MessageTypeDefOf.RejectInput,false);
                     Reload();
                 });
+        }
+
+        private static string ModifierLabel(KeyBindingDef key) => key.MainKey switch
+        {
+            KeyCode.LeftControl or KeyCode.RightControl => "Ctrl",
+            KeyCode.LeftShift or KeyCode.RightShift => "Shift",
+            _ => key.MainKeyLabel
+        };
+
+        private void DrawQuantity(Rect bar,int max,bool enabled)
+        {
+            int step=GenUI.CurrentAdjustmentMultiplier();
+            string ten=ModifierLabel(KeyBindingDefOf.ModifierIncrement_10x);
+            string hundred=ModifierLabel(KeyBindingDefOf.ModifierIncrement_100x);
+            string keys=$"{ten} ×10  {hundred} ×100";
+            TooltipHandler.TipRegion(bar,$"直接输入数量，或按住快捷键点击加减。\n{keys}   {ten} + {hundred} ×1000\n最多可吸收 {max} 件，受库存和本境淬炼上限限制。");
+            quantity=Mathf.Clamp(quantity,0,max);
+            float x=bar.x,y=bar.y;
+            Widgets.DrawBoxSolid(new Rect(x,y,312,32),Dim(paper,.88f));
+            if(Button(new Rect(x,y,48,32),"清零",false,enabled && quantity>0))quantity=0;
+            if(Button(new Rect(x+50,y,60,32),"-"+step,false,enabled && quantity>0))quantity=Math.Max(0,quantity-step);
+            var field=new Rect(x+112,y+1,88,30);
+            if(enabled)
+            {
+                string buffer=quantity==0 ? "" : quantity.ToString();
+                var style=Text.CurTextFieldStyle;
+                var old=style.alignment;
+                var oldBg=GUI.backgroundColor;
+                style.alignment=TextAnchor.MiddleCenter;
+                GUI.backgroundColor=BookInk.FieldTint;
+                try { Widgets.TextFieldNumeric(field,ref quantity,ref buffer,0,max); }
+                finally { style.alignment=old; GUI.backgroundColor=oldBg; }
+                // Vanilla permits an empty edit buffer while retaining the last parsed value.
+                if(buffer.Length==0)quantity=0;
+                if(quantity==0)Label(field,"输入数量",BookInk.Card,true);
+            }
+            else Label(field,quantity.ToString(),mist,true);
+            if(Button(new Rect(x+202,y,60,32),"+"+step,false,enabled && quantity<max))quantity=Math.Min(max,quantity+step);
+            if(Button(new Rect(x+264,y,48,32),"最大",false,enabled && quantity<max))quantity=max;
+            var hint=new Rect(x+316,y,bar.width-316,32);
+            Label(hint,keys.Truncate(hint.width),mist,true);
         }
     }
 }

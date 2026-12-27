@@ -73,7 +73,7 @@ namespace Yunjianzi
         static void DrawCrowRough(CompCrow c)
         {
             if(!c.Active||c.Pawn.Position.Fogged(c.Pawn.Map))return;
-            var p=c.Pawn.DrawPos;float phase=Now*.045f,t=Mathf.Clamp01((Now-c.started)/(float)Math.Max(1,c.until-c.started));
+            var p=c.Pawn.DrawPos+c.FlightOffset;float phase=Now*.045f,t=Mathf.Clamp01((Now-c.started)/(float)Math.Max(1,c.until-c.started));
             if(c.enraged)
             {
                 var sun=(p+new Vector3(0,0,1.9f+c.Height*.75f)).WithY(Over);
@@ -141,17 +141,12 @@ namespace Yunjianzi
         static void DrawTruthRough(CompTruth c)
         {
             if(!c.Active||c.Pawn.Position.Fogged(c.Pawn.Map))return;
-            var center=c.Center.WithY(Ground+.025f);float phase=Now*.018f;
-            // Sparse massive splinters mark the persistent field; no geometric light ring or runes.
-            for(int i=0;i<9;i++){float a=i*Mathf.PI*2/9;var at=center+Rad(a,c.Radius);Rock(at,i,.65f+Uneven(i)*.3f,-a*57+10,.85f);}
+            float phase=Now*.018f;
+            // Keep fragments for impacts and casts rather than idle ground clutter.
             for(int i=0;i<3;i++)
             {
-                float a=(i*120+60)*Mathf.Deg2Rad;bool weak=(c.scanUntil>Now&&c.scanShape==i)||(i==2&&c.mendUntil>Now)||(i==0&&c.triangleWeakUntil>Now)||(c.secondPhase&&i==(Now/240)%3);
-                if(c.Has(i))
-                {
-                    Rock(center+Rad(a,3.7f),i,.65f+(weak?.17f:0),i*110+10,weak?1:.7f,weak);
-                    if(weak){var at=Stone(c,i);Rock(at+new Vector3(.25f,0,.2f),3+i,.38f+Mathf.Sin(phase*4)*.04f,-i*50,1,true);}
-                }
+                if(c.Has(i)&&c.StoneLit(i))
+                    Rock(Stone(c,i)+new Vector3(.25f,0,.2f),3+i,.38f+Mathf.Sin(phase*4)*.04f,-i*50,1,true);
             }
             if(c.secondPhase&&!c.Vulnerable)
             {

@@ -1,17 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- Separate non-rendered utility layers make both artifacts wearable together. -->
-  <ApparelLayerDef>
-    <defName>YJZ_SwordArtifact</defName>
-    <label>剑匣法器</label>
-    <drawOrder>41</drawOrder>
-  </ApparelLayerDef>
+  <!-- Path artifacts retain independent layers alongside the two shared equipment slots. -->
   <ApparelLayerDef>
     <defName>YJZ_CelestialSilk</defName>
     <label>仙絮法器</label>
     <drawOrder>42</drawOrder>
   </ApparelLayerDef>
-  <ApparelLayerDef><defName>YJZ_SanyuanArtifact</defName><label>秘仪法器</label><drawOrder>43</drawOrder></ApparelLayerDef>
   <ApparelLayerDef><defName>YJZ_GourdArtifact</defName><label>腰悬法器</label><drawOrder>44</drawOrder></ApparelLayerDef>
   <ApparelLayerDef><defName>YJZ_NecklaceArtifact</defName><label>项间法宝</label><drawOrder>45</drawOrder></ApparelLayerDef>
   <ApparelLayerDef><defName>YJZ_WaterJadeLayer</defName><label>腰佩法宝</label><drawOrder>46</drawOrder></ApparelLayerDef>

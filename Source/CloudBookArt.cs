@@ -8,12 +8,12 @@ namespace Yunjianzi
 {
     internal sealed partial class RobeWindow
     {
-        static readonly Color[] hues={CloudBookFrame.Gold,new Color(.99f,.74f,.46f),new Color(.47f,.86f,.77f),new Color(.68f,.77f,1f),new Color(.79f,.94f,.94f)};
+        static readonly Color[] hues={BookInk.Umber,BookInk.Cinnabar,BookInk.Jade,new Color(.43f,.24f,.30f),BookInk.Walnut};
         static readonly string[] schools={"均衡","神机","护体","回灵","剑法"};
         private static Color Accent(int id,Color fallback)=>Insight.For(id)?.dao switch {
-            "fire"=>new Color(1f,.55f,.40f), "thunder"=>new Color(.78f,.66f,1f),
-            "water"=>new Color(.43f,.84f,1f), "wind"=>new Color(.39f,.97f,.72f),
-            "holy"=>new Color(1f,.95f,.76f), _=>fallback
+            "fire"=>BookInk.Cinnabar, "thunder"=>new Color(.42f,.22f,.36f),
+            "water"=>new Color(.14f,.30f,.34f), "wind"=>BookInk.Jade,
+            "holy"=>BookInk.Umber, _=>fallback
         };
         static Color Dim(Color c,float alpha){c.a=alpha;return c;}
         private static readonly (string upper,string lower)[] verses={
@@ -27,14 +27,14 @@ namespace Yunjianzi
         static void Inscription(Rect area,int school)
         {
             var verse=verses[school];
-            Color tint=school==4?gold:hues[school];
+            Color tint=school==4?rust:hues[school];
             var center=area.center;
             float y=center.y-40;
             BookInk.Light(new Rect(center.x-94,center.y-64,188,128),Dim(tint,.065f));
             BookInk.Rule(new Rect(center.x-64,y,55,1),Dim(tint,.38f));
             BookInk.Rule(new Rect(center.x+9,y,55,1),Dim(tint,.38f));
             CloudBookFrame.Gem(new Vector2(center.x,y),4,tint);
-            Label(new Rect(area.x,y+10,area.width,34),string.Join(" ",verse.upper.ToCharArray()),BookInk.Paper,true,GameFont.Medium);
+            Label(new Rect(area.x,y+10,area.width,34),string.Join(" ",verse.upper.ToCharArray()),BookInk.Ink,true,GameFont.Medium);
             Label(new Rect(area.x,y+47,area.width,34),string.Join(" ",verse.lower.ToCharArray()),tint,true,GameFont.Medium);
         }
 
@@ -49,13 +49,14 @@ namespace Yunjianzi
             for(int i=0;i<ids.Count;i++)
             {
                 int id=ids[i],power=catalogue?Insight.Grade(id):path.Power((Stitch)id,limit);
-                string text=power>0?EffectLines(Explain(id,power),textWidth):"境界不足";
+                string text=power<=0 ? "境界不足" : InlineDodge(id) ? Detail(path,id,power) :
+                    EffectLines(Explain(id,power),textWidth);
                 float rowHeight=Math.Max(46f,Mathf.Ceil(Text.CalcHeight(text,textWidth))+12);
                 rows[i]=(power,text,rowHeight);
                 height+=rowHeight;
             }
             Text.Font=font;
-            Widgets.BeginScrollView(area,ref scroll,new Rect(0,0,width,height));
+            BookInk.BeginList(area,ref scroll,new Rect(0,0,width,height));
             float y=0;
             for(int i=0;i<ids.Count;i++)
             {
@@ -68,15 +69,12 @@ namespace Yunjianzi
                 BookInk.Glyph(new Rect(1,row.center.y-11,22,22),BookInk.TraitIcon(id,false));
                 Label(new Rect(27,row.y,55,row.height),Titles[id],Accent(id,school==4?jade:hues[RobePath.School(id)]),false,GameFont.Tiny);
                 Label(new Rect(84,row.y,textWidth,row.height),entry.text,mist);
-                if(entry.power>0)TooltipHandler.TipRegion(row,Detail(path,id,entry.power));
+                if(entry.power>0 && !InlineDodge(id))TooltipHandler.TipRegion(row,Detail(path,id,entry.power));
             }
             Widgets.EndScrollView();
         }
 
-        static string ChoiceTip(RobePath path,int id,int current,int total)
-        {
-            return Detail(path,id,total);
-        }
+        static bool InlineDodge(int id)=>Insight.For(id)?.at==Omen.Dodge;
 
         static void Halo(Rect b,Color color)
         {
@@ -84,21 +82,21 @@ namespace Yunjianzi
             float size=Math.Min(b.width,b.height)*.94f;
             Rect ring=new Rect(b.center.x-size/2,b.center.y-size/2,size,size);
             BookInk.Light(ring,Dim(color,.20f));
-            BookInk.Rim(ring,Dim(gold,.75f));
+            BookInk.Rim(ring,Dim(rust,.75f));
             BookInk.Rim(ring.ContractedBy(5),Dim(color,.32f));
             float phase=Time.realtimeSinceStartup*.11f;
             for(int i=0;i<4;i++)
             {
                 float a=phase+i*Mathf.PI/2;
                 var p=b.center+new Vector2(Mathf.Cos(a),Mathf.Sin(a))*size*.48f;
-                BookInk.Light(new Rect(p.x-11,p.y-11,22,22),Dim(gold,.5f));
-                CloudBookFrame.Gem(p,i%2==0?3.5f:2,gold);
+                BookInk.Light(new Rect(p.x-11,p.y-11,22,22),Dim(rust,.5f));
+                CloudBookFrame.Gem(p,i%2==0?3.5f:2,rust);
             }
         }
         static void Portrait(Rect r,Texture2D texture,Color accent)
         {
             // A single continuous landscape behind the item; the edges fade into the panel.
-            CloudBookFrame.Landscape(r,.91f);
+            CloudBookFrame.Landscape(r,.36f);
             BookInk.Shade(new Rect(r.x,r.y,r.width,r.height*.24f),Dim(panel,.84f));
             BookInk.Shade(new Rect(r.x,r.yMax-r.height*.31f,r.width,r.height*.31f),Dim(panel,.96f),true);
             Halo(r,accent);
@@ -110,7 +108,7 @@ namespace Yunjianzi
         static bool SealTile(Rect rect,int i,int id,bool chosen)
         {
             bool hover=Mouse.IsOver(rect);
-            Color accent=id==-2?gold:jade;
+            Color accent=id==-2?rust:jade;
             BookInk.Shade(rect,Dim(accent,chosen?.16f:hover?.11f:.034f),true);
             BookInk.SelectLine(rect,accent,chosen,hover);
             BookInk.Light(new Rect(rect.center.x-36,rect.y-6,72,59),Dim(accent,chosen?.30f:.14f));
@@ -121,7 +119,7 @@ namespace Yunjianzi
             float width=Math.Min(rect.width-4,38f*atlas.width/(3f*atlas.height));
             GUI.DrawTextureWithTexCoords(new Rect(rect.center.x-width/2,rect.y+2,width,38),atlas,new Rect(0,0,1f/3f,1f));
             GUI.color=keep;
-            Label(new Rect(rect.x,rect.y+40,rect.width,21),CompZhuxie.Lords[i],Color.white,true);
+            Label(new Rect(rect.x,rect.y+40,rect.width,21),CompZhuxie.Lords[i],BookInk.Ink,true);
             Label(new Rect(rect.x,rect.y+61,rect.width,21),id==-2?"◆ 待选":CompZhuxie.SealFor(id).Name,accent,true);
             TooltipHandler.TipRegion(rect,id<0?"查看剑印，三式择一":CompZhuxie.SealFor(id).Description);
             return Widgets.ButtonInvisible(rect);
@@ -145,10 +143,10 @@ namespace Yunjianzi
             return text;
         }
 
-        static void Choice(Rect tile,string title,string tag,string detail,Color accent,bool enabled,int glyph)
+        static void Choice(Rect tile,string title,string tag,string detail,Color accent,bool enabled,int glyph,int id=-1)
         {
             bool hover=enabled && Mouse.IsOver(tile);
-            var fill=hover?new Color(.076f,.17f,.19f):new Color(.044f,.102f,.135f);
+            var fill=hover ? BookInk.Honey : enabled ? BookInk.Cream : BookInk.Card;
             BookInk.Tablet(tile,fill,Dim(accent,hover?.94f:enabled?.47f:.23f));
             BookInk.Shade(tile.ContractedBy(5),Dim(accent,hover?.12f:.046f));
             if(hover)BookInk.Rule(new Rect(tile.x+12,tile.yMax-2,tile.width-24,2),accent);
@@ -156,8 +154,15 @@ namespace Yunjianzi
             BookInk.Light(icon.ExpandedBy(10),Dim(accent,hover?.30f:.15f));
             BookInk.Glyph(icon,glyph,enabled?1f:.72f);
             float left=tile.x+63;
-            Label(new Rect(left,tile.y+3,tile.width-67,30),title,BookInk.Paper,false,GameFont.Medium);
-            Label(new Rect(left,tile.y+32,tile.width-66,18),tag,accent,false,GameFont.Tiny);
+            // When tiny text is disabled the grade uses Small (22px).
+            if(InlineDodge(id))
+            {
+                detail=Insight.For(id).DodgeLines;
+                Label(new Rect(left,tile.y+1,55,30),title,BookInk.Ink,false,GameFont.Medium);
+                Label(new Rect(tile.xMax-76,tile.y+4,72,25),$"间隔 {Insight.For(id).seconds} 秒",mist,true,GameFont.Tiny);
+            }
+            else Label(new Rect(left,tile.y+1,tile.width-67,30),title,BookInk.Ink,false,GameFont.Medium);
+            Label(new Rect(left,tile.y+31,tile.width-66,23),tag,accent,false,GameFont.Tiny);
             BookInk.Rule(new Rect(tile.x+8,tile.y+54,tile.width-16,1),Dim(accent,.31f));
             Rect body=new Rect(tile.x+11,tile.y+56,tile.width-22,tile.height-61);
             var old=Text.Font;
@@ -165,7 +170,7 @@ namespace Yunjianzi
             detail=EffectLines(detail,body.width);
             var face=Text.CalcHeight(detail,body.width)>body.height?GameFont.Tiny:GameFont.Small;
             Text.Font=old;
-            Label(body,detail,hover?Color.white:new Color(.78f,.83f,.82f),true,face);
+            Label(body,detail,hover?BookInk.Ink:BookInk.Walnut,true,face);
         }
     }
 }

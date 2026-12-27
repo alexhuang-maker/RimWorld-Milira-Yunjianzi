@@ -101,7 +101,7 @@
   <ThingDef ParentName="YJZ_PursuitNodeBase">
     <defName>YJZ_PursuitNode_SunlessNexus</defName>
     <label>曲理圣所</label>
-    <description>我亲眼看着那根白羽笔直地飞了出去。它究竟是怎么绕到我身后的？
+    <description>曲理圣所是魔神扭曲方位的阵眼。白羽自掌中向前飞去，竟从背后折返。
 
 真理曲象守在这里。首次攻击引来守军，清掉第一波后需达到化神才能继续。节点半毁时，真理曲象随第二波现身。</description>
     <graphicData>
@@ -113,7 +113,7 @@
   <ThingDef ParentName="YJZ_PursuitNodeBase">
     <defName>YJZ_PursuitNode_StarTombSeal</defName>
     <label>葬星碑庭</label>
-    <description>我顺着碑底的红筋往里走。越往里，碑上的字越新。
+    <description>葬星碑庭以万碑为阵。碑下血纹相连，循着修士的灵气，将其道号刻上墓碑。
 
 首次攻击引来守军，清场后可继续破坏节点。半毁时，葬星碑主随第二波现身。</description>
     <graphicData>
@@ -131,7 +131,7 @@
       <graphicClass>Yunjianzi.Graphic_YunjianziNodeIcon</graphicClass>
       <drawSize>(7,7)</drawSize>
     </graphicData>
-    <description>太阳边上那团黑影在动。我看清了，它在一口口啄掉日光。
+    <description>吞日魔枢以黑日为阵眼。三足乌盘踞其上，一缕缕吞噬日光。
 
 首次攻击引来守军。节点半毁时，吞日乌皇随第二波现身。清场后可摧毁魔枢。</description>
   </ThingDef>
@@ -143,7 +143,7 @@
       <texPath>Yunjianzi/Buildings/PursuitNodes/AdvancedIcon</texPath>
       <drawSize>(7,7)</drawSize>
     </graphicData>
-    <description>我刚斩断一根触手，旁边就伸出一根新的，把旧壳又缝了回去。
+    <description>万劫魔巢以阵法拘住邪物的生机。巢心每搏动一次，枯死的触手便从旧壳中重新长出。
 
 首次攻击引来守军。节点半毁时，永生轮回随第二波现身。清场后可摧毁魔巢。</description>
   </ThingDef>
@@ -155,7 +155,7 @@
       <texPath>Yunjianzi/Buildings/PursuitNodes/AdvancedIcon</texPath>
       <drawSize>(7,7)</drawSize>
     </graphicData>
-    <description>每震一下，裂缝里就飞出一片孢子。我得找准落剑的地方。
+    <description>终焉界楔钉在两界裂隙之中。界楔每震动一次，便有一群裹着邪物的孢子从界外涌来。
 
 首次攻击引来守军。节点半毁时，世界终局随第二波现身。清场后摧毁界楔，魔神的追踪就此结束。</description>
   </ThingDef>

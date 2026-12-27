@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Load already-placed pieces, minified items and their blueprints. No architect or build-copy entry. -->
+  <ThingDef Name="YJZ_ArchivedInlay" ParentName="YJZ_InlayBase" Abstract="True">
+    <canGenerateDefaultDesignator>false</canGenerateDefaultDesignator>
+    <designationCategory IsNull="True" />
+    <graphicData><drawSize>(1.02,1.02)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_ArchivedInlay">
+    <defName>YJZ_Decor_Band</defName>
+    <label>听雨地纹 · 直纹</label>
+    <description>早期的地面嵌线。仅保留已铺好的部分，无法新建。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Band</texPath></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_ArchivedInlay">
+    <defName>YJZ_Decor_Bend</defName>
+    <label>听雨地纹 · 转角</label>
+    <description>早期的地面嵌线。仅保留已铺好的部分，无法新建。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Bend</texPath></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_ArchivedInlay">
+    <defName>YJZ_Decor_Tip</defName>
+    <label>听雨地纹 · 收头</label>
+    <description>早期的地面嵌线。仅保留已铺好的部分，无法新建。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Tip</texPath></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_ArchivedInlay">
+    <defName>YJZ_Decor_Fork</defName>
+    <label>听雨地纹 · 三通</label>
+    <description>早期的地面嵌线。仅保留已铺好的部分，无法新建。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Fork</texPath></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_ArchivedInlay">
+    <defName>YJZ_Decor_Knot</defName>
+    <label>听雨地纹 · 四合</label>
+    <description>早期的地面嵌线。仅保留已铺好的部分，无法新建。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Knot</texPath></graphicData>
+  </ThingDef>
+</Defs>

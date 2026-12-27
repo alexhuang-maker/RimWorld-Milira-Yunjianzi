@@ -4,7 +4,7 @@ using Verse;
 
 namespace Yunjianzi
 {
-    internal enum Omen { Hit, Shadow, Echo, Rain, Blink, Kill, Break, Thunder, Fire, Holy, Water, Wind, Machine, Volley, Practice, Cast, Hurt, Pill }
+    internal enum Omen { Hit, Shadow, Echo, Rain, Blink, Kill, Break, Thunder, Fire, Holy, Water, Wind, Machine, Volley, Practice, Cast, Hurt, Pill, Dodge }
     internal enum When { Alone, Crowd, LowWard, Third, Opening, Finish, Evil, Stunned, FullMana, LowMana, Far, Near, FullWard, Mark, Any, Wounded, Broken, Big, Heavy, Still, Moving }
     internal enum Gift { Daze, Cross, Rain, Blink, Scatter, Mend, Spark, Burst, Cage, Mana, Wave, Line, Fan, Ward, Pulse, Origin, Reverse, Gates, Meteor, Bell, Surf, Pin, Repair, Battery, Restart, Peer, Rally, GroupFix, WindLink, Worst, GroupBoot, BatteryAid, Pull, Soften, Guard, Hide, HealAlly, Triage, Mist, Bless, Shells, Store, Savor, Hold, Tea, Study, Clean, Seal, Kindle, ThunderStep, Refresh, Couple, Stride, Convert }
 
@@ -108,6 +108,14 @@ namespace Yunjianzi
             new Insight(Stitch.Charcoal,"余烬",3,3,Omen.Fire,When.Any,Gift.Kindle,100,8,2,"飞焰齐射后，立即重聚两颗火星","fire"),
             new Insight(Stitch.ThunderDrum,"雷鼓",3,3,Omen.Thunder,When.Any,Gift.ThunderStep,100,15,360,"雷域延长十秒，雷遁回转","thunder"),
             new Insight(Stitch.PassingLamp,"传灯",3,3,Omen.Cast,When.Any,Gift.Refresh,20,12,120,"施术延长战斗药力"),
+            new Insight(Stitch.ParryReturn,"回锋",4,2,Omen.Dodge,When.Any,Gift.Spark,100,3,30,"闪避近战攻击或子弹时，额外反斩攻击者，造成伤害。"),
+            new Insight(Stitch.ParrySplit,"分月",4,3,Omen.Dodge,When.Any,Gift.Fan,100,6,22,"闪避近战攻击或子弹时，额外斩击攻击者周围5格内至多 3 名其他敌人，各造成伤害。"),
+            new Insight(Stitch.ParryEscort,"应弦",1,2,Omen.Dodge,When.Any,Gift.Couple,100,4,18,"闪避近战攻击或子弹时，12 格内最近的绑定神机对攻击者追加1次攻击，造成伤害。"),
+            new Insight(Stitch.ParryCover,"借伞",1,3,Omen.Dodge,When.Any,Gift.Shells,100,8,1,"闪避近战攻击或子弹时，为 9 格内护盾比例最低的其他友军拦截1枚敌弹。持续 6 秒。"),
+            new Insight(Stitch.ParryTrap,"绊影",2,2,Omen.Dodge,When.Any,Gift.Pin,100,6,120,"闪避近战攻击或子弹时，额外风缚攻击者 2 秒。对建筑无效。"),
+            new Insight(Stitch.ParryVeil,"蜕蝉",2,3,Omen.Dodge,When.Any,Gift.Mist,100,12,180,"闪避近战攻击或子弹时，获得残影。3 秒内额外抵挡1次伤害。"),
+            new Insight(Stitch.ParryBreeze,"乘岚",3,2,Omen.Dodge,When.Any,Gift.Stride,100,8,180,"闪避近战攻击或子弹时，自身及6格内友军移动速度额外提高 100%，持续 3 秒。"),
+            new Insight(Stitch.ParryCircle,"散花",3,3,Omen.Dodge,When.Any,Gift.Wave,100,9,3,"闪避近战攻击或子弹时，额外释放震波，将 4 格内的敌人向外击退 3 格。"),
         };
         internal const int First=(int)Stitch.SkyHook;
         internal static Insight For(int id)=>id>=First && id<First+All.Length ? All[id-First] : null;
@@ -138,12 +146,6 @@ namespace Yunjianzi
             "holy"=>YunjianziSkills.Resonance, "water"=>YunjianziSkills.Wave,
             "wind"=>YunjianziSkills.WindOrder, _=>null
         };
-        internal Infusion Theme => effect switch {
-            Gift.Mana or Gift.Repair or Gift.GroupFix or Gift.Worst or Gift.Peer or Gift.Battery or Gift.Mend or
-            Gift.Store or Gift.Triage or Gift.HealAlly or Gift.Bless or Gift.Savor or Gift.Kindle => Infusion.Grain,
-            Gift.Ward or Gift.Mist or Gift.Guard or Gift.Soften or Gift.Hide or Gift.Hold or Gift.Tea or Gift.Shells or
-            Gift.Rally or Gift.WindLink or Gift.BatteryAid => Infusion.Bloom, _=>Infusion.Fungus
-        };
         internal Stitch Glyph => effect switch {
             Gift.Gates or Gift.ThunderStep or Gift.Pulse=>Stitch.ThunderSeed,
             Gift.Kindle or Gift.Meteor=>Stitch.Torch,
@@ -168,10 +170,23 @@ namespace Yunjianzi
             _=>school==4 ? Stitch.Hone : school==1 ? Stitch.Siphon : Stitch.Drink
         };
 
+        internal string DodgeLines => id switch {
+            Stitch.ParryReturn=>"闪避时，反斩攻击者，\n造成伤害。",
+            Stitch.ParrySplit=>"闪避时，斩击攻击者周围\n5格内至多3名其他敌人，\n各造成伤害。",
+            Stitch.ParryEscort=>"闪避时，12格内最近的\n绑定神机对攻击者\n追加1次攻击。",
+            Stitch.ParryCover=>"闪避时，为9格内护盾比例\n最低的队友提供保护，\n6秒内拦截1枚敌弹。",
+            Stitch.ParryTrap=>"闪避时，风缚攻击者2秒。\n对建筑无效。",
+            Stitch.ParryVeil=>"闪避时，获得残影，\n3秒内抵挡1次伤害。",
+            Stitch.ParryBreeze=>"闪避时，自身及6格内\n友军移速翻倍，持续3秒。",
+            Stitch.ParryCircle=>"闪避时，将4格内的敌人\n向外击退3格。",
+            _=>line
+        };
+
         internal string Description
         {
             get
             {
+                if(at==Omen.Dodge)return DodgeLines.Replace("\n","");
                 string value=effect switch{
                     Gift.Stride or Gift.Blink or Gift.Rain or Gift.Restart or Gift.GroupBoot or Gift.Pull or Gift.Clean or Gift.ThunderStep or Gift.Refresh => $" {amount/60f:0.##}秒",
                     Gift.Daze or Gift.Pulse => $" {amount/60f:0.##}秒",
@@ -199,6 +214,7 @@ namespace Yunjianzi
                 if(pulse.charges>0 && (pulse.until<=0 || pulse.until>now))t+=$"\n已蓄 {pulse.charges} 次。";
             }
             if(chance<100)t+=$"\n未触发时下次增加 {chance} 个百分点，触发后复原。当前 {path.Odds(this)}%。";
+            if(at==Omen.Dodge)return t;
             if(at==Omen.Machine)t+="\n仅绑定神机实际造成伤害时判定，每机每秒至多一次，触发间隔全队共享。";
             if(at==Omen.Volley)t+="\n两秒内由不同的绑定神机造成伤害。";
             if(at==Omen.Practice)t+="\n按有效打坐时长计算。";

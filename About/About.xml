@@ -4,14 +4,15 @@
   <author>alex</author>
   <packageId>Alex.MiliraPrivateExpansion.Yunjianzi</packageId>
   <supportedVersions>
-    <li>1.6</li>
     <li>1.7</li>
   </supportedVersions>
-  <description>卡利多的标本室里，三块石片把同一颗星刻错了。米莉拉考古学者西娅带上一本借来的星图集，想亲眼看看，究竟是谁弄错了。
+  <description>米莉拉考古学者西娅在三处遗址发现了相同的星图。古人在同一个位置刻下了一颗星，可西娅手里的星图上，那里一片空白。
 
-选择剧本「云中仙途」，读完前代的《问道录》，接下「云间子」的名字。唤剑，裁衣，叫醒一位等了很久的青羽机侍。你可以带着家远行，也可以守住喜欢的地方，一路追到魔神跟前。
+她循着古图上的坐标出发，找到了前代云间子留下的《问道录》。从此，西娅开始修行，学会御剑、炼丹，还能改装跟随她的神机。
 
-本体含修行、剑术、神机、炼丹与洞府。可选配合 RimTalk，让西娅和旧机侍聊起这一路的经历。</description>
+启用 Anomaly 后，选择剧本「云中仙途」。选中西娅，右键《问道录》开始研读。若同时启用 Odyssey，旅程会从轨道陵墓「孤云遗冢」开始。
+
+米莉拉帝国（Milira Imperium）和 RimTalk 均为可选模组。</description>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>
@@ -42,11 +43,6 @@
       <packageId>Ariandel.AriandelLibrary</packageId>
       <displayName>Ariandel Library</displayName>
       <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3665997350</steamWorkshopUrl>
-    </li>
-    <li>
-      <packageId>Ariandel.MiliraImperium</packageId>
-      <displayName>Milira Faction: Milira Imperium</displayName>
-      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3588393755</steamWorkshopUrl>
     </li>
     <li>
       <packageId>Ludeon.RimWorld.Royalty</packageId>

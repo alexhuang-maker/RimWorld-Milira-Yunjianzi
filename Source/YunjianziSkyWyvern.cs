@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using HarmonyLib;
 using RimWorld;
+using RimWorld.Planet;
 using UnityEngine;
 using Verse;
 using Verse.AI;
@@ -36,6 +37,8 @@ namespace Yunjianzi
 
         private int ownerThingId = -1;
         private int combatUntilTick;
+        private int aggressorId = -1;
+        private int aggressorUntil;
         private readonly QilinBattleRoarState battleRoar = new QilinBattleRoarState();
         private float shield;
         private int shieldBrokenUntil;
@@ -128,6 +131,7 @@ namespace Yunjianzi
         public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish)
         {
             motion.Release();
+            LeaveLinkMap();
             Unregister(this, map);
             base.PostDeSpawn(map, mode);
         }
@@ -140,6 +144,7 @@ namespace Yunjianzi
 
             motion.TickBreath(pawn);
             if (Exhaling) TickBreathDamage(pawn);
+            TickLinks();
             if (pawn.Dead || !pawn.Spawned) return;
             if (!legacyAgeHealthRepaired) RepairLegacyGeneratedAgeAndHealth();
             if (!animalBonded && pawn.IsHashIntervalTick(600)) EnsureAnimalBond();
@@ -148,12 +153,12 @@ namespace Yunjianzi
                 EnsureCloudQilinRegeneration();
                 CloudQilinUtility.ClearLivestockDesignations(pawn);
             }
-            if (pawn.IsHashIntervalTick(60))
+            if (pawn.IsHashIntervalTick(30))
             {
                 UpdateRaidReleaseState();
+                UpdateBattleRoar();
             }
             if (pawn.IsHashIntervalTick(15)) TickCloudQilinRegeneration();
-            if (pawn.IsHashIntervalTick(30)) UpdateBattleRoar();
             // Five-tick resolution keeps 50% haste accurate for the custom
             // attacks (70/50-tick claws, 120-tick missiles, 20-tick pressure).
             if (!pawn.Downed && battleRoar.WasInCombat && pawn.IsHashIntervalTick(5))
@@ -179,11 +184,18 @@ namespace Yunjianzi
         {
             Pawn pawn = Pawn;
             int now = Find.TickManager.TicksGame;
-            if (!battleRoar.TryEnterCombat(now, IsInCombat(), !pawn.Downed)) return;
-
-            Hediff buff = pawn.health.hediffSet.GetFirstHediffOfDef(YJZDefOf.YJZ_QilinBattleRoar)
-                ?? pawn.health.AddHediff(YJZDefOf.YJZ_QilinBattleRoar);
-            buff.TryGetComp<HediffComp_Disappears>().ticksToDisappear = QilinBattleRoarState.DurationTicks;
+            if (raidReleased) combatUntilTick = now + QilinBattleRoarState.DisengageTicks;
+            bool roar = battleRoar.TryEnterCombat(now, now < combatUntilTick, raidReleased && !pawn.Downed);
+            if (!battleRoar.WasInCombat && now-lastShieldEvent>=QilinBattleRoarState.DisengageTicks)
+                ResetEncounterLinks();
+            if (battleRoar.BeginRush)
+            {
+                ApplyCombatBuff(YJZDefOf.YJZ_QilinCloudRush, QilinBattleRoarState.RushTicks);
+                BeginLinkRush(now);
+            }
+            if (!roar) return;
+            ApplyCombatBuff(YJZDefOf.YJZ_QilinBattleRoar, QilinBattleRoarState.DurationTicks);
+            LinkedRoar();
 
             // Keep the animal call. The rolling cloud front is drawn by the rig.
             motion.Roar();
@@ -191,14 +203,11 @@ namespace Yunjianzi
             DefDatabase<SoundDef>.GetNamedSilentFail("Ability_TerrorRoar")?.PlayOneShot(new TargetInfo(pawn));
         }
 
-        private bool IsInCombat()
+        private void ApplyCombatBuff(HediffDef def, int duration)
         {
-            Pawn pawn = Pawn;
-            int now = Find.TickManager.TicksGame;
-            bool threatened = raidReleased || pawn.Drafted || pawn.mindState?.enemyTarget != null ||
-                pawn.Map.attackTargetsCache.GetPotentialTargetsFor(pawn).Any(t => t.Thing != null && t.Thing.Position.DistanceTo(pawn.Position) <= 25f);
-            if (threatened) combatUntilTick = now + 600;
-            return now < combatUntilTick;
+            var health = Pawn.health;
+            Hediff buff = health.hediffSet.GetFirstHediffOfDef(def) ?? health.AddHediff(def);
+            buff.TryGetComp<HediffComp_Disappears>().ticksToDisappear = duration;
         }
 
         private void RechargeBreath()
@@ -326,12 +335,20 @@ namespace Yunjianzi
             Thing target = HostilesInRadius(Pawn.Position, 2.8f).OrderBy(t => t.Position.DistanceToSquared(Pawn.Position)).FirstOrDefault();
             if (target == null) { clawReadyTick = now + 15; return; }
             clawReadyTick = now + QilinBattleRoarState.AttackInterval(Stage >= 5 ? 75 : 105, BattleRoarActive);
-            float damage = Stage >= 5 ? 58f : Stage >= 4 ? 42f : 30f;
+            float damage = YunjianziStrength.Damage(Stage >= 5 ? 58f : Stage >= 4 ? 42f : 30f);
             // Capture the impact before damage can destroy/despawn the target.
             motion.Rake(Pawn, target.DrawPos);
             YunjianziQilinClawEffects.Play(Pawn, target.DrawPos, Stage, ref lastClawVariant);
+            Pawn first = null;
+            IntVec3 fire = IntVec3.Invalid;
+            bool retreating = false;
             foreach (Thing victim in HostilesInRadius(target.Position, Stage >= 5 ? 3.2f : 2.2f).ToList())
             {
+                if (victim is Pawn struck)
+                {
+                    if (first == null) { first = struck; retreating = Retreating(struck); }
+                    if (!fire.IsValid && Burning(struck)) fire = struck.Position;
+                }
                 victim.TakeDamage(new DamageInfo(DamageDefOf.Cut, damage, Stage >= 5 ? 2f : .8f, -1f, Pawn));
                 if (Stage >= 5)
                 {
@@ -339,6 +356,7 @@ namespace Yunjianzi
                     if (victim is Pawn p && p.stances != null) p.stances.stunner.StunFor(75, Pawn);
                 }
             }
+            LinkedClaw(first, retreating, fire);
         }
 
         private void TryCrushingField()
@@ -348,7 +366,7 @@ namespace Yunjianzi
             crushingFieldReadyTick = now + QilinBattleRoarState.AttackInterval(30, BattleRoarActive);
             foreach (Thing victim in HostilesInRadius(Pawn.Position, 2.8f).ToList())
             {
-                victim.TakeDamage(new DamageInfo(DamageDefOf.Blunt, 12f, 1.2f, -1f, Pawn));
+                victim.TakeDamage(new DamageInfo(DamageDefOf.Blunt, YunjianziStrength.Damage(12f), 1.2f, -1f, Pawn));
                 if (Rand.Chance(.35f)) FleckMaker.ThrowDustPuff(victim.Position, Pawn.Map, 1.2f);
             }
         }
@@ -362,19 +380,21 @@ namespace Yunjianzi
             missileReadyTick = now + QilinBattleRoarState.AttackInterval(180, BattleRoarActive);
             YunjianziPurpleLightning.Glow(Pawn.DrawPos + new Vector3(0f, 0f, .65f), Pawn.Map, 1.4f, realm: Stage);
             motion.SpineFlash(Pawn,target.DrawPos,Props.drawSize);
-            GenExplosion.DoExplosion(target.Position, Pawn.Map, 2.4f, DamageDefOf.Bomb, Pawn, 32, .55f);
+            GenExplosion.DoExplosion(target.Position, Pawn.Map, 2.4f, DamageDefOf.Bomb, Pawn, YunjianziStrength.Blast(32f), .55f);
         }
 
         public override void PostPreApplyDamage(ref DamageInfo dinfo, out bool absorbed)
         {
             absorbed = false;
-            if (!dinfo.Def.harmsHealth || shield <= 0f) return;
-            combatUntilTick = Find.TickManager.TicksGame + 600;
+            if (!dinfo.Def.harmsHealth) return;
+            if (Pawn.Spawned) RememberAttacker(dinfo.Instigator);
+            if (shield <= 0f) return;
             float adaptation = Stage >= 4 ? (dinfo.Def.isRanged ? .55f : .72f) : 1f;
             float cost = dinfo.Amount * adaptation;
             if (shield >= cost)
             {
                 shield -= cost;
+                if (shield <= 0f) shieldBrokenUntil = Find.TickManager.TicksGame + 1800;
                 absorbed = true;
             }
             else
@@ -396,8 +416,10 @@ namespace Yunjianzi
             Vector3 delta = projectile.ExactPosition - pawn.DrawPos;
             delta.y = 0f;
             if (delta.sqrMagnitude > ShieldRadius * ShieldRadius) return false;
-            combatUntilTick = Find.TickManager.TicksGame + 600;
+            RememberAttacker(launcher);
+            if (YJZBulletDodge.BeforeInterception(projectile)) return true;
             float cost = YunjianziProjectileShieldUtility.InterceptionCost(projectile, Stage);
+            float before = shield / ShieldMax;
             shield -= cost;
             YunjianziPurpleLightning.Glow(projectile.ExactPosition, pawn.Map, 1f, realm: Stage);
             if (shield <= 0f)
@@ -406,6 +428,8 @@ namespace Yunjianzi
                 shieldBrokenUntil = Find.TickManager.TicksGame + 1800;
                 FleckMaker.Static(pawn.Position, pawn.Map, FleckDefOf.PsycastAreaEffect, 2.4f);
             }
+            LinkedIntercept(launcher, LinkEffects.AimedAt(projectile));
+            LinkEffects.CheckShield(pawn, before);
             projectile.Destroy(DestroyMode.Vanish);
             return true;
         }
@@ -449,6 +473,7 @@ namespace Yunjianzi
             if (breathCharges < BreathMax && nextBreathChargeTick <= Find.TickManager.TicksGame)
                 nextBreathChargeTick = Find.TickManager.TicksGame + BreathRecharge;
             motion.Breathe(Pawn, cell.ToVector3Shifted());
+            BeginLinkedBreath();
             nextBreathPulse = nextBreathBolt = 0;
             int bolts = Stage >= 5 ? 7 : 4;
             for (int i = 0; i < bolts; i++)
@@ -473,6 +498,7 @@ namespace Yunjianzi
             Pawn pawn = Pawn;
             if (pawn == null) return;
             motion.Draw(pawn,Props);
+            DrawLinks();
             if (CombatShieldVisible) DrawCombatShield(pawn);
         }
 
@@ -538,24 +564,64 @@ namespace Yunjianzi
             }
         }
 
+        // A shooter stops aiming between shots. Remember it long enough to
+        // close the gap, even when the projectile was absorbed by the ward.
+        internal void RememberAttacker(Thing attacker)
+        {
+            if (attacker is not IAttackTarget || !attacker.Spawned ||
+                attacker.Map != Pawn.Map || !attacker.HostileTo(Pawn)) return;
+            aggressorId = attacker.thingIDNumber;
+            aggressorUntil = Find.TickManager.TicksGame + QilinBattleRoarState.DisengageTicks;
+        }
+
+        // Use the same guard area for detection and for actual attack jobs.
+        // An escort may see the attacker even when the qilin is still indoors.
+        internal bool CanEngage(IAttackTarget attack)
+        {
+            Pawn pawn = Pawn;
+            Thing target = attack?.Thing;
+            if (target == null || !target.Spawned || target.Map != pawn.Map ||
+                !target.HostileTo(pawn) || !GenHostility.IsActiveThreatToPlayer(attack) ||
+                !AttackTargetFinder.IsAutoTargetable(attack)) return false;
+            if (target is Pawn enemy && (enemy.Downed || !enemy.IsCombatant() || enemy.IsPsychologicallyInvisible()))
+                return false;
+
+            if (!pawn.Map.IsPlayerHome)
+            {
+                Pawn owner = Owner;
+                if (owner?.Spawned != true || owner.Map != pawn.Map || owner.Dead) owner = null;
+                Thing aimedAt = attack.TargetCurrentlyAimingAt.Thing;
+                bool underFire = aimedAt == pawn || (owner != null && aimedAt == owner) ||
+                    (target.thingIDNumber == aggressorId && Find.TickManager.TicksGame < aggressorUntil);
+                bool nearby = target.Position.InHorDistOf(pawn.Position, QilinBattleRoarState.GuardRadius) ||
+                    (owner != null && target.Position.InHorDistOf(owner.Position, QilinBattleRoarState.GuardRadius));
+                if (!underFire && (!nearby || (!pawn.CanSee(target) && (owner == null || !owner.CanSee(target)))))
+                    return false;
+            }
+            return pawn.CanReach(target, PathEndMode.Touch, Danger.Deadly);
+        }
+
         private void UpdateRaidReleaseState()
         {
             Pawn pawn = Pawn;
             if (pawn?.Map == null) return;
-            bool shouldRelease = pawn.Map.IsPlayerHome &&
-                GenHostility.AnyHostileActiveThreatToPlayer(pawn.Map);
+            bool available = !pawn.Downed && !pawn.InMentalState && pawn.Faction == Faction.OfPlayer &&
+                !pawn.IsFormingCaravan() && pawn.CurJob?.exitMapOnArrival != true;
+            var threat = available ? pawn.Map.attackTargetsCache.GetPotentialTargetsFor(pawn).FirstOrDefault(CanEngage) : null;
+            bool shouldRelease = threat != null;
+            if (shouldRelease && !pawn.Map.IsPlayerHome && threat.TargetCurrentlyAimingAt.Thing is Pawn victim &&
+                (victim == pawn || IsBoundTo(victim))) RememberAttacker(threat.Thing);
             if (raidReleased == shouldRelease) return;
 
             raidReleased = shouldRelease;
-            if (shouldRelease) combatUntilTick = Find.TickManager.TicksGame + 1200;
+            Job current = pawn.CurJob;
+            if (!available || pawn.Drafted || current?.playerForced == true ||
+                Exhaling || current?.ability != null || pawn.carryTracker?.CarriedThing is Pawn) return;
             if (pawn.mindState != null) pawn.mindState.enemyTarget = null;
-            // A raid can be detected during the 72-tick breath windup. Let
-            // that cast finish before the animal switches to its assault job.
-            if (!Exhaling && pawn.CurJob?.ability?.def.defName != "YJZ_SkyWyvernBreath")
-                pawn.jobs?.EndCurrentJob(JobCondition.InterruptForced, false, true);
-            if (shouldRelease)
-                Messages.Message("云麒麟抢在你前面冲了出去，迎上来袭的敌人。", pawn,
-                    MessageTypeDefOf.ThreatSmall, false);
+            if (current != null && (shouldRelease || current.def == JobDefOf.AttackMelee))
+                pawn.jobs.EndCurrentJob(JobCondition.InterruptForced, startNewJob: false);
+            if (shouldRelease && pawn.Map.IsPlayerHome && !battleRoar.WasInCombat)
+                Messages.Message("云麒麟已前往迎击来袭的敌人。", pawn, MessageTypeDefOf.ThreatSmall, false);
         }
 
         private bool EnsureNativeControlRelation()
@@ -600,6 +666,8 @@ namespace Yunjianzi
             bool legacyFlying = false;
             Scribe_Values.Look(ref legacyFlying, "yjz_wyvernFlying", false);
             Scribe_Values.Look(ref combatUntilTick, "yjz_wyvernCombatUntil", 0);
+            Scribe_Values.Look(ref aggressorId, "yjz_qilinAggressorId", -1);
+            Scribe_Values.Look(ref aggressorUntil, "yjz_qilinAggressorUntil", 0);
             Scribe_Values.Look(ref battleRoar.WasInCombat, "yjz_qilinRoarWasInCombat", false);
             Scribe_Values.Look(ref battleRoar.ReadyTick, "yjz_qilinRoarReadyTick", 0);
             Scribe_Values.Look(ref shield, "yjz_wyvernShield", 0f);
@@ -611,6 +679,7 @@ namespace Yunjianzi
             Scribe_Values.Look(ref breathCharges, "yjz_wyvernBreathCharges", 0);
             Scribe_Values.Look(ref nextBreathChargeTick, "yjz_wyvernNextBreath", 0);
             motion.ExposeBreath();
+            ExposeLinks();
             // Older saves already dealt the entire cast up front.
             Scribe_Values.Look(ref nextBreathPulse, "yjz_qilinNextPulse", BreathPulses);
             Scribe_Values.Look(ref nextBreathBolt, "yjz_qilinNextBolt", 7);
@@ -647,7 +716,7 @@ namespace Yunjianzi
             if (projectile?.Map == null || !SpawnedByMap.TryGetValue(projectile.Map, out HashSet<CompYunjianziSkyWyvern> set))
                 return false;
             foreach (CompYunjianziSkyWyvern comp in set)
-                if (comp != null && comp.TryInterceptProjectile(projectile)) return true;
+                if (comp != null && (comp.InterceptBlade(projectile) || comp.TryInterceptProjectile(projectile))) return true;
             return false;
         }
     }
@@ -675,19 +744,26 @@ namespace Yunjianzi
         protected override Job TryGiveJob(Pawn pawn)
         {
             CompYunjianziSkyWyvern comp = pawn?.TryGetComp<CompYunjianziSkyWyvern>();
-            return comp?.RaidReleased == true ? base.TryGiveJob(pawn) : null;
+            return comp?.RaidReleased == true && !pawn.Drafted && !pawn.InMentalState &&
+                !pawn.IsFormingCaravan() ? base.TryGiveJob(pawn) : null;
         }
 
-        protected override bool ExtraTargetValidator(Pawn pawn, Thing target)
+        protected override Thing FindAttackTarget(Pawn pawn)
         {
-            if (!base.ExtraTargetValidator(pawn, target) || target is not IAttackTarget attackTarget)
-                return false;
-            // A home-map threat can be sealed behind walls or live in a
-            // disconnected pocket.  Reject it here instead of repeatedly
-            // issuing an attack job which the animal pather cannot start.
-            return GenHostility.IsActiveThreatToPlayer(attackTarget) &&
-                target.Spawned && target.Map == pawn.Map &&
-                pawn.CanReach(target, PathEndMode.Touch, Danger.Deadly);
+            // Vanilla requires personal line of sight to pawns. CanEngage also
+            // accepts the owner's sight and reachable threats on the home map.
+            var comp = pawn.TryGetComp<CompYunjianziSkyWyvern>();
+            return AttackTargetFinder.BestAttackTarget(pawn,
+                TargetScanFlags.NeedThreat | TargetScanFlags.NeedAutoTargetable |
+                TargetScanFlags.NeedReachable | TargetScanFlags.IgnoreNonCombatants,
+                t => ExtraTargetValidator(pawn, t) && t is IAttackTarget threat && comp.CanEngage(threat),
+                maxDist: targetAcquireRadius)?.Thing;
+        }
+
+        protected override bool ShouldLoseTarget(Pawn pawn)
+        {
+            return base.ShouldLoseTarget(pawn) || pawn.mindState.enemyTarget is not IAttackTarget target ||
+                !pawn.TryGetComp<CompYunjianziSkyWyvern>().CanEngage(target);
         }
     }
 
@@ -830,7 +906,7 @@ namespace Yunjianzi
                 if (comp != null) comp.DismissWithoutLossCooldown();
                 else wyvern.Destroy(DestroyMode.Vanish);
                 Energy += 100f;
-                Messages.Message("旧约未能应声，散去的灵力已复归经脉。", Pawn, MessageTypeDefOf.RejectInput, false);
+                Messages.Message("召唤云麒麟失败，已返还 100 点灵力。", Pawn, MessageTypeDefOf.RejectInput, false);
                 return;
             }
             // Retire the old form only after the replacement is fully bound.
@@ -840,8 +916,9 @@ namespace Yunjianzi
                 old.TryGetComp<CompYunjianziSkyWyvern>()?.DismissWithoutLossCooldown();
             }
             comp.Appear();
-            RememberMoment("云麒麟把额角搁在我手心里，迟迟不肯挪开。");
-            Messages.Message("云麒麟把额角搁在我手心里。我刚收手，她就又凑了过来。", wyvern, MessageTypeDefOf.PositiveEvent, false);
+            string arrival = existing.Count == 0 ? "云麒麟应召而至，与我续结旧契。" : $"云麒麟进阶为{desired.label}，重归我身侧。";
+            RememberMoment(arrival);
+            Messages.Message(arrival, wyvern, MessageTypeDefOf.PositiveEvent, false);
         }
     }
 
@@ -851,7 +928,31 @@ namespace Yunjianzi
         private static bool Prefix(Projectile __instance)
         {
             if (__instance?.Spawned != true || __instance.Map == null) return true;
-            return !CompYunjianziSkyWyvern.TryInterceptOnMap(__instance);
+            return !LinkEffects.InterceptPersonal(__instance) && !CompYunjianziSkyWyvern.TryInterceptOnMap(__instance);
+        }
+    }
+
+    // Milira_GetTicksPerMove_Patch divides travel time by 20 only when *every*
+    // entry is Milira_Race. A bound escort would otherwise cancel that bonus.
+    // Leave the original list intact for the vanilla mount/load calculations.
+    [HarmonyPatch(typeof(CaravanTicksPerMoveUtility), nameof(CaravanTicksPerMoveUtility.GetTicksPerMove),
+        new[] { typeof(List<Pawn>), typeof(float), typeof(float), typeof(bool), typeof(StringBuilder) })]
+    internal static class Patch_QilinCaravanEscort
+    {
+        private static void Postfix(List<Pawn> pawns, bool isShuttle, StringBuilder explanation, ref int __result)
+        {
+            if (isShuttle || __result <= 0 || pawns == null || pawns.Count < 2) return;
+            bool escort = false;
+            foreach (Pawn member in pawns)
+            {
+                if (member.def.defName == "Milira_Race") continue;
+                var qilin = member.TryGetComp<CompYunjianziSkyWyvern>();
+                if (qilin == null || member.Downed || !pawns.Exists(qilin.IsBoundTo)) return;
+                escort = true;
+            }
+            if (!escort) return; // Milira already handles all-Milira parties.
+            __result = Math.Max(1, __result / 20);
+            explanation?.AppendLine("\n云麒麟随契主同行，保留米莉拉远行加速 ×20。");
         }
     }
 

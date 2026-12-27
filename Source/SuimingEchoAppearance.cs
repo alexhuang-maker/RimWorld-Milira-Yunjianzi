@@ -77,9 +77,16 @@ namespace Yunjianzi
                 // Never bake a source pawn's flight keyframe into a different
                 // facing or into the small portrait-sized projection.
                 string textureName = entry.material.mainTexture?.name;
-                bool halo = textureName?.Contains("YunjianziHalo") == true;
+                string path = entry.node.PrimaryGraphic?.path;
+                bool halo = textureName?.Contains("YunjianziHalo") == true ||
+                    path?.Contains("YunjianziHalo") == true;
                 if (halo) Capturing.hasFireHalo = true;
-                bool removeFeature = halo || entry.node.Props.tagDef?.defName=="Milira_WingBinding" ||
+                // Milira draws the folded front and behind layers separately
+                // from its animated WingBinding. All four survive a portrait.
+                bool folded = entry.node.Props.debugLabel is "left wing" or "right wing"
+                    or "left wing behind" or "right wing behind";
+                bool removeFeature = halo || (folded && Capturing.HasFlyingWings) ||
+                    entry.node.Props.tagDef?.defName=="Milira_WingBinding" ||
                     textureName?.Contains("Milira_Fly") == true;
                 if (nodeType.FullName == "FacialAnimation.NLFacialAnimationPartNode")
                 {

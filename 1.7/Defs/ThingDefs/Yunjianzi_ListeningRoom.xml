@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <DesignatorDropdownGroupDef>
+    <defName>YJZ_ListeningRoomTables</defName>
+    <label>听雨小几</label>
+    <iconSource>Placed</iconSource>
+  </DesignatorDropdownGroupDef>
+  <DesignatorDropdownGroupDef>
+    <defName>YJZ_ListeningRoomHangings</defName>
+    <label>听雨壁挂</label>
+    <iconSource>Placed</iconSource>
+  </DesignatorDropdownGroupDef>
+
+  <ThingDef Name="YJZ_ListeningRoomBase" ParentName="BuildingBase" Abstract="True">
+    <designationCategory>YJZ_QinglingJade</designationCategory>
+    <thingCategories><li>BuildingsFurniture</li></thingCategories>
+    <thingClass>Building</thingClass>
+    <size>(1,1)</size>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <rotatable>true</rotatable>
+    <defaultPlacingRot>South</defaultPlacingRot>
+    <graphicData>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <shaderType>Cutout</shaderType>
+      <damageData><enabled>false</enabled></damageData>
+    </graphicData>
+    <soundImpactDefault>BulletImpact_Metal</soundImpactDefault>
+    <repairEffect>ConstructMetal</repairEffect>
+    <building><paintable>false</paintable></building>
+    <statBases>
+      <Flammability>0</Flammability>
+      <MaxHitPoints>45</MaxHitPoints>
+      <Mass>1</Mass>
+    </statBases>
+  </ThingDef>
+
+  <ThingDef Name="YJZ_SideTableBase" ParentName="YJZ_ListeningRoomBase" Abstract="True">
+    <designatorDropdown>YJZ_ListeningRoomTables</designatorDropdown>
+    <costList><Milira_SplendidSteel>12</Milira_SplendidSteel></costList>
+    <statBases>
+      <Beauty>4</Beauty>
+      <WorkToBuild>320</WorkToBuild>
+      <Mass>5</Mass>
+      <MaxHitPoints>85</MaxHitPoints>
+    </statBases>
+    <graphicData>
+      <drawSize>(1.7,1.7)</drawSize>
+      <drawOffset>(0,0,0.225)</drawOffset>
+      <shadowData><volume>(0.72,0.18,0.41)</volume></shadowData>
+    </graphicData>
+    <uiIconScale>0.84</uiIconScale>
+    <passability>PassThroughOnly</passability>
+    <pathCost>15</pathCost>
+    <fillPercent>0.18</fillPercent>
+    <altitudeLayer>Building</altitudeLayer>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_SideTableBase">
+    <defName>YJZ_Decor_Tea</defName>
+    <label>听雨小几 · 对酌</label>
+    <description>壶嘴偏向空着的那只杯子。若是有客人循着雨声来，挪一挪蒲团就能坐下。
+
+辉钢錾成的一壶双盏。右键点击建造图标可选款式，同向并排能拼成长案。仅供陈设。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Tea</texPath></graphicData>
+    <uiOrder>4010</uiOrder>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_SideTableBase">
+    <defName>YJZ_Decor_Ink</defName>
+    <label>听雨小几 · 笔墨</label>
+    <description>抄到第三页，雨点就敲起了窗。笔搁了，书还摊在案上。
+
+辉钢刻出的书卷与笔筒。与对酌、疏梅小几同向并排，可拼成长案。仅供陈设。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Ink</texPath></graphicData>
+    <uiOrder>4011</uiOrder>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_SideTableBase">
+    <defName>YJZ_Decor_Plum</defName>
+    <label>听雨小几 · 疏梅</label>
+    <description>折一枝梅，插进小口瓶里。过了三场大雪，花瓣也没落一片。
+
+瓶与梅枝都由辉钢制成。可置于床边或长案两端，无需照料。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Plum</texPath></graphicData>
+    <uiOrder>4012</uiOrder>
+  </ThingDef>
+
+  <ThingDef ParentName="YJZ_SideTableBase">
+    <defName>YJZ_Decor_Chess</defName>
+    <label>听雨小几 · 残局</label>
+    <description>黑子刚落下，执白的人却睡着了。
+
+棋盘、两罐棋子和小几铸成一体，棋子挪不动。仅供陈设。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Chess</texPath></graphicData>
+    <uiOrder>4013</uiOrder>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_SideTableBase">
+    <defName>YJZ_Decor_Pine</defName>
+    <label>听雨小几 · 松影</label>
+    <description>矮松斜倚在浅盆里，针叶一层一层，像远山上积着的云。
+
+整株松树都由辉钢錾成，无需浇水。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Pine</texPath></graphicData>
+    <uiOrder>4014</uiOrder>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_SideTableBase">
+    <defName>YJZ_Decor_Incense</defName>
+    <label>听雨小几 · 篆香</label>
+    <description>小巧的双耳香炉，炉盖上嵌了一粒青珠。
+
+炉内没有点火，放在书卷旁也无妨。仅供陈设。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Incense</texPath></graphicData>
+    <uiOrder>4015</uiOrder>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_SideTableBase">
+    <defName>YJZ_Decor_Mending</defName>
+    <label>听雨小几 · 补天石</label>
+    <description>相传女娲炼五色石补天。匠人把五种颜色都留在了鼎里，说屋顶漏雨时，或许用得上。
+
+辉钢錾成的云耳小鼎。五色石嵌在鼎中，仅供陈设。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Mending</texPath></graphicData>
+    <uiOrder>4016</uiOrder>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_SideTableBase">
+    <defName>YJZ_Decor_Mulberry</defName>
+    <label>听雨小几 · 扶桑载日</label>
+    <description>九轮小日歇在低枝上，最上面那一轮里，乌鸟已经展翅。再过一刻，便是天明。
+
+辉钢铸成的扶桑树。枝头的太阳不会发光，适合摆在窗边或案头。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Mulberry</texPath></graphicData>
+    <uiOrder>4017</uiOrder>
+  </ThingDef>
+
+  <!-- As on WallLamp, the occupied cell is on the room side, not in the wall. -->
+  <ThingDef Name="YJZ_HangingBase" ParentName="YJZ_ListeningRoomBase" Abstract="True">
+    <designatorDropdown>YJZ_ListeningRoomHangings</designatorDropdown>
+    <defaultPlacingRot>North</defaultPlacingRot>
+    <overrideMinifiedRot>North</overrideMinifiedRot>
+    <costList><Milira_SplendidSteel>6</Milira_SplendidSteel></costList>
+    <statBases><WorkToBuild>210</WorkToBuild><Beauty>2</Beauty></statBases>
+    <passability>Standable</passability>
+    <pathCost>0</pathCost>
+    <altitudeLayer>BuildingOnTop</altitudeLayer>
+    <terrainAffordanceNeeded IsNull="True" />
+    <building><isEdifice>false</isEdifice><isAttachment>true</isAttachment></building>
+    <placeWorkers><li>Placeworker_AttachedToWall</li></placeWorkers>
+    <comps><li><compClass>Yunjianzi.CompListeningRoomWall</compClass></li></comps>
+    <graphicData>
+      <drawSize>(1.15,1.15)</drawSize>
+      <drawOffsetNorth>(0,0,1.01)</drawOffsetNorth>
+      <drawOffsetSouth>(0,0,-0.58)</drawOffsetSouth>
+      <drawOffsetEast>(0.56,0,0.1)</drawOffsetEast>
+      <drawOffsetWest>(-0.56,0,0.1)</drawOffsetWest>
+    </graphicData>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_HangingBase">
+    <defName>YJZ_Decor_Lamp</defName>
+    <label>听雨壁挂 · 留灯</label>
+    <description>夜里归来，廊下那一点暖光正好照见门槛。
+
+辉钢小宫灯。选中墙边的一格，朝墙安装。只照亮近处，无需接电，可与下方小几共用一格。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Lamp</texPath></graphicData>
+    <uiIconPath>Yunjianzi/Buildings/ListeningRoom/Lamp_north</uiIconPath>
+    <comps>
+      <li Class="CompProperties_Flickable" />
+      <li Class="CompProperties_Glower">
+        <glowRadius>2.9</glowRadius>
+        <glowColor>(238,148,63,0)</glowColor>
+      </li>
+    </comps>
+    <uiOrder>4020</uiOrder>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_HangingBase">
+    <defName>YJZ_Decor_Pendant</defName>
+    <label>听雨壁挂 · 结月</label>
+    <description>金线悬着一枚青璧，璧心缀着金梅，下垂三穗朱红。挂在两盏宫灯之间，便像一轮小月亮。
+
+辉钢镂成的挂饰。选中墙边的一格，朝墙安装。下方仍可放置小几。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Pendant</texPath></graphicData>
+    <uiIconPath>Yunjianzi/Buildings/ListeningRoom/Pendant_north</uiIconPath>
+    <uiOrder>4021</uiOrder>
+  </ThingDef>
+
+  <ThingDef ParentName="YJZ_HangingBase">
+    <defName>YJZ_Decor_Peak</defName>
+    <label>听雨壁挂 · 叠岫</label>
+    <description>把雪峰、松树和山脚的几团青苔，都收进一掌宽的小景里。
+
+辉钢制成的山石摆件。贴墙安装，下方仍可摆放小几。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Peak</texPath></graphicData>
+    <uiIconPath>Yunjianzi/Buildings/ListeningRoom/Peak_north</uiIconPath>
+    <uiOrder>4022</uiOrder>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_HangingBase">
+    <defName>YJZ_Decor_Coral</defName>
+    <label>听雨壁挂 · 海藏</label>
+    <description>一枝朱红的珊瑚旁，蚌壳微张，露出一颗金珠。
+
+珊瑚与珠蚌均由辉钢制成。贴墙安装，下方仍可摆放小几。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Coral</texPath></graphicData>
+    <uiIconPath>Yunjianzi/Buildings/ListeningRoom/Coral_north</uiIconPath>
+    <uiOrder>4023</uiOrder>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_HangingBase">
+    <defName>YJZ_Decor_Hare</defName>
+    <label>听雨壁挂 · 玉兔捣药</label>
+    <description>白兔抱着朱杵，正往青玉臼里捣药。小徒弟每次经过丹房，都会踮起脚往臼里瞧。
+
+辉钢铸成的月宫小景。可挂在丹炉旁，仅供观赏。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Hare</texPath></graphicData>
+    <uiIconPath>Yunjianzi/Buildings/ListeningRoom/Hare_north</uiIconPath>
+    <uiOrder>4024</uiOrder>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_HangingBase">
+    <defName>YJZ_Decor_Jingwei</defName>
+    <label>听雨壁挂 · 精卫衔石</label>
+    <description>精卫白喙赤足，衔着西山的一颗小石子。东海的浪又高了一寸，她仍旧往前飞。
+
+辉钢錾成的海上小景。与海藏并排朝墙安装，珊瑚便在浪花下。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Jingwei</texPath></graphicData>
+    <uiIconPath>Yunjianzi/Buildings/ListeningRoom/Jingwei_north</uiIconPath>
+    <uiOrder>4025</uiOrder>
+  </ThingDef>
+
+  <ThingDef Name="YJZ_InlayBase" ParentName="YJZ_ListeningRoomBase" Abstract="True">
+    <costList><Milira_SplendidSteel>1</Milira_SplendidSteel></costList>
+    <statBases><WorkToBuild>55</WorkToBuild><Mass>0.2</Mass></statBases>
+    <building><isEdifice>false</isEdifice></building>
+    <clearBuildingArea>false</clearBuildingArea>
+    <passability>Standable</passability>
+    <pathCost>0</pathCost>
+    <fillPercent>0</fillPercent>
+    <altitudeLayer>FloorCoverings</altitudeLayer>
+    <blocksAltitudes><li>FloorCoverings</li></blocksAltitudes>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_InlayBase">
+    <defName>YJZ_Decor_Crane</defName>
+    <label>听雨地纹 · 云鹤团花</label>
+    <description>丹顶鹤掠过一轮落日。占两格见方，宜铺在厅心。
+
+紫府起可铺设。选中团花打开「云中道统」，奉云间子为现世神明，册立传道者，收取香火，派遣或召回虔信的门人。各地团花共用一册。
+
+铺设后保留原地板，不妨碍走动。启用「文化」后，团花可充当殖民地主流文化的神龛（祭坛），无需另建柱子。其他房间要求仍然适用。</description>
+    <placeWorkers><li>Yunjianzi.PlaceWorker_Realm</li></placeWorkers>
+    <comps><li><compClass>Yunjianzi.CompCloudFaith</compClass></li></comps>
+    <size>(2,2)</size>
+    <costList><Milira_SplendidSteel>6</Milira_SplendidSteel></costList>
+    <statBases><WorkToBuild>220</WorkToBuild><Beauty>2</Beauty><Mass>1.2</Mass></statBases>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Crane</texPath><drawSize>(2,2)</drawSize></graphicData>
+    <uiOrder>4035</uiOrder>
+  </ThingDef>
+  <LetterDef ParentName="PositiveEvent">
+    <defName>YJZ_CloudDispatch</defName>
+    <letterClass>Yunjianzi.CloudDispatchLetter</letterClass>
+  </LetterDef>
+</Defs>

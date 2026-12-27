@@ -21,10 +21,12 @@ namespace Yunjianzi
         private int vanishTick = -1;
         private IntVec3 lastGlowCell = IntVec3.Invalid;
         private Pawn energyOwner;
+        internal Pawn Caster => energyOwner;
         private float refundableEnergy;
         private bool energyRefunded;
         private bool populationChecked;
         internal bool gateWard;
+        internal bool poolExtra;
 
         // The summoned race fixes its tier; later advancement of the owner must
         // not recolour an already spawned weak elemental as a stronger one.
@@ -140,6 +142,7 @@ namespace Yunjianzi
         public override void PostExposeData()
         {
             base.PostExposeData();
+            Scribe_Values.Look(ref poolExtra,"yjzPoolExtra");
             Scribe_Values.Look(ref gateWard, "yjzGateWard");
             Scribe_Values.Look(ref vanishTick, "yjz_thunderBeastVanishTick", -1);
             Scribe_References.Look(ref energyOwner, "yjz_thunderBeastEnergyOwner");
@@ -151,7 +154,7 @@ namespace Yunjianzi
     internal static class ThunderBeastUtility
     {
         public static void TrySummon(Pawn caster, IntVec3 impactCell, Map map, bool exactCell = false,
-            float paidLightningCost = 0f)
+            float paidLightningCost = 0f, bool extra = false)
         {
             if (caster == null || map == null || !caster.Spawned || caster.Map != map) return;
             CompYunjianziCultivation cultivation = caster.TryGetComp<CompYunjianziCultivation>();
@@ -159,7 +162,7 @@ namespace Yunjianzi
             PawnKindDef kind = ThunderBeastTier.ForRealm(cultivation.Realm);
             if (kind == null) return;
             // Reject before searching for a cell or generating a Pawn.
-            if (ThunderBeastLimit.Enforce(map) >= ThunderBeastLimit.MaximumPerMap) return;
+            if (!extra && ThunderBeastLimit.Enforce(map) >= ThunderBeastLimit.MaximumPerMap) return;
 
             IntVec3 spawnCell = impactCell;
             if (!exactCell || !spawnCell.InBounds(map) || !spawnCell.Standable(map))
@@ -169,6 +172,7 @@ namespace Yunjianzi
             }
 
             Pawn beast = PawnGenerator.GeneratePawn(kind);
+            if (extra) beast.GetComp<CompThunderBeast>().poolExtra = true;
             if (caster.Faction != null) beast.SetFaction(caster.Faction);
             GenSpawn.Spawn(beast, spawnCell, map);
             map.GetComponent<ElementMotion>().Play(SpellShape.Fulgur,spawnCell.ToVector3Shifted(),3.25f,3.25f,36);

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using RimWorld;
 using Verse;
 using Verse.AI;
@@ -14,6 +15,7 @@ namespace Yunjianzi
         // existing cultivator keeps her realm, gear, skills and unlocked story.
         private bool inheritanceJourney;
         private bool inheritanceBenefitsApplied;
+        public static readonly Color LakeEyeColor = new Color32(98, 197, 232, 255);
         public bool AwaitingInheritance => inheritanceJourney && !boundScrollConsumed;
 
         internal void BeginInheritanceJourney()
@@ -55,6 +57,7 @@ namespace Yunjianzi
 
         private void AcceptInheritance()
         {
+            InitializePillCase();
             if (!inheritanceJourney || inheritanceBenefitsApplied) return;
             inheritanceBenefitsApplied = true;
             Pawn.Name = new NameTriple("西娅", "云间子", "阿纳斯塔西亚");
@@ -77,9 +80,9 @@ namespace Yunjianzi
     // rewards still materialize only when legitimately opened.
     public sealed class Building_YunjianziInheritanceChest : Building_TreasureCasket, IOpenable, IThingHolder
     {
-        public new const int StackCapacity = 30;
-        internal const string LockedHint = "玉扣又合上了。顺着云纹看过去，正好是碑前那卷书。";
-        internal const string LockedMenuLabel = "匣上的封印尚未散去";
+        public new const int StackCapacity = 200;
+        internal const string LockedHint = "青云纳物匣尚未解封。请先让西娅研读白玉碑前的《问道录》，承名后即可开匣。";
+        internal const string LockedMenuLabel = "承名后方可开启青云纳物匣";
         private Pawn inheritor;
         private bool rewardsCreated;
         private ThingOwner<Thing> sealedSupplies;
@@ -88,8 +91,6 @@ namespace Yunjianzi
         public void GetChildHolders(List<IThingHolder> outChildren) =>
             ThingOwnerUtility.AppendThingHoldersFromThings(outChildren, sealedSupplies);
         public override int StoredStackCount => sealedSupplies.Count + (Spawned ? slotGroup.HeldThingsCount : 0);
-        public override float StoredMass => sealedSupplies.Sum(t => t.GetStatValue(StatDefOf.Mass) * t.stackCount) +
-            (Spawned ? slotGroup.HeldThings.Sum(t => t.GetStatValue(StatDefOf.Mass) * t.stackCount) : 0f);
 
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
         {
@@ -157,14 +158,22 @@ namespace Yunjianzi
         }
         public override string GetInspectString()
         {
-            if (StorageReady) return base.GetInspectString();
-            string state = !Unlocked ? LockedHint :
-                !rewardsCreated ? "玉扣松开了。开匣可取折叠的云间道袍一件、翡翠 75 枚。" :
-                !StorageReady ? "周围空地不足，仍有物品留在箱中；清理空地后可再次打开。" : base.GetInspectString();
-            // An uninstalled/opened storage building may have no base text.
-            // MinifiedThing adds its own newline before this text.
-            return (string.IsNullOrWhiteSpace(state) ? "" : state.TrimEnd() + "\n") + "储物容量：" + StoredStackCount + " / " + StackCapacity + " 组" +
-                "\n物品重量：" + StoredMass.ToString("0.##") + " kg（储量不设重量上限）";
+            if (!StorageReady)
+                return !Unlocked ? LockedHint :
+                    !rewardsCreated ? "玉扣松开了。开匣可取折叠的云间道袍一件、翡翠 75 枚。" :
+                    "周围空地不足，仍有物品留在箱中。清理空地后可再次打开。";
+            if (!Spawned) return base.GetInspectString();
+
+            // Adaptive Storage reads IThingHolder first. That holds only the sealed rewards.
+            // Cargo stays on the map, in the same slot group used by the contents tab.
+            var text = new StringBuilder();
+            QuestUtility.AppendInspectStringsFromQuestParts(text, this);
+            string extra = InspectStringPartsFromComps();
+            if (!extra.NullOrEmpty()) text.AppendLineIfNotEmpty().Append(extra);
+            if (storageGroup != null)
+                text.AppendLineIfNotEmpty().Append("StorageGroupLabel".Translate()).Append("：").Append(storageGroup.RenamableLabel);
+            text.AppendLineIfNotEmpty().Append($"已存 {slotGroup.HeldThingsCount} / {StorageStackCapacity} 组");
+            return text.ToString();
         }
         public override void Destroy(DestroyMode mode = DestroyMode.Vanish)
         {
@@ -215,6 +224,22 @@ namespace Yunjianzi
             if (!(t is Building_YunjianziInheritanceChest chest) || chest.StorageReady) return true;
             __result = "先开启宝箱并取出物品，才能卸下搬走。";
             return false;
+        }
+    }
+
+    // MiliraHead5 has the race's separate iris mask for static E eyes.
+    // Do not override blank heads supplied by animated face renderers.
+    [HarmonyPatch(typeof(PawnRenderNode_Head), nameof(PawnRenderNode_Head.GraphicFor))]
+    internal static class Patch_Inheritance_LakeEyes
+    {
+        [HarmonyPriority(Priority.Last)]
+        static void Postfix(Pawn pawn, ref Graphic __result)
+        {
+            if (pawn?.kindDef?.defName != "YJZ_Yunjianzi" ||
+                __result?.path != "Yunjianzi/Pawn/Head/YunjianziHead" ||
+                pawn.TryGetComp<CompYunjianziCultivation>()?.HasOpenedBoundScroll != true) return;
+            __result = GraphicDatabase.Get<Graphic_Multi>("Milira/Pawn/Head/MiliraHead5",
+                ShaderDatabase.CutoutComplex, __result.drawSize, __result.color, CompYunjianziCultivation.LakeEyeColor);
         }
     }
 

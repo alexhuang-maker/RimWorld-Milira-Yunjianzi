@@ -12,11 +12,32 @@ namespace Yunjianzi
 
     public sealed partial class CompYunjianziCultivation
     {
-        internal void DrawHoly(int now)
+        internal float PrayerLift
         {
-            if (prayerStart >= 0 && Pawn.CurJobDef == HolyDefs.YJZ_HolyPrayer)
-                HolyArt.Prayer(Pawn.DrawPos, now - prayerStart, HasSkill(YunjianziSkills.Resonance));
-            if (wishUntil > now)
+            get
+            {
+                float age=HolyLight.Now-prayerStart;
+                return -.085f*Mathf.Sin(Mathf.PI*Mathf.Clamp01(age/32f))+
+                    Mathf.SmoothStep(0,1,(age-22)/56f)*(.14f+.047f*Mathf.Sin(age*.057f));
+            }
+        }
+        internal void DrawHoly(int now,CellRect view)
+        {
+            bool visible=view.Contains(Pawn.Position) && !Pawn.Position.Fogged(Pawn.Map);
+            if (Praying)
+            {
+                int age=now-prayerStart;
+                if(visible)HolyArt.Prayer(Pawn.DrawPos,age,PrayerLift);
+                foreach(var h in mandates)
+                {
+                    var ally=h.pawn;
+                    if(ally.Map!=Pawn.Map || !view.Contains(ally.Position) || ally.Position.Fogged(Pawn.Map) ||
+                        !h.Linked || ally.Downed)continue;
+                    HolyArt.Mandate(ally.DrawPos,age,ally.thingIDNumber,h.CurStageIndex,
+                        h.reserve/24f,visible && Pawn.Position.InHorDistOf(ally.Position,10)?Pawn.DrawPos:default);
+                }
+            }
+            else if (visible && wishUntil > now)
                 HolyArt.Wish(Pawn.DrawPos, 1200 - (wishUntil - now));
         }
     }
@@ -45,6 +66,8 @@ namespace Yunjianzi
         {
             foreach (var pawn in map.mapPawns.AllPawnsSpawned)
             {
+                var h=Hediff_HolyMandate.On(pawn);
+                h?.source?.TryGetComp<CompYunjianziCultivation>()?.RememberMandate(h);
                 var ward = pawn.health?.hediffSet.GetFirstHediffOfDef(HolyDefs.YJZ_HolyWard);
                 if (ward != null) WatchWard(ward);
             }
@@ -106,7 +129,7 @@ namespace Yunjianzi
             foreach (var c in casters)
             {
                 var p = c.Pawn;
-                if (p.Map == map && view.Contains(p.Position) && !p.Position.Fogged(map)) c.DrawHoly(now);
+                if (p.Map == map) c.DrawHoly(now,view);
             }
             foreach (var ward in wards)
             {

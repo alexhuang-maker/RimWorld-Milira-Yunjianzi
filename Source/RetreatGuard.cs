@@ -57,7 +57,7 @@ namespace Yunjianzi
             // award personal sword merit, and avoid returning damage to ranged snipers.
             if (unit.Position.InHorDistOf(attacker.Position, 5f) && !attacker.Downed &&
                 GenSight.LineOfSight(unit.Position,attacker.Position,unit.Map))
-                attacker.TakeDamage(new DamageInfo(DamageDefOf.Cut,Math.Min(40f,spend),.50f,-1,unit));
+                attacker.TakeDamage(new DamageInfo(DamageDefOf.Cut,YunjianziStrength.Damage(Math.Min(40f,spend)),.50f,-1,unit));
             return hit.Amount <= 0f;
         }
     }

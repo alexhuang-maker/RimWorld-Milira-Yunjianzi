@@ -37,7 +37,11 @@
     </thinkRoot>
   </ThinkTreeDef>
   <ThingDef ParentName="AnimalThingBase">
-    <defName>YJZ_SuimingEchoRace</defName><label>燧焰化身</label><description>一缕火焰映出的云间子剑身，执诛邪之影而行。</description>
+    <defName>YJZ_SuimingEchoRace</defName><label>燧焰化身</label><description>一缕火焰映出的云间子剑身，执诛邪之影而行。各具化身自凝剑罡，上限为本体的一半。修得「噬血奉主」后，化身与剑影的直接剑伤可为自身和本体同时回罡。</description>
+    <comps>
+      <li Class="Yunjianzi.CompProperties_SummonShield" />
+      <li Class="Yunjianzi.CompProperties_EchoSwordWard" />
+    </comps>
     <thingClass>Yunjianzi.SuimingEcho</thingClass><tickerType>Normal</tickerType>
     <statBases><MarketValue>0</MarketValue><MoveSpeed>6.5</MoveSpeed><Flammability>0</Flammability><ComfyTemperatureMax>2000</ComfyTemperatureMax></statBases>
     <race><thinkTreeMain>YJZ_SuimingEchoThink</thinkTreeMain><body>Human</body><baseBodySize>1</baseBodySize><baseHealthScale>4</baseHealthScale>
@@ -47,7 +51,7 @@
     </race>
   </ThingDef>
   <PawnKindDef ParentName="AnimalKindBase">
-    <defName>YJZ_SuimingEcho</defName><label>燧焰化身</label><race>YJZ_SuimingEchoRace</race>
+    <defName>YJZ_SuimingEcho</defName><label>燧焰化身</label><race>YJZ_SuimingEchoRace</race><allowOldAgeInjuries>false</allowOldAgeInjuries>
     <combatPower>100</combatPower><canMeleeAttack>false</canMeleeAttack><ecoSystemWeight>0</ecoSystemWeight>
     <lifeStages><li><bodyGraphicData><texPath>Yunjianzi/Suiming/EchoBody</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>1.9</drawSize></bodyGraphicData></li></lifeStages>
   </PawnKindDef>

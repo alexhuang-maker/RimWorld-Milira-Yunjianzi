@@ -10,6 +10,79 @@ namespace Yunjianzi
 {
     internal static partial class PracticeRuntime
     {
+        static int auroraFrames,photoStart;
+        static void CountAuroraDraw(int age,int remaining)
+        {
+            if(age>0 && remaining>0)auroraFrames++;
+        }
+
+        static bool CaptureAuroraSky(Thing pool)
+        {
+            int step=frame-13;
+            if(step==0)
+            {
+                photoStart=Now;
+                var h=new HarmonyLib.Harmony("local.yjz.practice.aurora");
+                h.Patch(HarmonyLib.AccessTools.Method(typeof(SpringAuroraSky),"Draw"),
+                    prefix:new HarmonyLib.HarmonyMethod(typeof(PracticeRuntime),nameof(CountAuroraDraw)));
+                Find.Selector.ClearSelection();
+                Find.ScreenshotModeHandler.Active=true;
+            }
+            string[] shots={"day","night","drift","remote","wide"};
+            int shot=step/14;
+            if(shot>=shots.Length)
+            {
+                At(photoStart);
+                Find.ScreenshotModeHandler.Active=false;
+                return true;
+            }
+            if(step%14==0)
+            {
+                auroraFrames=0;
+                At(photoStart+(shot==0?0:GenDate.TicksPerDay/2)+(shot==2?480:0));
+                var pos=shot==3?Cell(68,56).ToVector3Shifted():pool.DrawPos;
+                Find.CameraDriver.SetRootPosAndSize(pos,shot==4?42f:shot==3?15f:11f);
+            }
+            if(step%14==9)
+            {
+                float sun=GenCelestial.CurCelestialSunGlow(map);
+                Check(auroraFrames>0 && (shot==0 ? sun>.5f : sun<.5f),"sky curtains "+shots[shot]+" sunlight="+sun);
+                if(shot==3)Check(!Find.CameraDriver.CurrentViewRect.Contains(pool.Position),"pool outside view");
+                ScreenCapture.CaptureScreenshot(System.IO.Path.Combine(Folder,"sky-"+shots[shot]+".png"));
+            }
+            return false;
+        }
+
+        static void CheckAuroraDay(CompJadeSpring pool)
+        {
+            var manager=map.gameConditionManager;
+            var sky=manager.GetActiveCondition(GameConditionDefOf.Aurora) as GameCondition_SpringAurora;
+            Check(sky!=null && sky.TicksPassed>=600 && sky.TicksPassed<700 && sky.Duration==GenDate.TicksPerDay &&
+                sky.gameConditionManager==manager,"map aurora restored from save");
+            Check(SpringAuroraSky.Strength(0)>SpringAuroraSky.Strength(.5f) && SpringAuroraSky.Strength(.5f)>SpringAuroraSky.Strength(1)
+                && SpringAuroraSky.Strength(1)>0,"gradual twilight brightness");
+            var garden=map.GetComponent<JadeCourtyards>();
+            int end=sky.startTick+GenDate.TicksPerDay;
+            while(Now<end)
+            {
+                At(Now+1);
+                manager.GameConditionManagerTick();
+                if(sky.Duration!=GenDate.TicksPerDay || manager.GetActiveCondition(GameConditionDefOf.Aurora)!=sky)
+                    throw new Exception("aurora cut short after "+sky.TicksPassed);
+                if(sky.TicksPassed==GenDate.TicksPerDay/2)
+                {
+                    Check(GenCelestial.CurCelestialSunGlow(map)<.5f && sky.SkyTargetLerpFactor(map)>.99f,"night sky still active at 12h");
+                    float reserve=pool.reserve;
+                    Check(garden.skyReady<=Now && !garden.ChangeSky(pool,JadeCourtyards.Sky.Aurora) &&
+                        pool.reserve==reserve,"active aurora cannot be recast or charged twice");
+                }
+                if(sky.TicksLeft==1)Check(GenCelestial.CurCelestialSunGlow(map)>.5f,"still active next noon at tick 59999");
+            }
+            At(end+1);
+            manager.GameConditionManagerTick();
+            Check(!manager.ConditionIsActive(GameConditionDefOf.Aurora),"aurora ends after one full day");
+        }
+
         static bool SpiritAudit()
         {
             var unit=story.companion;
@@ -19,10 +92,15 @@ namespace Yunjianzi
             const ComponentSlot slot=ComponentSlot.TorsoA;
             var fixedPart=(MilianComponentDef)Def("YJZ_ReactorIntact");
             var damaged=(MilianComponentDef)Def("YJZ_ReactorDamaged");
+            Check(damaged.recipeMaker!=null && !DefDatabase<RecipeDef>.AllDefsListForReading.Any(r=>r.ProducedThingDef==damaged),
+                "Milian fitting metadata exists without a craftable starter reactor");
+            Check(Def("YJZ_Building_TrueJadeForge").AllRecipes.Count(r=>r.ProducedThingDef==fixedPart)==1,
+                "exactly one intact reactor recipe at the forge");
             const string poolId="YJZ_Building_SpiritConvergencePool";
             if(phase==91)
             {
                 var restored=map.listerThings.ThingsOfDef(Def(poolId)).Single().TryGetComp<CompJadeSpring>();
+                if(GenCommandLine.CommandLineArgPassed("YJZAuroraPhoto") && !CaptureAuroraSky(restored.parent))return false;
                 Check(restored.reserve==477 && map.GetComponent<JadeCourtyards>().skyReady>Now && c.exchangeReady>Now,"save retains reserve, sky and exchange timers");
                 Check(sh.ReactorPerDay==50 && Mathf.Abs(bat.CurLevel-35)<.02,"reactor and mid-battery survive reload");
                 slots.Notify_SlotUninstalled(slot);
@@ -32,6 +110,7 @@ namespace Yunjianzi
                 var gift=new ScenPart_YunjianziStartingShenji();
                 Check(gift.GrantAt(pawn,Cell(14,0)) && story.companion!=unit &&
                     story.companion.GetComp<CompYunjianziShenji>().ReactorPerDay==25 && !gift.GrantAt(pawn,Cell(14,0)),"new starter exactly one damaged reactor");
+                CheckAuroraDay(restored);
                 return true;
             }
             var benches=new[]{"YJZ_AlchemyFurnace","YJZ_Building_TalismanTable","YJZ_Building_TrueJadeForge","Milian_Gestator"}.Select(Def).ToArray();
@@ -95,7 +174,18 @@ namespace Yunjianzi
                 Check(!table.OccupiedRect().Contains(table.InteractionCell) && table.InteractionCell==table.Position+IntVec3.South.RotatedBy(rot),"interaction "+rot);
             }
             var make=forge.def.AllRecipes.Single(r=>r.ProducedThingDef==fixedPart);
-            Check(make.AvailableNow && make.AvailableOnNow(forge) && make.ingredients.Count==4,"intact reactor available");
+            Check(make.AvailableNow && make.AvailableOnNow(forge) && make.ingredients.Count==3,"intact reactor available");
+            var bill=make.MakeNewBill();
+            var costs=make.ingredients.ToDictionary(i=>i.FixedIngredient.defName,i=>i.CountRequiredOfFor(i.FixedIngredient,make,bill));
+            Check(costs["YJZ_TrueJadeSteel"]==8 && costs["Milira_SplendidSteel"]==21 && costs["ComponentIndustrial"]==2,
+                "reactor requires only 8 true jade steel, 21 lustrous steel, 2 industrial components");
+            float crystalValue=2*Def("Milira_SolarCrystal").BaseMarketValue;
+            float steelPrice=Def("Milira_SplendidSteel").BaseMarketValue;
+            Check(costs["Milira_SplendidSteel"]==Mathf.RoundToInt(crystalValue/steelPrice),
+                $"reactor substitution value {crystalValue} -> {costs["Milira_SplendidSteel"]*steelPrice:0.##}");
+            var skill=make.skillRequirements.Single();
+            Check(skill.skill==SkillDefOf.Crafting && skill.minLevel==6 && make.WorkAmountTotal(null)==4500,
+                "reactor crafting 6, work 4500");
             Check(!own.Any(r=>r.ProducedThingDef==damaged),"no damaged manufacture");
             var production=own.Where(r=>r.defName!="YJZ_AdministerQilinSaliva").ToList();
             Check(production.Count==41 && production.All(r=>benches.Any(t=>t.AllRecipes.Contains(r))),"all 41 nonmedical recipes on the four workstations");
@@ -179,7 +269,19 @@ namespace Yunjianzi
             var preFog=pool.reserve;var fog=garden.ChangeSky(pool,JadeCourtyards.Sky.Fog);
             Check(fog ? (map.weatherManager.curWeather==WeatherDefOf.Fog && pool.reserve==preFog-180) : pool.reserve==preFog,"fog or protected climate "+fog);
             At(Now+15000);
+            At(Now+((12-GenLocalDate.HourOfDay(map)+24)%24)*GenDate.TicksPerHour);
+            Check(GenCelestial.CurCelestialSunGlow(map)>.5f,"noon daylight");
+            var natural=GameConditionMaker.MakeCondition(GameConditionDefOf.Aurora,GenDate.TicksPerDay);
+            natural.Init();
+            natural.GameConditionTick();
+            Check(natural.TicksLeft==natural.TransitionTicks,"natural aurora still ends in daylight");
+            float preAurora=pool.reserve;
             Check(garden.ChangeSky(pool,JadeCourtyards.Sky.Aurora) && map.gameConditionManager.ConditionIsActive(GameConditionDefOf.Aurora),"aurora");
+            var rite=map.gameConditionManager.GetActiveCondition(GameConditionDefOf.Aurora);
+            Check(rite is GameCondition_SpringAurora && rite.Duration==GenDate.TicksPerDay && pool.reserve==preAurora-300 &&
+                garden.skyReady==Now+6*GenDate.TicksPerHour,"24h at 300 spirit with shared 6h cooldown");
+            for(int i=0;i<600;i++){At(Now+1);map.gameConditionManager.GameConditionManagerTick();}
+            Check(rite.TicksLeft==GenDate.TicksPerDay-600 && rite.SkyTargetLerpFactor(map)>.99f,"daytime sky remains after 600 ticks");
             pool.reserve=477; c.exchangeReady=Now+600;
             GameDataSaveLoader.SaveGame("PracticeSpirit");Reload(91,"PracticeSpirit");return false;
         }

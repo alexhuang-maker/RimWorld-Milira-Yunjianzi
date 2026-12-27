@@ -111,22 +111,41 @@ namespace Yunjianzi
             return info.TrimStart();
         }
 
-        internal static int Fuel(Corpse body)
+        internal static int Fuel(Corpse body) => FuelValue(body,out _);
+
+        // The target picker and automatic status must explain the same limits
+        // as the job. Check decay before the forbidden flag on a dry skeleton.
+        private const string DryRemains = "已干枯成白骨，无法添火";
+        private static int FuelValue(Corpse body,out string reason)
         {
-            if (body == null || body.Destroyed || body.Bugged || !body.questTags.NullOrEmpty()) return 0;
+            reason="这具遗体已不可用";
+            if (body == null || body.Destroyed || body.Bugged) return 0;
             var p=body.InnerPawn;
-            if (p==null || !p.Dead || p.Faction==Faction.OfPlayer || p.RaceProps.IsMechanoid ||
-                !p.RaceProps.IsFlesh || !p.questTags.NullOrEmpty() || p.IsQuestLodger()) return 0;
+            if (p==null || !p.Dead) return 0;
+            if (p.Faction==Faction.OfPlayer) { reason="己方遗体不能添火"; return 0; }
+            if (p.RaceProps.IsMechanoid || !p.RaceProps.IsFlesh) { reason="只能用血肉尸体添火"; return 0; }
+            if (!body.questTags.NullOrEmpty() || !p.questTags.NullOrEmpty() || p.IsQuestLodger())
+                { reason="任务相关遗体不能添火"; return 0; }
             var rot=body.GetRotStage();
-            if (rot==RotStage.Dessicated) return 0;
+            if (rot==RotStage.Dessicated) { reason=DryRemains; return 0; }
             float intact=p.health.hediffSet.GetCoverageOfNotMissingNaturalParts(p.RaceProps.body.corePart);
             float hours=3f*p.BodySize*intact*(rot==RotStage.Rotting ? .5f : 1f);
-            return Mathf.Clamp(Mathf.RoundToInt(hours*GenDate.TicksPerHour),0,FireCapacity);
+            int ticks=Mathf.Clamp(Mathf.RoundToInt(hours*GenDate.TicksPerHour),0,FireCapacity);
+            reason=ticks>0 ? null : "剩余血肉不足，无法添火";
+            return ticks;
         }
 
-        internal bool CanAdd(Corpse body) => Spawned && Faction==Faction.OfPlayer && fireTicks<FireCapacity &&
-            body!=null && body.Spawned && body.Map==Map && !body.Position.Fogged(Map) && !body.IsBurning() &&
-            !body.IsForbidden(Faction.OfPlayer) && Fuel(body)>0;
+        internal string ManualFuelProblem(Corpse body)
+        {
+            if (!Spawned || Faction!=Faction.OfPlayer) return "丹炉不可用";
+            if (fireTicks>=FireCapacity) return "炉中丹火已满";
+            if (body==null || !body.Spawned || body.Map!=Map || body.Position.Fogged(Map)) return "请选择同地图上可见的尸体";
+            if (body.IsBurning()) return "这具尸体正在燃烧";
+            if (FuelValue(body,out var reason)==0) return reason;
+            return body.IsForbidden(Faction.OfPlayer) ? "请先解除这具尸体的禁用标记" : null;
+        }
+
+        internal bool CanAdd(Corpse body) => ManualFuelProblem(body)==null;
 
         internal bool Queue(Corpse body)
         {
@@ -181,9 +200,13 @@ namespace Yunjianzi
 
         private void ChooseFuel(LocalTargetInfo target)
         {
-            if (target.Thing is not Corpse body || !CanAdd(body) || Offering!=null || Map.reservationManager.IsReserved(body))
+            var body=target.Thing as Corpse;
+            var problem=ManualFuelProblem(body);
+            if (problem==null && Offering!=null) problem="已有指定尸体，请先取消指定";
+            if (problem==null && Map.reservationManager.IsReserved(body)) problem="这具尸体正被占用";
+            if (problem!=null)
             {
-                Messages.Message("须指定同地图可搬运的非己方血肉尸体。已禁用、被占用、任务相关或只余白骨的尸体不可用。",this,MessageTypeDefOf.RejectInput,false);
+                Messages.Message(problem+"。",body?.Spawned==true ? (Thing)body : this,MessageTypeDefOf.RejectInput,false);
                 return;
             }
             int value=Fuel(body), received=Mathf.Min(FireCapacity-fireTicks,value);
@@ -209,8 +232,8 @@ namespace Yunjianzi
             foreach (var g in base.GetGizmos()) yield return g;
             if (!Spawned || Faction!=Faction.OfPlayer) yield break;
             yield return new Command_Toggle{
-                defaultLabel="化尸添火",icon=def.uiIcon,
-                defaultDesc="自动就近收取符合「添火」页筛选的尸体，空炉也会备火。炼制中余火不足六小时，搬运者优先补火。\n\n默认收取敌方人形、虫族与实体。每单位体型可蓄三小时，按完整度折算，腐烂减半。遗物卸在炉边，化火后无法复活。",
+                defaultLabel="化尸添火",icon=YunjianziUtilityTextures.AutoFuel,
+                defaultDesc="自动就近收取符合「添火」页筛选的尸体，空炉也会备火。炼制中余火不足六小时，搬运者优先补火。\n\n默认收取敌方人形、虫族与实体。每单位体型可蓄三小时，按完整度折算。腐烂减半，白骨无法添火。遗物卸在炉边，化火后无法复活。",
                 isActive=()=>autoFeed,toggleAction=()=>autoFeed=!autoFeed
             };
             if (Offering!=null)
@@ -219,14 +242,14 @@ namespace Yunjianzi
                     icon=TexCommand.ClearPrioritizedWork,action=Cancel
                 };
             var send=new Command_Action{
-                defaultLabel="立即添火",icon=ContentFinder<Texture2D>.Get("UI/Designators/Haul"),
+                defaultLabel="立即添火",icon=YunjianziUtilityTextures.HaulFuel,
                 defaultDesc="直接派一名可搬运的殖民者或工作中的机械体送一具尸体。优先空闲人手，再考虑可中断的日常工作。无需另选搬运者或尸体。",
                 action=()=>DispatchNow()
             };
             if (!NeedsFuel || Carrier!=null) send.Disable(FeedStatus());
             yield return send;
             yield return new Command_Toggle{
-                defaultLabel="催动丹火",icon=DefDatabase<ThingDef>.GetNamed("YJZ_ZuowangPill").uiIcon,
+                defaultLabel="催动丹火",icon=YunjianziUtilityTextures.BoostFire,
                 defaultDesc="有丹火时，温养一小时可抵两小时。封火会暂停自动搬运，停单或空炉时保留余火。",
                 isActive=()=>stoke,toggleAction=()=>stoke=!stoke
             };
@@ -242,17 +265,28 @@ namespace Yunjianzi
             labelKey="YJZ_FireTab";
         }
         public override bool IsVisible => SelThing is Building_AlchemyFurnace stove && stove.Faction==Faction.OfPlayer;
+        protected override void UpdateSize() => size.y=Mathf.Min(506f,PaneTopY-34f);
         protected override void FillTab()
         {
             var stove=(Building_AlchemyFurnace)SelThing;
             float w=size.x-24;
+            // Leave room for the inspect tab's close button and the native filter below.
+            Widgets.DrawBoxSolid(new Rect(6,5,w-20,66),BookInk.Walnut);
+            var saved=GUI.color;
+            GUI.color=BookInk.Cream;
             Widgets.CheckboxLabeled(new Rect(12,9,w-32,27),"自动添火",ref stove.autoFeed);
             Widgets.CheckboxLabeled(new Rect(12,40,w-32,27),"也收取已禁用的敌尸",ref stove.takeForbiddenEnemies);
             TooltipHandler.TipRegion(new Rect(12,40,w-32,27),"仅对本炉筛选内的敌对尸体生效。仍遵守工作区域和占用限制，禁用的野生动物不会被取用。");
-            Widgets.Label(new Rect(12,73,w,27),stove.FeedStatus().Truncate(w));
-            Widgets.Label(new Rect(12,104,w,49),"炼制中余火不足六小时优先补火。只自动收取敌方和野生尸体，遗物留下，化火后无法复活。");
-            if (Widgets.ButtonText(new Rect(12,160,w,30),stove.Offering==null?"手动指定一具…":"取消指定 · "+stove.Offering.LabelShortCap,
-                    active:stove.Offering!=null || stove.fireTicks<Building_AlchemyFurnace.FireCapacity))
+            BookInk.Strip(new Rect(6,69,w+12,127));
+            GUI.color=BookInk.Umber;
+            Widgets.Label(new Rect(15,77,w-6,26),stove.FeedStatus().Truncate(w-6));
+            GUI.color=BookInk.Ink;
+            Widgets.Label(new Rect(15,104,w-6,49),"自动收取敌尸和野生动物。腐烂减半，白骨不可用。非敌对人形遗体需手动指定。");
+            GUI.color=saved;
+            string action=stove.Offering==null?"手动指定一具…":"取消指定 · "+stove.Offering.LabelShortCap;
+            if (BookInk.ActionButton(new Rect(15,156,w-6,30),action.Truncate(w-16),
+                    stove.Offering==null ? BookInk.Jade : BookInk.Cinnabar,
+                    stove.Offering!=null || stove.fireTicks<Building_AlchemyFurnace.FireCapacity,solid:true))
                 stove.PickOne();
             ThingFilterUI.DoThingFilterConfigWindow(new Rect(10,198,size.x-20,size.y-208),filterState,
                 stove.FuelFilter,stove.def.building.fixedStorageSettings.filter,

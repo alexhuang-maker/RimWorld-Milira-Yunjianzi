@@ -4,11 +4,10 @@
     <label>青羽机侍</label>
     <description>旧机侍每回替我收好考察簿，都会把夹在里面的羽毛抚平。我翻遍了米莉安的指令，也没找到这一条。
 
-云间神机由米莉安改制，靠云间灵脉维系，不占常规带宽。可在米莉安培育器培育新机。神机工作和待机会耗电，可在米莉安能源站充电，或在胸部安装反应炉。初始机侍自带破损炉，后续机体需自行装配。</description>
+云间神机由米莉安改制，靠云间灵脉维系，不占常规带宽。可在米莉安培育器培育新机。紫府参悟「日轮炼光」可将青羽机侍改装为玄翎灵卫，金丹参悟「天工曜世」可将玄翎灵卫改装为九霄天将。选中神机，右键点击下一阶核心即可改装。神机工作和待机会耗电，可在米莉安能源站充电，或在胸部安装反应炉。初始机侍自带破损炉，后续机体需自行装配。</description>
     <statBases><BandwidthCost MayRequire="Ludeon.Rimworld.Biotech">0</BandwidthCost><MechEnergyLossPerHP MayRequire="Ludeon.Rimworld.Biotech">0</MechEnergyLossPerHP></statBases>
     <comps Inherit="False">
-      <!-- 神机使用米莉拉自己的双层发型渲染器。列表故意只留一项：
-           N1-3 是齐颈短发（北向的小辫属于同一套背发），因此生成与换向都不会随机。 -->
+      <!-- 三阶神机共用「折云髻」。沿用米莉拉双层发型的原有路径和唯一槽位，保留存档中的发型索引。 -->
       <li Class="Milira.CompProperties_MilianHairSwitch">
         <gizmoIconPath>Milira/UI/HairChange</gizmoIconPath>
         <frontHairPaths>
@@ -185,14 +184,15 @@
   </ThingDef>
 
   <!-- 紫府后的主射线与金丹折射射线使用神机专属的青白光束材质。
-       使用帝国能量射线的伤害结算，避免普通射线受额外伤害系数压到1点；
+       默认使用独立辉光伤害。若帝国能量射线可用，则沿用其伤害定义。
        主射线基础伤害为10，折射射线为3，严格等于30%。 -->
   <ThingDef ParentName="MiliraBullet_Ray">
     <defName>YJZ_Projectile_ShenjiLaser</defName>
     <label>神机辉光</label>
     <thingClass>Yunjianzi.Projectile_YunjianziShenjiLaser</thingClass>
     <projectile>
-      <damageDef>MI_Energy_Ray</damageDef>
+      <damageDef>YJZ_ShenjiRadiance</damageDef>
+      <beamMoteDef>YJZ_Mote_ShenjiBeam</beamMoteDef>
       <damageAmountBase>10</damageAmountBase>
       <armorPenetrationBase>0.85</armorPenetrationBase>
       <stoppingPower>0.8</stoppingPower>
@@ -201,9 +201,11 @@
 
   <ThingDef ParentName="MiliraBullet_Ray">
     <defName>YJZ_Projectile_ShenjiChainLaser</defName>
+    <thingClass>Yunjianzi.Projectile_JiuxiaoBranch</thingClass>
     <label>神机折射辉光</label>
     <projectile>
-      <damageDef>MI_Energy_Ray</damageDef>
+      <damageDef>YJZ_ShenjiRadiance</damageDef>
+      <beamMoteDef>YJZ_Mote_ShenjiChainBeam</beamMoteDef>
       <damageAmountBase>3</damageAmountBase>
       <armorPenetrationBase>0.85</armorPenetrationBase>
       <beamStartOffset>0</beamStartOffset>
@@ -245,7 +247,7 @@
     <label>九霄神光仪</label>
     <description>我把九霄神光仪的光路全画了下来。最后那张纸摊开，比我展开双翼还宽。
 
-九霄天将举铳时，光仪随之转向。参透「流光千折」后，辉光命中目标还能折向近处的敌人，每折一次，威力便减一分。</description>
+九霄天将举铳时，光仪随之转向。参透「流光千折」后，每束辉光还能依次折向最多 3 个其他敌人。折射的辉光命中敌人时也会造成伤害。</description>
     <graphicData>
       <texPath>Yunjianzi/Weapons/ShenjiCannon_Legendary</texPath>
       <graphicClass>Graphic_Single</graphicClass>

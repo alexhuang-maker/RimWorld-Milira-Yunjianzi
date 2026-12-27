@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Verse.AI;
 
 namespace Yunjianzi
 {
@@ -16,6 +17,8 @@ namespace Yunjianzi
         sealed class Contacts
         {
             public readonly List<Thing> foes = new List<Thing>();
+            public readonly HashSet<Thing> engaged = new HashSet<Thing>();
+            public bool prayer;
             public int mapId;
             public int tick = -1;
         }
@@ -25,26 +28,45 @@ namespace Yunjianzi
         bool launching;
         int passNumber;
 
+        static bool InPrayer(Pawn caster) => caster.CurJobDef==HolyDefs.YJZ_HolyPrayer &&
+            !caster.Downed && caster.TryGetComp<CompYunjianziCultivation>()?.Praying==true;
+
         internal static bool CanEngage(Pawn caster, Thing candidate)
+            => CanEngage(caster,candidate,InPrayer(caster));
+
+        static bool CanEngage(Pawn caster, Thing candidate,bool prayer)
         {
             if (candidate == null || candidate == caster || candidate.Destroyed || !candidate.Spawned ||
-                candidate.Map != caster.Map || !candidate.Position.InHorDistOf(caster.Position, Range)) return false;
+                candidate.Map != caster.Map || (!prayer && !candidate.Position.InHorDistOf(caster.Position, Range))) return false;
             if (candidate is Pawn p ? p.Dead || p.Downed : !(candidate is Building_Turret)) return false;
-            return candidate.HostileTo(caster);
+            if(!candidate.HostileTo(caster))return false;
+            return !prayer || (candidate is IAttackTarget threat && GenHostility.IsActiveThreatTo(threat,caster.Faction));
         }
 
         static List<Thing> Enemies(Pawn caster, int now, bool force = false)
         {
             var scan = scans.GetValue(caster, _ => new Contacts());
-            if (scan.mapId == caster.Map.uniqueID && scan.tick <= now &&
+            bool prayer=InPrayer(caster);
+            if (scan.mapId == caster.Map.uniqueID && scan.prayer==prayer && scan.tick <= now &&
                 now - scan.tick < (force ? 1 : ScanTicks)) return scan.foes;
+            scan.prayer=prayer;
             scan.tick = now;
             scan.mapId = caster.Map.uniqueID;
             scan.foes.Clear();
+            scan.engaged.Clear();
             // Pawns and turrets are both IAttackTarget. This avoids a cell-by-cell
             // search every tick while the formation is returning.
             foreach (var thing in caster.Map.listerThings.ThingsInGroup(ThingRequestGroup.AttackTarget))
-                if (CanEngage(caster, thing)) scan.foes.Add(thing);
+            {
+                if(prayer && thing is Pawn fighter && fighter.mindState?.enemyTarget is Thing target && !fighter.Downed)
+                {
+                    if(HolyLight.Ally(fighter,caster)) scan.engaged.Add(target);
+                    else if(target is Pawn ally && HolyLight.Ally(ally,caster)) scan.engaged.Add(fighter);
+                }
+                if(CanEngage(caster,thing,prayer))scan.foes.Add(thing);
+            }
+            if(prayer && scan.foes.Exists(scan.engaged.Contains))
+                scan.foes.RemoveAll(foe=>!scan.engaged.Contains(foe));
             // Stable slots prevent constant changes when enemies cross paths.
             scan.foes.Sort((a,b) => a.thingIDNumber.CompareTo(b.thingIDNumber));
             return scan.foes;
@@ -100,7 +122,8 @@ namespace Yunjianzi
             returnStart = exactPosition;
             returnTangent = velocity.sqrMagnitude > .0001f ? velocity.normalized :
                 Quaternion.AngleAxis(facingAngle,Vector3.up)*Vector3.forward;
-            returnLength = Mathf.Max(15f,Vector3.Distance(returnStart,Dock(out _))*1.48f+9f);
+            float distance=Vector3.Distance(returnStart,Dock(out _));
+            returnLength = Mathf.Max(15f,Mathf.Min(distance,Range)*1.48f+Mathf.Max(0,distance-Range)*.42f+9f);
             returnTick = now;
             target = null;
             flightState = FlightState.Returning;
@@ -136,6 +159,17 @@ namespace Yunjianzi
             var center = ClampToMap(target.DrawPos);
             var radial = exactPosition-center;
             float distance = radial.magnitude;
+            if(distance>11f && InPrayer(owner))
+            {
+                // Long-haul travel follows the moving foe. Only the final
+                // attack pass can damage targets along the route.
+                var forward=-radial/distance;
+                float speed=Mathf.Clamp(.082f*distance,.9f,2.75f);
+                var drift=Across(forward)*Hand*(.16f+.19f*Mathf.Sin(now*.048f+shadowIndex));
+                velocity=Vector3.MoveTowards(velocity,forward*speed+drift,.19f);
+                exactPosition=ClampToMap(exactPosition+velocity);
+                return;
+            }
             float phase = now*.041f+shadowIndex*2.4f;
             float radius = 3.8f + Spread*1.55f + .72f*Mathf.Sin(phase);
             if (distance < .05f) radial = new Vector3(Mathf.Cos(phase),0,Mathf.Sin(phase));
@@ -151,7 +185,7 @@ namespace Yunjianzi
                 BeginAim(now,false);
         }
 
-        void Fly(int now, CompYunjianziCultivation comp, CompYangfuBeanSoldier bean, int count)
+        void Fly(int now, CompYunjianziCultivation comp, int count)
         {
             // A manual order can redirect an incoming pass. Once contact has
             // occurred, it belongs to the next pass and cannot reset recovery.
@@ -166,7 +200,7 @@ namespace Yunjianzi
             Thing chosen = SelectTarget(now);
             if (striking && valid && (touched || chosen==target))
             {
-                TickCharge(now,comp,bean,count);
+                TickCharge(now,comp,count);
                 return;
             }
             if (touched) EndPass(now,count);
@@ -184,7 +218,8 @@ namespace Yunjianzi
             if (flightState==FlightState.Idle)
             {
                 target=chosen;
-                if (now>=nextChargeTick) BeginAim(now,true);
+                bool distant=comp?.Praying==true && (target.DrawPos-exactPosition).sqrMagnitude>121f;
+                if (now>=nextChargeTick && !distant) BeginAim(now,true);
                 else
                 {
                     // A fresh encounter can begin during recovery. Leave the

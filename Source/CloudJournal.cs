@@ -103,7 +103,7 @@ namespace Yunjianzi
             _ => "握住剑，心里就踏实了。"
         };
 
-        internal static string PracticeNote(Job job, int realm)
+        internal static string PracticeNote(Job job, int realm, bool forMood = false)
         {
             if (job?.def == null || realm < 1) return null;
             if (job.def == YJZDefOf.YJZ_Breakthrough)
@@ -121,6 +121,7 @@ namespace Yunjianzi
                 job.targetA.Thing?.def == YJZGuzhengDefOf.YJZ_Building_Guzheng)
                 return realm switch
                 {
+                    5 when forMood => "指下余音未歇，我的神识已追着琴声翻过了几重山。",
                     5 => "弦都停了，耳边还有余音。",
                     4 => "指下弹着这句，心里已听见下一句。",
                     3 => "再弹一遍吧。反正我也不困。",
@@ -131,14 +132,14 @@ namespace Yunjianzi
 
         // No new memories, ticking or game RNG. A different activity can change the line
         // without changing which thought the pawn has or how long it lasts.
-        internal static string Impression(Pawn pawn)
+        internal static string Impression(Pawn pawn, bool forMood = false)
         {
             if (pawn?.Spawned != true || pawn.Dead || pawn.Downed) return null;
             var c = pawn.TryGetComp<CompYunjianziCultivation>();
             if (c?.HasOpenedBoundScroll != true) return null;
             int realm = c.Realm;
             var job = pawn.CurJob;
-            string note = CareNote(job, pawn, realm) ?? FieldNote(job, realm) ?? PracticeNote(job, realm);
+            string note = CareNote(job, pawn, realm) ?? FieldNote(job, realm) ?? PracticeNote(job, realm, forMood);
             if (note != null) return note;
             if (pawn.Drafted) return c.HoldingZhuxie ? SwordNote(realm) : null;
             var swords = c.WorkArray;
@@ -155,7 +156,8 @@ namespace Yunjianzi
                 return "机侍在旁边，我能安心一会儿。";
             }
             if (story.finished && story.IsPursuitResidence(pawn.Map))
-                return "这下能安心种棵果树了。";
+                return forMood ? "想在门前种棵果树。明年这时候，兴许就能看见它开花了。\n\n……真好。我已经在想明年的事了。"
+                    : "这下能安心种棵果树了。";
             return null;
         }
     }

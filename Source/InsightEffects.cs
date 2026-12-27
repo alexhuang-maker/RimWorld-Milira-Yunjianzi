@@ -72,19 +72,20 @@ namespace Yunjianzi
         {
             internal Omen at;
             internal Pawn target,shooter;
+            internal Thing dodgeSource;
             internal Vector3 center,from;
             internal float value,room;
             internal bool evil;
             internal ICollection<Pawn> wave;
         }
-        private float InvokeTraits(Omen at,Pawn target=null,Vector3? point=null,Vector3? from=null,float value=0,float room=0,bool evil=false,ICollection<Pawn> wave=null,Pawn shooter=null)
+        private float InvokeTraits(Omen at,Pawn target=null,Vector3? point=null,Vector3? from=null,float value=0,float room=0,bool evil=false,ICollection<Pawn> wave=null,Pawn shooter=null,Thing dodgeSource=null)
         {
             if(!Pawn.Spawned || Pawn.Dead)return 1;
             var origin=Pawn.Position.ToVector3Shifted();
             var e=new Moment{at=at,target=target,center=point??(target?.Spawned==true ? target.Position.ToVector3Shifted() : origin),
-                from=from??origin,value=value,room=room,evil=evil,wave=wave,shooter=shooter};
+                from=from??origin,value=value,room=room,evil=evil,wave=wave,shooter=shooter,dodgeSource=dodgeSource??target};
             float taken=1;
-            if(at<=Omen.Break || at is Omen.Thunder or Omen.Fire or Omen.Holy or Omen.Water or Omen.Wind)
+            if(at<=Omen.Break || at is Omen.Thunder or Omen.Fire or Omen.Holy or Omen.Water or Omen.Wind or Omen.Dodge)
                 Dispatch(Blade?.path,e,ref taken);
             if(at>=Omen.Break)Dispatch(WornRobe?.Active,e,ref taken);
             return taken;
@@ -191,6 +192,7 @@ namespace Yunjianzi
         private bool Manifest(Moment e,Insight x,RobePath path,InsightPulse state,ref float taken)
         {
             int n=x.amount,now=HolyLight.Now;
+            if(e.at==Omen.Dodge)return DodgeGift(e.dodgeSource,e.center,x);
             Pawn p=e.target;
             bool Fix(Pawn unit)
             {

@@ -18,6 +18,7 @@ namespace Yunjianzi
         private Vector3 exactPosition;
         private Vector3 strokeFrom;
         private Vector3 strokeTo;
+        private bool struckFighter;
         private List<int> hitThisStroke = new List<int>();
         private RenderTexture appearance;
         private Material ghostMaterial;
@@ -78,6 +79,7 @@ namespace Yunjianzi
         private void BeginStroke()
         {
             hitThisStroke.Clear();
+            struckFighter = false;
             strokeFrom = exactPosition;
             Vector3 center = Position.ToVector3Shifted();
             List<Thing> targets = Targets();
@@ -120,10 +122,19 @@ namespace Yunjianzi
                 Vector3 point = target.Position.ToVector3Shifted();
                 if (SwordRainEchoMotion.DistanceSquared(point.x, point.z, from.x, from.z, to.x, to.z) > halfWidth * halfWidth) continue;
                 if (!GenSight.LineOfSight(to.ToIntVec3(), target.Position, Map, true)) continue;
+                float power = SwordRainEchoMotion.DamagePerStroke(totalDamage);
+                // A wall or a downed pawn cannot use up the main strike.
+                var cultivation = owner.TryGetComp<CompYunjianziCultivation>();
+                if (target is Pawn p && cultivation is { Realm: 3 or 4 })
+                {
+                    power *= cultivation.DirectSwordFactor;
+                    if (struckFighter || p.Downed) power *= .25f;
+                    else struckFighter = true;
+                }
                 hitThisStroke.Add(target.thingIDNumber);
-                var strike=target.TakeDamage(new DamageInfo(DamageDefOf.Cut, SwordRainEchoMotion.DamagePerStroke(totalDamage),
-                    .62f, (strokeTo - strokeFrom).AngleFlat(), owner));
-                if(strike.totalDamageDealt>0)owner?.TryGetComp<CompYunjianziCultivation>()?.RainFollow(point);
+                var cut = new DamageInfo(DamageDefOf.Cut, power, .62f, (strokeTo - strokeFrom).AngleFlat(), owner);
+                var strike = cultivation != null ? cultivation.DealSwordCut(target, cut) : target.TakeDamage(cut);
+                if(strike.totalDamageDealt>0) cultivation?.RainFollow(point);
                 PlaySlash(point, 2f);
                 ShadowAudio.RainImpact(point.ToIntVec3(), Map);
             }
@@ -228,6 +239,7 @@ namespace Yunjianzi
             Scribe_Values.Look(ref exactPosition, "exactPosition");
             Scribe_Values.Look(ref strokeFrom, "strokeFrom");
             Scribe_Values.Look(ref strokeTo, "strokeTo");
+            Scribe_Values.Look(ref struckFighter, "yjz_rainStruckFighter");
             Scribe_Collections.Look(ref hitThisStroke, "hitThisStroke", LookMode.Value);
             if (Scribe.mode == LoadSaveMode.PostLoadInit && hitThisStroke == null) hitThisStroke = new List<int>();
         }

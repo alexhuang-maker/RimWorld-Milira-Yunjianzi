@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- Follow Milian Modification's native chain exactly:
-       MilianComponentDef -> installed Milian implant Hediff -> AbilityDef. -->
   <MilianModification.MilianComponentDef ParentName="MilianComponentBase_Head">
     <defName>YJZ_MilianFitting_CloudCommandChip</defName>
     <label>灵术演算芯片</label>
-    <description>前代拿一圈小人来讲分神御兵。我把它译成米莉安能读懂的指令，旁边那圈小人没舍得擦。
+    <description>九霄天将专用辅助芯片。援护同一地图内同一契主的全部友方神机，包含自身。下列效果均自动触发。
 
-仅供九霄天将安装。可部署灵兵，护盾破碎时以灵气震退近敌、重建屏障。</description>
+【九宫灯】进入战斗时，每台神机获得 1 盏宫灯。施援者的宫灯在战斗中可见，友机的宫灯仅在拦截时显现。若敌袭将使机体护盾降至 30% 或更低，消耗宫灯抵消该次伤害，随后 2 秒内再拦截至多 2 发直射弹或 1 次近战攻击。每 4 秒补 1 盏灯，优先补给护盾比例最低的机体。施援者受控时，已点亮的宫灯和已触发的拦截仍在有效期内生效。
+
+【回天钟】若敌袭将击破机体护盾，抵消该次伤害，将护盾恢复至最近 3 秒的最高值。冷却 12 秒。同一神机每 12 秒最多受援 1 次。宫灯优先于鸣钟，电磁脉冲不触发这两项援护。
+
+【点将台】向遭到至少 2 名敌人锁定或受击后护盾不高于 40% 的神机派出双剑影，持续 4 秒。守剑抵挡 1 次攻击。攻剑立即反击，造成 24 点切割伤害，并追加受援者下次普通武器命中的伤害。冷却 8 秒。同一神机每 8 秒最多受援 1 次。
+
+【重建屏障】本机破盾时恢复全部护盾，将 6 格内的敌人震退至多 4 格。冷却 1 天。</description>
     <descriptionHyperlinks>
       <HediffDef>YJZ_Hediff_CloudCommandChip</HediffDef>
     </descriptionHyperlinks>
@@ -32,57 +36,37 @@
   <HediffDef ParentName="Milian_ImplantHediffBase">
     <defName>YJZ_Hediff_CloudCommandChip</defName>
     <label>灵术演算芯片</label>
-    <description>灵术演算芯片已接入，九霄天将可以部署灵兵，并在护盾破碎时重建屏障。</description>
+    <description>九霄天将专用辅助芯片。援护同一地图内同一契主的全部友方神机，包含自身。下列效果均自动触发。
+
+【九宫灯】进入战斗时，每台神机获得 1 盏宫灯。施援者的宫灯在战斗中可见，友机的宫灯仅在拦截时显现。若敌袭将使机体护盾降至 30% 或更低，消耗宫灯抵消该次伤害，随后 2 秒内再拦截至多 2 发直射弹或 1 次近战攻击。每 4 秒补 1 盏灯，优先补给护盾比例最低的机体。施援者受控时，已点亮的宫灯和已触发的拦截仍在有效期内生效。
+
+【回天钟】若敌袭将击破机体护盾，抵消该次伤害，将护盾恢复至最近 3 秒的最高值。冷却 12 秒。同一神机每 12 秒最多受援 1 次。宫灯优先于鸣钟，电磁脉冲不触发这两项援护。
+
+【点将台】向遭到至少 2 名敌人锁定或受击后护盾不高于 40% 的神机派出双剑影，持续 4 秒。守剑抵挡 1 次攻击。攻剑立即反击，造成 24 点切割伤害，并追加受援者下次普通武器命中的伤害。冷却 8 秒。同一神机每 8 秒最多受援 1 次。
+
+【重建屏障】本机破盾时恢复全部护盾，将 6 格内的敌人震退至多 4 格。冷却 1 天。</description>
     <descriptionHyperlinks>
       <ThingDef>YJZ_MilianFitting_CloudCommandChip</ThingDef>
     </descriptionHyperlinks>
     <spawnThingOnRemoved>YJZ_MilianFitting_CloudCommandChip</spawnThingOnRemoved>
-    <abilities><li>YJZ_Ability_ReleaseCloudCommandSoldiers</li></abilities>
     <renderNodeProperties>
       <li>
         <debugLabel>YJZ_CloudCommandHalo</debugLabel>
-        <workerClass>Yunjianzi.PawnRenderNodeWorker_JiuxiaoHalo</workerClass>
+        <workerClass>PawnRenderNodeWorker</workerClass>
         <pawnType>Any</pawnType>
         <texPath>Yunjianzi/Pawn/JiuxiaoChips/SpiritArtProcessorChip</texPath>
         <shaderTypeDef>MoteGlow</shaderTypeDef>
         <drawSize>(1,1)</drawSize>
-        <baseLayer>80</baseLayer>
+        <!-- Match the adult Milira head offset. Hair is layer 62, headgear starts at 70. -->
+        <baseLayer>65</baseLayer>
         <drawData>
-          <defaultData><offset>(0, 0, 0.48)</offset></defaultData>
+          <defaultData><offset>(0, 0, -0.06)</offset></defaultData>
           <scale>1</scale>
           <dataNorth><layer>-10</layer></dataNorth>
         </drawData>
-        <parentTagDef>Body</parentTagDef>
+        <parentTagDef>Head</parentTagDef>
       </li>
     </renderNodeProperties>
   </HediffDef>
 
-  <AbilityDef ParentName="MilianModifyAbility_Base">
-    <defName>YJZ_Ability_ReleaseCloudCommandSoldiers</defName>
-    <label>灵兵部署</label>
-    <description>在附近部署携带剑影的灵兵构装体，协助作战。使用次数随时间恢复。</description>
-    <iconPath>Yunjianzi/UI/Abilities/BeanSoldiers</iconPath>
-    <jobDef>CastAbilityOnThingWithoutWeaponInterruptible</jobDef>
-    <cooldownTicksRange>2500</cooldownTicksRange>
-    <cooldownPerCharge>true</cooldownPerCharge>
-    <charges>2</charges>
-    <hostile>false</hostile>
-    <hotKey>Misc1</hotKey>
-    <aiCanUse>true</aiCanUse>
-    <targetRequired>false</targetRequired>
-    <verbProperties>
-      <verbClass>Verb_CastAbility</verbClass>
-      <warmupTime>0.1</warmupTime>
-      <range>0.4</range>
-      <drawAimPie>false</drawAimPie>
-      <targetParams><canTargetSelf>true</canTargetSelf></targetParams>
-    </verbProperties>
-    <comps>
-      <li Class="AncotLibrary.CompProperties_AbilitySpawnPawn">
-        <pawnKind>YJZ_BeanSoldier_CloudCommand</pawnKind>
-        <spawnCount>4</spawnCount>
-        <effect>Milian_ReleaseUnits</effect>
-      </li>
-    </comps>
-  </AbilityDef>
 </Defs>

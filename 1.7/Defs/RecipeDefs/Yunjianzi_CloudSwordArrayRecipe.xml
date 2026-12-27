@@ -5,7 +5,6 @@
     <label>炼制云海剑匣</label>
     <description>以真玉钢铸剑槽，取云粳米熬浆合匣，再刻入御剑灵路。</description>
     <jobString>正在炼制云海剑匣。</jobString>
-    <researchPrerequisite>YJZ_Research_CloudSwordArray</researchPrerequisite>
     <workAmount>18000</workAmount>
     <workSkill>Crafting</workSkill>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>

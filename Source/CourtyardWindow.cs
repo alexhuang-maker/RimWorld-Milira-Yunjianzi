@@ -14,16 +14,7 @@ namespace Yunjianzi
         private CompJadeSpring selected;
         private Vector2 stationsScroll, itemsScroll;
         private readonly List<Thing> items = new List<Thing>();
-        private static readonly Texture2D Stationery = ContentFinder<Texture2D>.Get("Yunjianzi/Garden/CourtyardPaper");
         private static readonly Texture2D StarPath = ContentFinder<Texture2D>.Get("Yunjianzi/Garden/JadeVoyage");
-        private static readonly Color Ink = new Color(.215f,.145f,.095f);
-        private static readonly Color Walnut = new Color(.36f,.237f,.135f);
-        private static readonly Color Umber = new Color(.48f,.26f,.10f);
-        private static readonly Color Jade = new Color(.10f,.32f,.255f);
-        private static readonly Color Cinnabar = new Color(.65f,.19f,.11f);
-        private static readonly Color Cream = new Color(1f,.959f,.843f);
-        private static readonly Color Wash = new Color(.78f,.505f,.24f,.17f);
-        private static readonly Color Chosen = new Color(.83f,.45f,.19f,.26f);
         protected override float Margin => 0;
         private Vector2 pageScroll;
         private Map Map => origin.parent.Map;
@@ -108,31 +99,6 @@ namespace Yunjianzi
         {
             Close();
             CameraJumper.TryJumpAndSelect(t);
-        }
-
-        private static void BeginList(Rect area, ref Vector2 scroll, Rect content)
-        {
-            float travel = Mathf.Max(0, content.height - area.height);
-            scroll.y = Mathf.Clamp(scroll.y,0,travel);
-            var track = new Rect(area.xMax-15,area.y,15,area.height);
-            int id = GUIUtility.GetControlID(FocusType.Passive);
-            var e = Event.current;
-            if (GUIUtility.hotControl == id && (travel == 0 || e.type == EventType.MouseUp))
-                GUIUtility.hotControl = 0;
-            if (travel > 0)
-            {
-                float height = Mathf.Max(28,track.height * track.height / content.height);
-                if (e.type == EventType.MouseDown && e.button == 0 && Mouse.IsOver(track)) GUIUtility.hotControl = id;
-                if (GUIUtility.hotControl == id && (e.type == EventType.MouseDrag || e.type == EventType.MouseDown))
-                {
-                    scroll.y = travel * Mathf.Clamp01((e.mousePosition.y - track.y - height*.5f)/(track.height - height));
-                    e.Use();
-                }
-                Widgets.DrawBoxSolid(new Rect(track.x+7,track.y,1,track.height),Fade(Umber,.4f));
-                var grip = new Rect(track.x+4,track.y+(track.height-height)*scroll.y/travel,7,height);
-                Widgets.DrawBoxSolid(grip,Mouse.IsOver(track) || GUIUtility.hotControl == id ? Jade : Fade(Umber,.67f));
-            }
-            Widgets.BeginScrollView(area,ref scroll,content,false);
         }
 
         private void Stations(Rect r)
@@ -229,12 +195,12 @@ namespace Yunjianzi
             }
             var wash=new Rect(x,254,128,32);
             var jets=new Rect(x+139,254,145,32);
-            if (Button(wash,selected.clean ? "净庭  ·  开" : "净庭  ·  关",selected.clean)) selected.clean=!selected.clean;
-            if (Button(jets,selected.douse ? "扑小火  ·  开" : "扑小火  ·  关",selected.douse)) selected.douse=!selected.douse;
+            if (Button(wash,selected.clean ? "曲水涤尘  ·  开" : "曲水涤尘  ·  关",selected.clean)) selected.clean=!selected.clean;
+            if (Button(jets,selected.douse ? "灵露消烬  ·  开" : "灵露消烬  ·  关",selected.douse)) selected.douse=!selected.douse;
             TooltipHandler.TipRegion(wash,"每十秒冲去一层家园区污渍。避开墙后、刚落下、已预留或飞剑正在清扫的污渍。");
             TooltipHandler.TipRegion(jets,"每次耗 5 点池灵，最多每两秒扑灭一处家园区内看得见的小火。火势过大时可在问道仪施放甘霖。");
             var care = new Rect(x+299,252,w-299,36);
-            Label(care,fires>0 ? $"本院火情 {fires} 处" : selected.Online ? "清泉抚伤  ·  疼痛 −35%    护苗除疫" : "清泉暂歇",fires>0 ? Cinnabar : Jade);
+            Label(care,fires>0 ? $"本院火情 {fires} 处" : selected.Online ? "玉泉舒脉  ·  疼痛 −35%    春泽祛疫" : "清泉暂歇",fires>0 ? Cinnabar : Jade);
             TooltipHandler.TipRegion(care,"八格内看得见的己方生灵可减轻疼痛。每十秒为播种的作物消退十个百分点的枯萎病。两项均可由聚元池独立维持。");
         }
 
@@ -244,21 +210,14 @@ namespace Yunjianzi
             if (!CanAccess(selected)) selected=origin;
             if (r.width >= 850 && r.height >= 600) { DrawPage(r); return; }
             var canvas=new Rect(0,0,Mathf.Max(850,r.width-18),Mathf.Max(600,r.height-18));
-            Widgets.BeginScrollView(r,ref pageScroll,canvas);
+            BookInk.BeginList(r,ref pageScroll,canvas);
             try { DrawPage(canvas); }
             finally { Widgets.EndScrollView(); }
         }
 
         private void DrawPage(Rect r)
         {
-            Widgets.DrawBoxSolid(r,Walnut);
-            GUI.DrawTexture(r.ContractedBy(4),Stationery);
-            var page = r.ContractedBy(9);
-            var line = Fade(Umber,.47f);
-            Widgets.DrawBoxSolid(new Rect(page.x,page.y,page.width,1),line);
-            Widgets.DrawBoxSolid(new Rect(page.x,page.yMax-1,page.width,1),line);
-            Widgets.DrawBoxSolid(new Rect(page.x,page.y,1,page.height),line);
-            Widgets.DrawBoxSolid(new Rect(page.xMax-1,page.y,1,page.height),line);
+            Page(r);
             var close = new Rect(r.width-51,19,30,30);
             Disc(close,Mouse.IsOver(close) ? Walnut : Cinnabar);
             Label(close,"×",Cream,true,GameFont.Medium);

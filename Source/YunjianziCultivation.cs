@@ -9,13 +9,40 @@ using Verse.AI;
 
 namespace Yunjianzi
 {
+    // Transparent object art is reserved for building commands and book navigation.
+    [StaticConstructorOnStartup]
+    internal static class YunjianziUtilityTextures
+    {
+        public static readonly Texture2D RoomZither = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/RoomZither");
+        public static readonly Texture2D WayBook = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/WayBook");
+        public static readonly Texture2D TreasureMirror = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/TreasureMirror");
+        public static readonly Texture2D PillCase = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/PillCase");
+        public static readonly Texture2D AutoFuel = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/AutoFuel");
+        public static readonly Texture2D HaulFuel = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/HaulFuel");
+        public static readonly Texture2D BoostFire = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/BoostFire");
+        public static readonly Texture2D RainRescue = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/RainRescue");
+        public static readonly Texture2D CourtyardMap = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/CourtyardMap");
+    }
+
+    // Player-cast actions, including equipped artifacts, use framed character art.
     [StaticConstructorOnStartup]
     internal static class YunjianziAbilityTextures
     {
         public static readonly Texture2D SummonZhuxie = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/SummonZhuxie");
         public static readonly Texture2D BlinkStrike = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/BlinkStrike");
         public static readonly Texture2D ImmortalArray = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/ImmortalArray");
-        public static readonly Texture2D Meditate = ContentFinder<Texture2D>.Get("Yunjianzi/Buildings/Meditation/MeditationCushion");
+        public static readonly Texture2D SpiritTransfer = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/SpiritTransfer");
+        public static readonly Texture2D ThreeStars = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/ThreeStars");
+        public static readonly Texture2D LeaveRetreat = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/LeaveRetreat");
+        public static readonly Texture2D RestCamp = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/RestCamp");
+        public static readonly Texture2D TenWishes = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/TenWishes");
+        public static readonly Texture2D WishExchange = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/WishExchange");
+        public static readonly Texture2D WishMend = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/WishMend");
+        public static readonly Texture2D GourdPour = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/GourdPour");
+        public static readonly Texture2D GuideWind = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/GuideWind");
+        public static readonly Texture2D WindWard = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/WindWard");
+        public static readonly Texture2D WindRiposte = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/WindRiposte");
+        public static readonly Texture2D CallWaters = ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/CallWaters");
         public static readonly Texture2D SwordRain =
             ContentFinder<Texture2D>.Get("Yunjianzi/UI/Abilities/SwordRain", false) ?? BlinkStrike;
         public static readonly Texture2D ArrayTeleport =
@@ -89,10 +116,11 @@ namespace Yunjianzi
         private int lastDamageTick = -99999;
         private int blinkReadyTick;
         private bool autoBlink;
+        private int autoBlinkOpeningUntil;
         private int swordRainReadyTick;
         private int swordRainCharges = -1;
         private int swordRainNextChargeTick;
-        private int rainEarliest, blinkEarliest, pureSuppressedUntil;
+        private int rainEarliest, blinkEarliest, pureSuppressedUntil, swordThunderReady;
 
         private int deathLockUntil;
         private int deathLockReadyTick;
@@ -143,8 +171,13 @@ namespace Yunjianzi
                 Shield <= 0.001f || ShieldMax <= 0f)
                 return;
 
+            DrawSwordWardSurface(pawn, drawLoc, Shield / ShieldMax, lastDamageTick);
+        }
+
+        internal static void DrawSwordWardSurface(Pawn pawn, Vector3 drawLoc, float ratio, int lastDamageTick)
+        {
             if (swordWardPropertyBlock == null) swordWardPropertyBlock = new MaterialPropertyBlock();
-            float ratio = Mathf.Clamp01(Shield / ShieldMax);
+            ratio = Mathf.Clamp01(ratio);
             float pulse = Mathf.Sin((Find.TickManager.TicksGame + pawn.thingIDNumber * 17) * .045f) * .035f;
             float hitFlash = Find.TickManager.TicksGame - lastDamageTick < 10 ? .18f : 0f;
             float size = 2.02f + pulse + hitFlash;
@@ -193,15 +226,74 @@ namespace Yunjianzi
             get
             {
                 return Pawn?.apparel?.WornApparel.Any(apparel =>
-                    apparel.def == YJZDefOf.YJZ_Apparel_JiuxiaoXianxu) == true;
+                    apparel.def == YJZDefOf.YJZ_Apparel_JiuxiaoXianxu) == true &&
+                    YJZDefOf.YJZ_Apparel_JiuxiaoXianxu.GetModExtension<YunjianziDaoArtifactExtension>().Attuned(this);
             }
         }
-        private float BaseSwordDamage => Realm switch{1=>25,2=>29,3=>50,4=>85,5=>140,_=>0};
+        private float BaseSwordDamage => YunjianziStrength.Damage(Realm switch{1=>25,2=>29,3=>50,4=>85,5=>140,_=>0});
         public float SwordDamage => BaseSwordDamage * BladeFactor;
+        // Only trained offensive branches draw power from direct sword hits.
+        // Keep SwordDamage as the basis for affixes, spells, finishers and siege.
+        internal static readonly string[] SwordDaoSkills =
+        {
+            YunjianziSkills.LightningEnchantment, YunjianziSkills.FireVolley,
+            YunjianziSkills.Bless, YunjianziSkills.Wave, YunjianziSkills.WindOrder
+        };
+        internal const float SwordSharePerPath = .25f;
+        internal float DirectSwordFactor
+        {
+            get
+            {
+                if (Realm != 4 || AwaitingInheritance) return 1f;
+                int paths = 0;
+                foreach (var skill in SwordDaoSkills)
+                    if (HasLearned(skill)) paths++;
+                return 1f - SwordSharePerPath * Math.Min(paths, 2) - (WindTide ? .20f : 0f);
+            }
+        }
+        internal float MeleeEdge => Realm switch
+        {
+            3 => YunjianziStrength.Damage(OpensWithShadows ? 17f : 30f) * BladeFactor,
+            4 => YunjianziStrength.Damage(OpensWithShadows ? 20f : 34f) * BladeFactor * DirectSwordFactor,
+            _ => SwordDamage
+        };
+        private int autoBlinkAfterRain;
+        internal void BeginRainEcho()
+        {
+            if (Realm is not (3 or 4)) return;
+            // The echo already serves as the opening, including at range.
+            autoBlinkOpeningUntil = autoBlinkAfterRain = Find.TickManager.TicksGame + SwordRainEchoMotion.Duration;
+        }
+        private const float BlinkFinishThreshold = .40f;
+        private const int SwordOpeningTicks = 120;
+        private const int CloseBlinkRange = 6;
+        private bool OpensWithShadows => Realm is 3 or 4 && (HasSkill(YunjianziSkills.SwordShadowsI) || WearingCloudSwordArray);
         private float BlinkDamage => SwordDamage * (Seal(11)?4.8f:3f);
+        private float BlinkOpening => Realm switch
+        {
+            2=>BlinkDamage*.125f, 3=>BlinkDamage*.08f, 4=>BlinkDamage*.05f*DirectSwordFactor, _=>BlinkDamage
+        };
+        private float BlinkStrikeDamage(Thing target) =>
+            target is Pawn victim && victim.health.summaryHealth.SummaryHealthPercent > BlinkFinishThreshold
+                ? BlinkOpening : BlinkDamage;
+        private int BlinkPursuits => Realm switch { 3=>1, 4=>2, >=5=>int.MaxValue, _=>0 };
         private float ShadowPower => SwordDamage * (1+.06f*ThreadPower(Stitch.Shadows)+(Seal(8)?.85f:0f));
-        private float ShadowDamage => ShadowPower * (Realm >= 5 ? .55f : Realm == 4 ? .62f : .70f);
-        private float RainShadowDamage => ShadowPower * .70f;
+        private float ShadowStrike(bool landing, bool againstPawn)
+        {
+            float share = landing ? (Realm switch { 3=>.08f, 4=>.05f, _=>.70f })
+                                  : (Realm switch { 3=>.11f, 4=>.07f, >=5=>.55f, _=>.70f });
+            return ShadowPower * share * (againstPawn ? DirectSwordFactor : 1f);
+        }
+        private float ShadowDamage => ShadowStrike(false,true);
+        private float RainShadowDamage => ShadowStrike(true,true);
+
+        // Stagger the first pass and the split after a jump. Later passes
+        // keep their own original recovery, including across a saved flight.
+        internal int ShadowLaunchDelay(int index,bool landing)
+        {
+            if(Realm is not (3 or 4))return index*(landing?2:3);
+            return (landing?60:0)+Math.Min(540,index*54);
+        }
         public float SwordCooldown { get { return new[] { 2f, 2f, 1.75f, 1.5f, 1.25f, 1f }[Realm] * (HasSkill(YunjianziSkills.WindSign) ? .85f : 1f) / (1f + Mathf.Min(4f,.02f*ThreadPower(Stitch.Haste) + (Shield<=0 ? .06f*ThreadPower(Stitch.Risk) : 0))); } }
         public float SwordArmorPenetration { get { return HasSkill(YunjianziSkills.ArmorIgnore) ? 10f : new[] { 0f, .9f, .95f, 1.1f, 1.35f, 1.6f }[Realm]+(Seal(6)?1.2f:0f); } }
 
@@ -214,6 +306,7 @@ namespace Yunjianzi
             var owners = Pawn.Map.GetComponent<HolyMap>().casters;
             if (!owners.Contains(this)) owners.Add(this);
             InitializeCultivationProgress();
+            InitializePillCase();
             if (energy < 0f) energy = EnergyMax;
             if (shield < 0f) shield = ShieldMax;
             TryCreateBoundScroll();
@@ -262,6 +355,7 @@ namespace Yunjianzi
         {
             base.CompTick();
             if (!IsYunjianzi || Pawn == null || Pawn.Dead) return;
+            if (Pawn.IsHashIntervalTick(60)) YunjianziDaoArtifacts.ReturnUnattuned(Pawn);
             if (boundScrollReplacementPending && Pawn.IsHashIntervalTick(250)) TryCreateBoundScroll();
             if (AwaitingInheritance) return;
             Sanyuan?.TickWorn();
@@ -290,22 +384,28 @@ namespace Yunjianzi
             }
             if (ShadowCount > 0 && Pawn.Spawned && !Pawn.Downed && Pawn.IsHashIntervalTick(12))
                 ThingYunjianziSwordShadow.Deploy(Pawn,ShadowCount);
-            if (autoBlink && HasSkill(YunjianziSkills.BlinkStrike) && Pawn.Spawned && Pawn.Drafted && !Pawn.Downed &&
+            if (!Praying && autoBlink && HasSkill(YunjianziSkills.BlinkStrike) && Pawn.Spawned && Pawn.Drafted && !Pawn.Downed &&
                 Pawn.Awake() && Pawn.IsHashIntervalTick(15))
                 TryAutoBlink();
         }
 
         internal string RealmTip(bool inBook)
         {
-            string heading=$"练气 · 筑基 · 紫府 · 金丹 · 化神\n当前境界为{RealmLabel}。";
-            if(Realm<3)return heading;
-            string reflection=inBook
-                ? "自开紫府，不食亦饱，不眠亦安。\n"+
-                  "可闻见新米香，我还是会捧着碗去灶边等。夜雨敲檐，便想早些睡，好借这雨声做个梦。\n"+
-                  "修行至今，唯独这点凡心，我舍不得修去。"
-                : "灵气养我身。人间一饭一梦，养我这颗凡心。";
-            return heading+"\n\n"+reflection+
-                $"\n\n辟谷 · 饱食与休息最低保留 {YunjianziNeedUtility.Floor:P0}。\n进食或睡眠每补回 6%，最多增加 1% 娱乐。";
+            const string path = "练气 · 筑基 · 紫府 · 金丹 · 化神";
+            int realm = Realm;
+            if (realm < 1) return path + "\n未入道";
+
+            // The health card and both realm rows read the same five stage texts.
+            string name = RealmName(realm);
+            string tip = path.Replace(name, "【" + name + "】");
+            HediffStage stage = RealmHediff?.CurStage;
+            if (!string.IsNullOrEmpty(stage?.overrideTooltip))
+                tip += "\n\n" + stage.overrideTooltip;
+            if (inBook && !string.IsNullOrEmpty(stage?.extraTooltip))
+                tip += "\n\n" + stage.extraTooltip;
+            if (realm >= 3)
+                tip += $"\n\n辟谷 · 饱食与休息最低保留 {YunjianziNeedUtility.Floor:P0}。\n进食或睡眠每补回 6%，最多增加 1% 娱乐。";
+            return tip;
         }
 
         // Keep legacy saves and newly promoted pawns above the same floor.
@@ -362,13 +462,19 @@ namespace Yunjianzi
                 if (Pawn.jobs?.curDriver is JobDriver_YunjianziBreakthrough retreat && CanLeaveRetreat(retreat))
                     yield return LeaveRetreatCommand(retreat);
                 if (HasOpenedBoundScroll && Pawn.Spawned) yield return SpiritControl();
+                if (Praying)
+                {
+                    yield return PrayerCommand();
+                    if (Realm >= 3) yield return PrayerGuardCommand();
+                    yield break;
+                }
                 var pursuit=GameComponent_YunjianziPursuit.Instance;
                 if (Realm>=5 && pursuit?.CanRest==true && pursuit.Home(Pawn))
                     yield return new Command_Action
                     {
                         defaultLabel="驻地休整",
                         defaultDesc=pursuit.PressureText()+"\n只影响模组追兵，其他威胁照旧。",
-                        icon=YunjianziAbilityTextures.CultivationTree,
+                        icon=YunjianziAbilityTextures.RestCamp,
                         action=()=>Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
                             "现在启用仅有的一次九十六小时休整？期间没有新的驻地追兵。",()=>pursuit.BeginRespite(Pawn)))
                     };
@@ -385,23 +491,27 @@ namespace Yunjianzi
                     Command_Action blink = new CommandYunjianziBlink
                     {
                         comp = this,
-                        defaultLabel = autoBlink ? "御剑诀·缩地御剑（自动）" : "御剑诀·缩地御剑",
-                        defaultDesc = $"闪至敌后斩击，落地接续近战。连斩时只在最后一击后接剑。冷却{BlinkDelay/60f:0.#}秒。右键切换征召时自动出剑。每次追击也会扣费。"+FollowUpReserveTip,
+                        defaultLabel = "缩地御剑",
+                        mode = autoBlink ? "自动" : null,
+                        defaultDesc = BlinkDescription,
                         icon = YunjianziAbilityTextures.BlinkStrike,
                         action = BeginBlinkTargeting
                     };
                     DescribeCast(blink,YunjianziSkills.BlinkStrike);
                     int remaining = blinkReadyTick - Find.TickManager.TicksGame;
                     if (remaining > 0) blink.Disable(string.Format("冷却中：{0:0.0}秒", remaining / 60f));
+                    else if (InMeleeAnimation) blink.Disable("近战动作结束后可施展。");
                     yield return blink;
 
                 }
                 if (HasSkill(YunjianziSkills.SwordRain))
                 {
                     UpdateSwordRainCharges();
-                    Command_Action swordRain = new Command_Action
+                    Command_Action swordRain = new Command_ActionWithLimitedUseCount
                     {
-                        defaultLabel = string.Format("御剑诀·天剑雨 {0}/{1}", swordRainCharges, SwordRainMaxCharges),
+                        defaultLabel = "天剑雨",
+                        usesLeftGetter = () => swordRainCharges,
+                        maxUsesGetter = () => SwordRainMaxCharges,
                         defaultDesc = SwordRainDescription,
                         icon = YunjianziAbilityTextures.SwordRain,
                         action = BeginSwordRainTargeting
@@ -484,7 +594,7 @@ namespace Yunjianzi
         {
             if (Pawn.equipment != null && Pawn.equipment.Primary != null && Pawn.equipment.Primary.def == YJZDefOf.YJZ_Weapon_Zhuxie)
             {
-                Messages.Message("诛邪在我手里轻轻震了一下。", Pawn, MessageTypeDefOf.NeutralEvent);
+                Messages.Message("我低头一看，诛邪还握在手里。它轻轻震了一下。", Pawn, MessageTypeDefOf.NeutralEvent);
                 return;
             }
             if (!CastWithRobe(10f)) return;
@@ -500,7 +610,7 @@ namespace Yunjianzi
             }
             Pawn.equipment.AddEquipment(sword);
             RemoveDuplicateZhuxie(sword);
-            Messages.Message("手一伸，诛邪的剑柄恰好落在掌心。", Pawn, MessageTypeDefOf.PositiveEvent);
+            Messages.Message("心念一动，诛邪随即破空而来。", Pawn, MessageTypeDefOf.PositiveEvent);
         }
 
         private void BeginSwordRainTargeting()
@@ -572,14 +682,14 @@ namespace Yunjianzi
                 return Seal(19)?Mathf.RoundToInt(ticks*.75f):ticks;
             }
         }
-        private int SwordRainDamage { get { return Mathf.RoundToInt((HasSkill(YunjianziSkills.SwordRainSpirit) ? 168 : 84) * BladeFactor * (Seal(23)?2.1f:1f)); } }
+        private int SwordRainDamage { get { return Mathf.RoundToInt(YunjianziStrength.Damage(HasSkill(YunjianziSkills.SwordRainSpirit) ? 168 : 84) * BladeFactor * (Seal(23)?2.1f:1f)); } }
         private float SwordRainRadius { get { return SwordRainEchoMotion.RadiusForRealm(Realm, HasSkill(YunjianziSkills.SwordRainGolden)); } }
         private string SwordRainDescription
         {
             get
             {
-                return string.Format("万剑归一。消耗{4}点灵力，纵身而起，收万千剑影于掌中，化作巨剑凌空劈下。每道剑影可在落点半径{1:0.0}格内直击一敌，同一目标至多承受一次直击。劈落后，群剑散开追敌。\n落地时分出一道淡蓝虚影，在同一范围内穿梭斩击8次，持续约2.4秒。八斩尽中共造成{0}点切割伤害，护甲穿透62%，不伤友方。筑基起每提升一境增加1格半径，九霄剑阵额外增加1.5格，斩击宽度与剑痕同步扩大。起飞至落地免疫眩晕打断。需露天起飞，落点须在35.9格内、可见且无屋顶。每次充能冷却{2:0}秒，最多储存{3}次。",
-                    SwordRainDamage, SwordRainRadius, SwordRainCooldownTicks / 60f, SwordRainMaxCharges, ElementCost(YunjianziSkills.SwordRain));
+                string followUp = Realm is 3 or 4 ? "每斩对首敌造成全额伤害，对其余敌人威力减弱。自动缩地待八斩结束再出手，手动施展不受限。" : "";
+                return $"万剑归一。消耗{ElementCost(YunjianziSkills.SwordRain)}点灵力，纵身而起，收万千剑影于掌中，化作巨剑凌空劈下。每道剑影可直击落点半径{SwordRainRadius:0.0}格内的一名敌人并造成伤害，同一目标至多承受一次直击。劈落后，群剑分批追敌。\n落地时分出一道淡蓝虚影，在同一范围内穿梭斩击8次，持续约2.4秒。每斩造成伤害，护甲穿透62%，不伤友方。{followUp}筑基起每提升一境增加1格半径，九霄剑阵额外增加1.5格，斩击宽度与剑痕同步扩大。起飞至落地免疫眩晕打断。需露天起飞，落点须在35.9格内、可见且无屋顶。每次充能冷却{SwordRainCooldownTicks / 60f:0}秒，最多储存{SwordRainMaxCharges}次。";
             }
         }
 
@@ -693,6 +803,20 @@ namespace Yunjianzi
             }
         }
 
+        private string BlinkDescription
+        {
+            get
+            {
+                string hit = Realm>=5 ? "每次斩击均为重斩。" :
+                    $"斩击造成伤害，目标健康不高于 {BlinkFinishThreshold:P0} 时改为重斩。";
+                string chase = !HasSkill(YunjianziSkills.BlinkChain) ? "" :
+                    (Realm>=5 ? "斩杀后可连续追击。" : $"斩杀后最多追加 {BlinkPursuits} 次追击。") +
+                    "逐次扣费，最后一次落地接剑。";
+                string opening = OpensWithShadows ? $"自动迎敌时先由剑影试锋，至多 {SwordOpeningTicks/60} 秒。敌入 {CloseBlinkRange} 格便切入。" : "";
+                return $"闪至敌后，落地接续近战。{hit}{chase}\n{opening}右键切换自动出剑，手动施展立即切入。冷却 {BlinkDelay/60f:0.#} 秒。"+FollowUpReserveTip;
+            }
+        }
+
         private void BeginBlinkTargeting()
         {
             if (Find.TickManager.TicksGame < blinkReadyTick) return;
@@ -737,10 +861,12 @@ namespace Yunjianzi
             return destination.IsValid;
         }
 
+        private bool InMeleeAnimation => PairedMelee.Active(Pawn);
+
         private void FinishBlink(Thing struck)
         {
             if (!Pawn.Spawned || !Pawn.Drafted || Pawn.Downed || Pawn.InMentalState ||
-                !Pawn.Awake() || Pawn.stances.FullBodyBusy || Pawn.WorkTagIsDisabled(WorkTags.Violent)) return;
+                !Pawn.Awake() || InMeleeAnimation || Pawn.stances.FullBodyBusy || Pawn.WorkTagIsDisabled(WorkTags.Violent)) return;
 
             bool Ready(Thing t) => IsValidCombatTarget(t, 25.9f) && t is not Pawn { Downed: true } &&
                 Pawn.CanReachImmediate(t, PathEndMode.Touch);
@@ -751,8 +877,9 @@ namespace Yunjianzi
             if (next != null) Pawn.meleeVerbs.TryMeleeAttack(next);
         }
 
-        private bool TryBlink(Thing target, bool initial)
+        private bool TryBlink(Thing target, bool initial, int pursuits = 0)
         {
+            if (Praying || InMeleeAnimation) return false;
             if (!IsValidCombatTarget(target, 25.9f))
             {
                 if (initial) Messages.Message("目标必须是25.9格内的敌对作战单位或炮塔。", Pawn, MessageTypeDefOf.RejectInput);
@@ -777,19 +904,20 @@ namespace Yunjianzi
             }
             else Pawn.Notify_Teleported(endCurrentJob: false);
             Pawn.rotationTracker.FaceTarget(new LocalTargetInfo(target));
-            DamageInfo info = new DamageInfo(DamageDefOf.Cut, BlinkDamage, SwordArmorPenetration, -1f, Pawn, null, null, DamageInfo.SourceCategory.ThingOrUnknown);
-            target.TakeDamage(info);
-            if (HasSkill(YunjianziSkills.LightningEnchantment) && !target.Destroyed) ApplyLightning(target, SwordDamage * .75f);
+            DamageInfo info = new DamageInfo(DamageDefOf.Cut, BlinkStrikeDamage(target), SwordArmorPenetration, -1f, Pawn, null, null, DamageInfo.SourceCategory.ThingOrUnknown);
+            DealSwordCut(target, info);
+            if (HasSkill(YunjianziSkills.LightningEnchantment) && !target.Destroyed) ApplyLightning(target);
             if (HasSkill(YunjianziSkills.ChainLightningEnchantment) && !target.Destroyed)
                 ApplyChainLightning(target);
+            autoBlinkOpeningUntil = Find.TickManager.TicksGame;
             blinkReadyTick = Find.TickManager.TicksGame + BlinkDelay;
             blinkEarliest = Find.TickManager.TicksGame + 30;
             YunjianziCombatEffects.ShowBlinkSlash(originDrawPos, targetDrawPos, Pawn.DrawPos, map);
             RiftFollow(originDrawPos,Pawn.DrawPos);
-            if (HasSkill(YunjianziSkills.BlinkChain) && (target.Destroyed || (target is Pawn && ((Pawn)target).Dead)) && CanAffordFollowUp(YunjianziSkills.BlinkStrike))
+            if (pursuits < BlinkPursuits && HasSkill(YunjianziSkills.BlinkChain) && (target.Destroyed || (target is Pawn && ((Pawn)target).Dead)) && CanAffordFollowUp(YunjianziSkills.BlinkStrike))
             {
                 Thing next = FindBlinkTarget(false);
-                if (next != null && TryBlink(next, false)) return true;
+                if (next != null && TryBlink(next, false, pursuits + 1)) return true;
             }
             FinishBlink(target);
             return true;
@@ -811,18 +939,31 @@ namespace Yunjianzi
 
         private void TryAutoBlink()
         {
-            if (!autoBlink || Find.TickManager.TicksGame < blinkReadyTick || !CanAffordFollowUp(YunjianziSkills.BlinkStrike) ||
+            if (!autoBlink || InMeleeAnimation || Find.TickManager.TicksGame < autoBlinkAfterRain || Find.TickManager.TicksGame < blinkReadyTick || !CanAffordFollowUp(YunjianziSkills.BlinkStrike) ||
                 Pawn == null || !Pawn.Spawned || Pawn.Map == null || Pawn.Downed || !Pawn.Drafted)
                 return;
 
             Thing target = FindBlinkTarget(true);
-            if (target != null)
-                TryBlink(target, false);
+            if (target == null)
+            {
+                autoBlinkOpeningUntil = 0;
+                return;
+            }
+            // Only the first distant contact gives the blades a head start.
+            // Changing targets or refunding cooldown never restarts the window.
+            int now = Find.TickManager.TicksGame;
+            if (OpensWithShadows && !target.Position.InHorDistOf(Pawn.Position,CloseBlinkRange))
+            {
+                if (autoBlinkOpeningUntil == 0) autoBlinkOpeningUntil = now + SwordOpeningTicks;
+                if (now < autoBlinkOpeningUntil) return;
+            }
+            TryBlink(target, false);
         }
 
         public void ToggleAutoBlink()
         {
             autoBlink = !autoBlink;
+            autoBlinkOpeningUntil = 0;
             Messages.Message(autoBlink
                 ? "缩地御剑已转为自行应敌：征召时会主动寻找目标。"
                 : "缩地御剑已改回手动施展。",
@@ -832,12 +973,13 @@ namespace Yunjianzi
         public void OnShadowProjectileHit(Thing target, int shadowIndex, bool rainLanding = false)
         {
             if (target == null || target.Destroyed || (target is Pawn && ((Pawn)target).Dead)) return;
-            // Only ordinary shadow damage scales down. Preserve full penetration so
-            // armor does not discount the attack twice.
-            DamageInfo info = new DamageInfo(DamageDefOf.Cut, rainLanding ? RainShadowDamage : ShadowDamage, SwordArmorPenetration, -1f, Pawn, null, null, DamageInfo.SourceCategory.ThingOrUnknown);
+            // Landing and ordinary passes have separate damage. Both keep full penetration.
+            DamageInfo info = new DamageInfo(DamageDefOf.Cut, ShadowStrike(rainLanding, target is Pawn), SwordArmorPenetration, -1f, Pawn, null, null, DamageInfo.SourceCategory.ThingOrUnknown);
             if (HasSkill(YunjianziSkills.WindSign) && target is Pawn windVictim)
                 PrepareWindSword(windVictim,ref info);
-            var result = target.TakeDamage(info);
+            var result = DealSwordCut(target, info);
+            if (!rainLanding && target is Pawn marked && HoldingZhuxie)
+                CompYunjianziSkyWyvern.ForMaster(Pawn)?.MarkShadow(marked);
             if(result.totalDamageDealt>0) ShadowFollow(target);
             if(result.totalDamageDealt>0 && blinkReadyTick>Find.TickManager.TicksGame && ThreadPower(Stitch.LightningStep)>0)
             {
@@ -854,7 +996,7 @@ namespace Yunjianzi
                 while (shadowLightningReady.Count < ShadowCount) shadowLightningReady.Add(0);
                 if (HasSkill(YunjianziSkills.LightningEnchantment) && Find.TickManager.TicksGame >= shadowLightningReady[shadowIndex])
                 {
-                    ApplyLightning(target, SwordDamage * .75f);
+                    ApplyLightning(target);
                     shadowLightningReady[shadowIndex] = Find.TickManager.TicksGame + 600;
                 }
                 if (HasSkill(YunjianziSkills.ChainLightningEnchantment)) ApplyChainLightning(target);
@@ -923,7 +1065,7 @@ namespace Yunjianzi
             float radius = swordArray ? 5f : 3.9f;
             if(swordArray)map.GetComponent<ElementMotion>().Play(SpellShape.SwordWard,Pawn.DrawPos,2*radius,2*radius,32);
             int pushDistance = swordArray ? 4 : 2;
-            float damage = (20f + Realm * 15f) * (swordArray ? 1.5f : 1f) * (1+.12f*ThreadPower(Stitch.Shatter));
+            float damage = YunjianziStrength.Damage(20f + Realm * 15f) * (swordArray ? 1.5f : 1f) * (1+.12f*ThreadPower(Stitch.Shatter));
             List<Thing> enemies = GenRadial.RadialDistinctThingsAround(Pawn.Position, map, radius, true)
                 .Where(t => t != Pawn && t.Spawned && t.HostileTo(Pawn) &&
                     ((t is Pawn targetPawn && !targetPawn.Dead) || t is Building_Turret))
@@ -937,7 +1079,7 @@ namespace Yunjianzi
                 enemy.TakeDamage(new DamageInfo(DamageDefOf.Cut, damage, SwordArmorPenetration,
                     -1f, Pawn, null, null, DamageInfo.SourceCategory.ThingOrUnknown));
                 Pawn enemyPawn = enemy as Pawn;
-                if (enemyPawn == null || enemyPawn.Dead || !enemyPawn.Spawned) continue;
+                if (enemyPawn == null || enemyPawn.Dead || !enemyPawn.Spawned || PairedMelee.Active(enemyPawn)) continue;
 
                 int dx = Math.Sign(enemyPawn.Position.x - Pawn.Position.x);
                 int dz = Math.Sign(enemyPawn.Position.z - Pawn.Position.z);
@@ -974,10 +1116,8 @@ namespace Yunjianzi
             if (target == null || target.Dead) return;
             if (HasSkill(YunjianziSkills.SwordEnchantment)) ApplyControl(target);
             if (HasSkill(YunjianziSkills.LightningEnchantment))
-                ApplyLightning(target, SwordDamage * .75f);
+                ApplyLightning(target);
             if (HasSkill(YunjianziSkills.ChainLightningEnchantment)) ApplyChainLightning(target);
-            if (HasSkill(YunjianziSkills.SwordHealing))
-                HealFromStrike();
         }
 
         private void ApplyControl(Pawn target)
@@ -991,9 +1131,19 @@ namespace Yunjianzi
             target.health.AddHediff(immune);
         }
 
-        private void ApplyLightning(Thing target, float amount)
+        private void ApplyLightning(Thing target)
         {
             if (target == null || !target.Spawned) return;
+            // Blink and the following melee hit can land only a few ticks apart.
+            if (Realm == 4)
+            {
+                int now = Find.TickManager.TicksGame;
+                if (now < swordThunderReady) return;
+                swordThunderReady = now + 30;
+            }
+            // During the spear charge part of the lightning is held for impact.
+            float share = Realm != 4 ? .75f : thunderSpearChargeEndTick > HolyLight.Now ? .18f : .32f;
+            float amount = SwordDamage * share;
             YunjianziCombatEffects.ShowLightningAt(target.Position, target.Map, Pawn,
                 visualStrength: .7f, damage: amount,
                 armorPenetration: HasSkill(YunjianziSkills.ArmorIgnore) ? 10f : .75f);
@@ -1043,10 +1193,29 @@ namespace Yunjianzi
                 Pawn.health.RemoveHediff(clarity);
         }
 
-        private void HealFromStrike()
+        // The killing hit can remove the pawn from its faction or map. Qualify it
+        // before TakeDamage, then credit only the final, post-armor injury amount.
+        internal bool CanFeedSwordWard(Thing target) =>
+            target is Pawn enemy && HoldingZhuxie && HasSkill(YunjianziSkills.SwordHealing) &&
+            ValidSwordEnemy(Pawn, enemy);
+
+        internal void FeedSwordWard(DamageWorker.DamageResult result, SuimingEcho echo = null)
         {
-            Hediff_Injury injury = Pawn.health.hediffSet.hediffs.OfType<Hediff_Injury>().Where(h => h.Severity > 0f).OrderByDescending(h => h.BleedRate).ThenByDescending(h => h.Severity).FirstOrDefault();
-            if (injury != null) injury.Heal(Mathf.Min(3f, injury.Severity));
+            if (result?.totalDamageDealt > 0f && !Pawn.Dead)
+            {
+                Shield += result.totalDamageDealt;
+                if (echo != null && echo.Source == Pawn)
+                    echo.TryGetComp<CompEchoSwordWard>()?.Restore(result.totalDamageDealt);
+            }
+        }
+
+        // Untagged active sword arts and flame echoes bypass the normal melee hook.
+        internal DamageWorker.DamageResult DealSwordCut(Thing target, DamageInfo info)
+        {
+            bool feed = CanFeedSwordWard(target);
+            var result = target.TakeDamage(info);
+            if (feed) FeedSwordWard(result, info.Instigator as SuimingEcho);
+            return result;
         }
 
         public override void PostExposeData()
@@ -1057,6 +1226,7 @@ namespace Yunjianzi
             Scribe_Values.Look(ref volleyAt,"yjzVolleyTick");
             Scribe_Deep.Look(ref swordBook,"yjzSwordBook");
             Scribe_Values.Look(ref energy, "yjz_energy", -1f);
+            Scribe_Values.Look(ref pillCaseReady, "yjz_pillCaseReady");
             Scribe_Values.Look(ref rallyReady,"yjzSanyuanRallyReady");
             Scribe_Values.Look(ref exchangeReady,"yjzExchangeReady");
             Scribe_Values.Look(ref wardReady,"yjzWardReady");
@@ -1066,11 +1236,14 @@ namespace Yunjianzi
             Scribe_Values.Look(ref blinkReadyTick, "yjz_blinkReadyTick", 0);
             Scribe_Values.Look(ref lastZhuxieSlashVariant, "yjz_lastZhuxieSlashVariant", -1);
             Scribe_Values.Look(ref autoBlink, "yjz_autoBlink", false);
+            Scribe_Values.Look(ref autoBlinkAfterRain, "yjz_autoBlinkAfterRain", 0);
+            Scribe_Values.Look(ref autoBlinkOpeningUntil, "yjz_autoBlinkOpeningUntil", 0);
             Scribe_Values.Look(ref swordRainReadyTick, "yjz_swordRainReadyTick", 0);
             Scribe_Values.Look(ref swordRainCharges, "yjz_swordRainCharges", -1);
             Scribe_Values.Look(ref swordRainNextChargeTick, "yjz_swordRainNextChargeTick", 0);
             Scribe_Values.Look(ref rainEarliest, "yjz_robeRainEarliest");
             Scribe_Values.Look(ref blinkEarliest, "yjz_robeBlinkEarliest");
+            Scribe_Values.Look(ref swordThunderReady, "yjz_swordThunderReady");
             Scribe_Values.Look(ref pureSuppressedUntil, "yjz_robePureSuppressedUntil");
             Scribe_Values.Look(ref robeRecoveryBudget, "yjz_robeRecoveryBudget");
             Scribe_Values.Look(ref issuedShenjiCores, "yjz_issuedShenjiCores", -1);
@@ -1094,6 +1267,8 @@ namespace Yunjianzi
     public sealed class CommandYunjianziBlink : Command_Action
     {
         public CompYunjianziCultivation comp;
+        internal string mode;
+        public override string TopRightLabel => mode;
 
         public override GizmoResult GizmoOnGUI(Vector2 topLeft, float maxWidth, GizmoRenderParms parms)
         {
@@ -1129,6 +1304,7 @@ namespace Yunjianzi
         public static TimeAssignmentDef YJZ_Cultivate;
         public static JobDef YJZ_Meditate;
         public static JobDef YJZ_ReadBoundScroll;
+        public static JobDef YJZ_UseCarriedPill;
         public static JobDef YJZ_Breakthrough;
         public static ThingDef YJZ_Item_BoundImmortalScroll;
         public static BackstoryDef YJZ_Backstory_Childhood;
@@ -1163,6 +1339,7 @@ namespace Yunjianzi
         public static PawnKindDef YJZ_SkyWyvern_Spirit;
         public static HediffDef YJZ_SkyWyvernAcceleration;
         public static HediffDef YJZ_QilinBattleRoar;
+        public static HediffDef YJZ_QilinCloudRush;
         public static HediffDef YJZ_SkyWyvernRegeneration;
         public static ThingDef YJZ_Weapon_Shenji_Assault;
         public static ThingDef YJZ_Weapon_Shenji_Gatling;
@@ -1183,8 +1360,6 @@ namespace Yunjianzi
         public static HediffDef YJZ_Hediff_CloudCommandChip;
         public static ThingDef YJZ_MilianFitting_CloudCommandChip;
         public static PawnKindDef YJZ_ThunderBeast;
-        // Optional in the frozen 1.6 content branch; do not produce missing-Def
-        // errors if the common sources are built against that branch later.
         public static PawnKindDef YJZ_ThunderBeast_Weak => DefDatabase<PawnKindDef>.GetNamedSilentFail("YJZ_ThunderBeast_Weak");
         public static PawnKindDef YJZ_ThunderBeast_Strong => DefDatabase<PawnKindDef>.GetNamedSilentFail("YJZ_ThunderBeast_Strong");
         static YJZDefOf() { DefOfHelper.EnsureInitializedInCtor(typeof(YJZDefOf)); }
@@ -1284,7 +1459,7 @@ namespace Yunjianzi
 #if NET10_0_OR_GREATER
         // Read only while displaying the thought. Its stage and mood stay realm-based.
         public override string PostProcessDescription(Pawn pawn, string description) =>
-            base.PostProcessDescription(pawn, CloudJournal.Impression(pawn) ?? description);
+            base.PostProcessDescription(pawn, CloudJournal.Impression(pawn, forMood: true) ?? description);
 #endif
 
         protected override ThoughtState CurrentStateInternal(Pawn pawn)
@@ -1429,8 +1604,9 @@ namespace Yunjianzi
     [HarmonyPatch(typeof(Thing), "TakeDamage")]
     internal static class Patch_Thing_TakeDamage_ZhuxieScaling
     {
-        private static bool Prefix(Thing __instance, ref DamageInfo dinfo)
+        private static bool Prefix(Thing __instance, ref DamageInfo dinfo, out CompYunjianziCultivation __state)
         {
+            __state = null;
             Pawn target = __instance as Pawn;
             Pawn attacker = dinfo.Instigator as Pawn;
             CompYunjianziCultivation attackerComp = attacker == null ? null : attacker.TryGetComp<CompYunjianziCultivation>();
@@ -1442,10 +1618,12 @@ namespace Yunjianzi
             if (dinfo.Def.harmsHealth && targetComp?.WearingJiuxiaoXianxu == true)
                 dinfo.SetAmount(dinfo.Amount * .5f);
 
-            if (dinfo.Weapon != YJZDefOf.YJZ_Weapon_Zhuxie) return true;
-            CompYunjianziCultivation comp = attacker == null ? null : attacker.TryGetComp<CompYunjianziCultivation>();
+            if (dinfo.Weapon != YJZDefOf.YJZ_Weapon_Zhuxie || attacker is SuimingEcho) return true;
+            var comp = attackerComp;
             if (comp == null || !comp.IsYunjianzi || !comp.HoldingZhuxie) return true;
-            dinfo.SetAmount(dinfo.Amount * (comp.SwordDamage / 25f) * comp.RobeHitFactor(__instance));
+            if (dinfo.Def.harmsHealth && comp.CanFeedSwordWard(__instance)) __state = comp;
+            float power = target == null ? comp.SwordDamage : comp.MeleeEdge;
+            dinfo.SetAmount(dinfo.Amount * (power / 25f) * comp.RobeHitFactor(__instance));
             // Buildings receive only the cultivated sword edge: no lightning
             // or other OnZhuxieHit pawn effects. Passable buildings take x4;
             // impassable buildings such as walls take x6 through DamageDef.
@@ -1453,6 +1631,11 @@ namespace Yunjianzi
                 dinfo.Def = YJZDefOf.YJZ_ZhuxieBuildingCut;
             if (comp.HasSkill(YunjianziSkills.ArmorIgnore) || (comp.Seal(5) && comp.Blade.path.chain==2 && target!=null)) dinfo.SetIgnoreArmor(true);
             return true;
+        }
+
+        private static void Postfix(CompYunjianziCultivation __state, DamageWorker.DamageResult __result)
+        {
+            __state?.FeedSwordWard(__result);
         }
     }
 

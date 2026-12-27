@@ -13,6 +13,9 @@ namespace Yunjianzi
         public const string SummonZhuxie = "sword.summon";
         public const string Prayer = "holy.prayer", Bless = "holy.bless", Praise = "holy.praise",
             Reward = "holy.reward", Guard = "holy.guard", Resonance = "holy.resonance", Wish = "holy.wish";
+        internal const string WindOrderEffect = "平日诛邪与剑影循风信引出风刃，每两秒至多一次。\n巽令集火八秒，龙卷持续十秒。初起每0.6秒席卷半径五格，至多新卷入四敌。三秒后风伤增强，半径扩至七格，至多新卷入六敌。越近风眼，风刃越烈。被卷起的敌人无法行走或出手。可用「引风」改向。\n己方命中巽令目标时追加风伤，每1.5秒可分袭四格内至多两敌。";
+        internal const string WindTideEffect = "金丹时亲自出手风伤更高。排浪后分剑力助风，初浪过后1.5秒，聚敌之风方可回旋。此后至回潮前，风刃也会追击本人命中的回潮范围内其他可见敌人。";
+        internal const string WindChorusEffect = "同伴以自身武器合击，龙卷盛势持续十二秒，风刃威力达到顶峰。每0.6秒横扫半径九格，至多新卷入八敌。没有风信时可先点选敌人。";
         public const string WindSign = "wind.sign", EastWind = "wind.east", TraceWound = "wind.trace",
             WindSleeve = "wind.sleeve", WindOrder = "wind.order", ClearCover = "wind.cover", WindChorus = "wind.chorus",
             WindBell = "artifact.wind.bell";
@@ -65,7 +68,6 @@ namespace Yunjianzi
         public const string ShenjiShield = "shenji.shield";
         public const string ShenjiPairControl = "shenji.paircontrol";
         public const string ShenjiDualControl = "shenji.dualcontrol";
-        public const string ShenjiAdvancement = "shenji.advancement";
         public const string ShenjiGauss = "shenji.gauss";
         public const string ShenjiAccessories = "shenji.accessories";
         public const string ShenjiRecallRepair = "shenji.recallrepair";
@@ -78,92 +80,92 @@ namespace Yunjianzi
         public static readonly List<YunjianziSkillNode> All = new List<YunjianziSkillNode>
         {
             N(SummonZhuxie, "诛邪剑契", "以灵力呼唤已经认主的诛邪，使仙剑回到手中。", 1, 0, 2),
-            N(WindSign, "引风式", "诛邪出剑加快。转攻新敌时，剑影乘风疾行，剑击留下四秒风信。", 1, 7, 0),
+            N(WindSign, "引风式", "诛邪出剑加快。转攻新敌时，剑影乘风疾行，剑击留下四秒风信。风信凝成四秒龙卷，每0.6秒从三格内新卷入至多两敌。风刃随龙卷切割周围诸敌，越近风眼，伤势越重。\n寻常之躯随风离地，不能行走或出手。重躯难离地，巨躯亦为罡风所撼。\n解锁「引风」，左键点地改向，右键放手。", 1, 7, 0),
             N(EastWind, "借东风", "朝风信目标接近的友军移速提高25%，首次向它出手的准备时间缩短30%。", 2, 7, 1, WindSign),
             N(TraceWound, "循隙", "诛邪与剑影循风信追伤。优先沿原伤处刺入其下仍完好的内部器官；无对应器官时追击原伤部位。", 2, 7, 0, WindSign),
-            N(WindSleeve, "风入袂", "剑光横截同伴受到的一次近战命中，再留一层可吸收20点伤害的风盾，持续三秒。全队共用四秒回援间隔。", 3, 7, 1, EastWind),
-            N(WindOrder, "巽令", "指定敌人号令八秒。己方每段实际命中追加6点风伤，神机优先集火。敌人死亡时风信传至十二格内最近敌人。冷却二十四秒。右键可开续令，只对原来手选的目标续令。", 4, 7, 0, TraceWound),
+            N(WindSleeve, "风入袂", "剑光横截同伴受到的一次近战命中，再留下20点风盾，持续三秒。全队共用四秒回援间隔。", 3, 7, 1, EastWind),
+            N(WindOrder, "巽令", WindOrderEffect + WindTideEffect + "\n神机优先集火巽令目标。传令择十二格内最近的敌人，持续时间不重置。冷却二十四秒。右键开启续令，自动指定三十格内的可见威胁，优先原目标。", 4, 7, 0, TraceWound),
             N(ClearCover, "开云", "同伴向风信目标射击时，掩体拦截几率减半。仍需能够射到目标。", 4, 7, 1, WindSleeve),
-            N(WindChorus, "八风同律", "令已征召或接战、射界可及的同伴合击一次。没有风信时可指定敌人，各自使用实际武器，随后恢复正常攻击节奏。冷却六十秒。", 5, 7, 1, WindOrder, ClearCover),
+            N(WindChorus, "八风同律", WindChorusEffect + "仅射界可及且已征召或接战的同伴响应。冷却六十秒。", 5, 7, 1, WindOrder, ClearCover),
             N(HeavenSpring, "天工机簧", "真玉钢为弦，日凌晶为枢。机簧可纳入常服，也可装入三垣秘仪斗、候风铎、九霄神光仪或镇岳天矛。\n\n真玉钢 ×6　高级零部件 ×1　日凌晶 ×4　辉钢 ×8\n常服或均衡吸收可得4800点淬炼值，保底一次绝品三选一。", 3, 3, 2),
-            N(VineScale, "长生藤甲片", "药汁入布，藤脉自生。甲片可淬炼道袍，也可制成九霄天铠或九霄镇岳铠的内衬。\n\n魔菇布 ×40　草药 ×12　日光果实 ×24　灵气丹 ×3\n轻甲或均衡吸收可得4800点淬炼值，保底一次绝品三选一。", 3, 3, 3),
+            N(VineScale, "长生藤甲片", "药汁入布，藤脉自生。甲片可淬炼道袍，也可制成九霄天铠或九霄镇岳铠的内衬。\n\n羽仿布 ×40　草药 ×12　日光果实 ×24　灵气丹 ×3\n轻甲或均衡吸收可得4800点淬炼值，保底一次绝品三选一。", 3, 3, 3),
             N(CloudBrocade, "云间织锦", "以金线织入云雷纹，将一缕清气留在经纬之间。织锦可炼制九霄仙絮、应愿璎珞，也可供灵宝鉴吸收。\n\n羽仿布 ×60　翡翠 ×12　黄金 ×20　道源丹 ×1\n礼装或均衡吸收可得4800点淬炼值，保底一次绝品三选一。", 3, 3, 4),
-            N(Alchemy, "炼丹炉", "筑基自悟炉法，可在青灵之玉建造一座炼丹炉。按丹方投料，炉火自行温养成丹。丹炉默认自动收取敌尸，缺火时优先搬运。可在「添火」页调整筛选。燃火时炼制速度翻倍。\n\n归元丹 · 回灵　　续脉丹 · 疗伤\n灵气丹 · 增修　　凝神丹 · 重抽与洗纹\n坐忘丹 · 入定　　道源丹 · 重选道途\n\n身披道袍服丹，药性留为丹引。可在「灵宝鉴」参悟或洗纹时引出不同衣纹。", 2, 3, 0),
-            N(WindBell, "候风铎", "于友军前方悬铎四秒，收铎按格挡数还击。截满九弹时自动反击，风墙向前展开二十六格，末端宽十一格，不能穿墙。风缚拘束近旁至多两名受伤敌人，满蓄反击时续缚。", 4, 3, 6, WindSign),
+            N(Alchemy, "炼丹炉", "筑基自悟炉法，可在青灵之玉建造一座炼丹炉。按丹方投料，炉火自行温养成丹。丹炉默认自动收取敌尸，缺火时优先搬运。可在「添火」页调整筛选。燃火时炼制速度翻倍。\n\n归元丹 · 回灵　　续脉丹 · 疗伤\n灵气丹 · 增修　　凝神丹 · 重抽与洗纹\n坐忘丹 · 入定　　道源丹 · 重选道途\n\n穿着道袍服用凝神丹，重抽和洗纹次数各增加 1 次，各最多储存 3 次。", 2, 3, 0),
+            N(WindBell, "候风铎", "佩戴时可同时维系两道龙卷，分卷各处之敌。引风时双卷并行，交叠处每轮只取较强的一次风伤。\n于友军前方悬铎四秒，收铎按格挡数还击。截满九弹时自动反击，风墙向前展开二十六格，末端宽十一格，不能穿墙。风缚拘束近旁至多两名受伤敌人，满蓄反击时续缚。", 4, 3, 6, WindSign),
             N(Tread, "踏浪身", "交战时移速提高30%。每行两格从脚下泛起一道涟漪，1秒扩至最大，保持1.5秒后消散。站定时，上一道消散后再泛起下一道。最大半径从练气时的3格起，每提升一个境界增加0.75格，化神时达6格。水灵的涟漪也随境界扩大。", 1, 6, 0),
-            N(Wave, "排浪", "以自身为中心起浪。五格内敌人受32点冲击，向外推四格。冷却十二秒。", 2, 6, 0, Tread),
+            N(Wave, "排浪", "初浪对五格内的敌人造成伤害并将其推开四格。命中后蓄起回潮，4.5秒后从自身所在处再次对五格内的敌人造成伤害。金丹时与巽令同用，回潮前可再分剑力催动风刃。冷却十二秒。", 2, 6, 0, Tread),
             N(Boat, "同舟", "涟漪扩至友方脚下时，提高其移速并降低所受近战伤害。一、二、三重水纹分别加成25%、35%、45%，最多三重。每离开一道水纹或水纹消散时，立即按剩余覆盖层数结算。", 2, 6, 1, Tread),
-            N(Recoil, "回澜护身", "受到近战攻击时自动卸去本次伤害的60%，对三格内敌人造成24点冲击并推开三格。独立冷却八秒。", 3, 6, 0, Wave),
-            N(HighTide, "重澜", "排浪扩大至八格，造成64点冲击并推敌六格。撞上墙或山岩再受32点冲击。", 4, 6, 0, Recoil),
-            N(EscortTide, "护舟潮", "交战时，周围二十四格内清醒的友方也会自动泛起涟漪，按云间子低两个境界计算，最低练气。范围内的同舟友方受到近战攻击时自动起浪，对三格内敌人造成24点冲击并推开三格。每人独立冷却十二秒。", 4, 6, 1, Boat),
+            N(Recoil, "回澜护身", "受到近战攻击时自动卸去本次伤害的60%，对三格内敌人造成伤害并推开三格。独立冷却八秒。", 3, 6, 0, Wave),
+            N(HighTide, "重澜", "排浪扩大至八格，初浪推敌六格，4.5秒后回潮。前后两浪均造成伤害。敌人撞上墙壁或山岩时会受到额外伤害。", 4, 6, 0, Recoil),
+            N(EscortTide, "护舟潮", "交战时，周围二十四格内清醒的友方也会自动泛起涟漪，按云间子低两个境界计算，最低练气。范围内的同舟友方受到近战攻击时自动起浪，对三格内敌人造成伤害并推开三格。每人独立冷却十二秒。", 4, 6, 1, Boat),
             N(Ocean, "沧海横流", "能命中敌人时自动发动。自身施展重澜，所有同舟友方各起一浪，覆盖六格、推敌五格。重叠的浪分别伤敌。一次消耗灵力上限的10%，至少12点。独立冷却六十秒，不占用排浪冷却。", 5, 6, 1, HighTide, EscortTide),
-            N(Jade, "沧浪佩", "排浪时为沿途友方回补48点护盾，无盾者获得六秒水衣。佩戴后可主动召出三只水元素，每只每1.5秒向8格内最近的可见敌人发射一枚水弹，造成6点基础伤害。可下令一同起浪，也会遇敌自动起浪，每只各造成12点冲击。水灵被击溃时爆发归潮，冲击六格内的敌人，造成32点伤害并推开四格。自然消散不触发。", 4, 3, 5, Tread),
-            N(Prayer, "静心祝", "驻足祝祷，每秒恢复8点剑罡。移动或攻击即收势。", 1, 5, 0),
-            N(Bless, "祝锋", "同图友方实际伤敌时追加4点圣光伤害。锋颂每层再加2点。", 2, 5, 1, Prayer),
-            N(Praise, "护主赞", "友方击倒最近十秒伤过云间子的敌人，为她包扎流血最重的伤口。", 2, 5, 0, Prayer),
-            N(Reward, "酬锋赞", "亲自击倒最近十秒伤过友方的敌人，为每名获救者疗伤或修复8点，并各加一层锋颂。锋颂持续20秒，可叠三层；满层后的下一次伤敌还礼，回补云间子18点剑罡。", 3, 5, 1, Bless),
+            N(Jade, "沧浪佩", "排浪时为沿途友方回补48点护盾，无盾者获得六秒水衣。佩戴后可主动召出三只水元素，出场时各有48点水衣，持续六秒。每只每1.5秒向8格内最近的可见敌人发射一枚水弹，造成伤害。三格内有可见敌人时，水灵自动起浪伤敌并将其推开，每只独立冷却三秒。水灵被击溃时爆发归潮，冲击六格内的敌人，造成伤害并推开四格。自然消散不触发。", 4, 3, 5, Tread),
+            N(Prayer, "静心祝", "驻足祝祷，已有剑影驰援全图。自身不受加持，同图友军每秒积8点护光，上限24。三秒后友军伤害提高60%、移速提高35%、减伤35%、攻击冷却缩短30%。神机伤害翻倍、移速提高50%、减伤50%、攻击冷却缩短40%。紫府起，每次祝祷中可召三名圣光护卫守护自己或同图友军，冷却24小时。收势或被击溃时消散。", 1, 5, 0),
+            N(Bless, "祝锋", "同图友方命中敌人时追加圣光伤害，锋颂层数越高，伤害越高。金丹期云间子亲自出手时效果增强，祝祷中这份加成转给友军。", 2, 5, 1, Prayer),
+            N(Praise, "护主赞", "友方击倒十秒内伤过云间子的敌人，为她包扎流血最重的伤口。祝祷中改为包扎获救的友军。", 2, 5, 0, Prayer),
+            N(Reward, "酬锋赞", "亲自击倒十秒内伤过友方的敌人，为获救者疗伤或修复8点，加一层锋颂。锋颂持续20秒，三层后下次伤敌回补云间子18点剑罡。祝祷中友军也可救援，还礼改为给出手者补18点护光。", 3, 5, 1, Bless),
             N(Guard, "圣卫侍机", "为同图每台己方神机各唤一名随行圣卫，拦截近敌并将贴身者推开一格。守护20秒，冷却40秒。右键可开续召，手动召出后若神机仍受威胁，冷却结束时再次守护。脱战六秒即止。", 4, 5, 1, Reward),
-            N(Resonance, "余音", "祝祷至少三秒后收势，接下来六秒继续回罡，八格内友方获得可吸收24点伤害的临时护盾。右键「静心祝」可选满三秒收势。", 4, 5, 0, Praise),
+            N(Resonance, "余音", "祝祷至少三秒后收势，同图神机与其他友军获得24点护盾，持续六秒。", 4, 5, 0, Praise),
             N(Wish, "大愿如是", "二十秒内借得其他次等道途金丹及以下的技能。主动与被动均生效，冷却两分钟。", 5, 5, 0, Guard, Resonance),
             N(Necklace, "应愿璎珞", "金丹明圣法宝。易位救友，借众愿疗伤。友军每实际叠一层锋颂记一愿，十愿齐应，至多照击二十敌。可切换手动蓄愿，满十愿后择机施放。", 4, 3, 4, Prayer),
             N(EmberBody, "星火身", "交战中每两秒凝成一枚绕身火星。练气至化神上限依次为一至五枚，火星只在施展飞焰时出击。", 1, 4, 0),
-            N(FireVolley, "飞焰", "指定敌人或地面，环身火星齐射；脱战时可临时引一星，命中后留下火苗并开始重新凝聚。燧焰火法含八成术法、两成热伤。", 2, 4, 0, EmberBody),
+            N(FireVolley, "飞焰", "手动指定敌人或地面，环身火星齐射，命中时造成伤害。金丹期自动施放时，蓄至两星即可分击两敌。脱战时可临时引一星，命中后留下火苗并开始重新凝聚。燧焰火法含八成术法、两成热伤。", 2, 4, 0, EmberBody),
             N(HeatWard, "辟暑真身", "免疫环境高温造成的中暑及灼伤。", 2, 4, 1, EmberBody),
             N(FlameRenewal, "浴火还真", "来袭火焰转为疗伤与剑罡。交战中敌人死于火焰，原处留下持续燃烧的火苗。", 3, 4, 1, HeatWard),
-            N(MeteorRain, "星落如雨", "主动召下三轮星火，在全图已显露的敌群间分批落下并留下火苗。无敌时可指定地面。冷却二十秒。", 4, 4, 0, FireVolley),
+            N(MeteorRain, "星落如雨", "主动召下三轮星火，在全图已显露的敌群间分批落下并留下火苗。金丹期每轮相隔1.5秒。飞焰自动齐射等末轮落地，手动仍可随时出击。无敌时可指定地面。冷却二十秒。", 4, 4, 0, FireVolley),
             N(ScarletMantle, "赤霞身", "交战中每行进一格蓄起一层赤霞，最多十层。下一次受到至少二十点的重击时，每层抵去五点伤害。", 4, 4, 1, FlameRenewal),
-            N(FlameEcho, "分焰化身", "从地图上的火焰唤出持诛邪剑影的分身，最多五具。同时继承剑术修为，剑击附火，被击灭时爆发焰浪。右键可开落星化身，手动施展星落如雨后从本轮余焰接续一次。", 5, 4, 0, MeteorRain, ScarletMantle),
-            N(FireGourd, "栖霞葫芦", "金丹燧焰法宝。一次巡飞三处倾火，首处可手动指定，后续优先另择敌群。每片火泊沿流向铺满3×5格，留地二十四秒，每半秒灼伤其上的敌人。到期时，火泊覆盖的每格都会喷出地火，每个敌人受一次24点基础伤害。多片火泊的伤害可叠加。火焰消散，回补剑罡。", 4, 3, 3, EmberBody),
+            N(FlameEcho, "分焰化身", "从火焰中唤出至多五具分身，继承剑术修为，剑击附火，被击灭时爆发焰浪。每具分身满罡出场，独享本体剑罡上限的50%。修得「噬血奉主」后，出剑的分身可与本体一同回罡。右键可开落星化身，手动施展星落如雨后从本轮余焰接续一次。", 5, 4, 0, MeteorRain, ScarletMantle),
+            N(FireGourd, "栖霞葫芦", "金丹燧焰法宝。一次巡飞三处倾火，首处可手动指定，后续优先另择敌群。每片火泊沿流向铺满3×5格，留地二十四秒，每半秒灼伤其上的敌人。到期时，火泊覆盖的每格都会喷出地火，对每个敌人造成一次伤害。多片火泊的伤害可叠加。火焰消散，回补剑罡。", 4, 3, 3, EmberBody),
             N(ArrayCore, "领域展开", "从练气起，以自身为中心展开随身霄雷领域，供雷遁与雷枪施法。消耗50点灵力，持续60秒。也可直接为雷遁或万钧天狱选点，确认后一起开阵。初次择定此途，占用一席道途名额。", 1, 1, 0),
             N(ArrayTeleport, "雷遁", "筑基后可借雷光瞬移至领域内的可站立位置。若未展开领域，另耗50点灵力开阵。", 2, 1, 1, ArrayCore),
 
             N(SwordEnchantment, "雷炁洗锋", "剑击附带镇压，使生灵短暂失神、机械失灵。目标受到控制后会暂时适应。", 2, 1, 0, ArrayCore),
             N(SwordWard, "剑罡卫形", "增强护体剑罡，使其能承受更多冲击，脱离攻击后也恢复得更快。", 2, 0, 0, SummonZhuxie),
 
-            N(SwordShadowsI, "双仪分光", "遇敌自动放出剑影，分头贯穿敌阵，游弋再击。周围无敌时自动收剑。", 3, 0, 1, SummonZhuxie),
-            N(BlinkChain, "神行逐寇", "缩地斩杀目标后，继续追向附近敌人。每次追击照常扣费，保留至少一成灵力和一次已悟雷遁所需的灵力。", 3, 0, 2, BlinkStrike),
+            N(SwordShadowsI, "双仪分光", "遇敌放出两道剑影，分头贯穿敌阵，游弋再击。紫府时，分剑会削弱诛邪的近战威力。周围无敌时自动收剑。", 3, 0, 1, SummonZhuxie),
+            N(BlinkChain, "神行逐寇", "缩地斩杀后追向附近敌人。紫府最多追斩一次，金丹两次，化神不再限次。每次追击照常扣费，保留至少一成灵力和一次已悟雷遁所需的灵力。", 3, 0, 2, BlinkStrike),
             N(SwordRainGolden, "九霄剑阵", "改进天剑雨，使其能积蓄更多跃击，并扩大连斩的范围。", 3, 0, 3, SwordRain),
-            N(BlinkStrike, "缩地御剑", "闪至敌后，持诛邪蓄势一斩。若身后受阻，便从侧旁切入。征召时可自动施展，落地后依照兵器原有节奏接续近战。", 2, 0, 2, SummonZhuxie),
-            N(SwordRain, "天剑垂象", "万剑归一，凌空劈阵。剑影尽归掌中，随一剑劈落而散，虚影继而穿阵八斩。剑雨范围随修为扩大。", 2, 0, 3, SummonZhuxie),
-            N(CloudSwordArray, "云海剑匣", "紫府境花费1点灵力参悟，在米莉拉研究页完成2000进度后，可于仙器炼制台炼制。佩戴后获得以下效果：\n\n六剑归匣：额外增加6道常随剑影，自行寻敌攻伐。\n灵机周流：灵力自然恢复速度提高50%，移动速度增加0.5格/秒，近战与射击冷却系数各降低0.2。\n剑罡护主：剑罡上限提高50%，单次伤害最高按100点结算。剑罡受损越过三分之一刻度时，向5格内敌人爆发剑气，并将敌方单位击退至多4格。\n御剑助工：未征召且周围无敌时，双剑协助云间子建造、拆除、维修、采割、采矿、制作、清洁及清雪除沙，到位后出力加倍。余剑清扫十格内家园，随建随筑、随扫随清。佩戴即生效，不耗灵力。征召或遇敌时暂停，安全后自动恢复。", 3, 3, 0),
+            N(BlinkStrike, "缩地御剑", "闪至敌后，遇阻则从侧旁切入。目标健康降至40%及以下时使出重斩，化神后剑剑皆为重斩。紫府、金丹有常随剑影时，自动迎敌会先放剑试锋。手动施展立即切入，落地接续近战。", 2, 0, 2, SummonZhuxie),
+            N(SwordRain, "天剑垂象", "万剑归一，凌空劈阵。剑影尽归掌中，随一剑劈落而散，虚影继而穿阵八斩。紫府、金丹时，每斩首敌承受全伤，其余敌人承受四分之一。自动缩地待八斩结束再出手。剑雨范围随修为扩大。", 2, 0, 3, SummonZhuxie),
+            N(CloudSwordArray, "云海剑匣", "占用米莉拉无人机位，可与三垣秘仪斗同佩。\n\n佩戴后获得以下效果：\n\n六剑归匣：额外增加6道常随剑影，自行寻敌攻伐。紫府和金丹时，分剑会削弱诛邪的近战威力，已悟双仪分光则不重复扣减。\n灵机周流：灵力自然恢复速度提高50%，移动速度增加0.5格/秒，近战与射击冷却系数各降低0.2。\n剑罡护主：剑罡上限提高50%，单次伤害最高按100点结算。剑罡受损越过三分之一刻度时，向5格内敌人爆发剑气，并将敌方单位击退至多4格。\n御剑助工：未征召且周围无敌时，双剑协助云间子建造、拆除、维修、采割、采矿、制作、清洁及清雪除沙，到位后出力加倍。余剑清扫十格内家园，随建随筑、随扫随清。佩戴即生效，不耗灵力。征召或遇敌时暂停，安全后自动恢复。", 3, 3, 0),
             N(ArrayTeleportShock, "紫电惊雷", "雷遁落定时释放震雷，推开附近敌人并以电磁脉冲扰乱机械。化神时震雷随境界自动进阶。", 3, 1, 1, ArrayTeleport),
 
-            N(SwordShadowsII, "四象巡天", "维系更多剑影，分路贯穿敌阵。回程遇敌时，剑影会立即转向。金丹时常随剑影基础伤害为诛邪的62%。", 4, 0, 1, SwordShadowsI),
-            N(LightningEnchantment, "神霄雷篆", "在诛邪刻入引雷纹，使剑击与缩地斩击能够引下天雷，冲击目标周围并扰乱机械。剑影引雷仍有各自的间隔。", 4, 1, 0, SwordEnchantment),
-            N(SwordHealing, "噬血奉主", "诛邪击中敌人后，将剑息引回主人身上，帮助收拢伤口、减轻流血。", 4, 0, 0, SwordWard),
+            N(SwordShadowsII, "四象巡天", "维系更多剑影，分路贯穿敌阵。回程遇敌时，剑影会立即转向。金丹时，分剑会削弱诛邪的近战威力。参悟道途后，剑影和天剑雨的威力也随剑力而变。", 4, 0, 1, SwordShadowsI),
+            N(LightningEnchantment, "神霄雷篆", "在诛邪刻入引雷纹，使剑击与缩地斩击能够引下天雷，冲击目标周围并扰乱机械。引雷威力随剑伤而变，金丹期蓄力投枪时减弱，化神时增强。剑击、缩地与投枪共用半秒引雷间隔。剑影引雷另计间隔。", 4, 1, 0, SwordEnchantment),
+            N(SwordHealing, "噬血奉主", "手持诛邪攻击仍站立的敌人时，按实际剑伤等量回补剑罡，最多回满。普攻、缩地御剑、常随剑影、天剑雨与分焰化身的直接剑击均可回罡。化身及其剑影造成的实际剑伤，另为该化身等量回罡。附加道伤、词条追击和攻建筑不计。", 4, 0, 0, SwordWard),
             N(DeathLock, "抱一守命", "遭受致命威胁时，诛邪暂时护住主人的生机。发动后需要很久才能恢复。", 4, 0, 4, SummonZhuxie),
-            N(ArrayStorm, "万钧天狱", "手动指定落点，蓄力两秒后掷出雷枪，贯穿沿途并在落点爆发，伤及敌方单位和建筑、扰乱机械。雷枪落地后继续引雷二十秒，冷却十秒。若未展开领域，另耗50点灵力随枪开阵。", 4, 1, 2, ArrayCore),
+            N(ArrayStorm, "万钧天狱", "手动指定落点，蓄力两秒后掷出雷枪，贯穿与落地爆发分别造成伤害，对建筑威力尤强，并能扰乱机械。落地后继续引雷二十秒，冷却十秒。若未展开领域，另耗50点灵力随枪开阵。", 4, 1, 2, ArrayCore),
 
-            N(SwordShadowsIII, "太虚万剑", "以元神维系密集剑影，持续射向敌阵。化神时常随剑影基础伤害为诛邪的55%。", 5, 0, 1, SwordShadowsII),
+            N(SwordShadowsIII, "太虚万剑", "以元神维系密集剑影，持续射向敌阵。化神时常随剑影威力大增。", 5, 0, 1, SwordShadowsII),
             N(ChainLightningEnchantment, "万劫雷锋", "剑击额外释放连锁闪电，在附近敌人之间跳跃，并附带电磁脉冲。此效果与落雷分别生效。", 5, 1, 0, LightningEnchantment),
             N(ArmorIgnore, "照见真形", "使诛邪、缩地斩击与剑影越过装甲防护，直击目标。", 5, 0, 5, SummonZhuxie),
             N(ShadowAffixes, "诸天剑契", "使剑影承载所选道途中已经掌握的镇压与引雷效果。剑影的引雷节奏仍与本剑不同。", 5, 0, 0, SwordShadowsI),
             N(SwordRainSpirit, "太虚剑劫", "增强天剑雨虚影连斩的威力，并加快充能。", 5, 0, 3, SwordRainGolden),
-            N(SanyuanMiyi, "三垣秘仪斗", "紫府境花费1点灵力参悟，在米莉拉研究页完成2000进度后，可于仙器炼制台炼制。佩戴后获得以下效果：\n\n三垣集结：一机一阵，玉星引路。阵起0.2秒后，将本图可调度的绑定神机传到身旁。消耗4%灵力，冷却30秒。落地后以2.5倍移速冲阵3秒，随后5秒移速提高20%。落地8秒内首次瞄准或近战收招时间缩短75%。\n百工同调：佩戴时，18格内的我方机械族全局工作速度提高15%。包括神机，无需征召，不耗灵力，不叠加。\n同契护道：神机击伤敌人，主人所受敌方伤害降低20%，持续3秒。后续命中仅刷新时间。\n神机同契：绑定神机伤害提高30%，护盾恢复速度提高50%。命中敌人反哺剑罡并充能；不同神机接连命中同敌时额外共鸣。\n三曜归墟：满100能量可指定方向连续扫射三道光束，默认也会自动寻敌释放，将路径敌人推向远端。归墟印持续8秒，神机命中时向6格内同印敌人传递25%伤害。\n百骸归元：神机脱战10秒后，每秒消耗主人2点灵力修复3点普通损伤。不会复活或恢复缺失部件。", 3, 3, 1),
-            N(JiuxiaoXianxu, "九霄仙絮", "霄雷道途法宝：金丹境花费1点灵力参悟，在米莉拉研究页完成2000进度后，可于仙器炼制台炼制。次等道途法宝最多同时佩戴两种。佩戴后获得以下效果：\n\n九霄引雷：神霄雷电与雷枪爆发伤害翻倍，强化已掌握的雷法；佩戴本器不会解锁道途或自动落雷。\n仙絮护身：受到的伤害降低50%。每次引下天雷，恢复剑罡上限的0.5%，最低恢复10点。\n雷炁化生：落雷处凝成雷兽，存续30秒，同地图最多20只。雷兽消散时返还对应落雷实际灵力消耗的80%。", 4, 3, 2, ArrayCore),
+            N(SanyuanMiyi, "三垣秘仪斗", "占用帽位，与帽子、头盔互斥，可与云海剑匣同佩。\n\n佩戴后获得以下效果：\n\n三垣集结：悬停预览落点。阵起0.2秒后，本图可调度的绑定神机各循一座星阵降临身旁。星阵留痕，玉星随行。消耗4%灵力，冷却30秒。落地后以2.5倍移速冲阵3秒，随后5秒移速提高20%。落地8秒内首次瞄准或近战收招时间缩短75%。\n百工同调：佩戴时，18格内的我方机械族全局工作速度提高15%。包括神机，无需征召，不耗灵力，不叠加。\n同契护道：神机击伤敌人，主人所受敌方伤害降低20%，持续3秒。后续命中仅刷新时间。\n神机同契：绑定神机伤害提高30%，护盾恢复速度提高50%。命中敌人反哺剑罡并充能；不同神机接连命中同敌时额外共鸣。\n三曜归墟：充能满100后自动寻敌，也可手动指定方向。前两道星光自左右扫合，将敌人推向远端。第三道汇聚三曜之力，沿中线贯穿敌阵，破甲之力更强。归墟印持续8秒，神机命中时向6格内同印敌人传递25%伤害。\n百骸归元：神机脱战10秒后，每秒消耗主人2点灵力修复3点普通损伤。不会复活或恢复缺失部件。", 3, 3, 1),
+            N(JiuxiaoXianxu, "九霄仙絮", "金丹霄雷法宝。\n\n九霄引雷：神霄雷电与雷枪爆发伤害翻倍，强化已掌握的雷法；佩戴本器不会解锁道途或自动落雷。\n仙絮护身：受到的伤害降低50%。每次引下天雷，恢复剑罡上限的0.5%，最低恢复10点。\n雷炁化生：落雷处凝成雷兽，存续30秒，同地图最多20只。雷兽消散时返还对应落雷实际灵力消耗的80%。", 4, 3, 2, ArrayCore),
 
-            N(ShenjiSummon, "灵机启明", "掌握青羽核心的凝成方法，解锁青羽机侍培育与基础装备制造。紫府境可参悟「神机进阶」，升炼更高阶核心。神机平时常速行进。手动与自动作战时，发现28格内可见的敌人便以2.5倍移速冲阵3秒，随后移速提高20%。随行或参战时也能响应主人视野内的敌情。连续5秒未见敌人恢复常速，换目标不会反复冲阵。现役神机与各类核心共用额度，总量未满时才能凝成新核心。", 1, 2, 4),
+            N(ShenjiSummon, "灵机启明", "掌握青羽核心的凝成方法，解锁青羽机侍培育与基础装备制造。紫府参悟「日轮炼光」可改装为玄翎灵卫，金丹参悟「天工曜世」可再升为九霄天将。神机平时常速行进。手动与自动作战时，发现28格内可见的敌人便以2.5倍移速冲阵3秒，随后移速提高20%。随行或参战时也能响应主人视野内的敌情。连续5秒未见敌人恢复常速，换目标不会反复冲阵。现役神机与核心共用凝核额度。已解锁下一阶改装的机体不占凝核额度。", 1, 2, 4),
             N(ShenjiGatling, "连星机括", "解锁连星机括。每轮三发离子弹，落地炸开，适合压制聚在一起的敌人。", 2, 2, 0, ShenjiSummon),
             N(ShenjiRocketJump, "流火神行", "使神机能够远距离跃迁，自主作战时也可用来脱离近敌。", 2, 2, 2, ShenjiSummon),
-            N(ShenjiShield, "玉光结盾", "为神机提供偏射护盾。受到攻击时消耗盾能，仍有盾能时可完整承受最后一击；电磁脉冲会使其直接破碎。", 2, 2, 3, ShenjiSummon),
-            N(ShenjiPairControl, "神分两仪", "同时操控两台神机。现役神机与各类核心共用两个名额。", 2, 2, 7, ShenjiSummon),
-            N(ShenjiDualControl, "神分四象", "同时操控四台神机。现役神机与各类核心共用四个名额。", 3, 2, 7, ShenjiPairControl),
-            N(ShenjiAdvancement, "神机进阶", "一枚青羽，重炼灵路，便可承载玄翎。待金丹照彻九宫，再开天将之机。\n\n紫府 · 玄翎灵卫\n在合玉炉将青羽核心升炼为玄翎核心，于米莉安培育器培育玄翎灵卫。\n\n金丹 · 九霄天将\n自动解锁玄翎核心升炼为九霄核心，并可培育九霄天将，无需再次参悟。\n\n升炼消耗前一阶核心。已出阵的神机保留原机体，武器、装甲和操控数量沿各自分支解锁。", 3, 2, 4, ShenjiSummon),
-            N(ShenjiGauss, "日轮炼光", "解锁贯日光铳，用日凌晶将光束聚到远处的目标上。", 3, 2, 0, ShenjiGatling),
+            N(ShenjiShield, "玉光结盾", "神机、水灵、雷灵、圣光卫士、分焰化身与云麒麟各得600点偏射护盾，问道仪召来的护卫也能受益。远程与爆炸每击消耗50点，近战消耗300点。最后一点盾能仍可挡下整次命中。电磁脉冲会直接破盾，破盾20秒后开始恢复。", 2, 2, 3, ShenjiSummon),
+            N(ShenjiPairControl, "神分两仪", "同时操控两台神机。凝核额度提升至二枚。", 2, 2, 6, ShenjiSummon),
+            N(ShenjiDualControl, "神分四象", "同时操控四台神机。凝核额度提升至四枚。", 3, 2, 6, ShenjiPairControl),
+            N(ShenjiGauss, "日轮炼光", "青羽机侍 → 玄翎灵卫\n解锁玄翎核心、贯日光铳与玄翎装备。\n\n在合玉炉将青羽核心升炼为玄翎核心。选中青羽机侍，右键点击玄翎核心即可改装。也可用这枚核心在米莉安培育器培育玄翎灵卫。", 3, 2, 0, ShenjiGatling),
 #if NET10_0_OR_GREATER
-            N(ShenjiAccessories, "诸器同参", "开放米莉安通用配件，并解锁九霄天将专属高级芯片。在米莉安配件工作台制作，在配件页的头部槽三选一。踏云御阵可近战凝罡，观星定轨可标记敌群，灵术演算可部署灵兵、破盾重障。", 4, 2, 5, ShenjiSummon),
+            N(ShenjiAccessories, "诸器同参", "开放米莉安通用配件与九霄天将专属高级芯片。每台可安装 1 枚头部芯片，战技自动触发。\n\n近战·踏云御阵　天门牵敌、藏锋控场、战影护阵。\n远程·观星定轨　星网截敌、单镜分射、原路逆扫。\n辅助·灵术演算　全队宫灯、破盾回溯、剑影驰援。", 4, 2, 4, ShenjiSummon),
 #else
-            N(ShenjiAccessories, "诸器同参", "使神机能够使用米莉安通用配件，并解锁九霄天将使用的灵术演算芯片。", 4, 2, 5, ShenjiSummon),
+            N(ShenjiAccessories, "诸器同参", "使神机能够使用米莉安通用配件，并解锁九霄天将使用的灵术演算芯片。", 4, 2, 4, ShenjiSummon),
 #endif
-            N(ShenjiRecallRepair, "败形归炉", "神机即将被彻底击溃时，将其召回云间子附近并重整机体。发动后需要较长时间恢复。", 4, 2, 6, ShenjiSummon),
-            N(ShenjiDarkShield, "太阴天幕", "强化偏射护盾，提升承载能力、降低受击消耗，并使其能够抵御电磁脉冲。", 4, 2, 3, ShenjiShield),
-            N(ShenjiLegendaryFirepower, "天工曜世", "解锁九霄神光仪，使神机能够持续输出高阶辉光火力。", 4, 2, 0, ShenjiGauss),
-            N(ShenjiRicochetLaser, "流光千折", "使辉光命中后折向附近敌人。每次折射都会减弱。", 4, 2, 1, ShenjiGauss),
-            N(ShenjiQuadControl, "念镇九宫", "同时操控九台神机。现役神机与各类核心共用九个名额。", 5, 2, 7, ShenjiDualControl),
-            N(ShenjiWyvern, "旧契重明", "循着手记里的旧约，唤来曾陪前代远行的云麒麟。平日协助搬运，战时主动迎敌、保护友军。形态随云间子的境界变化，突破后再次呼唤即可显现新形态。", 3, 2, 8, ShenjiSummon),
+            N(ShenjiRecallRepair, "败形归炉", "神机即将被彻底击溃时，将其召回云间子附近并重整机体。发动后需要较长时间恢复。", 4, 2, 5, ShenjiSummon),
+            N(ShenjiDarkShield, "太阴天幕", "神机与召唤物的偏射护盾基础容量提高至2000点。远程与爆炸每击消耗20点，近战消耗50点。有盾时可抵御电磁脉冲，不消耗盾能。", 4, 2, 3, ShenjiShield),
+            N(ShenjiLegendaryFirepower, "天工曜世", "玄翎灵卫 → 九霄天将\n解锁九霄核心、九霄神光仪与天将装备。\n\n在合玉炉将玄翎核心升炼为九霄核心。选中玄翎灵卫，右键点击九霄核心即可改装。也可用这枚核心在米莉安培育器培育九霄天将。", 4, 2, 0, ShenjiGauss),
+            N(ShenjiRicochetLaser, "流光千折", "辉光命中后，最多再折射 3 次。每次折向 7 格内最近且尚未命中的敌人，造成伤害。", 4, 2, 1, ShenjiGauss),
+            N(ShenjiQuadControl, "念镇九宫", "同时操控九台神机。凝核额度提升至九枚。", 5, 2, 6, ShenjiDualControl),
+            N(ShenjiWyvern, "旧契重明", "唤来云麒麟，平日协助搬运，远行时可供骑乘。遇敌自动参战，移速翻倍 6 秒。与麟威战吼叠加时移速为平时的 3 倍。突破后再次召唤可使其进阶。", 3, 2, 7, ShenjiSummon),
 
         };
 
+        // The tree is created once. Evaluate damage text with the current mod settings when shown.
         private static YunjianziSkillNode N(string id, string label, string description, int realm, int branch, int lane, params string[] prerequisites)
         {
             return new YunjianziSkillNode(id, label, description, realm, branch, lane, prerequisites);
@@ -221,7 +223,7 @@ namespace Yunjianzi
     {
         public readonly string Id;
         public readonly string Label;
-        public readonly string Description;
+        public string Description { get; }
         public readonly int Realm;
         public readonly int Branch;
         public readonly int Lane;
@@ -242,14 +244,20 @@ namespace Yunjianzi
     public sealed partial class CompYunjianziCultivation
     {
         private List<string> learnedSkills = new List<string>();
-        private bool separateShenjiAdvancement = true;
+        internal int LearnedCount => learnedSkills?.Count ?? 0;
 
         private List<string> selectedDaoPaths = new List<string>();
         internal int DaoPathCapacity { get { return YunjianziSkills.DaoPathLimit(Realm); } }
         internal string DaoPathStatus
         {
-            get { return "道途 " + (selectedDaoPaths == null ? 0 : selectedDaoPaths.Count) + "/" + DaoPathCapacity +
-                " · 金丹前独修一途，丹成可兼修第二途"; }
+            get
+            {
+                int used=selectedDaoPaths?.Count??0, capacity=DaoPathCapacity;
+                string hint=used>=capacity
+                    ? (capacity==1?"此席已定，结丹后可兼修第二途":"两席已满，可服道源丹重选")
+                    : (capacity==1?"金丹前独修一途":used==0?"金丹可兼修两途":"尚可兼修一途");
+                return $"道途 {used}/{capacity} · {hint}";
+            }
         }
         private void SelectNodePath(YunjianziSkillNode node)
         {
@@ -294,25 +302,43 @@ namespace Yunjianzi
             return Mathf.RoundToInt(EnergyCapForRealm(node.Realm) * fraction);
         }
 
-        internal string SkillLockReason(YunjianziSkillNode node)
+        internal string SkillLockReason(YunjianziSkillNode node) => DescribeSkillLock(node, out _, out _);
+
+        // The tree, the index and the purchase check must agree about the first unmet condition.
+        internal string DescribeSkillLock(YunjianziSkillNode node, out string shortLabel, out YunjianziSkillNode prerequisite)
         {
+            shortLabel = "未解锁";
+            prerequisite = null;
             if (node == null) return "无效技能。";
             if (HasLearned(node.Id)) return "已掌握。";
             if (!HasOpenedBoundScroll) return "需要先研读《问道录》。";
-            if (Realm < node.Realm) return "需要达到" + RealmName(node.Realm) + "境。";
+            if (Realm < node.Realm)
+            {
+                shortLabel = "需" + RealmName(node.Realm);
+                return "需要达到" + RealmName(node.Realm) + "境。";
+            }
             string path = YunjianziSkills.DaoPathFor(node);
             if (path != null && !YunjianziSkills.CanSelectDaoPath(selectedDaoPaths, path, Realm))
+            {
+                shortLabel = "道途已满";
                 return Realm < 4 ? "道途名额已满，金丹境可兼修第二条道途。" : "最多只能参修两条道途。";
+            }
             for (int i = 0; i < node.Prerequisites.Length; i++)
             {
                 if (!HasLearned(node.Prerequisites[i]))
                 {
-                    YunjianziSkillNode prerequisite = YunjianziSkills.Get(node.Prerequisites[i]);
-                    return "前置未解锁：" + (prerequisite == null ? "诛邪剑契" : prerequisite.Label) + "。";
+                    prerequisite = YunjianziSkills.Get(node.Prerequisites[i]);
+                    string name = prerequisite?.Label ?? "诛邪剑契";
+                    shortLabel = "先悟" + name;
+                    return "前置未解锁：" + name + "。";
                 }
             }
             int cost = SkillCost(node);
-            if (Energy + .001f < cost) return "当前灵力不足，需要" + cost + "点。";
+            if (Energy + .001f < cost)
+            {
+                shortLabel = EnergyMax + .001f < cost ? "灵力上限不足" : "缺 " + Mathf.CeilToInt(cost - Energy) + " 灵力";
+                return "当前灵力不足，需要" + cost + "点。";
+            }
             return null;
         }
 
@@ -369,24 +395,25 @@ namespace Yunjianzi
             if (learnedSkills == null) learnedSkills = new List<string>();
             learnedSkills.Add(node.Id);
             SelectNodePath(node);
-            YunjianziArtifactResearch.UnlockLearned(learnedSkills);
+            ArtifactCrafting.UnlockLearned(learnedSkills);
             if (node.Id == YunjianziSkills.SwordWard) Shield = ShieldMax;
             if (node.Id == YunjianziSkills.ShenjiShield || node.Id == YunjianziSkills.ShenjiDarkShield)
                 RefreshBoundShenjiShields();
             string note = node.Id switch
             {
-                YunjianziSkills.ArrayCore => "我走到哪儿，阵眼就跟到哪儿。",
-                YunjianziSkills.EmberBody => "难怪书角有一块焦痕。",
-                YunjianziSkills.Prayer => "我一静下心，剑罡就慢慢聚起来了。",
-                YunjianziSkills.Tread => "收起翅膀，水面也托得住我。",
-                YunjianziSkills.WindSign => "剑收回来了，风还沿着剑路走。",
-                YunjianziSkills.Boat => "原来我的水纹也能托住别人。",
-                YunjianziSkills.ShenjiWyvern => "旧约旁画着一只小麒麟。她喜欢让人挠角根。",
-                YunjianziSkills.BlinkStrike => "照这一步走，竟能直接绕到对手身后。",
-                YunjianziSkills.ShenjiAdvancement => Realm >= 4 ? "玄翎与九霄的灵路都已通明，可往合玉炉升炼核心。" : "玄翎灵路已通。待结金丹，九霄自开。",
-                YunjianziSkills.ShenjiSummon => "我认得这枚米莉安的职阶许可。多出来的几笔，是前代添的。",
-                YunjianziSkills.WindSleeve => "借这阵风，我的剑就能替人挡一刀。",
-                YunjianziSkills.CloudSwordArray => "剑匣的图我看懂了。前代竟还画了怎么用飞剑扫地。",
+                YunjianziSkills.ArrayCore => "以身为阵眼，霄雷领域随我而行。",
+                YunjianziSkills.EmberBody => "交战时，灵力将凝作护身星火，可用飞焰御火攻敌。",
+                YunjianziSkills.Prayer => "驻足祝祷，可令剑影驰援四方，为同图友军积聚护光。",
+                YunjianziSkills.Tread => "交战时踏浪疾行，步步生出涟漪。",
+                YunjianziSkills.WindSign => "剑势随风而疾，击中敌人可留下风信。",
+                YunjianziSkills.Boat => "涟漪所及，友军行得更快，受到的近战伤害也会减轻。",
+                YunjianziSkills.ShenjiWyvern => "云间旧契已明，可召唤云麒麟同行。",
+                YunjianziSkills.BlinkStrike => "御剑缩地，可一瞬掠至敌后出剑。",
+                YunjianziSkills.ShenjiGauss => "可在合玉炉升炼玄翎核心，将青羽机侍改装为玄翎灵卫。",
+                YunjianziSkills.ShenjiLegendaryFirepower => "可在合玉炉升炼九霄核心，将玄翎灵卫改装为九霄天将。",
+                YunjianziSkills.ShenjiSummon => "已悟青羽神机核心的凝炼之法，可培育青羽机侍。",
+                YunjianziSkills.WindSleeve => "剑光乘风回援，可为友军挡下近战一击，留下风盾。",
+                _ when ArtifactCrafting.IsArtifact(node.Id) => "可在仙器炼制台炼制。",
                 _ => ""
             };
             RememberMoment("我刚悟了「" + node.Label + "」。");
@@ -436,7 +463,7 @@ namespace Yunjianzi
                 if (!learnedSkills.Contains(node.Id)) learnedSkills.Add(node.Id);
                 SelectNodePath(node);
             }
-            YunjianziArtifactResearch.UnlockLearned(learnedSkills);
+            ArtifactCrafting.UnlockLearned(learnedSkills);
             Shield = ShieldMax;
             Messages.Message("DEV：已解锁" + RealmLabel + "及之前的全部技能。", Pawn, MessageTypeDefOf.PositiveEvent, false);
         }
@@ -447,7 +474,7 @@ namespace Yunjianzi
             if (learnedSkills == null) learnedSkills = new List<string>();
             learnedSkills.Add(node.Id);
             SelectNodePath(node);
-            YunjianziArtifactResearch.UnlockLearned(learnedSkills);
+            ArtifactCrafting.UnlockLearned(learnedSkills);
             if (node.Id == YunjianziSkills.SwordWard) Shield = ShieldMax;
             if (node.Id == YunjianziSkills.ShenjiShield || node.Id == YunjianziSkills.ShenjiDarkShield)
                 RefreshBoundShenjiShields();
@@ -496,41 +523,33 @@ namespace Yunjianzi
         {
             Scribe_Collections.Look(ref learnedSkills, "yjz_learnedSkills", LookMode.Value);
             Scribe_Values.Look(ref daoReset,"insightReset");
-            Scribe_Values.Look(ref separateShenjiAdvancement, "yjz_separateShenjiAdvancement");
             Scribe_Collections.Look(ref selectedDaoPaths, "yjz_selectedDaoPaths", LookMode.Value);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 selectedDaoPaths = (selectedDaoPaths ?? new List<string>())
                     .Where(path => path == YunjianziSkills.ThunderPath || path == "fire" || path == "holy" || path == "water" || path == "wind").Distinct().ToList();
-                learnedSkills = YunjianziSkills.NormalizeLearnedSkills(learnedSkills);
-                // Older saves bought core upgrades through the firepower branch.
-                // Mark this conversion even for pawns who had not reached it yet.
-                if (!separateShenjiAdvancement)
+                // Convert only the retired standalone node, preserving the tiers already open.
+                // Normalization removes duplicates and the legacy ID never gets written again.
+                if (learnedSkills?.Remove("shenji.advancement") == true)
                 {
-                    if ((HasLearned(YunjianziSkills.ShenjiGauss) || HasLearned(YunjianziSkills.ShenjiLegendaryFirepower)) &&
-                        !HasLearned(YunjianziSkills.ShenjiAdvancement))
-                        learnedSkills.Add(YunjianziSkills.ShenjiAdvancement);
-                    separateShenjiAdvancement = true;
+                    learnedSkills.Add(YunjianziSkills.ShenjiGatling);
+                    learnedSkills.Add(YunjianziSkills.ShenjiGauss);
+                    if (Realm >= 4) learnedSkills.Add(YunjianziSkills.ShenjiLegendaryFirepower);
                 }
+                learnedSkills = YunjianziSkills.NormalizeLearnedSkills(learnedSkills);
                 foreach (string id in learnedSkills) SelectNodePath(YunjianziSkills.Get(id));
-                YunjianziArtifactResearch.UnlockLearned(learnedSkills);
+                ArtifactCrafting.UnlockLearned(learnedSkills);
             }
         }
 
     }
 
     [StaticConstructorOnStartup]
-    public sealed class Window_YunjianziCultivationTree : Window
+    public sealed partial class Window_YunjianziCultivationTree : Window
     {
         private static readonly string Heading = string.Join(" ", YunjianziSkills.BookTitle.ToCharArray());
-        private static readonly Color Panel = new Color(.025f, .075f, .09f, .99f);
-        private static readonly Color JadeDark = new Color(.055f, .16f, .17f, .98f);
-        private static readonly Color JadeLine = new Color(.50f, .78f, .76f, .82f);
-        private static readonly Color Ivory = new Color(.88f, .91f, .82f, 1f);
-        private static readonly Color LineLearned = new Color(.53f,.84f,.79f,.96f);
-        private static readonly Color LineLocked = new Color(.63f,.71f,.71f,.66f);
-        private static readonly Color Gold = new Color(.93f, .76f, .35f, 1f);
-        private static readonly Color Mist = new Color(.64f, .82f, .82f, 1f);
+        private static readonly Color LineLearned = BookInk.Fade(BookInk.Jade,.93f);
+        private static readonly Color LineLocked = BookInk.Fade(BookInk.Walnut,.58f);
         private readonly CompYunjianziCultivation comp;
         private readonly Dictionary<string, Rect> nodeRects = new Dictionary<string, Rect>();
         private int selectedBranch;
@@ -538,12 +557,14 @@ namespace Yunjianzi
         private static readonly string[] BranchTitles = { "主线 · 御剑诀", "道途 · " + YunjianziSkills.DaoName("thunder"), "主线 · 神机诀", "杂艺 · 丹器", "道途 · " + YunjianziSkills.DaoName("fire"), "道途 · " + YunjianziSkills.DaoName("holy"), "道途 · " + YunjianziSkills.DaoName("water"), "道途 · " + YunjianziSkills.DaoName("wind") };
         private static readonly string[] BranchIntroductions =
         {
-            "我在剑谱的空白处补了对翅膀。照着一试，转身果然顺了。",
-            "霄雷诀 · 以剑引雷，循雷移形。练气可展开随身领域，化神时震雷进阶。",
-            "青羽机侍起于练气。紫府参悟「神机进阶」，可培育玄翎灵卫，金丹再启九霄天将。核心在合玉炉升炼，机体在米莉安培育器中成形。",
-            "筑基悟炉法。紫府可分别参悟机簧、藤甲片与织锦，各耗1点灵力，悟后即可亲制。\n剑匣与秘仪斗为主线法宝。金丹可依道途参悟法宝，至多佩戴两件道途法宝。每件法宝另需完成2000进度的研究。",
-            "燧焰诀 · 把星火攒在身边，一齐放出去。余焰烧尽时，剑罡回到身上。",
-            "明圣诀 · 静心祝祷能养回剑罡。击倒伤过友方的敌人，还能为友方疗伤。", "潋滟诀 · 踏浪而行。涟漪能护住沿途的友方，也能推开近敌。", "引巽诀 · 以剑留下风信，指引友方合击同一目标。"
+            "御剑诀 · 一声「诛邪」，三尺秋水破云来。",
+            "霄雷诀 · 剑已归鞘，万壑雷声犹未歇。",
+            "神机诀 · 刻木为偶，引灵为脉，分神御之。　「哈，这傀儡术也太原始了，看我的！」\n我把灵路织进米莉安的回路后，傀儡和米莉安联手也没打赢青羽。……「原始」二字，划掉。",
+            "丹器 · 开炉天未晓，满室已生霞。",
+            "燧焰诀 · 屈指弹星火，烧红九重天。",
+            "明圣诀 · 愿以此身为灯，照人间归路。",
+            "潋滟诀 · 一步踏碎湖心月，回首已是满湖星。",
+            "引巽诀 · 我向青天一招手，万里长风入袖来。"
         };
         private static readonly string[] BranchRootIds =
         {
@@ -552,11 +573,15 @@ namespace Yunjianzi
             YunjianziSkills.ShenjiSummon,
             string.Empty, YunjianziSkills.EmberBody, YunjianziSkills.Prayer, YunjianziSkills.Tread, YunjianziSkills.WindSign
         };
+        private static readonly string[] BranchPaths = BranchRootIds
+            .Select(id => YunjianziSkills.DaoPathFor(YunjianziSkills.Get(id))).ToArray();
+        private readonly int[] tabOrder = new int[BranchTitles.Length];
+
         private static readonly string[][] BranchLaneLabels =
         {
             new[] { "剑契", "分光", "神行", "剑劫", "守命", "真形" },
             new[] { "雷炁附剑", "移形震雷", "雷枪施法" },
-            new[] { "主火力", "折射", "机动", "护盾", "机体进阶", "同参", "归炉", "御机", "瑞兽真形" },
+            new[] { "火力与进阶", "折射", "机动", "护盾", "同参", "归炉", "御机", "瑞兽真形" },
             new[] { "丹炉／剑匣", "秘仪", "机簧／仙絮", "藤甲／葫芦", "织锦／璎珞", "玉佩", "风铎" },
             new[] { "火法", "炼身" }, new[] { "祝祷", "礼赞" }, new[] { "踏浪", "同舟" }, new[] { "剑引", "同风" }
         };
@@ -571,84 +596,82 @@ namespace Yunjianzi
             forcePause = true;
         }
 
+        protected override float Margin => 0f;
         public override Vector2 InitialSize => new Vector2(Mathf.Min(1480f,UI.screenWidth-24f),Mathf.Min(820f,UI.screenHeight-24f));
         private Vector2 treeScroll;
 
         public override void DoWindowContents(Rect inRect)
         {
-            // Keep the nine-lane branch legible even at high UI scales.
-            bool scroll=inRect.width<1110f || inRect.height<660f;
-            if(!scroll){DrawBook(inRect);return;}
-            Rect canvas=new Rect(0,0,Mathf.Max(1110f,inRect.width-18f),Mathf.Max(660f,inRect.height-18f));
-            Widgets.BeginScrollView(inRect,ref treeScroll,canvas);
-            try{DrawBook(canvas);}
-            finally{Widgets.EndScrollView();}
+            if (showIndex) { DrawIndex(inRect); return; }
+            DrawBook(inRect);
         }
 
         private void DrawBook(Rect inRect)
         {
-            Widgets.DrawBoxSolid(inRect, Panel);
-            CloudBookFrame.Landscape(inRect,.28f);
-            CloudBookFrame.Frame(inRect.ContractedBy(1),BookInk.Brass,19,.42f);
-            var header=new Rect(9,6,inRect.width-18,55);
-            Widgets.DrawBoxSolid(header,BookInk.Fade(BookInk.Dark,.80f));
-            BookInk.Rule(new Rect(10,61,inRect.width-20,1),BookInk.Fade(BookInk.Brass,.62f));
+            BookInk.Page(inRect);
+            BookInk.Rule(new Rect(10,61,inRect.width-20,1),BookInk.Fade(BookInk.Cinnabar,.62f));
             BookInk.Glyph(new Rect(27,11,43,43),15);
             Text.Anchor=TextAnchor.MiddleLeft;
             Text.Font=GameFont.Medium;
-            GUI.color=BookInk.Paper;
-            Widgets.Label(new Rect(83,8,200,46),Heading);
+            GUI.color=BookInk.Ink;
+            Widgets.Label(new Rect(83,8,96,46),Heading);
             Text.Font=GameFont.Small;
             GUI.color=Color.white;
-            DrawHeaderRealms(new Rect(416,15,251,33));
-            Rect gauge=new Rect(719f,17f,Mathf.Min(306f,inRect.width-760f),22f);
+            const float actionWidth=168f;
+            var action=new Rect(inRect.width-24-actionWidth,15,actionWidth,33);
+            float gaugeWidth=Mathf.Min(306f,inRect.width*.205f);
+            var gauge=new Rect(action.x-20-gaugeWidth,17,gaugeWidth,22);
+            var nextStep=new Rect(179,17,140,25);
+            float realmWidth=Mathf.Min(251f,gauge.x-nextStep.xMax-24f);
+            DrawHeaderRealms(new Rect((nextStep.xMax+gauge.x-realmWidth)*.5f,15,realmWidth,33));
             Text.Anchor=TextAnchor.MiddleCenter;
-            GUI.color=BookInk.Paper;
+            GUI.color=BookInk.Ink;
             Widgets.Label(gauge,$"灵力    {comp.Energy:0.#}  /  {comp.EnergyMax:0.#}");
             if(Mouse.IsOver(gauge)) TooltipHandler.TipRegion(gauge,comp.PracticeTip()+comp.ZuowangTip);
-            var nextStep=new Rect(267,17,145,25);
-            string goal=!comp.HasOpenedBoundScroll ? "研读问道录" : comp.CanBreakthrough ?
-                "可闭关突破" : comp.Missing<=.001f ? "化神圆满" : $"距圆满 {comp.Missing:0.#}";
+            string goal=!comp.HasOpenedBoundScroll ? "研读问道录" : comp.Missing<=.001f ?
+                comp.RealmLabel+"圆满" : $"距圆满 {comp.Missing:0.#}";
+            if (Prefs.DevMode && DebugSettings.godMode)
+            {
+                GUI.color = BookInk.Cinnabar;
+                Text.Font = GameFont.Tiny;
+                goal = "DEV 左悟 · 右忘";
+            }
             Widgets.Label(nextStep,goal);
             if(Mouse.IsOver(nextStep)) TooltipHandler.TipRegion(nextStep,comp.PracticeTip());
             Text.Anchor=TextAnchor.UpperLeft;
             GUI.color=Color.white;
-            CloudBookFrame.Progress(new Rect(gauge.x,gauge.yMax+4,gauge.width,3),comp.Energy/Mathf.Max(1,comp.EnergyMax),BookInk.Green);
-            if (Prefs.DevMode && DebugSettings.godMode)
-            {
-                GUI.color = new Color(1f, .72f, .30f);
-                Text.Font = GameFont.Tiny;
-                Widgets.Label(new Rect(1062f, 22f, inRect.width-1080f, 20f), inRect.width>=1290f?"GOD MODE　左键解锁 · 右键遗忘":"DEV");
-                GUI.color = Color.white;
-            }
+            CloudBookFrame.Progress(new Rect(gauge.x,gauge.yMax+4,gauge.width,3),comp.Energy/Mathf.Max(1,comp.EnergyMax),BookInk.Jade);
+            Text.Font=GameFont.Small;
+            if (DrawPracticeShortcut(action)) return;
 
             DrawTechniqueTabs(new Rect(18f, 66f, inRect.width - 36f, 38f));
             Rect future = new Rect(18f, inRect.height-43f, inRect.width-36f,30f);
-            DrawTechniquePanel(new Rect(18f,112f,inRect.width-36f,future.y-121f),selectedBranch);
-            Widgets.DrawBoxSolid(future, new Color(.035f, .105f, .115f, .92f));
-            DrawLegendChip(new Rect(future.x + 410f, future.y + 6f, 116f, 18f), BookInk.Green, "◆ 已掌握");
-            DrawLegendChip(new Rect(future.x + 536f, future.y + 6f, 116f, 18f), BookInk.Brass, "◇ 可参悟");
-            DrawLegendChip(new Rect(future.x + 662f, future.y + 6f, 116f, 18f), BookInk.Mist, "· 未解锁");
-            GUI.color = Mist;
+            DrawTreeViewport(new Rect(18f,112f,inRect.width-36f,future.y-121f));
+            Widgets.DrawBoxSolid(future, BookInk.Fade(BookInk.Cream,.72f));
+            float legend = future.xMax - 565;
+            DrawLegendChip(new Rect(legend, future.y + 6f, 94f, 18f), BookInk.Jade, "◆ 已掌握");
+            var ready = new Rect(legend+94,future.y,94f,future.height);
+            BookInk.SelectLine(ready,BookInk.Cinnabar,false,Mouse.IsOver(ready));
+            DrawLegendChip(ready, BookInk.Cinnabar, "◇ 可参悟");
+            TooltipHandler.TipRegion(ready,"分支旁的朱红印记标出当前可参悟的功法数。点击查看全部可参悟功法。");
+            if (Widgets.ButtonInvisible(ready)) { search.Reset(); filter=Filter.Available; OpenIndex(); return; }
+            DrawLegendChip(new Rect(legend+188, future.y + 6f, 94f, 18f), BookInk.Walnut, "· 未解锁");
+            DrawLegendChip(new Rect(legend+282, future.y + 6f, 168f, 18f), BookInk.Walnut, "右键「先悟」定位前置");
+            GUI.color = BookInk.Walnut;
             Text.Font = GameFont.Tiny;
-            Widgets.Label(new Rect(future.x + 22f, future.y + 7f, 360f, 18f), comp.NextLesson.Truncate(350f));
+            var lesson=new Rect(future.x+16,future.y+6,legend-future.x-18,20);
+            Widgets.Label(lesson,comp.NextLesson.Truncate(lesson.width));
+            TooltipHandler.TipRegion(lesson,comp.NextLesson);
             GUI.color = Color.white;
             var close = new Rect(future.xMax-104f,future.y,104f,future.height);
-            Widgets.DrawBoxSolid(close,Mouse.IsOver(close) ? JadeDark : Panel);
-            GUI.color = JadeLine;
-            Widgets.DrawBox(close);
             Text.Font = GameFont.Small;
-            Text.Anchor = TextAnchor.MiddleCenter;
-            GUI.color = Ivory;
-            Widgets.Label(close,"关闭");
             Text.Anchor = TextAnchor.UpperLeft;
-            GUI.color = Color.white;
-            if(Widgets.ButtonInvisible(close))Close();
+            if(BookInk.ActionButton(close,"关闭",BookInk.Walnut))Close();
         }
 
         private void DrawHeaderRealms(Rect rect)
         {
-            BookInk.RealmRow(rect,comp.Realm,BookInk.Brass,compact:false);
+            BookInk.RealmRow(rect,comp.Realm,BookInk.Cinnabar,compact:false);
             TooltipHandler.TipRegion(rect, comp.RealmTip(inBook:true));
         }
 
@@ -662,64 +685,154 @@ namespace Yunjianzi
             GUI.color = Color.white;
         }
 
+        // Keep branch IDs stable for the tree layout and selection. The two
+        // path seats determine presentation order, including after a reset.
+        internal int ArrangeTabs()
+        {
+            tabOrder[0]=0; tabOrder[1]=2; tabOrder[2]=3;
+            int n=3;
+            for(int slot=0;slot<comp.DaoPathCapacity;slot++)
+            {
+                string path=comp.GatePath(slot);
+                if(path==null)continue;
+                int id=System.Array.IndexOf(BranchPaths,path);
+                if(id>=0)tabOrder[n++]=id;
+            }
+            int available=n-3>=comp.DaoPathCapacity ? n : tabOrder.Length;
+            for(int id=0;id<BranchPaths.Length;id++)
+            {
+                string path=BranchPaths[id];
+                if(path!=null && path!=comp.GatePath(0) && path!=comp.GatePath(1))tabOrder[n++]=id;
+            }
+            if(System.Array.IndexOf(tabOrder,selectedBranch)>=available)selectedBranch=tabOrder[3];
+            return available;
+        }
+
         private void DrawTechniqueTabs(Rect tabsRect)
         {
-            float gap = 8f;
-            float width = (tabsRect.width - gap * (BranchTitles.Length - 1)) / BranchTitles.Length;
-            Text.Anchor = TextAnchor.MiddleCenter;
-            Text.Font = GameFont.Small;
-            int[] branchOrder = { 0, 2, 1, 4, 5, 6, 7, 3 };
-            for (int tabIndex = 0; tabIndex < branchOrder.Length; tabIndex++)
+            int available=ArrangeTabs();
+            UpdateAvailableSkills();
+            const float gap=8f;
+            float divider=available<tabOrder.Length?12f:0f;
+            float width=(tabsRect.width-gap*(tabOrder.Length-1)-divider)/tabOrder.Length;
+            Text.Anchor=TextAnchor.MiddleCenter;
+            Text.Font=GameFont.Small;
+            for(int i=0;i<tabOrder.Length;i++)
             {
-                int branch = branchOrder[tabIndex];
-                Rect tab = new Rect(tabsRect.x + tabIndex * (width + gap), tabsRect.y, width, tabsRect.height);
-                bool selected = branch == selectedBranch;
-                bool hover=Mouse.IsOver(tab);
-                BookInk.SelectLine(tab,BookInk.Brass,selected,hover);
-                var icon=new Rect(tab.center.x-48f,tab.y+5f,28f,28f);
-                BookInk.Glyph(icon,BranchGlyph(branch),selected||hover?1f:.77f);
-                GUI.color=selected?BookInk.Brass:hover?BookInk.Paper:BookInk.Mist;
+                int branch=tabOrder[i];
+                bool locked=i>=available;
+                var tab=new Rect(tabsRect.x+i*(width+gap)+(locked?divider:0),tabsRect.y,width,tabsRect.height);
                 string title=BranchTitles[branch];
                 string name=branch==3?"丹器":title.Substring(title.IndexOf('·')+1).Trim();
-                Widgets.Label(new Rect(tab.center.x-16,tab.y,66,tab.height),name);
+                if(locked)
+                {
+                    if(i==available)Widgets.DrawBoxSolid(new Rect(tab.x-10,tab.y+5,1,tab.height-10),BookInk.Fade(BookInk.Walnut,.34f));
+                    DrawLockedPath(tab,title,name);
+                    continue;
+                }
+                bool selected=branch==selectedBranch;
+                bool hover=Mouse.IsOver(tab);
+                bool path=BranchPaths[branch]!=null;
+                bool studied=path && (BranchPaths[branch]==comp.GatePath(0) || BranchPaths[branch]==comp.GatePath(1));
+                BookInk.SelectLine(tab,BookInk.Cinnabar,selected,hover);
+                var open = availableSkills[branch];
+                float center=tab.center.x-(open.Count>0 ? 7f : 0f);
+                var icon=new Rect(center-44f,tab.y+5f,28f,28f);
+                BookInk.Glyph(icon,BranchGlyph(branch),selected||hover?1f:.77f);
+                GUI.color=selected?BookInk.Cinnabar:hover?BookInk.Ink:studied?BookInk.Jade:BookInk.Walnut;
+                Widgets.Label(new Rect(center-13,tab.y,56,tab.height),name);
                 GUI.color=Color.white;
-                bool path=branch==1||branch>=4;
-                bool studied=path&&comp.HasLearned(BranchRootIds[branch]);
-                if(studied)CloudBookFrame.Gem(new Vector2(tab.center.x+51,tab.center.y),3,BookInk.Green);
-                TooltipHandler.TipRegion(tab,title+(path?(studied?"（已选）":"（未选）"):""));
-                if (Widgets.ButtonInvisible(tab)) selectedBranch = branch;
+                if(studied)CloudBookFrame.Gem(new Vector2(icon.xMax-2,icon.yMax-2),3,BookInk.Jade);
+                if (open.Count>0)
+                {
+                    var badge=new Rect(center+39,tab.center.y-10,20,20);
+                    BookInk.Disc(badge,BookInk.Cinnabar);
+                    BookInk.Rim(badge,BookInk.Fade(BookInk.Umber,.74f));
+                    Text.Font=GameFont.Tiny;
+                    BookLabel(badge,open.Count.ToString(),BookInk.Cream,true);
+                    Text.Font=GameFont.Small;
+                }
+                if (hover)
+                {
+                    string hint = title + (path ? (studied ? "（已选）" : "（可选）") : "");
+                    if (open.Count>0) hint += $"\n可参悟 {open.Count} 项\n"+string.Join("、",open);
+                    TooltipHandler.TipRegion(tab,hint);
+                }
+                if(Widgets.ButtonInvisible(tab))
+                {
+                    selectedBranch=branch;
+                    located=null;
+                    treeScroll=Vector2.zero;
+                }
             }
-            Text.Anchor = TextAnchor.UpperLeft;
+            Text.Anchor=TextAnchor.UpperLeft;
+        }
+
+        private void DrawLockedPath(Rect tab,string title,string name)
+        {
+            float x=tab.center.x;
+            float cx=Mathf.Round(x-43), cy=Mathf.Round(tab.center.y);
+            BookInk.Disc(new Rect(cx-5,cy-8,10,12),BookInk.FadedInk);
+            BookInk.Disc(new Rect(cx-3,cy-6,6,10),BookInk.Cream);
+            Widgets.DrawBoxSolid(new Rect(cx-7,cy-1,14,10),BookInk.FadedInk);
+            BookInk.Disc(new Rect(cx-1.75f,cy+1,3.5f,3.5f),BookInk.Cream);
+            Widgets.DrawBoxSolid(new Rect(cx-1,cy+3,2,3),BookInk.Cream);
+            GUI.color=BookInk.FadedInk;
+            Widgets.Label(new Rect(x-31,tab.y,56,tab.height),name);
+            Text.Font=GameFont.Tiny;
+            GUI.color=BookInk.Fade(BookInk.FadedInk,.92f);
+            Widgets.Label(new Rect(x+25,tab.y,34,tab.height),"已锁");
+            GUI.color=Color.white;
+            Text.Font=GameFont.Small;
+            if(Mouse.IsOver(tab))
+            {
+                string unlock=comp.Realm<4?"金丹境可兼修第二道。服用道源丹也可重选。":"服用道源丹可重选道途。";
+                TooltipHandler.TipRegion(tab,title+"（已锁定）\n已修"+comp.ChosenDaoNames+"，道途名额已满。\n"+unlock);
+            }
+        }
+
+        private void DrawTreeViewport(Rect area)
+        {
+            // Only the graph scrolls. Keep the tabs, practice and close buttons in reach.
+            float minWidth = selectedBranch == 2 ? 972f : 840f;
+            const float minHeight = 496f;
+            bool scroll = area.width < minWidth || area.height < minHeight;
+            var panel = scroll ? new Rect(0,0,Mathf.Max(minWidth,area.width-18),Mathf.Max(minHeight,area.height-18)) : area;
+            CacheNodeRects(panel,selectedBranch);
+            if (!scroll) { scrollToNode=false; DrawTechniquePanel(panel,selectedBranch); return; }
+            if (scrollToNode && located!=null && nodeRects.TryGetValue(located.Id,out var rect))
+            {
+                treeScroll = rect.center - area.size*.5f;
+                scrollToNode=false;
+            }
+            treeScroll.x=Mathf.Clamp(treeScroll.x,0,Mathf.Max(0,panel.width-area.width+18));
+            treeScroll.y=Mathf.Clamp(treeScroll.y,0,Mathf.Max(0,panel.height-area.height+18));
+            BookInk.BeginList(area,ref treeScroll,panel);
+            try { DrawTechniquePanel(panel,selectedBranch); }
+            finally { Widgets.EndScrollView(); }
         }
 
         private void DrawTechniquePanel(Rect panel, int branch)
         {
-            var backdrop = new Color(.015f, .062f, .08f, .98f);
-            Widgets.DrawBoxSolid(panel, backdrop);
+            Widgets.DrawBoxSolid(panel, BookInk.Fade(BookInk.Cream,.55f));
             // Leave the cloud gate just below the horizontal line from the root.
             float top = branch == 0 ? 114f : 52f;
             var landscape = new Rect(panel.x+1,panel.y+top,panel.width-2,panel.height-top-1);
-            CloudBookFrame.Scene(landscape,branch,branch == 0 ? .68f : .51f,skillTree:true);
-            if (branch == 0)
-                BookInk.Shade(new Rect(landscape.x,landscape.y,landscape.width,44f),backdrop);
-            Widgets.DrawBoxSolid(new Rect(panel.x+1,panel.y+53,panel.width-2,27),new Color(.014f,.046f,.061f,.73f));
-            CloudBookFrame.Frame(panel,Gold,13,.25f);
-            GUI.color = new Color(.36f, .62f, .62f, .72f);
-            Widgets.DrawBox(panel, 1);
-            GUI.color = Color.white;
+            CloudBookFrame.Scene(landscape,branch,branch == 0 ? .39f : .32f,skillTree:true);
+            BookInk.Shade(new Rect(landscape.x,landscape.y,landscape.width,76),BookInk.Cream);
+            Widgets.DrawBoxSolid(new Rect(panel.x+1,panel.y+53,panel.width-2,27),BookInk.Fade(BookInk.Cream,.81f));
+            CloudBookFrame.Frame(panel,BookInk.Umber,13,.52f);
             Rect intro = new Rect(panel.x + 14f, panel.y + 8f, panel.width - 28f, 43f);
-            Widgets.DrawBoxSolid(intro, new Color(.055f, .15f, .16f, .88f));
-            Widgets.DrawBoxSolid(new Rect(intro.x, intro.y, 4f, intro.height), Gold);
+            Widgets.DrawBoxSolid(intro, BookInk.Wash);
+            Widgets.DrawBoxSolid(new Rect(intro.x, intro.y, 4f, intro.height), BookInk.Cinnabar);
             Text.Font = GameFont.Tiny;
             Text.Anchor = TextAnchor.MiddleCenter;
-            GUI.color = new Color(.66f, .83f, .84f);
+            GUI.color = BookInk.Ink;
             Widgets.Label(new Rect(intro.x + 18f, intro.y + 2f, intro.width - 36f, intro.height - 4f), BranchIntroductions[branch] + ((branch == 1 || branch >= 4) ? "\n" + comp.DaoPathStatus : ""));
             GUI.color = Color.white;
 
-            CacheNodeRects(panel, branch);
             DrawRealmBands(panel, branch);
             DrawPrerequisiteLines(branch);
-            if (branch == 2) DrawShenjiTier(panel);
             DrawBranchNodes(branch);
             Text.Anchor = TextAnchor.UpperLeft;
             Text.Font = GameFont.Small;
@@ -742,7 +855,7 @@ namespace Yunjianzi
 
             Text.Font = GameFont.Tiny;
             Text.Anchor = TextAnchor.MiddleCenter;
-            GUI.color = new Color(.54f, .76f, .78f);
+            GUI.color = BookInk.Walnut;
             for (int lane = 0; lane < lanes.Length; lane++)
                 Widgets.Label(new Rect(contentX + lane * laneStep, panel.y + 56f, laneStep, 22f), lanes[lane]);
             GUI.color = Color.white;
@@ -750,21 +863,19 @@ namespace Yunjianzi
             for (int realm = 1; realm <= 5; realm++)
             {
                 float y = RowTop(panel,realm);
-                Color band = realm % 2 == 0
-                    ? new Color(.024f,.088f,.099f,.26f)
-                    : new Color(.018f,.069f,.084f,.13f);
+                Color band = BookInk.Fade(BookInk.Cream, realm % 2 == 0 ? .18f : .06f);
                 Rect realmBand = new Rect(panel.x + 8f, y - 8f, panel.width - 16f, 68f);
-                if (realm == comp.Realm) band = new Color(.04f, .23f, .20f, .38f);
+                if (realm == comp.Realm) band = BookInk.Chosen;
                 Widgets.DrawBoxSolid(realmBand, band);
-                Widgets.DrawBoxSolid(new Rect(realmBand.x,realmBand.y,65f,realmBand.height),new Color(.012f,.043f,.054f,.80f));
+                Widgets.DrawBoxSolid(new Rect(realmBand.x,realmBand.y,65f,realmBand.height),BookInk.Fade(BookInk.Cream,.87f));
                 Widgets.DrawBoxSolid(new Rect(realmBand.x, realmBand.y, realm == comp.Realm ? 5f : 2f, realmBand.height),
-                    realm == comp.Realm ? Gold : new Color(.24f, .48f, .48f, .55f));
+                    realm == comp.Realm ? BookInk.Cinnabar : BookInk.Fade(BookInk.Walnut,.45f));
                 var label = new Rect(realmBand.x,y+29f,65f,24f);
-                BookInk.RealmIcon(realm,comp.Realm,new Vector2(label.center.x,y+15.5f),realm==comp.Realm?27f:23f,Gold);
-                GUI.color = realm == comp.Realm ? Gold : realm < comp.Realm ? Ivory : new Color(.42f, .46f, .47f);
+                BookInk.RealmIcon(realm,comp.Realm,new Vector2(label.center.x,y+15.5f),realm==comp.Realm?27f:23f,BookInk.Cinnabar);
+                GUI.color = realm == comp.Realm ? BookInk.Cinnabar : realm < comp.Realm ? BookInk.Jade : BookInk.FadedInk;
                 Text.Anchor = TextAnchor.MiddleCenter;
                 Widgets.Label(label, CompYunjianziCultivation.RealmName(realm));
-                GUI.color = new Color(.35f,.65f,.64f,.25f);
+                GUI.color = BookInk.Fade(BookInk.Umber,.25f);
                 Widgets.DrawLineHorizontal(contentX, y + 59f, contentWidth);
                 GUI.color = Color.white;
             }
@@ -813,7 +924,7 @@ namespace Yunjianzi
 
         private static void BranchLine(Vector2 a, Vector2 b, Color color,float width)
         {
-            Widgets.DrawLine(a,b,new Color(.005f,.024f,.034f,.56f),width+1.25f);
+            Widgets.DrawLine(a,b,BookInk.Fade(BookInk.Cream,.68f),width+1.25f);
             Widgets.DrawLine(a,b,color,width*.78f);
         }
 
@@ -898,46 +1009,41 @@ namespace Yunjianzi
             _=>BranchGlyph(n.Branch)
         };
 
-        // The second tier follows the same skill. It has no cost or click target.
-        private void DrawShenjiTier(Rect panel)
+        private void DrawNode(Rect rect,YunjianziSkillNode n,bool learned,bool available,int cost,string blocker)
         {
-            Rect parent = nodeRects[YunjianziSkills.ShenjiAdvancement];
-            Rect rect = new Rect(parent.x, RowTop(panel, 4), parent.width, parent.height);
-            bool studied = comp.HasSkill(YunjianziSkills.ShenjiAdvancement);
-            bool active = studied && comp.Realm >= 4;
-            DrawConnector(parent, rect, active ? LineLearned : LineLocked, false);
-            string state = active ? "九霄核心已启" : studied ? "金丹自动解锁" : "需神机进阶";
-            DrawSkillTile(rect, "九霄天将", state, DefDatabase<ThingDef>.GetNamedSilentFail("YJZ_ShenjiCore_Tianjiang")?.uiIcon,
-                12, active, false);
-            TooltipHandler.TipRegion(rect, "神机进阶 · 九霄天将（金丹）\n已参悟「神机进阶」者，金丹境自动获此法，不再消耗灵力或参悟次数。\n\n合玉炉 · 玄翎核心升炼为九霄核心\n米莉安培育器 · 九霄核心培育九霄天将");
-        }
-
-        private void DrawNode(Rect rect,YunjianziSkillNode n,bool learned,bool available,int cost)
-        {
-            string state=learned?"已悟":available?(cost==0?"可参悟":cost+" 灵力"):"未解锁";
+            string state=learned?"已悟":available?(cost==0?"免费参悟":cost+" 灵力"):blocker;
             if(learned && n.Id is YunjianziSkills.Recoil or YunjianziSkills.EscortTide or YunjianziSkills.Ocean)
                 state=comp.WaterAutoState(n.Id);
-            var item = CraftProduct(n)?.uiIcon;
-            if (n.Id == YunjianziSkills.ShenjiAdvancement)
+            var product = CraftProduct(n);
+            var item = product?.uiIcon;
+            bool dormant = learned && product?.GetModExtension<YunjianziDaoArtifactExtension>() is { } path && !path.Attuned(comp);
+            if (dormant) state = comp.Realm < 4 ? "需金丹" : "道途未修";
+            if (n.Id is YunjianziSkills.ShenjiGauss or YunjianziSkills.ShenjiLegendaryFirepower)
             {
-                item = DefDatabase<ThingDef>.GetNamedSilentFail("YJZ_ShenjiCore_Lingwei")?.uiIcon;
-                if (learned) state = "玄翎灵卫";
-                else if (!available) state = "玄翎未启";
+                bool lingwei = n.Id == YunjianziSkills.ShenjiGauss;
+                item = DefDatabase<ThingDef>.GetNamedSilentFail(lingwei ? "YJZ_ShenjiCore_Lingwei" : "YJZ_ShenjiCore_Tianjiang")?.uiIcon;
+                if (learned) state = lingwei ? "玄翎灵卫" : "九霄天将";
             }
-            DrawSkillTile(rect,n.Label,state,item,SkillGlyph(n),learned,available);
+            DrawSkillTile(rect,n.Label,state,item,SkillGlyph(n),learned && !dormant,available);
+            if (located==n)
+            {
+                GUI.color=BookInk.Cinnabar;
+                Widgets.DrawBox(rect.ExpandedBy(4),2);
+                GUI.color=Color.white;
+            }
         }
 
         private static void DrawSkillTile(Rect rect, string label, string state, Texture2D item, int glyph, bool learned, bool available)
         {
             bool hover=Mouse.IsOver(rect);
-            Color tone=learned?BookInk.Green:available?BookInk.Brass:BookInk.Mist;
+            Color tone=learned?BookInk.Jade:available?BookInk.Cinnabar:BookInk.Walnut;
             if(available&&!learned)
             {
                 float alpha=.095f+.024f*Mathf.Sin(Time.realtimeSinceStartup*2.25f);
                 BookInk.Light(rect.ExpandedBy(14),BookInk.Fade(tone,alpha));
             }
-            var body=learned?new Color(.042f,.178f,.185f):available?new Color(.166f,.139f,.106f):new Color(.045f,.079f,.105f);
-            if(hover)body=Color.Lerp(body,tone,.12f);
+            var body=learned ? new Color(.884f,.902f,.735f) : available ? BookInk.Honey : BookInk.Card;
+            if(hover)body=Color.Lerp(body,BookInk.Cream,.55f);
             BookInk.Tablet(rect,body,BookInk.Fade(tone,hover?1f:learned||available?.78f:.35f));
             Text.Font=GameFont.Tiny;
             int position=rect.width>=138?41:32;
@@ -948,11 +1054,12 @@ namespace Yunjianzi
                 float strength = learned || available || hover ? 1f : item != null ? .82f : .58f;
                 BookInk.IconSeal(icon,glyph,tone,strength,item);
             }
-            float x=rect.x+position+7f,w=rect.width-position-13f;
+            float x=position>0 ? rect.x+position+7f : rect.x+2f;
+            float w=position>0 ? rect.width-position-13f : rect.width-4f;
             Text.Anchor=TextAnchor.MiddleCenter;
             Text.Font=GameFont.Small;
             if(Text.CalcSize(label).x>w)Text.Font=GameFont.Tiny;
-            GUI.color=learned||available||hover?BookInk.Paper:new Color(.72f,.76f,.77f);
+            GUI.color=learned||available||hover ? BookInk.Ink : BookInk.Walnut;
             Widgets.Label(new Rect(x,rect.y+4,w,23),label);
             Text.Font=GameFont.Tiny;GUI.color=tone;
             Widgets.Label(new Rect(x,rect.y+27,w,20),state);
@@ -965,43 +1072,67 @@ namespace Yunjianzi
             {
                 Rect rect = nodeRects[node.Id];
                 bool learned = comp.HasLearned(node.Id);
-                string reason = comp.SkillLockReason(node);
+                string reason = comp.DescribeSkillLock(node, out var blocker, out var prerequisite);
                 bool debug = Prefs.DevMode && DebugSettings.godMode;
                 bool available = reason == null || (debug && node.Id != YunjianziSkills.SummonZhuxie);
                 int cost=learned ? 0 : comp.SkillCost(node);
-                DrawNode(rect,node,learned,available,cost);
-                string tip = node.Label + "（" + CompYunjianziCultivation.RealmName(node.Realm) + "）\n" + node.Description +
-                    "\n\n本境界已学习：" + comp.LearnedSkillCountAtRealm(node.Realm) + "项\n" + (learned ? "已悟得此法。" : "本次参悟消耗 " + cost + " 点当前灵力。") +
-                    "\n同境首项免费，之后每项加收该境标准上限的 10%，最多 200%。丹器与诛邪剑契另计。";
-                if (node.Id == YunjianziSkills.Tread || node.Id == YunjianziSkills.Boat)
-                    tip += $"\n当前涟漪最大半径为{WaterMap.RippleRadius(comp.Realm):0.##}格。";
-                if (node.Id == YunjianziSkills.EscortTide && comp.Realm>=node.Realm)
-                    tip += $"\n友方按{CompYunjianziCultivation.RealmName(comp.Realm-2)}境起涟漪，最大半径{WaterMap.RippleRadius(comp.Realm-2):0.##}格。";
-                int castCost = comp.ElementCost(node.Id);
-                if (castCost > 0) tip += "\n施放消耗（按当前修为与蓄势）：" + castCost + "点灵力。";
-                if (node.Id == YunjianziSkills.FireVolley || node.Id == YunjianziSkills.Wave) tip += "\n可右键战斗指令切换自动施放。";
-                if (node.Id == YunjianziSkills.Alchemy) tip = node.Description;
-                else if (node.Id == YunjianziSkills.SummonZhuxie) tip = node.Description+"\n承传后自悟，不占本境参悟次数。";
-                else if (YunjianziSkills.IsRobeMaterial(node.Id))
-                    tip = node.Label + "（紫府）\n" + node.Description + "\n\n参悟消耗1点灵力。仅限本人在仙器炼制台亲制，无需另行研究。";
-                else if (node.Branch == 3) tip = node.Label + "（" + CompYunjianziCultivation.RealmName(node.Realm) + "）\n" + node.Description + "\n\n参悟消耗 1 点当前灵力，研究进度 2000。";
-                if (node.Id==YunjianziSkills.VineScale && Mouse.IsOver(rect) && comp.Pawn.Spawned)
-                    tip+="\n"+comp.ArmorChoice();
-                if (!learned && reason != null) tip += debug ? "\n\nGOD MODE：可忽略限制免费解锁。" : "\n\n尚不可学习：" + reason;
-                if (debug && learned && node.Id != YunjianziSkills.SummonZhuxie) tip += "\n\nGOD MODE：右键移除此节点。";
-                TooltipHandler.TipRegion(rect, tip);
-                Event current = Event.current;
-                if (debug && learned && node.Id != YunjianziSkills.SummonZhuxie && current != null && current.type == EventType.MouseDown && current.button == 1 && rect.Contains(current.mousePosition))
+                if (prerequisite!=null && !CanLocate(prerequisite))
+                    blocker="需"+YunjianziSkills.DaoName(BranchPaths[prerequisite.Branch]);
+                DrawNode(rect,node,learned,available,cost,blocker);
+                if (Mouse.IsOver(rect))
                 {
-                    comp.DebugForgetSkill(node);
-                    current.Use();
+                    string tip=NodeTip(node,learned,cost);
+                    if (!learned && reason != null)
+                    {
+                        string hint = debug ? "GOD MODE：可忽略限制免费解锁。" : reason;
+                        if (prerequisite!=null)
+                            hint += CanLocate(prerequisite) ? "  右键定位前置功法。" : "  " + LockedPathHint();
+                        tip = hint + "\n\n" + tip;
+                    }
+                    if (debug && learned && node.Id != YunjianziSkills.SummonZhuxie) tip += "\n\nGOD MODE：右键移除此节点。";
+                    TooltipHandler.TipRegion(rect, tip);
+                    var current=Event.current;
+                    if (current.type==EventType.MouseDown && current.button==1)
+                    {
+                        if (debug && learned && node.Id != YunjianziSkills.SummonZhuxie) comp.DebugForgetSkill(node);
+                        else if (prerequisite!=null) Locate(prerequisite);
+                        current.Use();
+                    }
                 }
-                else if (!learned && Widgets.ButtonInvisible(rect))
-                {
+                if (!learned && Widgets.ButtonInvisible(rect))
                     comp.RequestSkill(node, debug);
-                }
             }
             Text.Font = GameFont.Small;
+        }
+
+        private string NodeTip(YunjianziSkillNode node, bool learned, int cost)
+        {
+            string tip = node.Label + "（" + CompYunjianziCultivation.RealmName(node.Realm) + "）\n" + node.Description +
+                "\n\n本境界已学习：" + comp.LearnedSkillCountAtRealm(node.Realm) + "项\n" + (learned ? "已悟得此法。" : "本次参悟消耗 " + cost + " 点当前灵力。") +
+                "\n同境首项免费，之后每项加收该境标准上限的 10%，最多 200%。丹器与诛邪剑契另计。";
+            if (node.Id == YunjianziSkills.Tread || node.Id == YunjianziSkills.Boat)
+                tip += $"\n当前涟漪最大半径为{WaterMap.RippleRadius(comp.Realm):0.##}格。";
+            if (node.Id == YunjianziSkills.EscortTide && comp.Realm>=node.Realm)
+                tip += $"\n友方按{CompYunjianziCultivation.RealmName(comp.Realm-2)}境起涟漪，最大半径{WaterMap.RippleRadius(comp.Realm-2):0.##}格。";
+            int castCost = comp.ElementCost(node.Id);
+            if (castCost > 0) tip += "\n施放消耗（按当前修为与蓄势）：" + castCost + "点灵力。";
+            if (node.Id == YunjianziSkills.FireVolley || node.Id == YunjianziSkills.Wave) tip += "\n可右键战斗指令切换自动施放。";
+            if (node.Id == YunjianziSkills.Alchemy) tip = node.Description;
+            else if (node.Id == YunjianziSkills.SummonZhuxie) tip = node.Description+"\n承传后自悟，不占本境参悟次数。";
+            else if (YunjianziSkills.IsRobeMaterial(node.Id))
+                tip = node.Label + "（紫府）\n" + node.Description + "\n\n参悟消耗1点灵力。仅限本人在仙器炼制台亲制，无需另行研究。";
+            else if (node.Branch == 3) tip = node.Label + "（" + CompYunjianziCultivation.RealmName(node.Realm) + "）\n" + node.Description + "\n\n参悟消耗 1 点当前灵力。参悟后即可在仙器炼制台炼制。";
+            bool channelsSword = System.Array.IndexOf(CompYunjianziCultivation.SwordDaoSkills, node.Id) >= 0;
+            if (channelsSword)
+                tip += $"\n金丹以剑载道。每悟一门此类道术，诛邪普攻、缩地起手、剑影与天剑雨让出{CompYunjianziCultivation.SwordSharePerPath:0%}基础剑力，至多两门。缩地重斩与攻建筑不受影响。";
+            if (comp.Realm == 4 && (channelsSword || node.Id == YunjianziSkills.SwordShadowsII ||
+                node.Id == YunjianziSkills.BlinkStrike || node.Id == YunjianziSkills.SwordRain))
+                tip += $"\n当前对敌剑力 {comp.DirectSwordFactor:0%}。";
+            if (CraftProduct(node)?.GetModExtension<YunjianziDaoArtifactExtension>() is { } artifact)
+                tip+="\n"+artifact.Requirement+"亲制、佩戴。洗道时自动卸下，重修此道后可再用，炼法保留。";
+            if (node.Id==YunjianziSkills.VineScale && comp.Pawn.Spawned)
+                tip+="\n"+comp.ArmorChoice();
+            return tip;
         }
     }
 }

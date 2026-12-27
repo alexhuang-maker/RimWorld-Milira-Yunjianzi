@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Only repair dangling references in Milira's optional animation frames.
+       Never replace a shape supplied by FA or another expression pack. -->
+  <Operation Class="PatchOperationReplace">
+    <success>Always</success>
+    <xpath>Defs/FacialAnimation.FaceAnimationDef[raceName="Milira_Race" and starts-with(defName,"Milira_Race_")]/animationFrames/li/lidShapeDef[text()="half" and not(/Defs/FacialAnimation.LidShapeDef[defName="half"])]</xpath>
+    <value><lidShapeDef>normal</lidShapeDef></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <success>Always</success>
+    <xpath>Defs/FacialAnimation.FaceAnimationDef[raceName="Milira_Race" and starts-with(defName,"Milira_Race_")]/animationFrames/li/lidOptionShapeDef[text()="tear" and not(/Defs/FacialAnimation.LidOptionShapeDef[defName="tear"])]</xpath>
+    <value><lidOptionShapeDef>normal</lidOptionShapeDef></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <success>Always</success>
+    <xpath>Defs/FacialAnimation.FaceAnimationDef[raceName="Milira_Race" and starts-with(defName,"Milira_Race_")]/animationFrames/li/mouthShapeDef[text()="smile" and not(/Defs/FacialAnimation.MouthShapeDef[defName="smile"])]</xpath>
+    <value><mouthShapeDef>normal</mouthShapeDef></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <success>Always</success>
+    <xpath>Defs/FacialAnimation.FaceAnimationDef[raceName="Milira_Race" and starts-with(defName,"Milira_Race_")]/animationFrames/li/emotionShapeDef[text()="cheerful" and not(/Defs/FacialAnimation.EmotionShapeDef[defName="cheerful"])]</xpath>
+    <value><emotionShapeDef>normal</emotionShapeDef></value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <success>Always</success>
+    <xpath>Defs/FacialAnimation.FaceAnimationDef[raceName="Milira_Race" and starts-with(defName,"Milira_Race_")]/animationFrames/li/emotionShapeDef[text()="gloomy" and not(/Defs/FacialAnimation.EmotionShapeDef[defName="gloomy"])]</xpath>
+    <value><emotionShapeDef>normal</emotionShapeDef></value>
+  </Operation>
+</Patch>

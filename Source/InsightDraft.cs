@@ -202,6 +202,7 @@ namespace Yunjianzi
             if(reset)daoReset++;
             knownPaths=-1;
             if(Scribe.mode!=LoadSaveMode.Inactive)return;
+            YunjianziDaoArtifacts.ReturnUnattuned(Pawn);
             swordBook?.path.Bind(OwnedPaths,4);
             WornRobe?.Attune(this);
         }

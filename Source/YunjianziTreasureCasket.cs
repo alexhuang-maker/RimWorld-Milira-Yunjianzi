@@ -1,5 +1,5 @@
 using System;
-using System.Linq;
+using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -16,7 +16,16 @@ namespace Yunjianzi
 
         public virtual bool StorageAvailable => true;
         public int StorageStackCapacity => def.building.maxItemsInCell * def.size.x * def.size.z;
-        public virtual float StoredMass => Spawned ? slotGroup.HeldThings.Sum(t => t.GetStatValue(StatDefOf.Mass) * t.stackCount) : 0f;
+        public override IEnumerable<Gizmo> GetGizmos()
+        {
+            // Building_Storage appends one selection command per stack. Use the
+            // contents tab for these so a full hold cannot cover the screen.
+            foreach (var command in base.GetGizmos())
+            {
+                if (command is Command_SelectStorage) yield break;
+                if (command != null) yield return command;
+            }
+        }
 
         public virtual int StoredStackCount
         {
@@ -98,23 +107,15 @@ namespace Yunjianzi
         }
     }
 
-    /// <summary>
-    // Adaptive Storage Framework replaces Building_Storage.GetInspectString
-    // with a prefix. A postfix remains compatible with both that replacement
-    // and the unmodified vanilla method, so the true item-count limit is
-    // always visible without requiring Adaptive Storage as a dependency.
-    [HarmonyPatch(typeof(Building_Storage), nameof(Building_Storage.GetInspectString))]
-    public static class Patch_TreasureCasket_InspectString
+    // Change the temperature seen by cargo only, never the room or its occupants.
+    [HarmonyPatch(typeof(Thing), nameof(Thing.AmbientTemperature), MethodType.Getter)]
+    internal static class Patch_InheritanceChest_Cooling
     {
-        public static void Postfix(Building_Storage __instance, ref string __result)
+        static void Postfix(Thing __instance, ref float __result)
         {
-            if (!(__instance is Building_TreasureCasket casket) || !casket.StorageAvailable)
-            {
-                return;
-            }
-
-            string capacityText = $"储物容量：{casket.StoredStackCount} / {casket.StorageStackCapacity} 组\n物品重量：{casket.StoredMass:0.##} kg（储量不设重量上限）";
-            __result = __result.NullOrEmpty() ? capacityText : __result + "\n" + capacityText;
+            if (__result > -10f && __instance.def.category == ThingCategory.Item && __instance.Spawned &&
+                __instance.GetSlotGroup()?.parent is Building_YunjianziInheritanceChest chest && chest.StorageReady)
+                __result = Math.Max(-10f, __result - 50f);
         }
     }
 }

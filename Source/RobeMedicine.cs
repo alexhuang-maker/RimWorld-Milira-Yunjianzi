@@ -7,12 +7,14 @@ using Verse;
 
 namespace Yunjianzi
 {
-    // A taste belongs to the current cut's practice, independent of the three
-    // consumable infusions on the garment. Never award it for an unconsumed pill.
+    // Only 合香 tracks flavors. Keep the stored names and bits for existing robeTasted values.
+    [Flags]
+    internal enum PillFlavor { None = 0, Grain = 1, Bloom = 2, Fungus = 4 }
+
     public sealed partial class RobePath
     {
-        internal const Infusion ThreeFlavors = Infusion.Grain | Infusion.Bloom | Infusion.Fungus;
-        internal Infusion tasted;
+        internal const PillFlavor ThreeFlavors = PillFlavor.Grain | PillFlavor.Bloom | PillFlavor.Fungus;
+        internal PillFlavor tasted;
         internal int pillReady, pillUntil;
         private int primed;
 
@@ -27,7 +29,7 @@ namespace Yunjianzi
         }
         internal void ClearMedicine(Stitch s)
         {
-            if (s == Stitch.Blend) tasted=Infusion.None;
+            if (s == Stitch.Blend) tasted=PillFlavor.None;
             if (s>=Stitch.GoldThread && s<=Stitch.Aftertaste) primed &= ~Flag(s);
         }
         internal void BeginMedicine(int now)
@@ -38,7 +40,7 @@ namespace Yunjianzi
         }
         private void ExposeMedicine()
         {
-            Scribe_Values.Look(ref tasted,"robeTasted",Infusion.None);
+            Scribe_Values.Look(ref tasted,"robeTasted",PillFlavor.None);
             Scribe_Values.Look(ref primed,"robePillCharges");
             Scribe_Values.Look(ref pillReady,"robePillReady");
             Scribe_Values.Look(ref pillUntil,"robePillUntil");
@@ -48,6 +50,14 @@ namespace Yunjianzi
 
     internal static class Remedy
     {
+        internal static PillFlavor FlavorOf(string pill) => pill switch
+        {
+            AlchemyPillEffect.Lingqi or AlchemyPillEffect.Guiyuan => PillFlavor.Grain,
+            AlchemyPillEffect.Xumai or AlchemyPillEffect.Ningshen => PillFlavor.Bloom,
+            AlchemyPillEffect.Zuowang or AlchemyPillEffect.Daoyuan => PillFlavor.Fungus,
+            _ => PillFlavor.None
+        };
+
         internal static float Repair(float p) => Math.Min(10f,1f+p);
         internal static int Restart(float p) => Math.Min(480,90+Mathf.RoundToInt(30*p));
         internal static float Charge(float p) => Math.Min(12,3+p);
@@ -68,7 +78,7 @@ namespace Yunjianzi
             Stitch.ThunderSeed => $"服丹后首次破盾，震晕近敌 {Stun(p)/60f:0.#} 秒",
             Stitch.Salve => $"服丹后挡下敌方下次伤害的 {Cushion(p):0.#}%，化为灵力",
             Stitch.Aftertaste => $"服丹后下次施术返灵 {100*RobePath.Refund(Sweet(p)):0.#}%",
-            Stitch.Lingering => $"服下与已有丹引同味的丹药，积攒 {Focus(p)} 分钟凝神",
+            Stitch.Lingering => $"服丹后，额外积攒 {Focus(p)} 分钟凝神",
             Stitch.Blend => $"服齐三味，下次参悟最多 {Promote(p)} 张凡品升珍",
             _ => ""
         };
@@ -83,8 +93,8 @@ namespace Yunjianzi
                 Stitch.ThunderSeed => "护盾耗尽时，震晕四格内可见的至多三名近敌。不会抵消破盾余伤。",
                 Stitch.Salve => "在常规减伤后、扣盾前结算。每挡下一点伤害回一点灵力，至多回满。",
                 Stitch.Aftertaste => "仅成功耗灵的招式消耗药力。与回澜、三花、玉露合算，最多返还八成。",
-                Stitch.Lingering => "看服丹前道袍上已有的丹引，同味不必同名。每六小时可重抽一次，最多三次，不增加洗纹。",
-                Stitch.Blend => "云粳、望舒、灵芝各服一味，次序不限，不消耗丹引。只存一轮，重抽保留，洗纹和没有凡品的候选不消耗。淬炼三十重升两张，五十重升三张。",
+                Stitch.Lingering => "每积攒 6 小时凝神可重抽 1 次，最多储存 3 次。此效果不增加洗纹次数。",
+                Stitch.Blend => "云粳（灵气丹、归元丹）、望舒（续脉丹、凝神丹）、灵芝（坐忘丹、道源丹）各服 1 颗，次序不限。最多储存 1 次。重抽、洗纹或候选中没有凡品时保留效果。",
                 _ => ""
             };
             if (s==Stitch.Blend)
@@ -95,13 +105,13 @@ namespace Yunjianzi
                 text+="\n药力持续30秒，只存一次。"+(path.Armed(s)?$"剩余 {(path.pillUntil-now)/60f:0.#} 秒。":"");
             return text+"\n服丹触发间隔10秒，不影响丹药本身。"+(path.pillReady>now?$"还需 {(path.pillReady-now)/60f:0.#} 秒。":"");
         }
-        internal static string Flavors(Infusion kinds)
+        internal static string Flavors(PillFlavor kinds)
         {
             if (kinds==RobePath.ThreeFlavors) return "合香已成 · 下次抽到凡品时升珍";
             string missing="";
-            if ((kinds&Infusion.Grain)==0) missing+=" 云粳";
-            if ((kinds&Infusion.Bloom)==0) missing+=" 望舒";
-            if ((kinds&Infusion.Fungus)==0) missing+=" 灵芝";
+            if ((kinds&PillFlavor.Grain)==0) missing+=" 云粳";
+            if ((kinds&PillFlavor.Bloom)==0) missing+=" 望舒";
+            if ((kinds&PillFlavor.Fungus)==0) missing+=" 灵芝";
             return "合香尚缺"+missing;
         }
     }
@@ -140,23 +150,20 @@ namespace Yunjianzi
             }
         }
 
-        internal void TakeMedicine(CompCloudWardrobe robe,Infusion kind)
+        internal void TakeMedicine(CompCloudWardrobe robe,string pill)
         {
-            if (kind==Infusion.None) return;
             var path=robe.Active;
-            bool duplicate=robe.HasInfusion(kind);
-            robe.infusions |= kind;
             if (path.picks.Count==0) return;
             InvokeTraits(Omen.Pill);
             float linger=ThreadPower(Stitch.Lingering);
-            if (duplicate && linger>0 && robe.focus<3*CompCloudWardrobe.FocusCost)
+            if (linger>0 && robe.focus<3*CompCloudWardrobe.FocusCost)
             {
                 robe.focus=Math.Min(3*CompCloudWardrobe.FocusCost,robe.focus+Remedy.Focus(linger)*GenDate.TicksPerHour/60);
                 TraceMedicine(Pawn,Stitch.Lingering);
             }
             if (ThreadPower(Stitch.Blend)>0 && path.tasted!=RobePath.ThreeFlavors)
             {
-                path.tasted |= kind;
+                path.tasted |= Remedy.FlavorOf(pill);
                 if (path.tasted==RobePath.ThreeFlavors)
                     TraceMedicine(Pawn,Stitch.Blend);
             }

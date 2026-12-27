@@ -81,7 +81,7 @@ namespace Yunjianzi
             strokeFacing = Rot4.FromAngleFlat(strokeYaw);
             strokeStart = Find.TickManager.TicksGame;
             Rotation = strokeFacing;
-            if (appearances[Rotation.AsInt] == null) CaptureProjection();
+            if (appearances[ProjectionIndex] == null) CaptureProjection();
         }
 
         // Anchor the painted grip at the cuff. Moving and turning the blade must

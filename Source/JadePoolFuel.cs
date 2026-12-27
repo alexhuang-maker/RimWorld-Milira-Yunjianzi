@@ -90,18 +90,18 @@ namespace Yunjianzi
             base.DrawHeader(fuel, ref mouseOverElement);
             var spirit = headerRect;
             spirit.xMin = fuel.xMax + 8f;
-            var fill = spirit.ContractedBy(1f);
-            fill.width *= Mathf.Clamp01(pool.reserve / CompJadeSpring.ReserveMax);
-            Widgets.DrawBoxSolid(spirit, new Color(.06f,.15f,.19f));
-            Widgets.DrawBoxSolid(fill, new Color(.12f,.39f,.40f));
+            BookInk.Meter(spirit,pool.reserve / CompJadeSpring.ReserveMax,pool.Online ? BookInk.Jade : BookInk.Umber);
             var anchor = Text.Anchor;
+            var color = GUI.color;
+            GUI.color = BookInk.Ink;
             Text.Anchor = TextAnchor.MiddleCenter;
             Widgets.Label(spirit, $"池灵 {Mathf.FloorToInt(pool.reserve)} / {CompJadeSpring.ReserveMax}   " + (pool.Online ? "施术" : "停转"));
             Text.Anchor = anchor;
+            GUI.color = color;
             if (Mouse.IsOver(spirit))
             {
                 mouseOverElement = true;
-                Widgets.DrawHighlight(spirit);
+                Widgets.DrawBoxSolid(spirit,BookInk.Wash);
                 TooltipHandler.TipRegion(spirit, pool.SpiritTip);
             }
             if (pool.Online && Widgets.ButtonInvisible(spirit)) pool.OpenRites();

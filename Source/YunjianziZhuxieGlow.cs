@@ -39,8 +39,11 @@ namespace Yunjianzi
 
         internal static void DrawEquipment(Mesh mesh, Matrix4x4 matrix, Material material, int layer, Thing eq)
         {
-            // Keep the original draw, including all vanilla/earlier mod changes
-            // to flip, aim, recoil and size. Other equipment gets no extra pass.
+            if (eq?.def.defName == "YJZ_Weapon_Shenji_Gauss")
+                ShenjiWeaponLight.AlignGaussBore(ref matrix);
+            // Use the same transform for the outline, including Gauss alignment,
+            // flip, aim and recoil. The glow still uses the unmodified material.
+            EquipmentInk.Draw(mesh, matrix, material, false, layer);
             Graphics.DrawMesh(mesh, matrix, material, layer);
             if (eq?.def != YJZDefOf.YJZ_Weapon_Zhuxie || Glow == null ||
                 material == null || material.mainTexture != Source || material.shader == ShaderDatabase.Invisible) return;

@@ -109,7 +109,7 @@ namespace Yunjianzi
         // Cultivation is intended to occupy meaningful stretches of colony
         // time. The previous 10/20 points per hour made even late realms pass
         // in a handful of work sessions.
-        public float CultivationGainPerHour { get { return Realm >= 3 ? 4f : 2f; } }
+        public float CultivationGainPerHour { get { return (Realm >= 3 ? 4f : 2f) * YunjianziStrength.Practice; } }
 
         private void InitializeCultivationProgress()
         {
@@ -198,12 +198,12 @@ namespace Yunjianzi
             scroll.Destroy(DestroyMode.Vanish);
             if (firstInheritance)
             {
-                RememberMoment("我念了一声「云间子」，诛邪应了。羽梢也变青了。");
+                RememberMoment("我在白玉碑前承了云间子的道号。师尊授我诛邪剑，嘱我行侠仗义，扫除奸邪。");
                 Find.LetterStack.ReceiveLetter("YJZ_InheritanceTitle".Translate(), "YJZ_InheritanceBody".Translate(),
                     LetterDefOf.PositiveEvent, Pawn);
             }
             else
-                Messages.Message("这回重读《问道录》，总算看懂了那几笔。", Pawn,
+                Messages.Message("《问道录》已开卷。云间子可开始修行，参悟卷中功法。", Pawn,
                     MessageTypeDefOf.PositiveEvent, false);
         }
 
@@ -225,13 +225,15 @@ namespace Yunjianzi
             switch (Realm)
             {
                 case 1:
-                    return "练气圆满。气息已稳，可以闭关筑基了。";
+                    return "练气圆满。我收功已久，丹田中那一缕清气仍循百脉流转，生生不息。\n【修行】可闭关筑基。";
                 case 2:
-                    return "筑基圆满。闭上眼也能觉出身边的动静了，可以闭关开辟紫府。";
+                    return "「闭目而天光自见，是为筑基圆满。」\n前代记下的那一线天光，我今日也见到了。\n【修行】可闭关开辟紫府。";
                 case 3:
-                    return "紫府圆满。要结金丹，请在白玉修行台上闭关。";
+                    return "紫府圆满。百脉真元尽向丹田汇去，越聚越小，也越聚越亮。\n【修行】须在白玉修行台上闭关结丹。";
                 case 4:
-                    return "金丹圆满。可在白玉修行台上闭关，突破化神。";
+                    return "金丹圆满。神识收归紫府，万千星辰随之而入，环绕金丹徐徐运转。\n【修行】须在白玉修行台上闭关突破化神。";
+                case 5:
+                    return "化神圆满。我在识海中，又演了一遍当年那一剑。\n剑锋偏了半寸，青山一分为二。\n石缝里那株小草，叶尖的露珠还在。";
                 default:
                     return "这一境已经修到圆满了。";
             }
@@ -239,10 +241,10 @@ namespace Yunjianzi
 
         private static string BreakthroughImpression(int realm) => realm switch
         {
-            2 => "我收起双翼走了几步，脚下还是轻的。",
-            3 => "我入定时忘了时辰，醒来却一点也不饿。",
+            2 => "我已筑基。纵然敛去双翼，也能御气凌空。",
+            3 => "我已开辟紫府，自此可以辟谷。",
             4 => "我结成了金丹。收功以后，灵气还在自己运转。",
-            5 => "我试着放开神识，一转眼就过了群山。",
+            5 => "我已踏入化神境，一念之间，神识便可远游星海。",
             _ => ""
         };
 
@@ -251,13 +253,13 @@ namespace Yunjianzi
             switch (newRealm)
             {
                 case 2:
-                    return "筑基成了。我收了翼，脚下还是这么轻。";
+                    return "筑基已成。百脉真气归于丹田，我敛起双翼，长风卷尽足下流云，身形未坠半寸。";
                 case 3:
-                    return "紫府开了。我入定这么久，竟一点也不饿。";
+                    return "紫府已开。入定之中，我看见日月同悬于识海，自此可餐霞饮露，辟谷修行。\n【开宗】在「青灵之玉」铺设云鹤团花，选中团花即可创立文化、收取香火。";
                 case 4:
-                    return "金丹已成。我收了功，灵气还在经脉里流转。";
+                    return "金丹已成。万缕真元凝作一粒金丹。丹转一周，千里之外的山川地脉，尽在我神识之中。";
                 case 5:
-                    return "化神了。我连眼睛都没睁，就看见了山那边。";
+                    return "我已踏入化神境。神游太虚，万里星河尽在足下。\n当年师尊赐我道号，唯有诛邪一剑长鸣。今日我自报道号，九天雷霆齐声相应。";
                 default:
                     return "云间子破境成功。";
             }
@@ -299,8 +301,8 @@ namespace Yunjianzi
         {
             if (!boundScrollConsumed || ticks <= 0) return;
             RobePractice(ticks,cultivationFactor*song);
-            // The slower idle rate does not reduce a deliberate sitting or performance.
-            float meditationRecovery = .004f * (extraRecovery * RobeEnergyRecoveryFactor + PassiveFactor) - PassivePerSecond;
+            // Passive recovery is paid separately each second. Subtract it after scaling the full rate.
+            float meditationRecovery = .004f * YunjianziStrength.Recovery * (extraRecovery * RobeEnergyRecoveryFactor + PassiveFactor) - PassivePerSecond;
 
             if (Energy < EnergyMax - 0.001f)
                 Energy += EnergyMax * meditationRecovery * (ticks / 60f);
@@ -314,10 +316,14 @@ namespace Yunjianzi
                 // The realm-based part is per effective hour, independent of facility and robe multipliers.
                 float extra = BoostRate(rate) * empowered / GenDate.TicksPerHour;
                 int inspired=Realm==4 ? Math.Min(ticks,insightTicks) : 0;
-                if (AddCultivation(gain + extra + InsightPerHour*inspired/GenDate.TicksPerHour, true))
+                var faith=CloudFaith.Instance;
+                int prayed=Math.Min(ticks,faith?.PrayerFor(Pawn) ?? 0);
+                float blessing=(InsightPerHour*inspired + CloudFaith.PrayerRate*prayed)/GenDate.TicksPerHour;
+                if (AddCultivation(gain + extra + blessing, true))
                 {
                     zuowangTicks -= empowered;
                     insightTicks -= inspired;
+                    if (prayed>0) faith.prayerTicks-=prayed;
                 }
                 Energy = EnergyMax;
             }
@@ -358,13 +364,14 @@ namespace Yunjianzi
 
         private Command_Action LeaveRetreatCommand(JobDriver_YunjianziBreakthrough retreat)
         {
-            string cost=$"本次突破失败，闭关进度清空。修为从 {EnergyMax:0.##} 降至 {EnergyMax*.5f:0.##}，境界仍为{RealmLabel}。"+
+            string cost=(retreat.Guarded ? "万家护法可保留九成修为，香火不退。\n" : "")+
+                $"本次突破失败，闭关进度清空。修为从 {EnergyMax:0.##} 降至 {EnergyMax*retreat.RetainedFraction:0.##}，境界仍为{RealmLabel}。"+
                 "现有灵力超出新上限的部分会消散。";
             return new Command_Action
             {
                 defaultLabel="强行出关",
                 defaultDesc=cost+"\n立即结束闭关并征召云间子。",
-                icon=YunjianziAbilityTextures.Meditate,
+                icon=YunjianziAbilityTextures.LeaveRetreat,
                 action=()=>
                 {
                     if(!CanLeaveRetreat(retreat))return;
@@ -382,13 +389,13 @@ namespace Yunjianzi
             // Bind the cost to this specific attempt. A stale confirmation cannot
             // cancel a later retreat, nor can a failed or completed job charge twice.
             if(!CanLeaveRetreat(retreat))return;
-            float remaining=EnergyMax*.5f;
+            float remaining=EnergyMax*retreat.RetainedFraction;
             Pawn.jobs.EndCurrentJob(JobCondition.InterruptForced,startNewJob:false);
             cultivatedEnergyMax=remaining;
             Energy=Mathf.Min(energy,remaining);
             autoCultivationResumeTick=Find.TickManager.TicksGame+GenDate.TicksPerHour;
             Pawn.drafter.Drafted=true;
-            Messages.Message($"云间子强行出关，突破失败。仍为{RealmLabel}，修为剩余 {remaining:0.##}。已征召。",Pawn,
+            Messages.Message($"散去的修为，来日再练。诛邪，随我出关！\n【强行出关】突破失败，仍为{RealmLabel}，修为剩余 {remaining:0.##}。已征召。",Pawn,
                 MessageTypeDefOf.CautionInput,false);
         }
 
@@ -492,6 +499,12 @@ namespace Yunjianzi
     {
         private float workLeft = -1f;
         private float initialWork;
+        private bool guarded;
+        private const int RestOnly=1, GuardGold=2, GuardSpirit=3, GuardSpiritWithRest=4;
+        internal static int OrderCode(int realm,bool rest,bool guard) => !guard ? (rest ? RestOnly : -1)
+            : realm==3 ? GuardGold : rest ? GuardSpiritWithRest : GuardSpirit;
+        internal bool Guarded => guarded;
+        internal float RetainedFraction => guarded ? CloudFaith.GuardRetention : .5f;
         private int startingRealm;
         private int elapsedTicks;
         private bool stormCalled;
@@ -509,6 +522,29 @@ namespace Yunjianzi
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
             return pawn.Reserve(Seat, job, 1, -1, null, errorOnFailed);
+        }
+
+        private void AnnounceRetreat(bool respiteStarted)
+        {
+            string protection=guarded ? "\n【万家护法】闭关时间缩短三分之一。强行出关仍保留九成修为，香火不退。" : "";
+            if (startingRealm == 3)
+            {
+                // The full entry is long enough to warrant a letter the player can reopen.
+                Find.LetterStack.ReceiveLetter("云间子闭关结丹",
+                    "紫府圆满，我已登上白玉修行台，闭关凝结金丹。\n\n真元自百脉汇入丹田，隐约有雷声自腹中起。诛邪在膝前轻鸣，与那雷声一呼一应。\n\n师尊说，以气养剑。今日我才知，剑亦能护人破境。\n\n【闭关】结丹尚未完成。若强行出关，本次突破失败。"+
+                    (guarded ? protection : "修为减半。"),
+                    LetterDefOf.NeutralEvent, pawn);
+                return;
+            }
+            string entry = startingRealm switch
+            {
+                1 => "云间子已闭关筑基。气贯百脉，周流不息，正是铸就道基之时。",
+                2 => "云间子已闭关开辟紫府。我合目内观，循眉心一线天光，向内寻一方洞天。",
+                4 => "云间子已闭关冲击化神境。金丹映彻紫府，神识初越天门。",
+                _ => "闭关入定。"
+            };
+            if (respiteStarted) entry += "\n【休整】" + GameComponent_YunjianziPursuit.RespiteNotice;
+            Messages.Message(entry+protection, pawn, MessageTypeDefOf.PositiveEvent, false);
         }
 
         protected override IEnumerable<Toil> MakeNewToils()
@@ -530,16 +566,28 @@ namespace Yunjianzi
                 if (workLeft < 0f)
                 {
                     startingRealm = cultivation.Realm;
-                    if (startingRealm>=3 && Seat.def!=YunjianziOptionalBuildingDefs.WhiteJadePlatform)
+                    if (Seat?.Spawned!=true || Seat.TryGetComp<CompYunjianziMeditationSeat>()==null ||
+                        (startingRealm>=3 && Seat.def!=YunjianziOptionalBuildingDefs.WhiteJadePlatform))
                     {
                         EndJobWith(JobCondition.Incompletable);return;
                     }
-                    if (job.count==1) GameComponent_YunjianziPursuit.Instance?.BeginRespite(pawn);
-                    initialWork = CompYunjianziCultivation.RetreatWork(startingRealm);
+                    // Guard orders pin the quoted price to the original realm even if the pawn is delayed.
+                    if (job.count is GuardGold or GuardSpirit or GuardSpiritWithRest)
+                    {
+                        if (CloudFaith.Instance?.TryGuard(pawn,job.count==GuardGold ? 3 : 4)!=true)
+                        {
+                            Messages.Message("未能请来万家护法，请检查境界、香火与道统状态。本次未入定。",pawn,MessageTypeDefOf.RejectInput,false);
+                            EndJobWith(JobCondition.Incompletable);
+                            return;
+                        }
+                        guarded=true;
+                    }
+                    bool respiteStarted = (job.count is RestOnly or GuardSpiritWithRest) &&
+                        GameComponent_YunjianziPursuit.Instance?.BeginRespite(pawn, notify: false) == true;
+                    initialWork = CompYunjianziCultivation.RetreatWork(startingRealm)*(guarded ? CloudFaith.GuardWork : 1f);
                     workLeft = initialWork;
+                    AnnounceRetreat(respiteStarted);
                 }
-                Messages.Message("闭关了。先松松肩，慢慢吐气。", pawn,
-                    MessageTypeDefOf.PositiveEvent, false);
             };
             retreat.tickAction = delegate
             {
@@ -563,8 +611,6 @@ namespace Yunjianzi
                     WeatherDef thunderstorm = DefDatabase<WeatherDef>.GetNamedSilentFail("RainyThunderstorm");
                     if (thunderstorm != null) pawn.Map.weatherManager.TransitionTo(thunderstorm);
                     stormCalled = true;
-                    Messages.Message("我一吐纳，雷声就近一分。雷雨来了。", pawn,
-                        MessageTypeDefOf.PositiveEvent, false);
                 }
 
                 if (pawn.IsHashIntervalTick(30) && pawn.Spawned)
@@ -612,6 +658,7 @@ namespace Yunjianzi
             base.ExposeData();
             Scribe_Values.Look(ref workLeft, "yjz_breakthroughWorkLeft", -1f);
             Scribe_Values.Look(ref initialWork, "yjz_breakthroughInitialWork", 0f);
+            Scribe_Values.Look(ref guarded,"yjz_incenseGuard");
             Scribe_Values.Look(ref startingRealm, "yjz_breakthroughStartingRealm", 0);
             Scribe_Values.Look(ref elapsedTicks, "yjz_breakthroughElapsedTicks", 0);
             Scribe_Values.Look(ref stormCalled, "yjz_breakthroughStormCalled", false);

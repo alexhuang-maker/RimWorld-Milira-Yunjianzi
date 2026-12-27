@@ -34,6 +34,8 @@ namespace Yunjianzi
     internal sealed class Command_ElementCycle : Command_Action
     {
         internal Action Toggle;
+        internal string Status;
+        public override string TopRightLabel => Status;
         protected override GizmoResult GizmoOnGUIInt(Rect bounds, GizmoRenderParms parms)
         {
             var input = Event.current;
@@ -59,7 +61,7 @@ namespace Yunjianzi
         }
         private bool CanCastElement => Pawn.Spawned && !Pawn.Dead && !Pawn.Downed && Pawn.Awake() &&
             Pawn.stances?.stunner.Stunned != true;
-        private bool CanCycleElement => CanCastElement && Pawn.Drafted && Pawn.Faction == Faction.OfPlayer && !Pawn.InMentalState;
+        private bool CanCycleElement => !Praying && CanCastElement && Pawn.Drafted && Pawn.Faction == Faction.OfPlayer && !Pawn.InMentalState;
         private static string CombatSeconds(int ticks) => (Mathf.CeilToInt(Math.Max(0,ticks)/6f)*.1f).ToString("0.0") + " 秒";
         private static string CooldownText(int ready) => "冷却剩余 " + CombatSeconds(ready-HolyLight.Now);
         // Scale with earned capacity, never with remaining energy or the next realm cap.
@@ -100,7 +102,7 @@ namespace Yunjianzi
         {
             var cmd=new Command_ElementCycle
             {
-                defaultLabel=label+(enabled ? " · "+mode : ""),
+                defaultLabel=label, Status=enabled ? mode : null,
                 defaultDesc=desc+"\n左键施放，右键切换「"+mode+"」。当前"+(enabled ? "已开启。" : "已关闭。"),
                 icon=ElementSkillArt.For(id), Toggle=toggle, action=cast
             };
@@ -116,7 +118,7 @@ namespace Yunjianzi
         {
             var cmd = new Command_ElementCycle
             {
-                defaultLabel = label + (enabled ? "（自动）" : ""),
+                defaultLabel = label, Status = enabled ? "自动" : null,
                 defaultDesc = desc + "\n左键手动施放，右键切换征召时自动施放。当前" + (enabled ? "已开启。" : "已关闭。"),
                 icon = ElementSkillArt.For(id), Toggle = toggle, action = cast
             };

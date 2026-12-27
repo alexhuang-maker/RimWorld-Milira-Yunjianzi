@@ -83,7 +83,7 @@ namespace Yunjianzi
         public List<YunjianziNodeState> nodes = new List<YunjianziNodeState>();
         public static readonly string[] Names = {"曲理圣所", "葬星碑庭", "吞日魔枢", "万劫魔巢", "终焉界楔"};
         public static readonly string[] NodeDefNames = {"YJZ_PursuitNode_SunlessNexus", "YJZ_PursuitNode_StarTombSeal", "YJZ_PursuitNode_WorldDevouringAbyss", "YJZ_PursuitNode_MyriadDoomNest", "YJZ_PursuitNode_FinalRiftAnchor"};
-        public static string QuestTitle(int index) => "云中仙途·" + Names[index];
+        public static string QuestTitle(int index) => "摧毁" + Names[index];
         public static GameComponent_YunjianziPursuit Instance => Current.Game?.GetComponent<GameComponent_YunjianziPursuit>();
         public static YunjianziPursuitSettings Settings => DefDatabase<YunjianziPursuitSettings>.GetNamed("YJZ_PursuitSettings");
         public static int Now => Find.TickManager.TicksGame;
@@ -145,7 +145,7 @@ namespace Yunjianzi
             nextReminder=nextRaid+8*GenDate.TicksPerDay;
             if(notify)
             {
-                target?.TryGetComp<CompYunjianziCultivation>()?.RememberMoment("我换了住处，暂时甩开了追兵。");
+                target?.TryGetComp<CompYunjianziCultivation>()?.RememberMoment("迁入新驻地后，魔神暂时失去了我的踪迹。");
                 TrackingLetter("Move");
             }
         }
@@ -193,7 +193,7 @@ namespace Yunjianzi
             if(orbit)
             {
                 if(realm<5 || !SurfaceDone) return;
-                if(!ModsConfig.OdysseyActive) { if(!spaceUnavailableNotified) { Letter("余下三处在轨道上","地表节点都已拔除。要前往余下三处节点，需启用 Odyssey，并准备能抵达轨道的飞船。"); spaceUnavailableNotified=true; } return; }
+                if(!ModsConfig.OdysseyActive) { if(!spaceUnavailableNotified) { Letter("天外远征需要 Odyssey","地表两处邪阵已毁，余下三处位于轨道。当前未启用 Odyssey，无法开启天外远征。启用后还需准备能抵达轨道的飞船。"); spaceUnavailableNotified=true; } return; }
             }
             PlanetLayer layer=null;
             if(orbit && !Find.WorldGrid.TryGetFirstAdjacentLayerOfDef(map.Tile,PlanetLayerDefOf.Orbit,out layer))
@@ -223,9 +223,10 @@ namespace Yunjianzi
             if(n.complete)return;
             n.battleStage=YunjianziNodeBattleStage.Complete;n.defending=false;n.barsBroken=2;
             n.complete=true;
+            if (n.quest != null) n.quest.description = QuestBody(n.index);
             n.quest?.End(QuestEndOutcome.Success,sendLetter:false);
             target?.TryGetComp<CompYunjianziCultivation>()?.RememberMoment(n.index == 4
-                ? "我一剑贯穿两界，伤到了魔神本尊。回去时，我想绕些远，看看沿途的星色。"
+                ? "终焉界楔已毁。我循邪引一剑刺伤魔神本尊，追杀终于结束了。"
                 : "我斩断了"+Names[n.index]+"的邪引。");
             OnVictory(n.index);
             if(n.index==4) {finished=true;nextRaid=int.MaxValue;Letter(Text("FinalTitle"),FinalLetter()+"\n\n"+ProgressText(n.index));}
@@ -239,9 +240,9 @@ namespace Yunjianzi
         {
             if(!Find.Storyteller.difficulty.allowBigThreats || !ModsConfig.AnomalyActive || Faction.OfEntities==null) return false;
             bool ok=YunjianziEntities.Realm>=2 ? YunjianziEntities.FireQuestWave(map,wave,null) : FireEntities(map,wave);
-            if(ok) Find.LetterStack.ReceiveLetter("邪物追杀", map.Tile.LayerDef.isSpace
-                ? "追兵已在轨道平台上现身，正直奔驻地。真空拦不住它们。"
-                : "邪物已从地图边缘闯入，直奔你的驻地。",
+            if(ok) Find.LetterStack.ReceiveLetter(map.Tile.LayerDef.isSpace ? "追兵袭击轨道驻地" : "追兵袭击地表驻地", map.Tile.LayerDef.isSpace
+                ? "魔神派来的邪物已登上轨道平台，正向驻地进攻。它们能在真空中作战。"
+                : "魔神派来的邪物已从地图边缘现身，正向地表驻地进攻。",
                 LetterDefOf.ThreatBig,new LookTargets(wave.enemies));
             return ok;
         }
@@ -328,7 +329,7 @@ namespace Yunjianzi
             var n=GameComponent_YunjianziPursuit.Instance?.State(parent);
             if(n==null)return "正在辨认节点的位置";
             string progress=GameComponent_YunjianziPursuit.Instance.ProgressText(n.index)+"\n";
-            if(n.complete)return progress+"连接已断";
+            if(n.complete)return progress+GameComponent_YunjianziPursuit.Names[n.index]+"已毁，邪引已断。";
             string phase;
             switch(n.battleStage)
             {

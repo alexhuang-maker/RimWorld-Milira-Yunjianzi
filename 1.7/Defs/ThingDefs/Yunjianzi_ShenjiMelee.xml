@@ -169,6 +169,7 @@
   </HediffDef>
   <ThingDef ParentName="BaseMeleeWeapon_Sharp_Quality">
     <defName>YJZ_Weapon_ShenjiSpear_Lingwei</defName>
+    <smeltable>false</smeltable>
     <label>穿云灵矛</label>
     <description>以玉锋承灵流，以长柄贯阵线。战技「穿云灵投」在近战冲锋途中凝出一支青玉光矛，投向目标并波及其身后。投距4至14格，每次接敌至多一投，冷却10秒。仅供对应型号神机使用。</description>
     <tradeability>None</tradeability>
@@ -506,6 +507,7 @@
   </HediffDef>
   <ThingDef ParentName="BaseMeleeWeapon_Sharp_Quality">
     <defName>YJZ_Weapon_ShenjiSpear_Tianjiang</defName>
+    <smeltable>false</smeltable>
     <label>镇岳天矛</label>
     <description>战技「镇岳天投」在近战冲锋途中将霞光凝作长矛，贯入目标，余威向其身后展开。投距4至18格，每次接敌至多一投，冷却10秒。仅供对应型号神机使用。</description>
     <tradeability>None</tradeability>

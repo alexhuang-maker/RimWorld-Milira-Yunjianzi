@@ -13,6 +13,7 @@ namespace Yunjianzi
         private static readonly Material Rim = Bake("Dial", Dial,ShaderDatabase.MoteGlow);
         private static readonly Material Heart = Bake("Heart", Triad,ShaderDatabase.MoteGlow);
         private static readonly Material Light = Bake("Light", Veil,ShaderDatabase.MoteGlow);
+        private static readonly Material Breaker = Bake("Breaker", Wake,ShaderDatabase.MoteGlow);
         private static readonly Color Jade = new Color(.07f,1f,.88f);
         private static readonly Color Silver = new Color(.76f,1f,1f);
 
@@ -66,13 +67,26 @@ namespace Yunjianzi
                 .9f*Band(arc)+.7f*Band(leaf)+.48f*Band(r-.36f) : 0));
         }
 
+        // The core comes down first. Split rails frame the machine after the impact.
         private static float Veil(float x,float y)
         {
             float h=(y+1)*.5f;
             float u=Mathf.Abs(x);
-            float soft=.47f*Glow(u/.56f)+.72f*Glow(u/.11f);
-            float threads=Glow((u-.55f-.12f*h)/.027f)+.35f*Glow((u-.76f)/.053f);
-            return Mathf.Clamp01(h*15f)*(1-h)*(soft+threads+.76f*Glow((h-.12f)/.09f)*Glow(u/.68f));
+            float shaft=.36f*Glow(u/.53f)+.78f*Glow(u/.115f);
+            float rails=.82f*Glow((u-.50f-.10f*h)/.039f)+.38f*Glow((u-.72f)/.014f);
+            // Leave the lower centre clear at head height, retaining a white-hot foot.
+            float centre=.24f+.76f*Mathf.SmoothStep(0,1,(h-.32f)*4f);
+            return Mathf.Clamp01(h*33f)*(1-h*h)*(centre*shaft+rails+Glow((h-.046f)/.047f)*Glow(u/.6f));
+        }
+
+        private static float Wake(float x,float y)
+        {
+            float r=R(x,y);
+            float a=Mathf.Atan2(x,y);
+            float wave=Glow((r-.74f)/.035f)+.44f*Glow((r-.66f)/.114f);
+            float crest=Glow((r-.85f)/.014f)*Mathf.Clamp01(2f-9f*Fold(a,9));
+            float streak=Glow(Fold(a,18)/.026f)*Glow((r-.76f)/.132f);
+            return wave+crest+streak;
         }
 
         private static void Layer(Material material,Matrix4x4 frame,float angle,Color color,float opacity)
@@ -84,50 +98,97 @@ namespace Yunjianzi
                 material,0,null,0,tint);
         }
 
-        internal static void Draw(IntVec3 cell,int age)
+        private static Vector3 Foot(IntVec3 cell)
         {
-            if (age<0 || age>=SanyuanGate.Life) return;
-            int t=age-SanyuanGate.OpenTicks;
-            float open=Mathf.SmoothStep(0,1,age/8f);
-            float fade=Mathf.SmoothStep(1,0,(t-8f)/36f);
-            float flash=Glow(t/4.5f);
-            float angle=age*2.4f+((cell.x*13+cell.z*7)%13-6)*3f;
-            float diameter=(.32f+1.00f*open+.12f*flash)*(.83f+.17f*fade);
             var pos=cell.ToVector3Shifted();
             pos.y=AltitudeLayer.Pawn.AltitudeFor()-.045f;
-            pos.z-=.38f;
-            var frame=Matrix4x4.TRS(pos,Quaternion.identity,new Vector3(diameter,1,.72f*diameter));
-            float power=fade*(.35f+.65f*open);
-            Layer(Shadow,frame,0,new Color(.005f,.115f,.16f),.77f*power);
+            pos.z-=.34f;
+            return pos;
+        }
+
+        private static void DialAt(Vector3 p,float size,float angle,float power,float flash)
+        {
+            var frame=Matrix4x4.TRS(p,Quaternion.identity,new Vector3(size,1,.71f*size));
+            Layer(Shadow,frame,0,new Color(.005f,.10f,.145f),power*.83f);
             Layer(Rim,frame,angle,Color.Lerp(Jade,Silver,flash),power);
-            Layer(Heart,frame,-angle*1.23f,Silver,power*Mathf.Clamp01((age-2)/5f));
+            Layer(Heart,frame,-angle*1.23f,Silver,power);
             for (int j=0;j<3;j++)
             {
                 float a=(angle+120*j)*Mathf.Deg2Rad;
                 var socket=frame.MultiplyPoint3x4(new Vector3(.385f*Mathf.Sin(a),0,.385f*Mathf.Cos(a)));
-                SanyuanBeamVfx.Starlight(socket,.18f+.14f*flash,angle,.9f*power);
+                SanyuanBeamVfx.Starlight(socket,.29f+.28f*flash,angle,power);
             }
+        }
 
-            // A short shaft of light rises from the seal, then clears the face and weapon.
-            pos.y=AltitudeLayer.Pawn.AltitudeFor()+.18f;
-            float rise=Mathf.SmoothStep(0,1,(t+6f)/7f);
-            float veil=rise*Mathf.SmoothStep(1,0,t/13f);
-            if (veil>.006f)
+        private static void Shaft(Vector3 foot,float height,float width,float strength)
+        {
+            if (strength<.01f) return;
+            foot.y=AltitudeLayer.Pawn.AltitudeFor()+.18f;
+            var matrix=Matrix4x4.TRS(foot+Vector3.forward*(height*.5f),Quaternion.identity,
+                new Vector3(width,1,height));
+            Layer(Light,matrix,0,Jade,strength);
+        }
+
+        internal static void Preview(IntVec3 cell)
+        {
+            DialAt(Foot(cell),1.52f,0,.78f,0);
+        }
+
+        internal static void Open(IntVec3 cell,int ticks)
+        {
+            float t=Mathf.Clamp01(ticks/(float)SanyuanGate.OpenTicks);
+            float charge=Mathf.SmoothStep(0,1,t);
+            var p=Foot(cell);
+            DialAt(p,1.52f+.54f*charge,64f*charge,.87f+.13f*charge,charge*.58f);
+            Shaft(p,4.45f,.85f+.65f*charge,charge*.86f);
+            p.y=AltitudeLayer.MoteOverhead.AltitudeFor();
+            SanyuanBeamVfx.Starlight(p+Vector3.forward*(.11f+3.56f*(1-charge)),.94f,0,charge);
+        }
+
+        internal static void Land(IntVec3 cell,float seconds,int count)
+        {
+            if (seconds>=1.8f) return;
+            var p=Foot(cell);
+            float flash=Glow(seconds/.105f);
+            float energy=Mathf.SmoothStep(1,0,(seconds-.55f)/1.25f);
+            float size=count>5 ? 1.77f : 2.02f;
+            float angle=64f+seconds*41f+28f*(1-flash);
+            DialAt(p,size+.34f*flash,angle,energy,flash);
+            if (seconds>=.58f) return;
+
+            // Keep the shock front at the touchdown cell, even during a boosted charge.
+            p.y=AltitudeLayer.Pawn.AltitudeFor()+.18f;
+            float beat=Mathf.Clamp01(seconds/.43f);
+            float radius=.92f+(count>5 ? 2.05f : 3.12f)*(1-(1-beat)*(1-beat));
+            var wave=Matrix4x4.TRS(p,Quaternion.identity,new Vector3(radius,1,.62f*radius));
+            Layer(Breaker,wave,0,Color.Lerp(Jade,Silver,flash),1-beat*beat);
+            float shaft=Mathf.SmoothStep(1,0,seconds/.31f);
+            Shaft(p,1.1f+shaft*3.5f,1.59f+.51f*(1-shaft),shaft*(.48f+.37f*flash));
+            SanyuanBeamVfx.Starlight(p+Vector3.forward*.14f,1.64f,0,flash);
+
+            for (int j=0;j<7;j++)
             {
-                float height=1.77f*rise;
-                var column=Matrix4x4.TRS(pos+Vector3.forward*(height*.40f),Quaternion.identity,
-                    new Vector3(1.29f,1,height));
-                Layer(Light,column,0,Color.Lerp(Jade,Silver,flash*.6f),veil*.66f);
-                SanyuanBeamVfx.Starlight(pos+Vector3.forward*.23f,.86f,0,flash*.83f);
+                float u=seconds/(.35f+.036f*j);
+                if (u>=1) continue;
+                float a=(j*137f+cell.x*37+cell.z*13)*Mathf.Deg2Rad;
+                float r=.43f+u*(j%2==0 ? .84f : .52f);
+                float lift=4f*u*(1-u)*(.24f+.16f*(j%3));
+                var spark=p+new Vector3(Mathf.Cos(a)*r,0,Mathf.Sin(a)*r*.58f+lift);
+                SanyuanBeamVfx.Starlight(spark,.23f+.12f*(j%2),j*53+u*110f,1-u*u);
             }
-            for (int j=0;j<5;j++)
-            {
-                float u=(t+1-j*1.5f)/(21f+2*j);
-                if (u<=0 || u>=1) continue;
-                float a=(j*137f+angle*.41f)*Mathf.Deg2Rad;
-                var spark=pos+new Vector3(Mathf.Cos(a)*.42f,0,Mathf.Sin(a)*.19f+u*(.89f+.12f*j));
-                SanyuanBeamVfx.Starlight(spark,.13f+.07f*(j%2),j*53+age*2,Mathf.Sin(u*Mathf.PI));
-            }
+        }
+
+        internal static void Mark(Vector3 position,float seconds)
+        {
+            float opacity=Mathf.SmoothStep(0,1,seconds/.12f)*Mathf.SmoothStep(1,0,
+                (seconds-(SanyuanGate.MarkSeconds-.52f))/.52f);
+            if (opacity<.01f) return;
+            // Use the same six-point jade glint as the three sockets on the instrument.
+            float pulse=.5f+.5f*Mathf.Sin(seconds*4.2f);
+            float size=Mathf.Clamp(11f/Mathf.Max(1f,UI.CurUICellSize()),.39f,.78f);
+            position.y=AltitudeLayer.MoteOverhead.AltitudeFor()+.02f;
+            position.z+=.78f+size*.44f+.18f*Glow(seconds/.24f)+.053f*Mathf.Sin(seconds*4.2f);
+            SanyuanBeamVfx.Starlight(position,size*(1f+.10f*pulse),seconds*23f,opacity);
         }
     }
 }

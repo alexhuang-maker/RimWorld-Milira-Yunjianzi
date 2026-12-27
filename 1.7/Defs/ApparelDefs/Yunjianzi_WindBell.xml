@@ -2,9 +2,9 @@
 <Defs>
   <ThingDef ParentName="ApparelNoQualityBase">
     <defName>YJZ_Apparel_WindBell</defName><label>候风铎</label>
-    <description>我用手按住铎舌，肩后的青绦还在飘。里面藏着一阵风。
+    <description>我用手按住铎舌，肩后的青绦还在飘。铎声一起，两道风便分赴左右。
 
-候风铎能拦截弹丸，蓄风还击，用风缚困住受伤的敌人。</description>
+佩戴时可同时维系两道龙卷，另一道优先席卷主风眼以外的敌人。「引风」可一并改向。两道风势交叠时，敌人每轮只受较强的一次风伤。\n\n候风铎亦能拦截弹丸，蓄风还击，用风缚困住受伤的敌人。\n\n金丹境起，实修「引巽诀」方可佩戴。洗去此道，法宝自行解下。\n\n与绑定的云麒麟同图时自动触发。\n「逐风」云麒麟发动「麟威战吼」时，额外风缚其周围 12 格内正在瞄准友军的敌人，持续 3 秒。每次最多 2 名。</description>
     <modExtensions><li Class="Yunjianzi.YunjianziDaoArtifactExtension"><daoPath>wind</daoPath></li></modExtensions>
     <techLevel>Ultra</techLevel><useHitPoints>false</useHitPoints><smeltable>false</smeltable><burnableByRecipe>false</burnableByRecipe>
     <graphicData><texPath>Yunjianzi/Yinxun/Bell</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>0.8</drawSize></graphicData>

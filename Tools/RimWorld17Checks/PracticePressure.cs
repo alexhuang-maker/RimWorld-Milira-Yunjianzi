@@ -54,7 +54,8 @@ namespace Yunjianzi
         static bool Standing(Pawn p)=>p.Spawned&&!p.Dead&&!p.Downed;
         static void Aim(Pawn p,List<Pawn> enemies)
         {
-            if(!Standing(p))return;
+            // Never replace an execution, grapple or other uninterruptible job.
+            if(!Standing(p) || !p.jobs.IsCurrentJobPlayerInterruptible())return;
             var e=enemies.Where(Standing).OrderBy(q=>q.Position.DistanceToSquared(p.Position)).FirstOrDefault();
             if(e==null)return;
             bool melee=p==pawn || p.Position.AdjacentTo8WayOrInside(e.Position);

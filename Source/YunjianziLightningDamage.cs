@@ -17,7 +17,8 @@ namespace Yunjianzi
         {
             if (map == null || !cell.InBounds(map) || cell.Fogged(map)) return;
             radius = Mathf.Max(MinimumRadius, radius);
-            if (damage < 0f) damage = YJZDefOf.YJZ_ShenxiaoLightning.defaultDamage;
+            // Explicit strikes supply their own adjusted basis, including sword-derived lightning.
+            if (damage < 0f) damage = YunjianziStrength.Damage(YJZDefOf.YJZ_ShenxiaoLightning.defaultDamage);
             if (damage <= 0f) return;
 
             // Retain the abilities' hostile-target policy while delegating blast

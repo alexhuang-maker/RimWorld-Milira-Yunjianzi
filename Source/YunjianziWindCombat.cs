@@ -43,24 +43,34 @@ namespace Yunjianzi
         private static void Postfix(Thing __instance,DamageInfo dinfo,DamageWorker.DamageResult __result,Hit __state)
         {
             if(__state.map==null || __result==null || __result.totalDamageDealt<=0 || __instance is not Pawn p)return;
+            if(payingWind || WindDefs.IsWindCut(dinfo.Def))return;
             __state.sword?.MarkBySword(p);
-            if(payingWind || dinfo.Def==WindDefs.YJZ_WindCut)return;
             foreach(var c in __state.map.GetComponent<HolyMap>().casters)
             {
-                if(!c.UnderOrder(p) || !c.WindActive || !WindDefs.Related(dinfo.Instigator,c.Pawn))continue;
+                if(!c.WindOrderActive || !c.WindActive || !WindDefs.Related(dinfo.Instigator,c.Pawn))continue;
+                float damage = c.WindDamageFor(p,dinfo.Instigator);
+                if (damage <= 0f) continue;
                 if(!p.Dead && p.Spawned)
                 {
-                    payingWind=true;
-                    try
-                    {
-                        var at=p.DrawPos;
-                        __state.map.GetComponent<WindMap>().Touch(at,at-dinfo.Instigator.DrawPos);
-                        p.TakeDamage(new DamageInfo(WindDefs.YJZ_WindCut,6,.7f,-1,c.Pawn));
-                    }
-                    finally{payingWind=false;}
+                    c.SweepWind(p);
+                    Cut(c,p,dinfo.Instigator.DrawPos,damage);
                 }
                 if(p.Dead || p.Destroyed)c.RelayWind(p);
             }
+        }
+        internal static void Cut(CompYunjianziCultivation caster,Pawn victim,Vector3 from,float damage,bool vortexHit=false)
+        {
+            if(payingWind || damage<=0f || victim.Dead || !victim.Spawned || victim.Map!=caster.Pawn.Map)return;
+            payingWind=true;
+            try
+            {
+                var fx=victim.Map.GetComponent<WindMap>();
+                if(!vortexHit)fx.Shear(victim,from,true);
+                fx.Touch(victim.DrawPos,victim.DrawPos-from);
+                var type=vortexHit ? WindDefs.YJZ_WindVortex : WindDefs.YJZ_WindCut;
+                victim.TakeDamage(new DamageInfo(type,damage,.7f,-1,caster.Pawn));
+            }
+            finally{payingWind=false;}
         }
     }
     [HarmonyPatch(typeof(Pawn),nameof(Pawn.Kill))]

@@ -37,9 +37,23 @@ namespace Yunjianzi
                     if(path.EndsWith("Sniper",StringComparison.Ordinal))mirror=direction==3;
                     if(mirror)for(int y=0;y<source.height;y++)for(int x=0;x<width/2;x++)
                     {int a=y*width+x,b=y*width+width-1-x;var t=pixels[a];pixels[a]=pixels[b];pixels[b]=t;}
-                    var tex=new Texture2D(width,source.height,TextureFormat.RGBA32,false);
-                    tex.name=path+"_"+direction;tex.wrapMode=TextureWrapMode.Clamp;tex.filterMode=FilterMode.Bilinear;
-                    tex.SetPixels(pixels);tex.Apply(false,true);
+                    // Compress only the brightest stone planes. Leave black
+                    // contours, saturated eyes/cores and coverage untouched.
+                    for(int i=0;i<pixels.Length;i++)
+                    {
+                        var c=pixels[i];
+                        if(c.a<=0)continue;
+                        float low=Mathf.Min(c.r,Mathf.Min(c.g,c.b));
+                        float shade=.085f*Mathf.Clamp01((low-.39f)/.46f);
+                        c.r*=1-shade;c.g*=1-shade;c.b*=1-shade;
+                        pixels[i]=c;
+                    }
+                    BestiaryInk.Entity(path, pixels, width, source.height, direction);
+                    // Build each facing's mip chain separately to prevent
+                    // shimmer and neighbouring poses bleeding into the edge.
+                    var tex=new Texture2D(width,source.height,TextureFormat.RGBA32,true);
+                    tex.name=path+"_"+direction;tex.wrapMode=TextureWrapMode.Clamp;tex.filterMode=FilterMode.Trilinear;
+                    tex.SetPixels(pixels);tex.Apply(true,true);
                     materials[direction]=MaterialPool.MatFrom(tex,req.shader,color);
                 }
             }
@@ -81,43 +95,27 @@ namespace Yunjianzi
             base.PreDraw(node,mat,parms);
             if(parms.flags.FlagSet(PawnRenderFlags.Portrait))return;
             var c=parms.pawn.TryGetComp<CompYunjianziEntity>();
-            if(c==null||!c.Active||(c.Role!=5&&!YunjianziEntityRules.IsBoss(c.Role)))return;
+            if(c==null||!c.Active||!(node.PrimaryGraphic is Graphic_YunjianziEntity))return;
             if(c.pose==null)
             {
-                c.pose=new BossPose();
+                c.pose=new EntityPose(c.Role);
                 node.requestRecache=true;
             }
             c.pose.Update(c,parms.facing,node.PrimaryGraphic.drawSize);
         }
-        public override Vector3 OffsetFor(PawnRenderNode node,PawnDrawParms parms,out Vector3 pivot)
+        public override MaterialPropertyBlock GetMaterialPropertyBlock(PawnRenderNode node,Material material,PawnDrawParms parms)
         {
-            Vector3 result=base.OffsetFor(node,parms,out pivot);
-            var c=parms.pawn.TryGetComp<CompYunjianziEntity>();
-            if(c==null || !c.Active || parms.flags.FlagSet(PawnRenderFlags.Portrait))return result;
-            int now=Find.TickManager.TicksGame;
-            if(c.Role==9&&parms.pawn.TryGetComp<CompJellyfish>()?.Airborne==true)result.z+=.07f*Mathf.Sin(now*.055f);
-            if(c.Role==3)
-                result.z+=.087f*Mathf.Sin(now*.068f+parms.pawn.thingIDNumber%17);
-            if(c.Role==6 || c.Role==7)
+            // Preserve invisibility and faction tint. Retain a readable stone
+            // silhouette underneath the vanilla red damage flash.
+            var c=parms.tint;
+            if(c.r>c.g&&c.r>c.b&&!parms.Statue)
             {
-                float phase=now*(c.Role==6?.071f:.049f)+parms.pawn.thingIDNumber%13;
-                result.z+=.036f*Mathf.Sin(phase);
-                if(c.windupUntil>now)result.z-=.15f*Mathf.Clamp01(1-(c.windupUntil-now)/60f);
+                c.g+=.42f*(c.r-c.g);
+                c.b+=.42f*(c.r-c.b);
+                parms.tint=c;
             }
-            if(now<c.motionEnd)
-            {
-                float t=(now-c.motionStart)/(float)Math.Max(1,c.motionEnd-c.motionStart);
-                // Short impulse, longer recovery; keep stone bodies level.
-                float u=t<.24f?t/.24f:(1-t)/.76f;
-                result+=c.motionDirection*(u*u*(3-2*u))*(c.Role==6?-.23f:.20f);
-            }
-            return result;
+            return base.GetMaterialPropertyBlock(node,material,parms);
         }
-        // Keep the authored ground line level. Whole-sprite rotation made the
-        // heavy stone bodies tilt off the ground during attacks; retain the
-        // positional lunge/recoil above instead.
-        public override Quaternion RotationFor(PawnRenderNode node,PawnDrawParms parms)
-            => base.RotationFor(node,parms);
     }
 
     public static class EntityVisuals
@@ -154,11 +152,35 @@ namespace Yunjianzi
             var graphic=DefDatabase<ThingDef>.GetNamed("YJZ_EntityTombstone").graphicData.Graphic;
             Graphics.DrawMesh(mirrored?MeshPool.GridPlaneFlip(graphic.drawSize):MeshPool.GridPlane(graphic.drawSize),target,Quaternion.identity,graphic.MatSingle,0);
         }
+        // Normalized landmarks in the three-view art. The back view hides
+        // the eye, so show the shot clearing the top of the carapace.
+        internal static Vector2 EmitterPoint(int role,Rot4 facing)
+        {
+            if(role==6)return new Vector2(facing.FacingCell.x*.077f,facing==Rot4.North?.225f:.186f);
+            return new Vector2(facing.IsHorizontal?facing.FacingCell.x*.19f:0,
+                facing==Rot4.North?.355f:.265f);
+        }
+        internal static Vector3 Emitter(CompYunjianziEntity c)
+        {
+            Pawn p=c.Pawn;
+            var at=EmitterPoint(c.Role,p.Rotation);
+            var size=p.kindDef.lifeStages[0].bodyGraphicData.drawSize;
+            var follow=c.pose?.Facing(p.Rotation)==true?c.pose.EmitterOffset:Vector3.zero;
+            return p.DrawPos+new Vector3(at.x*size.x,0,at.y*size.y)+follow;
+        }
+        internal static Vector3 LaunchOffset(Thing launcher,Vector3 origin)
+        {
+            var entity=launcher?.TryGetComp<CompYunjianziEntity>();
+            if(entity==null)return Vector3.zero;
+            entity.shotPoint=Emitter(entity);
+            entity.shotTick=Find.TickManager.TicksGame;
+            return (entity.shotPoint-origin).WithY(0);
+        }
+        // Preserve the simulation's launch position for hit tests and flight time.
         public static Vector3 Muzzle(Thing launcher,Vector3 fallback)
         {
             var pawn=launcher as Pawn;var comp=pawn?.TryGetComp<CompYunjianziEntity>();
             if(comp==null)return fallback;
-            // Atlas-relative muzzle points follow the actual enlarged silhouettes.
             Vector2 size=pawn.kindDef.lifeStages[0].bodyGraphicData.drawSize;
             float x,z;
             if(comp.Role==6)
@@ -202,19 +224,44 @@ namespace Yunjianzi
     }
     public class Projectile_YunjianziSpine : Bullet
     {
+        Vector3 drawOffset;
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref drawOffset,"yjzSpineDrawOffset");
+        }
         public override void Launch(Thing launcher,Vector3 origin,LocalTargetInfo usedTarget,LocalTargetInfo intendedTarget,ProjectileHitFlags hitFlags,bool preventFriendlyFire=false,Thing equipment=null,ThingDef targetCoverDef=null)
-            =>base.Launch(launcher,EntityVisuals.Muzzle(launcher,origin),usedTarget,intendedTarget,hitFlags,preventFriendlyFire,equipment,targetCoverDef);
+        {
+            var start=EntityVisuals.Muzzle(launcher,origin);
+            drawOffset=EntityVisuals.LaunchOffset(launcher,start);
+            base.Launch(launcher,start,usedTarget,intendedTarget,hitFlags,preventFriendlyFire,equipment,targetCoverDef);
+        }
         protected override void DrawAt(Vector3 drawLoc,bool flip=false){
-            BossVfx.EnemyTrail(ExactPosition,ExactRotation);
-            EntityVisuals.Projectile(ExactPosition,ExactRotation,.8f);
+            var point=ExactPosition+drawOffset*(1-DistanceCoveredFraction);
+            var path=(destination-origin-drawOffset).WithY(0);
+            var facing=path.sqrMagnitude>.0001f?Quaternion.LookRotation(path):ExactRotation;
+            BossVfx.EnemyTrail(point,facing,path.magnitude*DistanceCoveredFraction);
+            EntityVisuals.Projectile(point,facing,.8f);
         }
         protected override void Impact(Thing hitThing,bool blockedByShield=false)
         {EntityVisuals.Pulse(Map,ExactPosition,.6f);base.Impact(hitThing,blockedByShield);}
     }
     public class Projectile_YunjianziFleshShell : Projectile_Explosive
     {
+        Vector3 drawOffset;
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Values.Look(ref drawOffset,"yjzShellDrawOffset");
+        }
         public override void Launch(Thing launcher,Vector3 origin,LocalTargetInfo usedTarget,LocalTargetInfo intendedTarget,ProjectileHitFlags hitFlags,bool preventFriendlyFire=false,Thing equipment=null,ThingDef targetCoverDef=null)
-            =>base.Launch(launcher,EntityVisuals.Muzzle(launcher,origin),usedTarget,intendedTarget,hitFlags,preventFriendlyFire,equipment,targetCoverDef);
+        {
+            var start=EntityVisuals.Muzzle(launcher,origin);
+            drawOffset=EntityVisuals.LaunchOffset(launcher,start);
+            base.Launch(launcher,start,usedTarget,intendedTarget,hitFlags,preventFriendlyFire,equipment,targetCoverDef);
+        }
+        protected override void DrawAt(Vector3 drawLoc,bool flip=false)
+            =>base.DrawAt(drawLoc+drawOffset*(1-DistanceCoveredFraction),flip);
         public override void SpawnSetup(Map map,bool respawningAfterLoad)
         {
             base.SpawnSetup(map,respawningAfterLoad);

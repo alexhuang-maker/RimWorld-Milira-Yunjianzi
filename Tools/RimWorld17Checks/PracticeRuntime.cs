@@ -41,8 +41,10 @@ namespace Yunjianzi
         static PracticeRuntime()
         {
             if(!GenCommandLine.CommandLineArgPassed("YJZPracticeAudit") || !File.Exists(Path.Combine(Folder,"practice-test.flag")))return;
+            // Numeric regression fixtures written before the strength menu use the original bases.
+            if(GenCommandLine.CommandLineArgPassed("YJZOriginalStrength"))YunjianziStrength.Settings.SetAll(100);
             var h=new Harmony("local.yjz.practice.runtime");
-            if(GenCommandLine.CommandLineArgPassed("YJZSigilAudit") || GenCommandLine.CommandLineArgPassed("YJZPaceAudit") || GenCommandLine.CommandLineArgPassed("YJZShareAudit") || GenCommandLine.CommandLineArgPassed("YJZBlinkAudit"))
+            if(GenCommandLine.CommandLineArgPassed("YJZWindAudit") || GenCommandLine.CommandLineArgPassed("YJZCombatCompatAudit") || GenCommandLine.CommandLineArgPassed("YJZStrengthAudit") || GenCommandLine.CommandLineArgPassed("YJZSlotAudit") || GenCommandLine.CommandLineArgPassed("YJZGrowthAudit") || GenCommandLine.CommandLineArgPassed("YJZBladePacing") || GenCommandLine.CommandLineArgPassed("YJZSigilAudit") || GenCommandLine.CommandLineArgPassed("YJZPaceAudit") || GenCommandLine.CommandLineArgPassed("YJZShareAudit") || GenCommandLine.CommandLineArgPassed("YJZBlinkAudit"))
                 h.Patch(AccessTools.Method(typeof(TickManager),"TickManagerUpdate"),
                     prefix:new HarmonyMethod(typeof(PracticeRuntime),nameof(HoldSigilClock)));
             h.Patch(AccessTools.Method(typeof(UIRoot_Entry),"UIRootUpdate"),postfix:new HarmonyMethod(typeof(PracticeRuntime),nameof(Entry)));
@@ -62,6 +64,120 @@ namespace Yunjianzi
             {
                 Find.TickManager.CurTimeSpeed=TimeSpeed.Paused;
                 if(Find.CurrentMap==null||frame++<(phase>=100?1:12))return;
+                if(GenCommandLine.CommandLineArgPassed("YJZFaithAudit"))
+                {
+                    if(!FaithAudit())return;
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
+                if(GenCommandLine.CommandLineArgPassed("YJZWindAudit"))
+                {
+                    if(!WindAudit())return;
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
+                if(phase==0 && GenCommandLine.CommandLineArgPassed("YJZSanyuanAudit"))
+                {
+                    Setup();
+                    bool film=GenCommandLine.CommandLineArgPassed("YJZSigilAudit");
+                    if(film) GameDataSaveLoader.SaveGame("PracticeStart");
+                    SanyuanAudit();
+                    if(film){Reload(45);return;}
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
+                if(GenCommandLine.CommandLineArgPassed("YJZJiuxiaoAudit"))
+                {
+                    if(!JiuxiaoAudit())return;
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
+                if(GenCommandLine.CommandLineArgPassed("YJZEchoWardAudit"))
+                {
+                    if(phase==0)
+                    {
+                        Setup();
+                        EchoWardAudit();
+                        GameDataSaveLoader.SaveGame("EchoWardTest");
+                        Reload(4902,"EchoWardTest");return;
+                    }
+                    CheckEchoWardLoad();
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
+                if(GenCommandLine.CommandLineArgPassed("YJZSkillBarAudit"))
+                {
+                    SkillBarAudit();
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
+                if(GenCommandLine.CommandLineArgPassed("YJZWaterSpiritAudit"))
+                {
+                    if(phase==0)
+                    {
+                        WaterSpiritAudit();
+                        Reload(4901,"SummonShield");return;
+                    }
+                    CheckSummonShieldLoad();
+                    CheckWaterPatrolLoad();
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
+                if(GenCommandLine.CommandLineArgPassed("YJZIngredientAudit"))
+                {
+                    IngredientAudit();
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
+                if(GenCommandLine.CommandLineArgPassed("YJZArtifactTable"))
+                {
+                    if(!CheckArtifactTable())return;
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
+                if(GenCommandLine.CommandLineArgPassed("YJZListeningRoom"))
+                {
+                    if(!ListeningRoomAudit())return;
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
+                if(GenCommandLine.CommandLineArgPassed("YJZComfortAudit"))
+                {
+                    if(!ComfortAudit())return;
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
+                if(GenCommandLine.CommandLineArgPassed("YJZRobeQuantity"))
+                {
+                    if(!RobeQuantityAudit())return;
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
+                if(GenCommandLine.CommandLineArgPassed("YJZStoryLetters"))
+                {
+                    if(!StoryLetterAudit())return;
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
+                if(GenCommandLine.CommandLineArgPassed("YJZPillCaseAudit"))
+                {
+                    if(!PillCaseAudit())return;
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
+                if(GenCommandLine.CommandLineArgPassed("YJZCombatCompatAudit"))
+                {
+                    if(phase==0){Reload(5450,"PracticeBladeLoadout");return;}
+                    Bind();
+                    RunCombatChecks();
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
+                if(GenCommandLine.CommandLineArgPassed("YJZStrengthAudit"))
+                {
+                    if(!StrengthAudit())return;
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
+                if(GenCommandLine.CommandLineArgPassed("YJZSlotAudit"))
+                {
+                    if(!ArtifactSlotAudit())return;
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
+                if(GenCommandLine.CommandLineArgPassed("YJZGrowthAudit"))
+                {
+                    if(!GrowthAudit())return;
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
+                if(GenCommandLine.CommandLineArgPassed("YJZBladePacing"))
+                {
+                    if(!BladePacingAudit())return;
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
                 if(GenCommandLine.CommandLineArgPassed("YJZAffixAudit"))
                 {
                     if(!AffixAudit())return;
@@ -87,17 +203,69 @@ namespace Yunjianzi
                     if(!RetreatAudit())return;
                     Note("COMPLETE");done=true;Application.Quit();return;
                 }
+                if(phase>=4760 && phase<=4762 && GenCommandLine.CommandLineArgPassed("YJZQilinLinks"))
+                {
+                    if(phase==4760)
+                    {
+                        VerifyQilinLinksLoad();
+                        if(GenCommandLine.CommandLineArgPassed("YJZDodgeBook"))VerifyWashLoad();
+                    }
+                    if(GenCommandLine.CommandLineArgPassed("YJZDodgeBook") && !TestDodgeBook())return;
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
                 if(phase==0)
                 {
+                    if (GenCommandLine.CommandLineArgPassed("YJZQilinLinks"))
+                    {
+                        Setup();
+                        QilinLinksAudit();
+                        bool book=GenCommandLine.CommandLineArgPassed("YJZDodgeBook");
+                        if(book)PrepareWashCheck();
+                        GameDataSaveLoader.SaveGame("QilinLinkChecks");
+                        if(book)AddLegacyRobeField();
+                        Reload(4760,"QilinLinkChecks");return;
+                    }
+                    if (GenCommandLine.CommandLineArgPassed("YJZQilinEscort"))
+                    {
+                        Setup();
+                        QilinEscort();
+                        Note("COMPLETE");done=true;Application.Quit();return;
+                    }
+                    if (GenCommandLine.CommandLineArgPassed("YJZWardAndBlade"))
+                    {
+                        Setup();
+                        GameDataSaveLoader.SaveGame("PracticeStart");
+                        WardAndBlade();
+                        Note("COMPLETE");done=true;Application.Quit();return;
+                    }
                     if (GenCommandLine.CommandLineArgPassed("YJZSwordAutoAudit")) { Reload(64);return; }
                     if (GenCommandLine.CommandLineArgPassed("YJZRealmUIAudit")) { Reload(58);return; }
+                    if (GenCommandLine.CommandLineArgPassed("YJZDaoTabsAudit")) { Reload(4400);return; }
+                    if (GenCommandLine.CommandLineArgPassed("YJZDaoArtifactAudit")) { Reload(4300);return; }
+                    if (GenCommandLine.CommandLineArgPassed("YJZAdvanceAudit")) { Reload(4200);return; }
                     if (GenCommandLine.CommandLineArgPassed("YJZCoreAudit")) { Reload(4100);return; }
                     if (GenCommandLine.CommandLineArgPassed("YJZBlinkAudit")) { Reload(4000);return; }
                     if (GenCommandLine.CommandLineArgPassed("YJZShareAudit")) { Reload(3000);return; }
                     if (GenCommandLine.CommandLineArgPassed("YJZPaceAudit")) { Reload(31);return; }
-                    if (GenCommandLine.CommandLineArgPassed("YJZSigilAudit")) { Reload(45);return; }
+                    if (GenCommandLine.CommandLineArgPassed("YJZSigilAudit"))
+                    {
+                        if (!File.Exists(Path.Combine(Folder,"Saves","PracticeStart.rws")))
+                        {
+                            Setup();
+                            GameDataSaveLoader.SaveGame("PracticeStart");
+                        }
+                        Reload(45);return;
+                    }
                     if (GenCommandLine.CommandLineArgPassed("YJZRallyAudit")) { Reload(2000);return; }
-                    if (GenCommandLine.CommandLineArgPassed("YJZRainAudit")) { Reload(52);return; }
+                    if (GenCommandLine.CommandLineArgPassed("YJZRainAudit"))
+                    {
+                        if(!File.Exists(Path.Combine(Folder,"Saves","PracticeStart.rws")))
+                        {
+                            Setup();
+                            GameDataSaveLoader.SaveGame("PracticeStart");
+                        }
+                        Reload(52);return;
+                    }
                     if (GenCommandLine.CommandLineArgPassed("YJZEscapeAudit")) { Reload(55);return; }
                     if (GenCommandLine.CommandLineArgPassed("YJZEnergyAudit")) { Reload(59);return; }
                     if (GenCommandLine.CommandLineArgPassed("YJZChoicesAudit")) { Reload(61);return; }
@@ -121,6 +289,9 @@ namespace Yunjianzi
                     Reload(1);return;
                 }
                 Bind();
+                if (phase>=4400 && GenCommandLine.CommandLineArgPassed("YJZDaoTabsAudit")) { if(!DaoTabsAudit())return;Note("COMPLETE");done=true;Application.Quit();return; }
+                if (phase>=4300 && GenCommandLine.CommandLineArgPassed("YJZDaoArtifactAudit")) { if(!DaoArtifactAudit())return;Note("COMPLETE");done=true;Application.Quit();return; }
+                if (phase>=4200 && GenCommandLine.CommandLineArgPassed("YJZAdvanceAudit")) { if(!AdvanceAudit())return;Note("COMPLETE");done=true;Application.Quit();return; }
                 if (phase>=4100 && GenCommandLine.CommandLineArgPassed("YJZCoreAudit")) { if(!CoreTreeAudit())return;Note("COMPLETE");done=true;Application.Quit();return; }
                 if (phase>=4000 && GenCommandLine.CommandLineArgPassed("YJZBlinkAudit")) { if(!BlinkAudit())return;Note("COMPLETE");done=true;Application.Quit();return; }
                 if (phase>=3000 && GenCommandLine.CommandLineArgPassed("YJZShareAudit")) { if(!ShareAudit())return;Note("COMPLETE");done=true;Application.Quit();return; }
@@ -188,12 +359,12 @@ namespace Yunjianzi
             Note(c.PracticeTip());
             Check(story.NextDestination()==1 && story.IsSurface(2) && !story.IsSurface(0),"new route");
         }
-        static void Retreat(Building b,bool use=false,bool verifyRelic=true)
+        static void Retreat(Building b,bool use=false,bool verifyRelic=true,bool guard=false)
         {
             int old=c.Realm;
             Move(pawn,b.Position);
             var j=JobMaker.MakeJob(YJZDefOf.YJZ_Breakthrough,b.Position,b);j.playerForced=true;
-            if(use)j.count=1;
+            if(use || guard) j.count=JobDriver_YunjianziBreakthrough.OrderCode(old,use,guard);
             pawn.jobs.StartJob(j,JobCondition.InterruptForced);
             int begin=Now;
             for(int k=0;k<500010 && pawn.CurJob==j && c.Realm==old;k++)

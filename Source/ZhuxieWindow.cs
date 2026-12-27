@@ -20,12 +20,12 @@ namespace Yunjianzi
                 float w=(area.width-12)/3;
                 var tile=new Rect(area.x+i*(w+6),area.y,w,area.height);
                 bool first=path.Power(a,limit)>0, second=path.Power(b,limit)>0;
-                var tone=first&&second?gold:first||second?jade:mist;
+                var tone=first&&second?rust:first||second?jade:mist;
                 BookInk.Rule(tile,Dim(tone,first&&second?.105f:.04f));
                 if(i>0)Widgets.DrawBoxSolid(new Rect(tile.x-3,tile.y+7,1,tile.height-14),Dim(mist,.22f));
                 var row=new Rect(tile.x+1,tile.y+4,w-2,24);
                 Label(row,Titles[(int)a]+"  ·  "+Titles[(int)b],tone,true);
-                Label(new Rect(row.x,row.y+23,row.width,22),effect,first&&second?gold:mist,true,GameFont.Tiny);
+                Label(new Rect(row.x,row.y+23,row.width,22),effect,first&&second?rust:mist,true,GameFont.Tiny);
                 TooltipHandler.TipRegion(tile,"剑法联动  ·  "+(first&&second?"已生效":"尚未集齐")+"\n"+
                     Titles[(int)a]+(first?"  已悟":"  未悟")+"    "+Titles[(int)b]+(second?"  已悟":"  未悟")+"\n"+effect);
             }
@@ -45,20 +45,21 @@ namespace Yunjianzi
             float size=Math.Min(191f,h*.28f);
             var portrait=new Rect(10,66,left-10,h-76);
             Widgets.DrawBoxSolid(portrait,panel);
-            BookInk.Rule(new Rect(portrait.x,portrait.y,portrait.width,1),Dim(gold,.5f));
+            BookInk.Rule(new Rect(portrait.x,portrait.y,portrait.width,1),Dim(rust,.5f));
             float imageHeight=Mathf.Min(size-33f,portrait.width/CloudBookFrame.SwordAspect);
             var painting=new Rect(portrait.x,73+size-imageHeight,portrait.width,imageHeight);
-            Label(new Rect(portrait.x,70,portrait.width,painting.y-70),"诛 邪",BookInk.Paper,true,GameFont.Medium);
-            CloudBookFrame.Scene(painting,0,1f);
+            Label(new Rect(portrait.x,70,portrait.width,painting.y-70),"诛 邪",BookInk.Ink,true,GameFont.Medium);
+            CloudBookFrame.Scene(painting,0,.79f);
             BookInk.Shade(new Rect(painting.x,painting.y,painting.width,16),panel);
             BookInk.Shade(new Rect(painting.x,painting.yMax-17,painting.width,17),panel,true);
             float y=83+size;
-            Label(new Rect(15,y,left-26,28),$"剑心  ·  {level} / {limit} 重",gold,true);
+            Label(new Rect(15,y,left-26,28),$"剑心  ·  {level} / {limit} 重",rust,true);
             int need=CompZhuxie.Cost(level+1)-CompZhuxie.Cost(level),have=z.merit-CompZhuxie.Cost(level);
-            Label(new Rect(15,y+29,left-26,25),level>=limit?"已达本境上限":$"剑意   {have} / {need}",Color.white,true);
-            CloudBookFrame.Progress(new Rect(22,y+59,left-39,5),level>=limit?1f:have/(float)need,gold);
+            Label(new Rect(15,y+29,left-26,25),level>=limit?"已达本境上限":$"剑意   {have} / {need}",BookInk.Ink,true);
+            CloudBookFrame.Progress(new Rect(22,y+59,left-39,5),level>=limit?1f:have/(float)need,rust);
+            if(level<limit)TooltipHandler.TipRegion(new Rect(15,y+29,left-26,35),$"再积 {need-have} 点剑意，可参悟一次剑法。\n十重之后，剑心愈深，每重所需剑意也愈多。");
             y+=75;
-            Label(new Rect(17,y,left-121,30),fullSword?"剑谱":"已悟剑法    "+p.picks.Count,gold);
+            Label(new Rect(17,y,left-121,30),fullSword?"剑谱":"已悟剑法    "+p.picks.Count,rust);
             if(Button(new Rect(left-105,y,94,30),fullSword?"已悟剑法":"查看剑谱",fullSword)){fullSword=!fullSword;swordScroll=Vector2.zero;}
             y+=35;
             var ids=fullSword?RobePath.Pools[4]:p.picks.Select(v=>v/4).Distinct().ToArray();
@@ -73,28 +74,28 @@ namespace Yunjianzi
             {
                 float depth=main.width*2/3;
                 var scene=new Rect(main.x,main.yMax-depth,main.width,depth);
-                CloudBookFrame.Landscape(scene,points==0?.57f:.36f);
+                CloudBookFrame.Landscape(scene,points==0?.24f:.15f);
                 BookInk.Shade(new Rect(scene.x,scene.y,scene.width,depth*.56f),panel);
             }
-            BookInk.Rule(new Rect(main.x,main.y,main.width,1),Dim(gold,.35f));
+            BookInk.Rule(new Rect(main.x,main.y,main.width,1),Dim(rust,.35f));
             DrawResonance(new Rect(x,main.y+13,u,56),p,limit);
             y=main.y+81;
             string availability=p.Returned>0 && held ? "重悟 "+p.Returned : (held?"可选 ":"待选 ")+points;
             var techniqueTab=new Rect(x,y,u,33);
             if(revealed>0)
             {
-                BookInk.SelectLine(techniqueTab,gold,sealPage<0,Mouse.IsOver(techniqueTab));
-                Label(techniqueTab,"参悟剑法    ·    "+availability,sealPage<0?gold:mist,true);
+                BookInk.SelectLine(techniqueTab,rust,sealPage<0,Mouse.IsOver(techniqueTab));
+                Label(techniqueTab,"参悟剑法    ·    "+availability,sealPage<0?rust:mist,true);
                 if(Widgets.ButtonInvisible(techniqueTab))sealPage=-1;
                 y+=43;
-                Label(new Rect(x,y,u,27),$"神品剑印    ·    待选 {counts.Seals} 枚",gold);
+                Label(new Rect(x,y,u,27),$"神品剑印    ·    待选 {counts.Seals} 枚",rust);
                 y+=32;
                 // Collapse undiscovered slots entirely, including their hit areas.
                 float step=Math.Min(185f,(u+5)/revealed);
                 float inset=(u+5-step*revealed)/2;
                 if(inset>16){
-                    BookInk.Rule(new Rect(x,y+42,inset-12,1),Dim(gold,.25f));
-                    BookInk.Rule(new Rect(x+u-inset+12,y+42,inset-12,1),Dim(gold,.25f));
+                    BookInk.Rule(new Rect(x,y+42,inset-12,1),Dim(rust,.25f));
+                    BookInk.Rule(new Rect(x+u-inset+12,y+42,inset-12,1),Dim(rust,.25f));
                 }
                 int column=0;
                 for(int i=0;i<z.slots.Count;i++)
@@ -111,9 +112,9 @@ namespace Yunjianzi
             if(normal && points==0)
             {
                 var center=new Vector2(main.center.x,y+room*.46f);
-                BookInk.Light(new Rect(center.x-69,center.y-88,138,138),Dim(gold,.13f));
+                BookInk.Light(new Rect(center.x-69,center.y-88,138,138),Dim(rust,.13f));
                 Widgets.DrawTextureFitted(new Rect(center.x-37,center.y-56,74,74),BookInk.Sword,1f,.90f);
-                Label(new Rect(x,center.y+30,u,34),level>=50?"剑 心 圆 满":level>=limit?"本 境 已 满":"剑 意 未 满",BookInk.Paper,true,GameFont.Medium);
+                Label(new Rect(x,center.y+30,u,34),level>=50?"剑 心 圆 满":level>=limit?"本 境 已 满":"剑 意 未 满",BookInk.Ink,true,GameFont.Medium);
                 return;
             }
             float height=Math.Min(revealed==0?180f:155f,room-60);
@@ -122,9 +123,9 @@ namespace Yunjianzi
             {
                 string heading=normal?(p.Returned>0?"重 悟 剑 法":"参 悟 剑 法"):CompZhuxie.Lords[sealPage]+(chosen>=0?"    ·    已铭刻":"    ·    三式择一");
                 float span=(u-(normal?152:240))/2;
-                BookInk.Rule(new Rect(x,y+17,span,1),Dim(gold,.32f));
-                BookInk.Rule(new Rect(x+u-span,y+17,span,1),Dim(gold,.32f));
-                Label(new Rect(x,y,u,34),heading,gold,true,normal?GameFont.Medium:GameFont.Small);
+                BookInk.Rule(new Rect(x,y+17,span,1),Dim(rust,.32f));
+                BookInk.Rule(new Rect(x+u-span,y+17,span,1),Dim(rust,.32f));
+                Label(new Rect(x,y,u,34),heading,rust,true,normal?GameFont.Medium:GameFont.Small);
                 y+=47;
             }
             int[] cards=normal?z.Cards:z.Hand(sealPage);
@@ -138,8 +139,8 @@ namespace Yunjianzi
                 int before=normal?p.Power((Stitch)id,limit):0,total=before+q*RobePath.Scale(Math.Min(limit,level));
                 string detail=normal?Explain(id,total):seal.Description;
                 bool enabled=held && chosen<0;
-                Choice(tile,title,tag,detail,normal?Accent(id,colors[q]):chosen>=0 && chosen!=id?mist:colors[q],enabled,BookInk.TraitIcon(id,!normal));
-                TooltipHandler.TipRegion(tile,normal?ChoiceTip(p,id,before,total):detail);
+                Choice(tile,title,tag,detail,normal?Accent(id,colors[q]):chosen>=0 && chosen!=id?mist:colors[q],enabled,BookInk.TraitIcon(id,!normal),normal?id:-1);
+                if(!normal || !InlineDodge(id))TooltipHandler.TipRegion(tile,normal?Detail(p,id,total):detail);
                 if(enabled && Widgets.ButtonInvisible(tile)){
                     if(normal) z.Learn(card,limit);
                     else {

@@ -4,7 +4,7 @@
     <defName>YJZ_Apparel_WishNecklace</defName><label>应愿璎珞</label>
     <description>若赶不及把人拉开，就让我和他换个位置。
 
-应愿璎珞可与友方换位、聚愿疗伤。集齐十愿时降下圣光。</description>
+应愿璎珞可与友方换位、聚愿疗伤。集齐十愿时降下圣光。\n\n金丹境起，实修「明圣诀」方可佩戴。洗去此道，法宝自行解下。\n\n与绑定的云麒麟同图时自动触发。\n「同祷」云麒麟为友军拦截敌弹时，该友军额外获得 1 层锋颂。同一友军每秒最多触发 1 次。</description>
     <modExtensions><li Class="Yunjianzi.YunjianziDaoArtifactExtension"><daoPath>holy</daoPath></li></modExtensions>
     <techLevel>Ultra</techLevel><useHitPoints>false</useHitPoints><smeltable>false</smeltable><burnableByRecipe>false</burnableByRecipe>
     <graphicData><texPath>Yunjianzi/Mingsheng/Necklace</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>0.8</drawSize></graphicData>

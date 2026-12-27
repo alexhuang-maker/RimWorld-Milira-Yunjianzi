@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ColorDef>
+    <defName>YJZ_CloudIvory</defName>
+    <label>鹤羽白</label>
+    <color>(255,255,255)</color>
+    <displayInStylingStationUI>false</displayInStylingStationUI>
+    <randomlyPickable>false</randomlyPickable>
+  </ColorDef>
+  <IdeoIconDef>
+    <defName>YJZ_CloudSeal</defName>
+    <iconPath>Yunjianzi/UI/Faith/Crest</iconPath>
+    <memes><li>YJZ_MemeMercy</li><li>YJZ_MemeSword</li></memes>
+  </IdeoIconDef>
+
+  <MemeDef Name="YJZ_CloudVow" Abstract="True">
+    <impact>3</impact>
+    <hiddenInChooseMemes>true</hiddenInChooseMemes>
+    <randomizationSelectionWeightFactor>0</randomizationSelectionWeightFactor>
+    <factionWhitelist />
+    <preventApparelRequirements>true</preventApparelRequirements>
+  </MemeDef>
+  <MemeDef ParentName="YJZ_CloudVow">
+    <defName>YJZ_MemeMercy</defName>
+    <label>悬壶济世</label>
+    <description>云间子腰间的药壶从未盛满过。每救下一个人，壶底就多出一滴水。门人须济困扶危，遇见伤者，先止血，再问来路。\n\n门人的医疗照料质量提高 50%，手术成功率乘以 135%，伤口自愈速度翻倍，作物收获量提高 30%。</description>
+    <iconPath>Yunjianzi/UI/Faith/Mercy</iconPath>
+    <veneratedAnimalsCountOverride>0</veneratedAnimalsCountOverride>
+    <worshipRoomLabel>听愿堂</worshipRoomLabel>
+    <generalRules>
+      <rulesStrings>
+        <li>memeAdjective->济世</li>
+        <li>memeCreed->云中道</li>
+        <li>memeConcept->仁心</li>
+        <li>memeLeaderNoun->云间子</li>
+        <li>memeMoralist->传道者</li>
+      </rulesStrings>
+    </generalRules>
+    <requireOne>
+      <li><li>YJZ_PreceptMercy</li></li>
+      <li><li>Charity_Essential</li></li>
+      <li><li>Slavery_Abhorrent</li></li>
+      <li MayRequire="erdelf.HumanoidAlienRaces"><li>HAR_AlienSlavery_Abhorrent</li></li>
+      <li MayRequire="erdelf.HumanoidAlienRaces"><li>HAR_AlienRaces_Respected</li></li>
+      <li MayRequire="erdelf.HumanoidAlienRaces"><li>HAR_EatingAliens_Abhorrent</li></li>
+      <li><li>OrganUse_HorribleNoSell</li></li>
+      <li><li>ChildLabor_Disapproved</li></li>
+      <li><li>Cannibalism_Abhorrent</li></li>
+      <li><li>DrugUse_MedicalOnly</li></li>
+      <li><li>IdeoDiversity_Standard</li></li>
+    </requireOne>
+  </MemeDef>
+  <MemeDef ParentName="YJZ_CloudVow">
+    <defName>YJZ_MemeSword</defName>
+    <label>仗剑护生</label>
+    <description>门前悬剑，剑锋朝外。来犯者死于阵前，门人收剑便走。若他放下武器，门人也须放下剑，不许取首示众。\n\n门人受到的伤害降低 25%，近战与射击冷却缩短 25%，移动速度提高 15%。</description>
+    <iconPath>Yunjianzi/UI/Faith/Sword</iconPath>
+    <generalRules>
+      <rulesStrings>
+        <li>memeAdjective->仗剑</li>
+        <li>memeCreed->云中道</li>
+        <li>memeConcept->护生</li>
+        <li>memeLeaderNoun->云间子</li>
+        <li>memeMoralist->传道者</li>
+      </rulesStrings>
+    </generalRules>
+    <requireOne>
+      <li><li>YJZ_PreceptSword</li></li>
+      <li><li>Corpses_DontCare</li></li>
+      <li><li>Execution_HorribleIfInnocent</li></li>
+      <li><li>Skullspike_Disapproved</li></li>
+      <li><li>Lovin_SpouseOnly_Strict</li></li>
+      <li><li>SpouseCount_Female_MaxOne</li></li>
+      <li><li>SpouseCount_Male_MaxOne</li></li>
+      <li><li>MarriageName_KeepNames</li></li>
+      <li><li>Apostasy_Disapproved</li></li>
+    </requireOne>
+  </MemeDef>
+
+  <IssueDef>
+    <defName>YJZ_Mercy</defName>
+    <label>济世</label>
+    <iconPath>Yunjianzi/UI/Faith/Mercy</iconPath>
+  </IssueDef>
+  <PreceptDef>
+    <defName>YJZ_PreceptMercy</defName>
+    <issue>YJZ_Mercy</issue>
+    <label>医食同施</label>
+    <description>救急须有药，救荒须有粮。行医的门人随身带一包种子，开荒的门人在田边留一畦药草。</description>
+    <impact>High</impact>
+    <requiredMemes><li>YJZ_MemeMercy</li></requiredMemes>
+    <statFactors>
+      <MedicalTendQuality>1.5</MedicalTendQuality>
+      <MedicalSurgerySuccessChance>1.35</MedicalSurgerySuccessChance>
+      <InjuryHealingFactor>2</InjuryHealingFactor>
+      <PlantHarvestYield>1.3</PlantHarvestYield>
+    </statFactors>
+  </PreceptDef>
+  <IssueDef>
+    <defName>YJZ_Sword</defName>
+    <label>护生</label>
+    <iconPath>Yunjianzi/UI/Faith/Sword</iconPath>
+  </IssueDef>
+  <PreceptDef>
+    <defName>YJZ_PreceptSword</defName>
+    <issue>YJZ_Sword</issue>
+    <label>以身为盾</label>
+    <description>撤离时，持剑的门人走在最后。若有人落在身后，便回头去接。</description>
+    <impact>High</impact>
+    <requiredMemes><li>YJZ_MemeSword</li></requiredMemes>
+    <statFactors>
+      <IncomingDamageFactor>0.75</IncomingDamageFactor>
+      <RangedCooldownFactor>0.75</RangedCooldownFactor>
+      <MeleeCooldownFactor>0.75</MeleeCooldownFactor>
+      <MoveSpeed>1.15</MoveSpeed>
+    </statFactors>
+  </PreceptDef>
+
+  <ThingDef Name="YJZ_CloudRelic" ParentName="RelicInertBase" Abstract="True">
+    <relicChance>0</relicChance>
+    <randomStyleChance>0</randomStyleChance>
+    <graphicData><graphicClass>Graphic_Single</graphicClass></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_CloudRelic">
+    <defName>YJZ_RelicPetition</defName>
+    <label>济世愿书</label>
+    <description>白鹤衔回的第一封书信。纸上还有几点雨痕，背面记着修屋所需的木料。后来有人在末尾补了一句，屋顶已好，余木给了邻家。</description>
+    <graphicData><texPath>Yunjianzi/Items/BoundImmortalScroll</texPath></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_CloudRelic">
+    <defName>YJZ_RelicMirror</defName>
+    <label>照心鉴</label>
+    <description>云间子曾将此镜交给第一位传道者。他问镜中为何尽是旁人的面孔。云间子说，那是你昨日许诺要去看望的人。</description>
+    <graphicData><texPath>Yunjianzi/UI/Abilities/TreasureMirror</texPath></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_CloudRelic">
+    <defName>YJZ_RelicBell</defName>
+    <label>归云铃</label>
+    <description>云中灵麟幼时颈下的铜铃。雾起时，守山人在村口摇铃，山中迷路的人总能循声回家。</description>
+    <graphicData><texPath>Yunjianzi/Yinxun/Bell</texPath></graphicData>
+  </ThingDef>
+</Defs>

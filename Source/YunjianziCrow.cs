@@ -26,7 +26,21 @@ namespace Yunjianzi
         public bool Airborne=>Active&&action!=CrowAction.Recovery;
         public bool Busy=>action!=CrowAction.Idle;
         public bool Swallowing=>Active&&action==CrowAction.Swallow&&Now<until&&Pawn.stances?.stunner.Stunned!=true;
-        public float Height=>action==CrowAction.Rise?Mathf.Clamp01((Now-started)/60f)*2:action==CrowAction.Lock?2:action==CrowAction.Dive?2*(1-Mathf.Clamp01((Now-started)/72f)):0;
+        public float Height=>action==CrowAction.Rise?Mathf.SmoothStep(0,2,(Now-started)/60f):
+            action==CrowAction.Lock?2:action==CrowAction.Dive?Mathf.SmoothStep(2,0,(Now-started)/72f):0;
+
+        // Keep collision and strikes on the original grid. Render the bird
+        // and its wake along the continuous route between cell crossings.
+        internal Vector3 FlightOffset
+        {
+            get
+            {
+                if(action!=CrowAction.Dive||!routeStart.IsValid||!routeEnd.IsValid)return Vector3.zero;
+                var point=Vector3.Lerp(routeStart.ToVector3Shifted(),routeEnd.ToVector3Shifted(),(Now-started)/72f);
+                var delta=(point-Pawn.Drawer.tweener.TweenedPos).WithY(0);
+                return delta.sqrMagnitude<2.25f?delta:Vector3.zero;
+            }
+        }
         public override void PostExposeData()
         {
             Scribe_Values.Look(ref action,"crowAction");Scribe_Values.Look(ref started,"crowStarted");Scribe_Values.Look(ref until,"crowUntil");
@@ -159,10 +173,21 @@ namespace Yunjianzi
             if(action==CrowAction.Dive)
             {
                 float t=Mathf.Clamp01((Now-started)/72f);
-                if((Now-started)%4==0)BossVfx.Emit(Pawn.Map,BossVfxKind.CrowWake,Pawn.DrawPos+new Vector3(0,0,Height),Pawn.DrawPos,5.4f*(1-Height*.12f),24,0,Pawn);
                 IntVec3 cell=Vector3.Lerp(routeStart.ToVector3Shifted(),routeEnd.ToVector3Shifted(),t).ToIntVec3();
                 if(!cell.InBounds(Pawn.Map)||cell.GetEdifice(Pawn.Map)?.def.Fillage==FillCategory.Full){Finish(90);return;}
-                if(cell!=Pawn.Position){Pawn.rotationTracker.FaceCell(routeEnd);Pawn.Position=cell;Pawn.Notify_Teleported(false,false);}
+                if(cell!=Pawn.Position)
+                {
+                    Pawn.rotationTracker.FaceCell(routeEnd);
+                    Pawn.Position=cell;
+                    // The route is already interpolated. Don't accumulate a second
+                    // spring behind it, or the body snaps back on landing.
+                    Pawn.Notify_Teleported(endCurrentJob:false,resetTweenedPos:true);
+                }
+                if((Now-started)%4==0)
+                {
+                    var point=Pawn.DrawPos+FlightOffset;
+                    BossVfx.Emit(Pawn.Map,BossVfxKind.CrowWake,point+new Vector3(0,0,Height),point,5.4f*(1-Height*.12f),24,0,Pawn);
+                }
                 while(strikeIndex<strikes.Count&&t>=(strikeIndex+1)/6f)Impact(strikes[strikeIndex++],1.8f,enraged?42:34,true,true);
                 if(Now>=until)Finish(90);return;
             }
@@ -282,7 +307,13 @@ namespace Yunjianzi
     public class PawnRenderNodeWorker_Crow:PawnRenderNodeWorker_YunjianziEntity
     {
         public override Vector3 OffsetFor(PawnRenderNode node,PawnDrawParms parms,out Vector3 pivot)
-        {var result=base.OffsetFor(node,parms,out pivot);var c=parms.pawn.TryGetComp<CompCrow>();if(c?.Active==true&&!parms.flags.FlagSet(PawnRenderFlags.Portrait))result.z+=c.Height+(c.Airborne?.12f*Mathf.Sin(Find.TickManager.TicksGame*.08f):-.2f);return result;}
+        {
+            var result=base.OffsetFor(node,parms,out pivot);
+            var c=parms.pawn.TryGetComp<CompCrow>();
+            if(c?.Active==true&&!parms.flags.FlagSet(PawnRenderFlags.Portrait))
+                result+=c.FlightOffset+new Vector3(0,0,c.Height);
+            return result;
+        }
         public override Vector3 ScaleFor(PawnRenderNode node,PawnDrawParms parms)
         {var result=base.ScaleFor(node,parms);var c=parms.pawn.TryGetComp<CompCrow>();return c?.Active==true&&!parms.flags.FlagSet(PawnRenderFlags.Portrait)?result*(1-c.Height*.12f):result;}
     }

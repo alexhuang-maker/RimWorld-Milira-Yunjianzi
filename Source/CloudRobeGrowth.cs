@@ -31,7 +31,8 @@ namespace Yunjianzi
         Cicada, Crane, EmptySky, Hide, WhiteJade, Dawn, Lifeline,
         QuietSnow, GoldenChoir, TideShell, Ginseng, StillLake, DoubleLotus, Qilin,
         EmptyCup, Clock, Grace, NewLeaf, EmptyScroll, SixStars, MirrorLake,
-        HoldBreath, Charcoal, ThunderDrum, PassingLamp
+        HoldBreath, Charcoal, ThunderDrum, PassingLamp,
+        ParryReturn, ParrySplit, ParryEscort, ParryCover, ParryTrap, ParryVeil, ParryBreeze, ParryCircle
     }
 
     public sealed partial class RobePath : IExposable
@@ -48,12 +49,12 @@ namespace Yunjianzi
         internal static bool Blade(int id) => id>=Insight.First ? Insight.For(id)?.school==4 : id>=0 && (id<6 || id>=18 && id<27 || id==(int)Stitch.Resonance || id>=70 && id<=(int)Stitch.Spirit);
         internal static int School(int id) => id>=Insight.First ? Insight.For(id).school : id>=(int)Stitch.GoldThread ? 1+(id-(int)Stitch.GoldThread)/3 :
             Blade(id)?4:id==69?3:id>=45?1:id<18?id/6+1:(id-18)/9+1;
-        internal const int TraitCount = (int)Stitch.PassingLamp+1;
+        internal const int TraitCount = (int)Stitch.ParryCircle+1;
         internal static readonly int[][] Pools = Enumerable.Range(0,5).Select(g=>
             Enumerable.Range(0,TraitCount).Where(i=>g==0 ? !Blade(i) : School(i)==g).ToArray()).ToArray();
         internal List<int> picks = new List<int>();
-        internal int Level => Math.Min(50, (int)Math.Sqrt(xp / 100d));
-        internal static int Cost(int level) => level * level * 100;
+        internal int Level => InsightGrowth.Robe.LevelAt(xp);
+        internal static int Cost(int level) => InsightGrowth.Robe.Cost(level);
         internal static int Scale(int level) => 1 << (level / 10);
         // Legacy passives scale with the current cultivation level.
         internal static float Strength(int layers) => Mathf.Sqrt(Math.Max(0,layers));
@@ -67,6 +68,7 @@ namespace Yunjianzi
             Scribe_Collections.Look(ref returns,"freeChoices",LookMode.Value);
             returns??=new List<int>();
             Scribe_Values.Look(ref xp, "essence");
+            if (InsightGrowth.LoadingLegacy()) xp = InsightGrowth.Robe.Migrate(xp, out _, out _);
             Scribe_Values.Look(ref rollSalt, "cutSalt");
             Scribe_Values.Look(ref finePicks,"brocadePicks");
             Scribe_Values.Look(ref chain,"hitChain");
@@ -211,7 +213,11 @@ namespace Yunjianzi
 
         internal static string Detail(RobePath path,int id,int power)
         {
-            if(id>=Insight.First)return Explain(id,power)+Insight.For(id).Tip(path);
+            if(id>=Insight.First)
+            {
+                var x=Insight.For(id);
+                return (x.at==Omen.Dodge?x.line.Replace("子弹时，","子弹时，\n"):Explain(id,power))+x.Tip(path);
+            }
             string status="";
             switch((Stitch)id)
             {
@@ -271,7 +277,7 @@ namespace Yunjianzi
         internal RobePath Active => PathAt(cut);
         internal string Countdown => Remaining<2500 ? "不足一小时" : Remaining<60000 ? $"{Remaining/2500f:0.0} 小时" : $"{Remaining/60000f:0.00} 天";
         internal int Remaining => Math.Max(0,ready-Find.TickManager.TicksGame);
-        internal bool Imprinted => seed != 0 || focus > 0 || washes > 0 || infusions != Infusion.None || ready > 0 || paths.Any(p=>p.xp>0);
+        internal bool Imprinted => seed != 0 || focus > 0 || washes > 0 || ready > 0 || paths.Any(p=>p.xp>0);
         private int HandSeed => seed==0 ? parent.thingIDNumber : seed;
         internal int[] CardsFor(int style) => PathAt(style).Hand(GroupOf(style),HandSeed,limit:Limit);
         internal int[] Cards => CardsFor(cut);
@@ -282,14 +288,12 @@ namespace Yunjianzi
         internal bool CanUse(Pawn p) => p != null && Owner == p && p.Spawned && !p.Dead && !p.Downed && !p.InMentalState && IsTailor(p);
         internal int Limit => (Owner?.TryGetComp<CompYunjianziCultivation>()?.Realm ?? 0)*10;
 
-        internal bool Pick(int card, Infusion kind=Infusion.None)
+        internal bool Pick(int card)
         {
-            if (!CanUse(Owner) || Active.Washing || Active.picks.Count >= Math.Min(Limit, Active.Level) || !MatchesOffer(Cards,card,kind)) return false;
+            if (!CanUse(Owner) || Active.Washing || Active.picks.Count >= Math.Min(Limit, Active.Level) || !Cards.Contains(card)) return false;
             bool blend=UsesBlend;
-            if(kind!=Infusion.None && Cards.Contains(card))kind=Infusion.None;
             if(!Active.Acquire(card))return false;
-            if (blend) Active.tasted=Infusion.None;
-            infusions &= ~kind;
+            if (blend) Active.tasted=PillFlavor.None;
             return true;
         }
         internal bool Refresh()
@@ -313,7 +317,7 @@ namespace Yunjianzi
         internal void Transfer(CompCloudWardrobe other)
         {
             other.boundId=boundId;other.boundReset=boundReset;other.knownMask=-1;
-            other.paths=paths; other.ready=ready; other.focus=focus; other.washes=washes; other.infusions=infusions; other.cut=cut;
+            other.paths=paths; other.ready=ready; other.focus=focus; other.washes=washes; other.cut=cut;
             other.rescueReady=rescueReady; other.seed=seed;
             other.recoilReady=recoilReady; other.shatterReady=shatterReady;
         }
@@ -325,7 +329,6 @@ namespace Yunjianzi
             Scribe_Values.Look(ref ready,"yjzChangeReady");
             Scribe_Values.Look(ref focus,"yjzRobeFocus");
             Scribe_Values.Look(ref washes,"yjzRobeWashes");
-            Scribe_Values.Look(ref infusions,"yjzRobeInfusions",Infusion.None);
             Scribe_Values.Look(ref seed,"yjzRobeSeed");
             Scribe_Values.Look(ref rescueReady,"yjzRescueReady");
             bool byCut=true;

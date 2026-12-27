@@ -30,7 +30,7 @@ namespace Yunjianzi
             var cmd = new Command_Action
             {
                 defaultLabel = "三垣集结" + (instrument.CoverTicks > 0 ? $" · 护道 {instrument.CoverTicks/60f:0.0}" : ""),
-                defaultDesc = $"在身旁五格内为每台神机点亮一座星阵，0.2 秒后接引本图可调度的契属神机，隔墙也能响应。中止原指令，云间子已征召时一同征召。\n\n" +
+                defaultDesc = "悬停预览身旁五格内的落点。点击后每机一阵，0.2 秒后隔墙接引本图可调度的契属神机。落地时玉星随行，悬停集结消息可高亮归队神机。中止原指令，云间子已征召时一同征召。\n\n" +
                     $"落地冲阵 3 秒，移速升至 2.5 倍，随后 5 秒提高 20%。前 {CompYunjianziShenji.RushSeconds} 秒内首次瞄准或近战收招时间缩短 75%。\n" +
                     $"消耗灵力上限的 {RallyPrice}%（{SpiritPrice(RallyPrice):0} 点），冷却 {RallyCooldown} 秒。无需三曜充能。\n\n" +
                     "百工同调 · 佩戴时，18 格内我方机械族（含神机）全局工作速度提高 15%，无需集结，不可叠加。\n" +
@@ -41,6 +41,7 @@ namespace Yunjianzi
             };
             string reason = RallyBlock(instrument);
             if (reason != null) cmd.Disable(reason);
+            else cmd.onHover = PreviewRally;
             return cmd;
         }
 
@@ -76,14 +77,35 @@ namespace Yunjianzi
                 yield return cell;
         }
 
+        private List<IntVec3> RallyLandings(int count) => RallySlots(count).Distinct()
+            .Where(cell => SafeLanding(cell,Pawn.Position)).Take(count).ToList();
+
+        private List<IntVec3> previewLandings;
+        private int previewAtTick = -1;
+        private int previewOnMap = -1;
+        private IntVec3 previewOrigin;
+
+        private void PreviewRally()
+        {
+            if (!Pawn.Spawned || Pawn.Map != Find.CurrentMap) return;
+            // Reuse the plan while paused. The click always validates a fresh set of cells.
+            if (previewAtTick != GenTicks.TicksGame || previewOrigin != Pawn.Position || previewOnMap != Pawn.Map.uniqueID)
+            {
+                previewAtTick = GenTicks.TicksGame;
+                previewOrigin = Pawn.Position;
+                previewOnMap = Pawn.Map.uniqueID;
+                previewLandings = RallyLandings(Pawn.Map.mapPawns.AllPawnsSpawned.Count(CanRally));
+            }
+            foreach (var cell in previewLandings) SanyuanSealArt.Preview(cell);
+        }
+
         internal int Rally(CompSanyuan instrument)
         {
             if (RallyBlock(instrument) != null) return 0;
             // Give priority to the most distant machines when space is tight.
             var team = Pawn.Map.mapPawns.AllPawnsSpawned.Where(CanRally)
                 .OrderByDescending(p => p.Position.DistanceToSquared(Pawn.Position)).ToList();
-            var cells = RallySlots(team.Count).Distinct()
-                .Where(cell => SafeLanding(cell,Pawn.Position)).Take(team.Count).ToList();
+            var cells = RallyLandings(team.Count);
             if (cells.Count == 0)
             {
                 Messages.Message(team.Count == 0 ? "本图没有可集结的契属神机。" : "身旁五格内没有安全落点。",
@@ -127,8 +149,10 @@ namespace Yunjianzi
                 mech.GetComp<CompYunjianziShenji>().BeginRush();
                 mech.Notify_Teleported();
             }
+            // Machines beyond the last usable slot never travelled. Only mark actual arrivals.
+            if (team.Count > cells.Count) team.RemoveRange(cells.Count,team.Count-cells.Count);
             string shortage = cells.Count < requested ? $"，另有 {requested-cells.Count} 台未能抵达" : "";
-            Messages.Message($"三垣集结 · {cells.Count} 台神机就位{shortage}。",Pawn,MessageTypeDefOf.NeutralEvent,false);
+            Messages.Message($"三垣集结 · {cells.Count} 台神机归位{shortage}。",new LookTargets(team),MessageTypeDefOf.NeutralEvent,false);
             return true;
         }
     }

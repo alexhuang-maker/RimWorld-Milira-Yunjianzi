@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>YJZ_UseCarriedPill</defName>
+    <driverClass>Yunjianzi.JobDriver_UseCarriedPill</driverClass>
+    <reportString>正在服用TargetA。</reportString>
+  </JobDef>
+</Defs>

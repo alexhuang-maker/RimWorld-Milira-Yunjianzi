@@ -7,10 +7,11 @@ using Verse;
 namespace Yunjianzi
 {
     // This hook must run during Def generation, before StaticConstructorOnStartup.
-    public sealed class YunjianziLegacyDefLoader : Mod
+    public sealed partial class YunjianziLegacyDefLoader : Mod
     {
         public YunjianziLegacyDefLoader(ModContentPack content) : base(content)
         {
+            YunjianziStrength.Settings = GetSettings<YunjianziStrengthSettings>();
             new Harmony("alex.miliraprivateexpansion.yunjianzi.legacydefs").Patch(
                 AccessTools.Method(typeof(ThingDefGenerator_Corpses), "ImpliedCorpseDefs"),
                 postfix: new HarmonyMethod(typeof(YunjianziLegacyDefLoader), nameof(AddLegacyCorpses)));

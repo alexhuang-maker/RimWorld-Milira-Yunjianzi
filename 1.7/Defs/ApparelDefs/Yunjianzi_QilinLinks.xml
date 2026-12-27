@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <HediffDef>
+    <defName>YJZ_LinkBreeze</defName><hediffClass>HediffWithComps</hediffClass><label>乘岚</label>
+    <description>移动速度提高 100%。</description><isBad>false</isBad><initialSeverity>1</initialSeverity><maxSeverity>150</maxSeverity>
+    <comps><li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>180</disappearsAfterTicks></li></comps>
+    <stages><li><statFactors><MoveSpeed>2</MoveSpeed></statFactors></li></stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>YJZ_LinkCover</defName><hediffClass>HediffWithComps</hediffClass><label>借伞</label>
+    <description>拦截 1 枚敌弹。</description><isBad>false</isBad><initialSeverity>1</initialSeverity><maxSeverity>150</maxSeverity>
+    <comps><li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>360</disappearsAfterTicks></li></comps>
+    <stages><li></li></stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>YJZ_LinkVeil</defName><hediffClass>HediffWithComps</hediffClass><label>残影</label>
+    <description>抵挡下一次伤害。</description><isBad>false</isBad><initialSeverity>1</initialSeverity><maxSeverity>150</maxSeverity>
+    <comps><li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>180</disappearsAfterTicks></li></comps>
+    <stages><li></li></stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>YJZ_LinkHoof</defName><hediffClass>HediffWithComps</hediffClass><label>护蹄</label>
+    <description>拦截 1 枚敌弹。</description><isBad>false</isBad><initialSeverity>1</initialSeverity><maxSeverity>150</maxSeverity>
+    <stages><li></li></stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>YJZ_LinkSeal</defName><hediffClass>HediffWithComps</hediffClass><label>麟印</label>
+    <description>护盾降至 30% 或以下时激活。</description><isBad>false</isBad><initialSeverity>1</initialSeverity><maxSeverity>150</maxSeverity>
+    <stages><li></li></stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>YJZ_LinkGuard</defName><hediffClass>HediffWithComps</hediffClass><label>麟印·护身</label>
+    <description>抵挡下一次伤害。</description><isBad>false</isBad><initialSeverity>1</initialSeverity><maxSeverity>150</maxSeverity>
+    <stages><li></li></stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>YJZ_LinkPouch</defName><hediffClass>HediffWithComps</hediffClass><label>随行护符</label>
+    <description>临时护盾吸收伤害。</description><isBad>false</isBad><initialSeverity>1</initialSeverity><maxSeverity>150</maxSeverity>
+    <comps><li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>600</disappearsAfterTicks></li></comps>
+    <stages><li></li></stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>YJZ_LinkDew</defName><hediffClass>HediffWithComps</hediffClass><label>灵露</label>
+    <description>临时护盾吸收伤害。</description><isBad>false</isBad><initialSeverity>1</initialSeverity><maxSeverity>150</maxSeverity>
+    <comps><li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>600</disappearsAfterTicks></li></comps>
+    <stages><li></li></stages>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>YJZ_LinkVolley</defName><hediffClass>HediffWithComps</hediffClass><label>同祷</label>
+    <description>锋颂触发间隔。</description><isBad>false</isBad><initialSeverity>1</initialSeverity><maxSeverity>150</maxSeverity>
+    <comps><li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>60</disappearsAfterTicks></li></comps>
+    <stages><li><becomeVisible>false</becomeVisible></li></stages>
+  </HediffDef>
+</Defs>

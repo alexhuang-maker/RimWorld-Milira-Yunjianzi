@@ -80,7 +80,7 @@ namespace Yunjianzi
         internal List<int> grades=new List<int>(),slots=new List<int>{-1,-1,-1,-1,-1};
         internal int merit,weight,kills,evilKills,emberUntil,lastValue,lastGain;
         internal string lastName="";
-        internal static int Cost(int level)=>75*level+6*level*level;
+        internal static int Cost(int level)=>InsightGrowth.Sword.Cost(level);
         internal static int Quality(int draw,int score)=>draw<Gold(score)?3:draw<Rare(score)?2:1;
         internal static int Rare(int score)=>18+65*score/100;
         internal static int Gold(int score)=>2+36*score/100;
@@ -142,6 +142,11 @@ namespace Yunjianzi
             Scribe_Collections.Look(ref grades,"zGrades",LookMode.Value);
             Scribe_Collections.Look(ref slots,"zSeals",LookMode.Value);
             Scribe_Values.Look(ref merit,"zMerit");Scribe_Values.Look(ref weight,"zWeight");
+            if(InsightGrowth.LoadingLegacy()){
+                merit=InsightGrowth.Sword.Migrate(merit,out int before,out int after);
+                // Preserve the average quality of the kills already credited to this rank.
+                weight=before==0 ? 0 : (int)(((long)weight*after+before/2)/before);
+            }
             Scribe_Values.Look(ref kills,"zKills");Scribe_Values.Look(ref evilKills,"zEvilKills");
             Scribe_Values.Look(ref emberUntil,"zEmber");Scribe_Values.Look(ref lastName,"zLast","");
             Scribe_Values.Look(ref lastValue,"zValue");Scribe_Values.Look(ref lastGain,"zGain");

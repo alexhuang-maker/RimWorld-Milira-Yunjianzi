@@ -37,7 +37,7 @@ namespace Yunjianzi
             for(int group=0;group<=4;group++)
             for(int k=0;k<48;k++)
             {
-                var p=new RobePath{xp=250000,finePicks=group<4 && (k%2)==0?50:0};
+                var p=new RobePath{xp=RobePath.Cost(50),finePicks=group<4 && (k%2)==0?50:0};
                 p.Bind(k%3==0 ? 0 : k%3==1 ? 2 : 31,group);
                 void Valid(int[] h,int min)
                 {
@@ -51,30 +51,24 @@ namespace Yunjianzi
                     int seed=k*739+99;
                     int[] h=p.Hand(group,seed,group==4?k*2:-1);
                     Valid(h,p.finePicks>0?3:1);
-                    if(group<4)
-                    {
-                        var guided=CompCloudWardrobe.GuideCards(p,h,(Infusion)(1<<(j%3)));
-                        Valid(guided,p.finePicks>0?3:1);
-                        for(int i=0;i<3;i++)
-                            if(h[i]%4!=guided[i]%4 || RobePath.School(h[i]/4)!=RobePath.School(guided[i]/4))throw new Exception("guide");
-                    }
+                    if(!h.SequenceEqual(p.Hand(group,seed,group==4?k*2:-1)))throw new Exception("unstable offer");
                     if(!p.Acquire(h[j%3]) || p.Acquire(h[j%3]))throw new Exception("acquire");
                     if(group<4 && j%10==9)
                     {
                         int original=p.picks.Last();
                         var wash=p.Hand(group,seed,replacing:original);
                         Valid(wash,original%4);
-                        Valid(CompCloudWardrobe.GuideCards(p,wash,Infusion.Bloom,original),original%4);
+                        if(wash.Any(v=>v/4==original/4))throw new Exception("wash contains original");
                     }
                 }
             }
             var fresh=new RobePath();
             for(int i=1;i<=2000;i++)foreach(int v in fresh.Hand(2,i))dist[RobePath.School(v/4)]++;
             Check(dist[2]>4600 && dist[2]<5000,"80:10:10 "+string.Join("/",dist));
-            Check(draws>20000,"fixed tiers, no repeats, full brocade, infusion, wash, 50 levels, all paths "+draws);
+            Check(draws==5*48*50+4*48*5,"fixed tiers, no repeats, full brocade, stable offers, wash, 50 levels, all paths "+draws);
             for(int cap=10;cap<=50;cap+=10)
             {
-                var cut=new RobePath{xp=250000};
+                var cut=new RobePath{xp=RobePath.Cost(50)};
                 cut.Bind(31,0);
                 for(int i=0;i<50;i++)cut.Acquire(cut.Hand(1,cap)[1]);
                 if(BookChoices.Left(cut,cap)!=0 || cut.picks.Count!=50 ||
@@ -236,7 +230,7 @@ namespace Yunjianzi
             void Equip(params Stitch[] ids)
             {
                 z.path.picks.Clear();r.Active.picks.Clear();
-                z.path.xp=r.Active.xp=250000;
+                z.path.xp=r.Active.xp=RobePath.Cost(50);
                 foreach(var id in ids)
                     (RobePath.Blade((int)id)?z.path:r.Active).picks.Add(4*(int)id+Insight.Grade((int)id));
             }

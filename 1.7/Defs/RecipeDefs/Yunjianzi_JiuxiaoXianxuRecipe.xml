@@ -3,9 +3,9 @@
   <RecipeDef>
     <defName>YJZ_Make_JiuxiaoXianxu</defName>
     <label>炼制九霄仙絮</label>
-    <description>以一匹云间织锦作底，另取四十份普通纺织品织入雷纹。</description>
+    <description>以一匹云间织锦作底，另取四十份普通纺织品织入雷纹。\n\n须由金丹境及以上、当前实修「霄雷诀」的云间子参悟此宝后亲制。</description>
     <jobString>正在炼制九霄仙絮。</jobString>
-    <researchPrerequisite>YJZ_Research_JiuxiaoXianxu</researchPrerequisite>
+    <workerClass>Yunjianzi.RecipeWorker_DaoArtifact</workerClass>
     <workAmount>48000</workAmount>
     <workSkill>Crafting</workSkill>
     <workSpeedStat>GeneralLaborSpeed</workSpeedStat>

@@ -92,7 +92,7 @@ namespace Yunjianzi
             else wake?.Clear();
         }
 
-        private void SplitBlade(Vector3 center, Vector3 direction, int count, int now)
+        private void SplitBlade(Vector3 center, Vector3 direction, int count, int now, int launchDelay)
         {
             aimAngle = SwordRainStroke.Angle(direction,1f);
             Vector3 along = Quaternion.AngleAxis(aimAngle,Vector3.up) * Vector3.forward;
@@ -104,7 +104,7 @@ namespace Yunjianzi
             MoveRainBlade(aimOrigin,false);
             velocity = Vector3.zero;
             rainReleaseTick = now + SwordRainStroke.ReleaseTicks;
-            nextChargeTick = Mathf.Max(nextChargeTick, rainReleaseTick + shadowIndex * 2);
+            nextChargeTick = Mathf.Max(nextChargeTick, rainReleaseTick + launchDelay);
             SwordPalette.Sparks(aimOrigin, Map);
             FleckMaker.Static(aimOrigin, Map, YJZDefOf.YJZ_Fleck_SwordRainAura, .94f);
         }
@@ -132,7 +132,7 @@ namespace Yunjianzi
             if (blades.Count == 0) return;
             int now = Find.TickManager.TicksGame;
             IntVec3 center = caster.Position;
-            foreach (var blade in blades) blade.SplitBlade(center.ToVector3Shifted(), direction, count, now);
+            foreach (var blade in blades) blade.SplitBlade(center.ToVector3Shifted(), direction, count, now, comp.ShadowLaunchDelay(blade.shadowIndex,true));
             YunjianziPurpleLightning.ImpactWave(center.ToVector3Shifted(), map, radius, .80f, SwordPalette.Cyan);
 
             // Resolve the formation as one wave. Each blade can strike one foe
@@ -148,7 +148,7 @@ namespace Yunjianzi
                 var blade = blades[index++];
                 Vector3 at = foe.DrawPos;
                 MapComponent_CloudCuts.Play(map, at + Vector3.forward * 1.35f, at, .95f);
-                blade.Strike(foe, comp, null);
+                blade.Strike(foe, comp);
             }
         }
     }

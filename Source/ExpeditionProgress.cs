@@ -30,12 +30,13 @@ namespace Yunjianzi
         internal bool CanRest => enabled && !finished && SurfaceDone && !respiteUsed;
         internal bool Home(Pawn p) => p != null && target == p && !p.Dead && p.Spawned &&
             p.Faction == Faction.OfPlayer && IsPursuitResidence(p.Map);
-        internal bool BeginRespite(Pawn p)
+        internal const string RespiteNotice = "驻地休整已开始。未来 96 小时不会有新的驻地追兵，其他威胁仍在。";
+        internal bool BeginRespite(Pawn p, bool notify = true)
         {
             if (!CanRest || !Home(p) || p.TryGetComp<CompYunjianziCultivation>()?.Realm < 4) return false;
             respiteUsed = true;
             quietUntil = Math.Max(quietUntil, Now + 4 * GenDate.TicksPerDay);
-            Messages.Message("地表邪引已断，驻地追兵将在九十六小时内失去踪迹。其他威胁仍在。",p,MessageTypeDefOf.PositiveEvent,false);
+            if (notify) Messages.Message(RespiteNotice,p,MessageTypeDefOf.PositiveEvent,false);
             return true;
         }
         internal void ArriveHome()
@@ -67,11 +68,13 @@ namespace Yunjianzi
         }
         internal string VictoryMessage(int id)
         {
-            string body = Text("Cleared"+id);
-            if (id == Route[0]) return body+"\n\n【行程】地表还剩一处。归家后，驻地至少有二十四小时不受追兵侵扰。可在洞府总览陈列战果。";
-            if (id == Route[1]) return body+"\n\n【行程】地表两处节点已拔除。可在闭关时启用一次九十六小时休整，化神后也可在驻地主动启用。"+
-                (locked?"原来的锁定仍在。":"下一轮第十五天预警，第二十天锁定。")+"\n天外还有三处节点，需达到化神才能前往。";
-            return body + (id==Route[2] ? "\n\n【行程】天外还剩两处节点。" : "\n\n【行程】天外还剩最后一处节点。");
+            string body = id == 1 && !Witnessing(nodes.FirstOrDefault(n => n.index == id))
+                ? DistantTombVictory : Text("Cleared"+id);
+            if (id == Route[0]) return body+"\n\n【行程】地表还剩一座邪阵。归家后至少 24 小时内不会有新的驻地追兵。可在洞府总览陈列战果。";
+            if (id == Route[1]) return body+"\n\n【行程】"+Text("SurfaceDone")+"\n"+
+                (locked?"魔神仍锁定着驻地。":"本轮追踪自迁入驻地起算，第 15 天预警，第 20 天锁定。")+
+                "可在闭关冲击化神时启用一次 96 小时的驻地休整。若未使用，化神后也可在驻地主动启用。";
+            return body + (id==Route[2] ? "\n\n【行程】天外还剩两座邪阵，魔神仍能追踪驻地。" : "\n\n【行程】天外仅余最后一座邪阵。摧毁它即可结束魔神的追杀。");
         }
         private void ExposeExpedition()
         {

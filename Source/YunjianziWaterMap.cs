@@ -16,6 +16,7 @@ namespace Yunjianzi
         // Zero belongs to the caster or their water spirit. A friend carries
         // a weaker wake attributed to the caster, even after leaving the aura.
         internal int escortId;
+        internal bool qilinUsed;
         private int RealmPenalty => escortId==0 ? 0 : 2;
         internal int End => start + ExpansionTicks + HoldTicks;
 
@@ -42,6 +43,7 @@ namespace Yunjianzi
             Scribe_Values.Look(ref style,"style",0);
             Scribe_Values.Look(ref facing,"facing",-1);
             Scribe_Values.Look(ref escortId,"escortId");
+            Scribe_Values.Look(ref qilinUsed,"qilinUsed");
             if (Scribe.mode == LoadSaveMode.LoadingVars)
             {
                 // Keep existing wakes alive when their old sprite was retired.
@@ -60,6 +62,74 @@ namespace Yunjianzi
 
     public sealed class WaterMap : MapComponent
     {
+        // One wave per cast, independent of how many enemies it pushed.
+        // Re-evaluate the area when the water returns, including line of sight.
+        private sealed class Undertow : IExposable
+        {
+            public Pawn owner;
+            public int due;
+            public bool high;
+            public int realm;
+            public int Radius => high ? 8 : 5;
+            public bool CarriesWind(int now) => now >= due - 180 && now < due;
+            public void ExposeData()
+            {
+                Scribe_References.Look(ref owner,"owner");
+                Scribe_Values.Look(ref due,"due");
+                Scribe_Values.Look(ref high,"high");
+                Scribe_Values.Look(ref realm,"realm");
+            }
+        }
+        private List<Undertow> undertows = new List<Undertow>();
+        internal void LeaveUndertow(Pawn caster,bool high,int realm=0)
+        {
+            undertows.Add(new Undertow { owner=caster, due=HolyLight.Now+270, high=high, realm=realm });
+        }
+        // The returning wave follows its caster. Wind uses the same pending
+        // wave, range and sight test, without creating a second attack area.
+        internal bool HasPendingUndertow(Pawn caster)
+        {
+            foreach (var wave in undertows)
+                if (wave.owner == caster && wave.due > HolyLight.Now) return true;
+            return false;
+        }
+        // Give the outgoing wave its full displacement before the wind starts pulling inward.
+        internal int EarliestWindGather(Pawn caster)
+        {
+            int earliest=0;
+            foreach(var wave in undertows)
+                if(wave.owner==caster)earliest=Mathf.Max(earliest,wave.due-180);
+            return earliest;
+        }
+        internal bool WithinWindTide(Pawn caster, IntVec3 at)
+        {
+            foreach (var wave in undertows)
+                if (wave.owner == caster && wave.CarriesWind(HolyLight.Now) &&
+                    caster.Position.InHorDistOf(at, wave.Radius) && GenSight.LineOfSight(caster.Position,at,map,true))
+                    return true;
+            return false;
+        }
+        private void TickUndertows(int now)
+        {
+            for (int i=undertows.Count-1;i>=0;i--)
+            {
+                var wave=undertows[i];
+                if (now<wave.due) continue;
+                undertows.RemoveAt(i);
+                var caster=wave.owner;
+                if (caster?.Spawned!=true || caster.Map!=map || caster.Dead || caster.Downed ||
+                    caster.TryGetComp<CompYunjianziCultivation>()?.HasSkill(YunjianziSkills.Wave)!=true) continue;
+                var center=caster.Position;
+                int radius=wave.Radius;
+                var victims=GenRadial.RadialDistinctThingsAround(center,map,radius,true).OfType<Pawn>()
+                    .Where(p=>WindDefs.Enemy(p,caster) && GenSight.LineOfSight(center,p.Position,map,true)).ToArray();
+                if (victims.Length==0) continue;
+                CrestAt(center,radius,1);
+                foreach (var victim in victims)
+                    if (WindDefs.Enemy(victim,caster))
+                        WaterSurge.Impact(victim,caster,WaterSurge.ReturnDamage(wave.realm,wave.high));
+            }
+        }
         internal const int LastTidePriority=3;
         internal const int BoatLayers = 3;
 
@@ -208,6 +278,7 @@ namespace Yunjianzi
         public override void MapComponentTick()
         {
             int now = HolyLight.Now;
+            if (undertows.Count>0) TickUndertows(now);
             if (crests.Count > 0) crests.RemoveAll(c => now-c.start >= c.life);
             foreach(var crest in crests)
             {
@@ -225,6 +296,8 @@ namespace Yunjianzi
                     continue;
                 }
                 var cult=track.owner.TryGetComp<CompYunjianziCultivation>();
+                if (!track.qilinUsed && CompYunjianziSkyWyvern.ForMaster(track.owner)?.RideWave(track,now)==true)
+                    track.qilinUsed=true;
                 if (track.owner is not WaterSpirit {gateWard:true} && cult?.HasSkill(YunjianziSkills.Boat)!=true) continue;
                 active.Add((track, track.RadiusAt(now)));
             }
@@ -370,9 +443,11 @@ namespace Yunjianzi
         public override void ExposeData()
         {
             Scribe_Collections.Look(ref tracks,"lianyanWaterTracks",LookMode.Deep);
+            Scribe_Collections.Look(ref undertows,"yjzUndertows",LookMode.Deep);
             if(Scribe.mode==LoadSaveMode.PostLoadInit)
             {
                 tracks ??= new List<WaterTrack>();
+                undertows ??= new List<Undertow>();
                 reconcileBoat = true;
             }
         }

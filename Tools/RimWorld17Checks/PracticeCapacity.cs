@@ -49,7 +49,7 @@ namespace Yunjianzi
             Check(gate.WardReadout().Contains("2400 / 2400"),"reconnected capacity restored");
             net.starPattern=5;net.starReady=0;
             var landing=Cell(0,-22);
-            var star=net.CallStar(a,landing,5);
+            var star=net.CallStar(a,landing);
             a.GatherSpirit();
             Check(star?.Spawned==true && a.reserve==600 && a.FillLimit==600,"reserve meteor refund headroom");
             Move(pawn,landing);

@@ -48,7 +48,7 @@ namespace Yunjianzi
         {
             if(Event.current.type!=EventType.Repaint)return;
             var prev=GUI.color;
-            GUI.color=new Color(1,1,1,alpha);
+            GUI.color=new Color(1f,.79f,.51f,alpha);
             if(branch==0)
             {
                 // In the tree, frame the gate between the last two prerequisite lines.
@@ -67,15 +67,12 @@ namespace Yunjianzi
             GUI.color=prev;
         }
         internal static float SwordAspect => SwordPainting.width/(float)SwordPainting.height;
-        internal static readonly Color Ink=new Color(.017f,.057f,.071f);
-        internal static readonly Color Jade=new Color(.55f,.94f,.83f);
-        internal static readonly Color Gold=new Color(1f,.82f,.48f);
         internal static Color Fade(Color color,float alpha){color.a=alpha;return color;}
         internal static void Landscape(Rect r,float alpha)
         {
             if(Event.current.type!=EventType.Repaint)return;
             var saved=GUI.color;
-            GUI.color=new Color(1,1,1,alpha);
+            GUI.color=new Color(1f,.78f,.49f,alpha);
             GUI.DrawTexture(r,Peaks,ScaleMode.StretchToFill,true);
             GUI.color=saved;
         }
@@ -114,7 +111,7 @@ namespace Yunjianzi
             Widgets.DrawBoxSolid(new Rect(r.x,r.y,width,r.height),Fade(color,.50f));
             BookInk.Light(new Rect(r.x+width-18,r.center.y-8,36,16),Fade(color,.37f));
             Widgets.DrawBoxSolid(new Rect(r.x,r.y,width,1),color);
-            Gem(new Vector2(r.x+width,r.center.y),4,Gold);
+            Gem(new Vector2(r.x+width,r.center.y),4,BookInk.Umber);
         }
     }
 }

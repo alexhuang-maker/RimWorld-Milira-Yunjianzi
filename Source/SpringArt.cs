@@ -230,16 +230,6 @@ namespace Yunjianzi
                 if(e.kind==SpringArt.Rain)
                     for(int i=0;i<22;i++)Dew(pos+Rad(2.4f*i,1f+(i%5)*.45f),Mathf.Repeat(time*3+i*.37f,1),pulse);
             }
-            else if(aurora)
-            {
-                for(int i=0;i<28;i++)
-                {
-                    float z=Mathf.Sin(time*6+i*.26f);
-                    var q=pos+new Vector3((i-13.5f)*.21f,0,2*time+z*.56f);
-                    MeshAt(MeshPool.plane10,q,new Vector3(.86f,1,(3+z)*pulse),-10,
-                        Fade(Color.Lerp(hue,SpringTeal,i/27f),pulse*.45f),JadeLight);
-                }
-            }
             else if(sun)
             {
                 var orb=pos+Vector3.forward*ease*2.7f;

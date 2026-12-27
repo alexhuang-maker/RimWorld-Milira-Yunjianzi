@@ -62,7 +62,7 @@ namespace Yunjianzi
             Current.Game=new Game();Current.Game.InitData=new GameInitData();
             Current.Game.Scenario=DefDatabase<ScenarioDef>.GetNamed("YJZ_YunjianziAnomalyStart").scenario;
             Log.Message("[YJZ Orbital Audit] PARTS "+string.Join(",",Find.Scenario.AllParts.Select(p=>p.GetType().Name)));
-            Log.Message("[YJZ Orbital Audit] STEPS "+string.Join(",",DefDatabase<MapGeneratorDef>.GetNamed("YJZ_OrbitalMemorial").genSteps.Select(g=>g.defName)));
+            if(ModsConfig.OdysseyActive)Log.Message("[YJZ Orbital Audit] STEPS "+string.Join(",",DefDatabase<MapGeneratorDef>.GetNamed("YJZ_OrbitalMemorial").genSteps.Select(g=>g.defName)));
             Find.Scenario.PreConfigure();
             Current.Game.storyteller=new Storyteller(StorytellerDefOf.Cassandra,DifficultyDefOf.Rough);
             if(GenCommandLine.TryGetCommandLineArg("YJZSeed",out var argSeed))seed=argSeed;
@@ -85,6 +85,11 @@ namespace Yunjianzi
             try
             {
                 Map map=Find.CurrentMap;
+                if (GenCommandLine.CommandLineArgPassed("YJZStartingResearchAudit"))
+                {
+                    CheckStartingResearch();
+                    return;
+                }
                 if (GenCommandLine.CommandLineArgPassed("YJZTreeAudit")) { TreeAudit.Step(map); return; }
                 if (GenCommandLine.CommandLineArgPassed("YJZLootAudit")) { ChestLootChecks.Step(map); return; }
                 if(GenCommandLine.CommandLineArgPassed("YJZInspectAudit"))
@@ -537,6 +542,47 @@ namespace Yunjianzi
             }
         }
         static void Require(bool value,string message){if(!value)throw new Exception(message);}
+        static void CheckStartingResearch()
+        {
+            var part = Find.Scenario.AllParts.OfType<ScenPart_UnlockBaseMiliraResearch>().Single();
+            var projects = part.def.GetModExtension<YunjianziStartingResearch>().projects;
+            var expected = new HashSet<string>(projects.Select(d => d.defName));
+            Require(expected.Count == projects.Count && expected.Count == (ModsConfig.OdysseyActive ? 42 : 41),
+                "Incorrect project count or duplicate starting research");
+            Require(expected.Contains("BiofuelRefining"), "Biofuel refining must be an explicit grant");
+            if (ModsConfig.OdysseyActive) expected.Add("BasicGravtech");
+            const string later = "Milira_SunLightFuelPoweredGenerator";
+            if (phase == 1) expected.Add(later);
+            var defs = DefDatabase<ResearchProjectDef>.AllDefsListForReading;
+            var actual = new HashSet<string>(defs.Where(d => d.IsFinished).Select(d => d.defName));
+            lines.Add($"ODYSSEY={ModsConfig.OdysseyActive} PHASE={phase} COUNT={actual.Count}");
+            lines.Add("FINISHED " + string.Join(",", actual.OrderBy(n => n)));
+            Require(actual.SetEquals(expected), "Missing " + string.Join(",",expected.Except(actual)) +
+                " extra " + string.Join(",",actual.Except(expected)));
+            var advanced = DefDatabase<RecipeDef>.GetNamed("Make_ComponentSpacer");
+            Require(actual.Contains("Fabrication") && actual.Contains("AdvancedFabrication") &&
+                advanced.AvailableNow && ThingDef.Named("FabricationBench").AllRecipes.Contains(advanced),
+                "Advanced components unavailable at fabrication bench");
+            lines.Add("PASS Make_ComponentSpacer unlocked at FabricationBench");
+            Require(!defs.Any(d => !d.IsFinished && Find.ResearchManager.GetTechprints(d) > 0),
+                "Unexpected starting techprint");
+            if (phase == 0)
+            {
+                Require(!actual.Contains(later), "Faction default slipped into starting research");
+                Find.ResearchManager.FinishProject(ResearchProjectDef.Named(later), doCompletionLetter:false);
+                const string file = "YJZ_StartingResearchCheck";
+                GameDataSaveLoader.SaveGame(file);
+                phase = 1;
+                frames = 0;
+                Flush();
+                GameDataSaveLoader.LoadGame(file);
+                return;
+            }
+            lines.Add("PASS starting research and later research after reload");
+            finished = true;
+            Flush();
+            Application.Quit();
+        }
         static void CheckMemorialSupplies(Map map)
         {
             var shrine=GenStep_YunjianziOrbitalFoundation.Shrine(map);

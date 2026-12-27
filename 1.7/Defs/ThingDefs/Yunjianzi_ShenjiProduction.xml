@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
+  <JobDef>
+    <defName>YJZ_RefitShenji</defName>
+    <driverClass>Yunjianzi.JobDriver_RefitShenji</driverClass>
+    <reportString>正在用TargetA改装机体。</reportString>
+    <casualInterruptible>false</casualInterruptible>
+  </JobDef>
   <ThingDef Name="YJZ_ShenjiCoreBase" ParentName="ResourceBase" Abstract="True">
     <description>云间神机在米莉安的职阶许可上，另添了一重灵路。两套纹路交叠，决定了这枚核心能在培育器里长成哪一种机体。
 
-拆解神机可以收回核心。将核心送进合玉炉升炼，便能用它培育更高阶的神机。</description>
+核心可在合玉炉逐阶升炼。紫府参悟「日轮炼光」后，选中青羽机侍，右键点击玄翎神机核心，可改装为玄翎灵卫。金丹参悟「天工曜世」后，选中玄翎灵卫，右键点击九霄神机核心，可改装为九霄天将。每次改装消耗一枚核心，原机体的专属装备会卸在脚边。拆解神机可以收回当前机型的核心。</description>
     <stackLimit>1</stackLimit><tradeability>None</tradeability><thingCategories><li>Manufactured</li></thingCategories>
   </ThingDef>
   <ThingDef ParentName="YJZ_ShenjiCoreBase"><defName>YJZ_ShenjiCore_Qingyu</defName><label>青羽神机核心</label><graphicData><texPath>Yunjianzi/Items/ShenjiCore_Qingyu</texPath><graphicClass>Graphic_Single</graphicClass></graphicData><statBases><MarketValue>1200</MarketValue><Mass>2</Mass></statBases></ThingDef>

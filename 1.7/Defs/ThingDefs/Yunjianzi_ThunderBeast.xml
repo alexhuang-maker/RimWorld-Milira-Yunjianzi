@@ -13,6 +13,7 @@
         <lifetimeTicks>1800</lifetimeTicks>
         <visualRealm>3</visualRealm>
       </li>
+      <li Class="Yunjianzi.CompProperties_SummonShield" />
       <li Class="CompProperties_Glower">
         <glowRadius>6</glowRadius>
         <glowColor>(175,85,255,0)</glowColor>
@@ -120,6 +121,7 @@
     <defName>YJZ_ThunderBeast</defName>
     <label>紫霆雷元素</label>
     <race>YJZ_ThunderBeastRace</race>
+    <allowOldAgeInjuries>false</allowOldAgeInjuries>
     <combatPower>130</combatPower>
     <ecoSystemWeight>0</ecoSystemWeight>
     <minGenerationAge>1</minGenerationAge>
@@ -150,6 +152,7 @@
         <lifetimeTicks>1800</lifetimeTicks>
         <visualRealm>2</visualRealm>
       </li>
+      <li Class="Yunjianzi.CompProperties_SummonShield" />
       <li Class="CompProperties_Glower">
         <glowRadius>4.5</glowRadius>
         <glowColor>(30,230,255,0)</glowColor>
@@ -264,6 +267,7 @@
         <lifetimeTicks>1800</lifetimeTicks>
         <visualRealm>4</visualRealm>
       </li>
+      <li Class="Yunjianzi.CompProperties_SummonShield" />
       <li Class="CompProperties_Glower">
         <glowRadius>7</glowRadius>
         <glowColor>(255,195,30,0)</glowColor>

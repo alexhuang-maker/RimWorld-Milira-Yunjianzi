@@ -39,8 +39,8 @@ namespace Yunjianzi
             ClearBinds();ward=null;until=0;shooters.Clear();base.Notify_Unequipped(pawn);
         }
         internal Command_Action Command(CompYunjianziCultivation c) => Open
-            ? c.WindCommand("收铎 · "+Charge+"/9","立即将积风斩回射手。","Bell",0,()=>Release(c))
-            : c.WindCommand("一铎横秋","在友军面敌的一侧展开四秒横风。挡满九弹时，积风自动扫过前方二十六格，末端宽十一格，不能穿墙。冷却二十四秒。","Bell",ready,
+            ? c.WindCommand("收铎 · "+Charge+"/9","立即将积风斩回射手。",YunjianziAbilityTextures.WindRiposte,0,()=>Release(c))
+            : c.WindCommand("一铎横秋","佩戴即可同时维系两道龙卷，风伤不叠加，无须悬铎。\n在友军面敌的一侧展开四秒横风。挡满九弹时，积风自动扫过前方二十六格，末端宽十一格，不能穿墙。冷却二十四秒。",YunjianziAbilityTextures.WindWard,ready,
                 ()=>c.WindTargeting(true,p=>Raise(c,p)));
         internal void Raise(CompYunjianziCultivation c,Pawn p)
         {
@@ -90,7 +90,7 @@ namespace Yunjianzi
                 if(target==null)break;
                 direction=target.DrawPos-origin;direction.y=0;direction=direction.normalized;
                 map.GetComponent<WindMap>().Touch(target.DrawPos,direction);
-                target.TakeDamage(new DamageInfo(WindDefs.YJZ_WindReprisal,12+shots.Length*2,.65f,-1,c.Pawn));
+                target.TakeDamage(new DamageInfo(WindDefs.YJZ_WindReprisal,YunjianziStrength.Damage(12+shots.Length*2),.65f,-1,c.Pawn));
             }
             map.GetComponent<WindMap>().Rebound(origin,direction,shots.Length);
             if(shots.Length>=6)
@@ -102,7 +102,7 @@ namespace Yunjianzi
                         GenSight.LineOfSight(origin.ToIntVec3(),foe.Position,map,true))
                     {
                         map.GetComponent<WindMap>().Touch(foe.DrawPos,direction);
-                        foe.TakeDamage(new DamageInfo(WindDefs.YJZ_WindReprisal,shots.Length*7, .85f,-1,c.Pawn));
+                        foe.TakeDamage(new DamageInfo(WindDefs.YJZ_WindReprisal,YunjianziStrength.Damage(shots.Length*7), .85f,-1,c.Pawn));
                     }
                 }
             }
@@ -134,7 +134,7 @@ namespace Yunjianzi
                 Bind(p,180);
             }
         }
-        private static void Bind(Pawn p,int time)
+        internal static void Bind(Pawn p,int time)
         {
             var old=p.health.hediffSet.GetFirstHediffOfDef(WindDefs.YJZ_WindBind)?.TryGetComp<HediffComp_Disappears>();
             bool impaired=p.health.hediffSet.BleedRateTotal>=.15f || p.health.capacities.GetLevel(PawnCapacityDefOf.Moving)<.85f ||

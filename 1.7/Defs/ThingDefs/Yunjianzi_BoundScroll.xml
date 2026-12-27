@@ -3,9 +3,9 @@
   <ThingDef ParentName="ResourceBase">
     <defName>YJZ_Item_BoundImmortalScroll</defName>
     <label>问道录</label>
-    <description>我翻到御剑那一页，旁边画了个弯腰在草里找剑的小人。
+    <description>云间一脉的传承宝卷。卷首绘有星图，星宿之间隐约可见一道剑痕。卷中记载引气入体、御剑和驱使神机之法。
 
-又往后翻了几页，才见到唤剑的法子。</description>
+选中西娅，右键研读《问道录》，即可开启修行。研读后可从人物修行条继续参悟功法。</description>
     <thingClass>ThingWithComps</thingClass>
     <category>Item</category>
     <stackLimit>1</stackLimit>

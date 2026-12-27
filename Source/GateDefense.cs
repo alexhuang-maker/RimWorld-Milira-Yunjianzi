@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -62,6 +63,57 @@ namespace Yunjianzi
         internal bool Intruder(Pawn p) => p!=null && p.Spawned && p.Map==map && !p.Dead && !p.Downed &&
             p.Faction!=Faction.OfPlayer && !p.IsPrisoner && GenHostility.IsActiveThreatToPlayer(p);
 
+        // One snapshot for both seats, rebuilt only when at least one intruder is eligible.
+        // The gate's direct area and each connected pool are distinct courtyards.
+        private readonly Dictionary<CompJadeSpring, (int urgent, int low)> wardAlerts = new();
+        private bool alertsReady;
+
+        internal static int WardDanger(Pawn p)
+        {
+            if (p.Downed) return 2;
+            static int Rank(float current, float max) =>
+                current <= 0f ? 2 : current <= max * .3f ? 1 : 0;
+
+            var owner = p.TryGetComp<CompYunjianziCultivation>();
+            if (owner?.ShieldMax is float capacity && capacity > 0f)
+                return Rank(owner.Shield, capacity);
+            var mech = p.TryGetComp<CompYunjianziShenji>();
+            if (mech?.ShieldMax is float limit && limit > 0f)
+                return mech.ShieldBrokenTicksRemaining > 0 ? 2 : Rank(mech.ShieldEnergy, limit);
+            var shield = WaterSurge.PersonalShield(p);
+            if (shield != null && shield.ShieldState != ShieldState.Disabled)
+            {
+                float max = shield.parent.GetStatValue(StatDefOf.EnergyShieldEnergyMax);
+                if (max > 0f) return shield.ShieldState == ShieldState.Resetting ? 2 : Rank(shield.Energy, max);
+            }
+            return p.health.summaryHealth.SummaryHealthPercent <= .3f ? 1 : 0;
+        }
+
+        internal (int urgent, int low) AlertAt(IntVec3 cell)
+        {
+            if (!alertsReady)
+            {
+                alertsReady = true;
+                wardAlerts.Clear();
+                foreach (var p in map.mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer))
+                {
+                    if (p.Dead || p.IsPrisoner || p is WaterSpirit or MingshengGuardian or SuimingEcho ||
+                        p.TryGetComp<CompThunderBeast>() != null) continue;
+                    var link = AtCurrentRoutes(p.Position);
+                    if (link.gate == null) continue;
+                    int danger = WardDanger(p);
+                    if (danger == 0) continue;
+                    wardAlerts.TryGetValue(link.Source, out var count);
+                    if (danger == 2) count.urgent++;
+                    else count.low++;
+                    wardAlerts[link.Source] = count;
+                }
+            }
+            if (wardAlerts.Count == 0) return default;
+            var court = AtCurrentRoutes(cell);
+            return court.gate != null && wardAlerts.TryGetValue(court.Source, out var alert) ? alert : default;
+        }
+
         internal void TickGateWards(int now)
         {
             var gate=Primary;
@@ -71,6 +123,7 @@ namespace Yunjianzi
                 if(station.IsGate && !station.live)station.DismissWards();
             if(!gate.live)return;
             var master=GateMaster();
+            alertsReady=false;
             for(int i=0;i<2;i++)gate.Ward(i).Tick(this,gate,master,i,now);
         }
     }
@@ -110,6 +163,7 @@ namespace Yunjianzi
         {
             var c=parent.Map.GetComponent<JadeCourtyards>().GateMaster();
             var text=WardReadout()+$"同图迎敌，不受距离、房门、墙壁或屋顶限制。每席自动抽取 {GateWard.Cost} 点池灵，最多守院 {GateWard.Duration/60} 秒，从发动起冷却 {GateWard.Interval/60} 秒。";
+            text+="\n守灯常驻。优先支援遇敌的接通院落，先看破盾或倒地人数，再看余盾不超过三成的人数。无盾者按健康判断。同等险情就近迎敌。";
             for(int i=0;i<2;i++)
                 if(c?.GatePath(i) is string path)
                     text+="\n\n"+YunjianziSkills.DaoName(path)+" · "+GateWard.Title(path)+"\n"+GateWard.Tip(path);

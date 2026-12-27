@@ -94,6 +94,20 @@ namespace Yunjianzi
                     part.SetForbidden(false,false);
                     value+=part.stackCount*RobeOffering.Value(ingredientDef,0);
                 }
+                if (target.defName == YunjianziSkills.HeavenSpring)
+                {
+                    Req(inputs.Single(t => t.def == D("ComponentSpacer")).stackCount == 1 &&
+                        bill.IsFixedOrAllowedIngredient(D("ComponentSpacer")) &&
+                        node.Description.Contains("高级零部件 ×1"), "spring component requirement");
+                }
+                if (target.defName == YunjianziSkills.VineScale)
+                {
+                    var cloth = inputs.Single(t => t.def == YJZDefOf.Milira_FeatherThread);
+                    Req(cloth.stackCount == 40 && bill.IsFixedOrAllowedIngredient(cloth) &&
+                        !bill.IsFixedOrAllowedIngredient(D("DevilstrandCloth")), "vine scale cloth requirement");
+                    Req(node.Description.Contains("羽仿布 ×40") && recipe.description.Contains("羽仿布") &&
+                        target.description.Contains("羽仿布"), "vine scale cloth descriptions");
+                }
                 foreach(var other in table.BillStack.Bills)other.suspended=other!=bill;
                 Say("lookup "+recipe.defName+" "+string.Join(", ",inputs.Select(t=>t.def.defName+" x"+t.stackCount+" allowed="+bill.IsFixedOrAllowedIngredient(t)+" reachable="+pawn.CanReserveAndReach(t,PathEndMode.Touch,Danger.Some))));
                 var assigned=giver.JobOnThing(pawn,table,true);
@@ -112,7 +126,7 @@ namespace Yunjianzi
                 var spare=ThingMaker.MakeThing(target);
                 GenSpawn.Spawn(spare,cell,map);spare.SetForbidden(false,false);
             }
-            Req(r.Active.finePicks==3 && r.Active.xp==14400 && r.Active.Level==12,"fine rewards");
+            Req(r.Active.finePicks==3 && r.Active.xp==14400 && r.Active.Level==11 && RobePath.Cost(12)==14420,"fine rewards");
             Req(r.Cards.All(card=>card%4==3),"quality");
             r.focus=CompCloudWardrobe.FocusCost;
             Req(r.Refresh() && r.Active.finePicks==3 && r.Cards.All(card=>card%4==3),"reroll");
@@ -121,7 +135,7 @@ namespace Yunjianzi
             Req(RobeOffering.Guarantee(D(FineDefs[0]),2,30,r.Active,1)==0 &&
                 RobeOffering.Guarantee(D(FineDefs[1]),2,30,r.Active,1)==1 &&
                 RobeOffering.Guarantee(D(FineDefs[2]),0,20,r.Active,1)==0,"affinity");
-            var last=new RobePath{xp=89999,picks=Enumerable.Repeat(4*7+1,29).ToList()};
+            var last=new RobePath{xp=RobePath.Cost(30)-1,picks=Enumerable.Repeat(4*7+1,29).ToList()};
             Req(RobeOffering.Guarantee(D(FineDefs[1]),2,30,last,8)==1,"overflow");
             Say("PASS materials, affinity, cap, reroll and spend");
             civil.Destroy();mech.Destroy();

@@ -180,7 +180,7 @@ namespace Yunjianzi
             FleckMaker.ThrowMicroSparks(Position.ToVector3Shifted(), Map);
 
             GenExplosion.DoExplosion(Position, Map, blastRadius, DamageDefOf.Cut, instigator,
-                damagePerWave, armorPenetration, SoundDefOf.BulletImpact_Ground);
+                YunjianziStrength.Blast(damagePerWave), armorPenetration, SoundDefOf.BulletImpact_Ground);
         }
 
         public override void ExposeData()
@@ -272,7 +272,7 @@ namespace Yunjianzi
                 var storm=new Command_Action
                 {
                     defaultLabel="霄雷诀·万钧天狱",
-                    defaultDesc=$"手动选定 {DomainRadius:0} 格内的落点。蓄力两秒后掷出雷枪，沿途半径3格贯穿，落点半径7.5格爆发，可伤及敌方建筑。沿途每个目标最多命中一次，落点独立结算。九霄仙絮的雷伤加成仍然生效。每段基础伤害{ThingYunjianziThunderSpear.DamageAtRealm(Realm):0}，穿甲1000%。落地后持续引雷二十秒。\n消耗{ElementCost(YunjianziSkills.ArrayStorm)}点灵力，冷却"+RobeSeconds(600)+"。"+
+                    defaultDesc=$"手动选定 {DomainRadius:0} 格内的落点。蓄力两秒后掷出雷枪，沿途半径3格贯穿，落点半径7.5格爆发。贯穿与爆发均会造成伤害，对敌方建筑威力尤强，穿甲1000%。沿途每个目标最多命中一次，落点独立结算。九霄仙絮的雷伤加成仍然生效。落地后持续引雷二十秒。金丹期蓄力时，剑击引雷威力降低，投枪与引雷共用半秒间隔。\n消耗{ElementCost(YunjianziSkills.ArrayStorm)}点灵力，冷却"+RobeSeconds(600)+"。"+
                         (active ? "" : "\n尚未展开领域，选定落点时额外消耗50点灵力开阵。"),
                     icon=YunjianziAbilityTextures.ThunderWind,
                     action=BeginArrayStormBarrage
@@ -301,6 +301,7 @@ namespace Yunjianzi
             Bell?.Cancel(Pawn);
             map?.GetComponent<HolyMap>()?.casters.Remove(this);
             prayerStart = -1;
+            ClearMandates(map);
             ClearFollowUps();
             CloseThunderDomain();
             base.PostDeSpawn(map, mode);
@@ -329,7 +330,7 @@ namespace Yunjianzi
 
         private void TryArrayBlink(IntVec3 cell)
         {
-            if (!CanCastElement || !HasSkill(YunjianziSkills.ArrayCore) || !CanUseThunderStep || HolyLight.Now<arrayBlinkReadyTick) return;
+            if (InMeleeAnimation || !CanCastElement || !HasSkill(YunjianziSkills.ArrayCore) || !CanUseThunderStep || HolyLight.Now<arrayBlinkReadyTick) return;
             if (!InDomainRange(cell) || !cell.Standable(Pawn.Map))
             {
                 Messages.Message("目标必须是霄雷领域内的可站立位置。", Pawn, MessageTypeDefOf.RejectInput);
@@ -402,6 +403,7 @@ namespace Yunjianzi
                 ThingYunjianziThunderSpear spear = (ThingYunjianziThunderSpear)ThingMaker.MakeThing(YJZDefOf.YJZ_Projectile_ThunderSpear);
                 GenSpawn.Spawn(spear, Pawn.Position, Pawn.Map);
                 spear.Initialize(Pawn, thunderSpearChargeTarget, Realm);
+                if (Realm == 4) swordThunderReady = Math.Max(swordThunderReady, HolyLight.Now + 30);
                 thunderSpearChargeEndTick = 0;
                 thunderSpearChargeTarget = IntVec3.Invalid;
                 return;
@@ -429,7 +431,7 @@ namespace Yunjianzi
                     .Where(c => c.InBounds(Pawn.Map)).ToList();
                 strikeCell = cells.Count > 0 ? cells.RandomElement() : arrayStormTarget;
             }
-            float damage = (Realm >= 5 ? 68f : 54f) * 1.15f;
+            float damage = YunjianziStrength.Damage(Realm == 4 ? 15f : (Realm >= 5 ? 68f : 54f) * 1.15f);
             YunjianziCombatEffects.ShowLightningAt(strikeCell, Pawn.Map, Pawn, 5f,
                 Mathf.Clamp(.895f + Realm * .09f, .8f, 1.5f), damage, .25f + Realm * .18f,
                 Mathf.Max(YunjianziLightningDamage.MinimumRadius, (Realm >= 5 ? 1.5f : 1.2f) * Mathf.Sqrt(1.15f)));
@@ -440,7 +442,7 @@ namespace Yunjianzi
         {
             if (Pawn == null || Pawn.Map == null || !cell.InBounds(Pawn.Map)) return;
             arrayStormTarget = cell;
-            arrayStormNextStrikeTick = Find.TickManager.TicksGame;
+            arrayStormNextStrikeTick = Find.TickManager.TicksGame + (Realm == 4 ? 60 : 0);
             arrayStormEndTick = Find.TickManager.TicksGame + 1200;
             ThingYunjianziThunderSpearAnchor anchor =
                 (ThingYunjianziThunderSpearAnchor)ThingMaker.MakeThing(YJZDefOf.YJZ_Effect_ThunderSpearAnchor);
@@ -499,7 +501,7 @@ namespace Yunjianzi
                     if (!candidate.InBounds(map) || !candidate.Standable(map) || candidate.Fogged(map) || candidate.GetFirstPawn(map) != null) break;
                     destination = candidate;
                 }
-                if (destination == enemy.Position) continue;
+                if (destination == enemy.Position || PairedMelee.Active(enemy)) continue;
                 Vector3 from = enemy.DrawPos;
                 if (enemy.pather != null) enemy.pather.StopDead();
                 enemy.Position = destination;

@@ -115,7 +115,6 @@ namespace Yunjianzi
             internal float born, duration, strength;
             internal int seed;
             internal bool bolt;
-            internal int helix;
             internal bool burst;
             internal float impactRadius;
             internal float empRadius;
@@ -141,7 +140,6 @@ namespace Yunjianzi
         private float visualTime;
         private int serial;
         private int boltCount;
-        private int helixCount;
         private int chainCount;
         private int empCount;
         private int explosionCount;
@@ -184,31 +182,6 @@ namespace Yunjianzi
                 info.volumeFactor = .36f;
                 SoundDefOf.Thunder_OnMap.PlayOneShot(info);
             }
-        }
-
-        // Refresh a single pair of filaments per emitter during a long burst.
-        // They have a separate quota from the combat lightning effects.
-        internal void AddHelix(int id, Vector3 from, Vector3 to)
-        {
-            if (map != Find.CurrentMap || id <= 0) return;
-            Vector3 d = to - from;
-            d.y = 0;
-            if (d.sqrMagnitude < 1.44f) return;
-            from += d.normalized * .97f;
-            foreach (var f in flashes)
-            {
-                if (f.helix != id) continue;
-                f.points[0] = from;
-                f.points[1] = to;
-                f.born = visualTime;
-                return;
-            }
-            if (helixCount >= 12) return;
-            flashes.Add(new Flash {
-                points = new[] {from,to}, helix = id, born = visualTime, duration = .17f,
-                ribbon = ribbonPool.Count > 0 ? ribbonPool.Pop() : new PurpleLightningRibbon()
-            });
-            helixCount++;
         }
 
         internal void AddChain(List<Vector3> points, float strength)
@@ -324,8 +297,7 @@ namespace Yunjianzi
             for (int i = flashes.Count - 1; i >= 0; i--)
             {
                 if (visualTime - flashes[i].born < flashes[i].duration) continue;
-                if (flashes[i].helix != 0) helixCount--;
-                else if (flashes[i].bolt) boltCount--;
+                if (flashes[i].bolt) boltCount--;
                 else if (flashes[i].emp) empCount--;
                 else if (flashes[i].particleExplosion) explosionCount--;
                 else chainCount--;
@@ -348,13 +320,6 @@ namespace Yunjianzi
                 float progress = Mathf.Clamp01(age / flash.duration);
                 float alpha = (1f - progress) * density;
                 flash.ribbon.Begin();
-                if (flash.helix != 0)
-                {
-                    flash.ribbon.Helix(flash.points[0], flash.points[1], visualTime, progress);
-                    flash.ribbon.Draw(1f-progress*progress, 2);
-                    PurpleLightningRibbon.DrawGlow(flash.points[1], .88f, .66f*(1-progress), 2);
-                    continue;
-                }
                 if (flash.particleExplosion)
                 {
                     flash.ribbon.ParticleExplosion(flash.points[0], flash.impactRadius,
@@ -418,7 +383,7 @@ namespace Yunjianzi
             for (int i = 0; i < flashes.Count; i++) ribbonPool.Push(flashes[i].ribbon);
             flashes.Clear();
             glows.Clear();
-            helixCount = boltCount = chainCount = empCount = explosionCount = 0;
+            boltCount = chainCount = empCount = explosionCount = 0;
         }
 
         public override void MapRemoved()
@@ -492,28 +457,6 @@ namespace Yunjianzi
                 case PurpleLightningStyle.Coil: return .80f;
                 case PurpleLightningStyle.CloudFork: return .88f;
                 default: return 1f;
-            }
-        }
-
-        internal void Helix(Vector3 root, Vector3 end, float clock, float progress)
-        {
-            Vector3 d=end-root;
-            d.y=0;
-            Vector3 side=new Vector3(-d.z,0,d.x).normalized;
-            float spread=Mathf.Min(.55f,d.magnitude*.047f);
-            float turns=Mathf.Clamp(d.magnitude*1.45f,9f,31f);
-            for(int row=-1;row<=1;row++)
-            {
-                Vector3 prev=root;
-                for(int i=1;i<=56;i++)
-                {
-                    float t=i/56f, s=Mathf.Sin(t*Mathf.PI), a=t*turns-clock*23;
-                    float swing=row==0?.044f*Mathf.Sin(a):row*spread*(Mathf.Sin(a)+.18f);
-                    var p=root+d*t+side*(s*swing);
-                    float width=row==0?.16f+.17f*s:.062f+.077f*s;
-                    Strip(prev,p,side,width*(1-.52f*progress),i==1);
-                    prev=p;
-                }
             }
         }
 

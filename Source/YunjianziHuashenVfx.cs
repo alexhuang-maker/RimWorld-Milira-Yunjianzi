@@ -130,21 +130,21 @@ namespace Yunjianzi
             Vector3 center=c.Pawn.DrawPos;bool active=c.Shielded;float breath=1+.008f*Mathf.Sin(Now*.025f);
             if(active)
             {
-                Sprite(3,0,center,CompWorldEnd.Radius*2,.27f,0,true);
+                BossVfx.WorldEdge(c);
                 // Sparse patches keep terrain, pawns and loose items readable within the domain.
-                for(int i=0;i<12;i++)
+                for(int i=0;i<7;i++)
                 {
                     var p=center+Rad(i*137.5f,5+Phase(i+29)*15);var cell=p.ToIntVec3();
                     if(!cell.InBounds(c.Pawn.Map)||cell.Fogged(c.Pawn.Map))continue;
-                    Sprite(3,1,p,3.5f+Phase(i+11)*3,.22f+.035f*Mathf.Sin(Now*.025f+i),i*51,true);
+                    Sprite(3,1,p,2.7f+Phase(i+11)*2,.14f+.025f*Mathf.Sin(Now*.025f+i),i*51,true);
                 }
-                for(int i=0;i<18;i++)
+                for(int i=0;i<12;i++)
                 {
                     float t=Mathf.Repeat(Now/220f+Phase(i+7),1),a=i*137.5f+Mathf.Sin(Now*.01f+i)*3;
-                    var p=center+Rad(a,4+Phase(i+41)*17)+new Vector3(0,0,t*1.2f);var cell=p.ToIntVec3();
+                    var p=center+Rad(a,CompWorldEnd.Radius-.48f-t*(2+Phase(i+41)*4))+new Vector3(0,0,t*.7f);var cell=p.ToIntVec3();
                     if(cell.InBounds(c.Pawn.Map)&&!cell.Fogged(c.Pawn.Map))Sprite(2,5,p,.3f+Phase(i+31)*.3f,Mathf.Sin(t*Mathf.PI)*.45f,a*.15f);
                 }
-                Sprite(3,0,center,9.7f*breath,.3f,0,false);
+                Sprite(3,0,center,9.7f*breath,.21f,0,true);
                 for(int i=0;i<CompWorldEnd.Threshold-c.kills;i++)Sprite(2,5,center+Rad(i*360f/CompWorldEnd.Threshold,4.4f),.48f,.7f,i*360f/CompWorldEnd.Threshold);
             }
             else

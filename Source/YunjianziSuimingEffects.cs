@@ -351,7 +351,11 @@ namespace Yunjianzi
     public sealed partial class SuimingEcho : Pawn
     {
         internal Pawn Source;
-        private readonly Material[] appearances = new Material[4];
+        // The folded feathers are part of the idle portrait. Flight uses a
+        // clean portrait plus the animated wings, even after a draft toggle.
+        private readonly Material[] appearances = new Material[8];
+        internal bool HasFlyingWings => Source != null && (Source.Drafted || Source.Flying);
+        private int ProjectionIndex => Rotation.AsInt + (HasFlyingWings ? 4 : 0);
         private int expires, nextStrike, nextShadow;
         private bool exploded;
         private CompYunjianziCultivation Master => Source?.TryGetComp<CompYunjianziCultivation>();
@@ -378,7 +382,7 @@ namespace Yunjianzi
                 Destroy();
                 return;
             }
-            if (appearances[Rotation.AsInt] == null) CaptureProjection();
+            if (appearances[ProjectionIndex] == null) CaptureProjection();
             if (!Downed) TickFireBlade(now);
             if ((now + thingIDNumber) % 5 == 0)
             {
@@ -415,12 +419,10 @@ namespace Yunjianzi
             var cut = new DamageInfo(DamageDefOf.Cut, c.SwordDamage * (shadow ? .7f : 1f),
                 c.SwordArmorPenetration, -1, this, null, YJZDefOf.YJZ_Weapon_Zhuxie);
             cut.SetIgnoreArmor(c.HasSkill(YunjianziSkills.ArmorIgnore));
-            t.TakeDamage(cut);
+            c.DealSwordCut(t, cut);
             SuimingFire.Hit(t, Source, shadow ? 12f : 24f);
             if (shadow) SuimingFX.SwordCut(Map,point,DrawPos);
             else ScatterFire(Map, point);
-            if (c.HasSkill(YunjianziSkills.SwordHealing))
-                health.hediffSet.hediffs.OfType<Hediff_Injury>().FirstOrDefault(h => !h.IsPermanent())?.Heal(4f);
         }
         // Use the caster's current hair, wings and clothing in each facing.
         private void CaptureProjection()
@@ -443,12 +445,13 @@ namespace Yunjianzi
                 texture.ReadPixels(new Rect(0, 0, size, size), 0, 0);
                 var pixels = texture.GetPixels();
                 SuimingEchoAppearance.Tint(pixels);
+                BestiaryInk.Ember(pixels, size);
                 texture.SetPixels(pixels);
                 texture.wrapMode = TextureWrapMode.Clamp;
                 texture.Apply(false, true);
                 var material = new Material(ShaderDatabase.Transparent);
                 material.mainTexture = texture;
-                appearances[Rotation.AsInt] = material;
+                appearances[ProjectionIndex] = material;
             }
             finally { RenderTexture.active = previous; RenderTexture.ReleaseTemporary(capture); }
         }
@@ -462,7 +465,7 @@ namespace Yunjianzi
                 var material = appearances[i];
                 if (material == null) continue;
                 // A draw for this facing may still be queued for the current frame.
-                if(effects!=null && i==Rotation.AsInt)
+                if(effects!=null && i==ProjectionIndex)
                 {
                     bool fade=exploded || (expires>0 && HolyLight.Now>=expires && Source?.Map==Map);
                     effects.RetireProjection(material,DrawPos,Rotation,WingBeat,fade);
@@ -475,7 +478,7 @@ namespace Yunjianzi
 
         // Share the original eight cel drawings, not a frozen sample of Source.
         static readonly Material[,] wingFrames=new Material[3,8];
-        private int WingBeat => Source!=null && (Source.Drafted || Source.Flying)
+        private int WingBeat => HasFlyingWings
             ? (HolyLight.Now+thingIDNumber*7)%36 : -1;
         private static MaterialPropertyBlock projectionTint;
         internal static void DrawImage(Material image,Vector3 p,Rot4 facing,int t,float opacity)
@@ -492,7 +495,8 @@ namespace Yunjianzi
             {
                 string direction=view==1?"East":view==0?"North":"South";
                 var tex=ContentFinder<Texture2D>.Get("Yunjianzi/Pawn/Wings/Flight/Milira_Fly"+direction+"_"+(frame+1));
-                wing=MaterialPool.MatFrom(tex,ShaderDatabase.TransparentPostLight,new Color(1f,.51f,.16f,.78f));
+                wing=MaterialPool.MatFrom(BestiaryInk.Surface(tex,BestiaryInk.Part.Feather),
+                    ShaderDatabase.TransparentPostLight,new Color(1f,.51f,.16f,.78f));
                 wingFrames[view,frame]=wing;
             }
             p.y+=view==0?.025f:-.025f;
@@ -506,11 +510,14 @@ namespace Yunjianzi
         internal void DrawProjection()
         {
             if (!Spawned || Source == null) return;
-            var material = appearances[Rotation.AsInt];
+            int index = ProjectionIndex;
+            // A paused draft toggle can precede the next capture by a tick.
+            if (appearances[index] == null) index ^= 4;
+            var material = appearances[index];
             if (material == null) return;
             var drawLoc = DrawPos;
             drawLoc.y = AltitudeLayer.Pawn.AltitudeFor();
-            DrawImage(material,drawLoc,Rotation,WingBeat,1f);
+            DrawImage(material,drawLoc,Rotation,index < 4 ? -1 : Mathf.Max(0,WingBeat),1f);
             if(hasFireHalo)DrawFireHalo(drawLoc);
             if (!Downed) DrawFireBlade(drawLoc);
             int left=expires-HolyLight.Now;

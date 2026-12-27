@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <RecipeDef>
-    <defName>YJZ_Make_WishNecklace</defName><label>炼制应愿璎珞</label><description>以望舒花熏香云间织锦，抽取金线串起璎珞。</description><jobString>正在炼制应愿璎珞。</jobString>
-    <researchPrerequisite>YJZ_Research_WishNecklace</researchPrerequisite>
+    <defName>YJZ_Make_WishNecklace</defName><label>炼制应愿璎珞</label><description>以望舒花熏香云间织锦，抽取金线串起璎珞。\n\n须由金丹境及以上、当前实修「明圣诀」的云间子参悟此宝后亲制。</description><jobString>正在炼制应愿璎珞。</jobString>
+    <workerClass>Yunjianzi.RecipeWorker_DaoArtifact</workerClass>
     <workAmount>24000</workAmount><workSkill>Crafting</workSkill><workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <effectWorking>Smith</effectWorking><soundWorking>Recipe_Smith</soundWorking><skillRequirements><Crafting>12</Crafting></skillRequirements>
     <ingredients>

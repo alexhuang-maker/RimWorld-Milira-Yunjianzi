@@ -4,22 +4,28 @@ using static UnityEngine.Mathf;
 
 namespace Yunjianzi
 {
-    // One deformable surface per visible boss. All skinning coordinates are in
+    // Reusable surface per visible entity. All skinning coordinates are in
     // fractions of the three-view atlas cell, with depth measured from the top.
-    internal sealed class BossPose
+    internal sealed partial class EntityPose
     {
-        const int N=32;
+        readonly int N;
+        readonly float pace;
         const float Tau=2*PI;
-        readonly Vector3[] points=new Vector3[(N+1)*(N+1)];
+        readonly Vector3[] points;
         internal readonly Mesh Surface;
         int last=-10000, facing=-1;
         Vector3 previous, drift;
         float stride, speed, clock, beat, load, flight, attack;
         bool side, back;
         float mirror;
-        public BossPose()
+        Vector2 kick,sweep;
+        float strike;
+        public EntityPose(int role)
         {
-            Surface=new Mesh {name="YJZ Boss skin"};
+            N=role<5?14:role==6?18:role==9?20:32;
+            pace=Pace(role);
+            points=new Vector3[(N+1)*(N+1)];
+            Surface=new Mesh {name="YJZ entity skin"};
             Surface.MarkDynamic();
             var uv=new Vector2[points.Length];
             var indices=new int[6*N*N];
@@ -42,36 +48,87 @@ namespace Yunjianzi
         }
         static float Charge(int remaining,int duration)=>remaining<=0?0:Clamp01(1-remaining/(float)duration);
 
+        // Animate between game ticks without running ahead of simulation time.
+        // A repeated draw in one frame (e.g. selection) consumes no extra time.
+        float remainder;
+        int frame = -1;
+        internal float Delta { get; private set; }
+        float Advance(int elapsed, bool reset)
+        {
+            if(reset || Find.TickManager.Paused)
+            {
+                remainder=0;
+                return reset ? 0 : elapsed;
+            }
+            float available=elapsed+remainder;
+            float dt=Clamp(Time.deltaTime*60*Find.TickManager.TickRateMultiplier,
+                           Max(0,available-1),available);
+            remainder=available-dt;
+            return dt;
+        }
+
+        // Each pace is measured in cells. Only walking advances foot contacts;
+        // a weapon kick or vanilla melee jitter must not count as a step.
+        static float Pace(int role)
+        {
+            switch(role)
+            {
+                case 0:return 1.14f;
+                case 1:return .96f;
+                case 2:return 1.43f;
+                case 4:return .91f;
+                case 5:return 1.48f;
+                case 6:return SiphonGait.Step*2;
+                case 7:return 1.72f;
+                default:return 2.25f;
+            }
+        }
+        static float Ease(float rate,float dt)=>1-Exp(-rate*dt);
+        static float Strike(float t)=>Ramp(0,.21f,t)*Ramp(1,.21f,t);
+
         internal void Update(CompYunjianziEntity entity,Rot4 view,Vector2 size)
         {
             var p=entity.Pawn;
             int now=Find.TickManager.TicksGame;
-            if(last==now && facing==view.AsInt)return;
+            if(facing==view.AsInt && last==now && (frame==Time.frameCount || Find.TickManager.Paused))return;
             int elapsed=now-last;
-            Vector3 pos=p.DrawPos;pos.y=0;
+            var pos=p.Drawer.tweener.TweenedPos.WithY(0);
             var delta=pos-previous;
             float travel=delta.magnitude;
-            bool reset=elapsed>16||elapsed<0||travel>1.6f;
-            bool walking=!reset && p.pather.Moving && travel>.0001f;
+            bool reset=elapsed>16 || elapsed<0 || travel>1.6f || facing<0;
+            if(facing<0)stride=(p.thingIDNumber%17)/17f;
+            bool walking=!reset && p.pather.Moving;
+            float dt=Delta=Advance(elapsed,reset);
             if(reset){drift=Vector3.zero;speed=0;}
-            if(walking)
+            if(walking && travel>.00001f)
             {
-                drift=Vector3.Lerp(drift,delta/travel,Clamp01(elapsed*.48f));
-                stride=(stride+travel/(entity.Role==5?1.48f:entity.Role==7?1.72f:2.25f))%1;
+                drift=Vector3.Lerp(drift,delta/travel,Ease(.48f,dt));
+                stride=(stride+travel/pace)%1;
             }
-            speed=MoveTowards(speed,walking?1:0,Max(0,elapsed)*.13f);
-            last=now;previous=pos;facing=view.AsInt;
+            speed=Lerp(speed,walking?1:0,Ease(walking?.38f:.29f,dt));
+            last=now;previous=pos;facing=view.AsInt;frame=Time.frameCount;
             side=view.IsHorizontal;back=view==Rot4.North;mirror=view==Rot4.East?-1:1;
-            clock=now+(p.thingIDNumber%41)*3;
+            // Bounded phases also keep sub-tick precision late in a save.
+            float seed=(p.thingIDNumber%131)*.047f;
+            clock=(float)(((double)now-remainder+seed*15)%(20000*System.Math.PI));
             float target=0,air=0,impact=0;
             switch(entity.Role)
             {
+                case 0:target=Charge(entity.windupUntil-now,48);break;
+                case 1:impact=entity.braceUntil>now?1:0;break;
+                case 3:
+                    if(p.stances?.curStance is Stance_Warmup aim)
+                        target=Charge(aim.ticksLeft,120);
+                    break;
+                case 4:target=entity.linked?.Spawned==true && entity.linkUntil>now?1:0;break;
                 case 5:target=Charge(entity.windupUntil-now,105);break;
+                case 6:target=Charge(entity.windupUntil-now,180);break;
                 case 7:target=Charge(entity.windupUntil-now,150);break;
                 case 8:
                     var truth=p.TryGetComp<CompTruth>();
                     target=Max(Charge(truth.scanUntil-now,120),Charge(truth.strikeUntil-now,90));
                     air=truth.Vulnerable?0:1;break;
+                case 9:air=p.TryGetComp<CompJellyfish>().Airborne?1:0;break;
                 case 10:
                     var crow=p.TryGetComp<CompCrow>();
                     air=crow.Airborne?1:0;
@@ -80,17 +137,25 @@ namespace Yunjianzi
                 case 11:
                     var cycle=p.TryGetComp<CompReincarnation>();
                     target=Charge(cycle.bindUntil-now,120);
-                    impact=Charge(cycle.sweepUntil-now,90);break;
+                    impact=Charge(cycle.sweepUntil-now,90);
+                    if(impact>0)sweep=new Vector2(cycle.sweepDirection.x*mirror,cycle.sweepDirection.z);
+                    break;
                 case 12:
                     var end=p.TryGetComp<CompWorldEnd>();
                     air=end.Shielded?1:0;
                     target=Charge(end.waveUntil-now,180);break;
             }
-            float dt=reset?1:Max(0,elapsed)*.09f;
-            load=MoveTowards(load,target,dt);
-            flight=reset?air:MoveTowards(flight,air,dt*.6f);
-            attack=MoveTowards(attack,impact,dt*1.6f);
-            beat=(beat+Min(10,Max(0,elapsed))*(.119f+.063f*speed+.071f*load))%Tau;
+            load=reset?target:Lerp(load,target,Ease(target>load?.24f:.18f,dt));
+            flight=reset||entity.Role==9?air:Lerp(flight,air,Ease(.122f,dt));
+            attack=reset?impact:Lerp(attack,impact,Ease(entity.Role==1?.35f:.19f,dt));
+            float t=(now-entity.motionStart-remainder)/Max(1,entity.motionEnd-entity.motionStart);
+            strike=entity.meleeSwing?1-Ramp(.055f,.72f,t):Strike(t);
+            float impulse=entity.meleeSwing?.097f:entity.Role==6?-.22f:entity.Role==3?-.16f:.19f;
+            var dir=entity.motionDirection;
+            kick=new Vector2(dir.x*mirror/size.x,dir.z/size.y)*(strike*impulse);
+            if(reset)beat=seed;
+            beat=(beat+dt*(.106f+.059f*speed+.062f*load))%Tau;
+            PrepareStep(size.x);
             for(int j=0;j<=N;j++)
             for(int i=0;i<=N;i++)
             {
@@ -98,13 +163,23 @@ namespace Yunjianzi
                 Vector2 shift;
                 switch(entity.Role)
                 {
+                    case 0:shift=Blade(x,h);break;
+                    case 1:shift=Shield(x,h);break;
+                    case 2:shift=Hunter(x,h);break;
+                    case 3:shift=Sniper(x,h);break;
+                    case 4:shift=Mender(x,h);break;
                     case 5:shift=Breaker(x,h);break;
+                    case 6:shift=Mortar(x,h);break;
                     case 7:shift=Tomb(x,h);break;
                     case 8:shift=Truth(x,h);break;
+                    case 9:shift=Jellyfish(x,h);break;
                     case 10:shift=Crow(x,h);break;
                     case 11:shift=Cycle(x,h);break;
                     default:shift=World(x,h);break;
                 }
+                // Recoil at the shoulders. Planted feet keep their contacts.
+                float weight=entity.Role==3||entity.Role==8||entity.Role>=9?1:Ramp(.94f,.45f,h);
+                shift+=kick*weight;
                 points[j*(N+1)+i]=new Vector3((x+shift.x)*size.x*mirror,0,(.5f-h+shift.y)*size.y);
             }
             // A sharply reversing limb must not fold over adjacent texels.
@@ -133,6 +208,16 @@ namespace Yunjianzi
             if(retain<1)
                 for(int k=0;k<points.Length;k++)
                     points[k].z=Lerp((.5f-k/(N+1)/(float)N)*size.y,points[k].z,retain);
+            // Sample after the inversion guard so attachments and skin agree.
+            if(entity.Role==8)CrownOffset=OffsetAt(5,16,size);
+            if(entity.Role==6)SocketOffset=OffsetAt(10,9,size);
+            if(entity.Role==3||entity.Role==6)
+            {
+                var at=EntityVisuals.EmitterPoint(entity.Role,view);
+                var row=RoundToInt((.5f-at.y)*N);
+                var column=RoundToInt((.5f+at.x)*N);
+                EmitterOffset=OffsetAt(row,column,size);
+            }
             Surface.vertices=points;
             Surface.bounds=new Bounds(Vector3.zero,new Vector3(size.x*1.6f,.5f,size.y*1.6f));
         }
@@ -150,44 +235,34 @@ namespace Yunjianzi
         // distance travelled. Lift the returning hand clear of the soil.
         Vector2 Breaker(float x,float h)
         {
-            float phase=stride*Tau;
             float leg=Ramp(-.115f,.12f,x);
             float contact=Ramp(.46f,.805f,h);
-            float half=(stride+.5f)%1;
-            float drive=Lerp(.25f-stride+Ramp(.5f,1,stride),.25f-half+Ramp(.5f,1,half),leg);
-            float lift=Lerp(Max(0,-Sin(phase)),Max(0,Sin(phase)),leg);
-            float rock=Sin(phase)*speed;
+            float lift=Lerp(liftLeft,liftRight,leg);
             float paw=side?1-leg:1;
-            float crouch=.011f*Sin(clock*.078f)-.076f*load;
+            float crouch=.011f*breath-.076f*load;
             float chest=1-contact;
-            float foot=speed*contact;
-            return new Vector2(
-                foot*(drive*.296f*drift.x*mirror-.027f*lift*paw)+
-                chest*(side?-.03f*speed-.02f*rock:.043f*rock)+.024f*load*paw,
-                foot*(drive*.296f*drift.z+lift*(.065f+.036f*paw))+
-                chest*(crouch-.027f*Cos(phase*2)*speed+rock*x*.11f)
+            return Feet(leg,.051f+.024f*paw)*contact+new Vector2(
+                -speed*contact*.016f*lift*paw+
+                chest*(side?-.018f*speed-.015f*rock:.034f*rock)+.024f*load*paw,
+                chest*(crouch-.021f*settle+rock*x*.11f)
                 +load*contact*paw*.073f);
         }
 
         Vector2 Tomb(float x,float h)
         {
-            float a=Abs(x),s=Sign(x);
-            float t=stride,phase=t*Tau;
+            float a=Abs(x);
             float left=Ramp(-.131f,.131f,x);
             float arm=side?Ramp(.07f,-.11f,x):Ramp(.08f,.225f,a);
             float reach=Ramp(.44f,.80f,h);
             float foot=Ramp(.58f,.84f,h);
-            float t2=(t+.5f)%1;
-            float u=Lerp(.25f-t+Ramp(.5f,1,t),.25f-t2+Ramp(.5f,1,t2),left);
-            float lift=Lerp(Max(0,-Sin(phase)),Max(0,Sin(phase)),left);
-            float step=speed*(side?1:arm);
-            float rock=Sin(phase)*speed;
-            float body=(.009f*Sin(clock*.069f)-.051f*load-.019f*speed*Cos(phase*2))*(1-foot);
+            float lift=Lerp(liftLeft,liftRight,left);
+            float step=reach*(side?1:arm);
+            float body=(.009f*Sin(clock*.069f)-.051f*load-.016f*settle)*(1-foot);
             float sway=(side?-.018f:.032f)*rock*(1-reach);
             float chain=side?Ramp(-.19f,-.11f,x)*Ramp(.03f,-.05f,x):Ramp(.30f,.36f,a);
-            return new Vector2(sway+reach*step*(u*.269f*drift.x*mirror+s*.022f*lift)
-                    +chain*foot*(.012f*Sin(clock*.092f)+speed*.034f*Sin(phase-.85f)),
-                body+reach*step*(lift*.071f+u*.269f*drift.z)
+            return Feet(left,.054f)*step+new Vector2(sway+step*speed*(left*2-1)*.014f*lift
+                    +chain*foot*(.009f*Sin(clock*.092f)+speed*.029f*Sin(stride*Tau-1.75f*h)),
+                body
                     +rock*x*.075f*(1-foot)+arm*load*.048f*reach);
         }
 
@@ -202,21 +277,26 @@ namespace Yunjianzi
             float reach=Max(0,span-shoulder);
             float feather=Ramp(.30f,.74f,h)*Ramp(.09f,.34f,span);
             float tuck=.072f*(1-flight)+.095f*attack;
-            float stroke=beat-.65f*span-.95f*feather;
-            float theta=(.39f+.125f*speed)*flight*(1-.88f*attack)*Sin(stroke)+.16f*load;
+            float stroke=beat+.18f*Cos(beat)-.74f*span-.82f*feather;
+            float theta=(.31f+.109f*speed)*flight*(1-.88f*attack)*Sin(stroke)+.16f*load;
             float sn=Sin(theta),cs=Cos(theta);
             float tail=Ramp(.56f,.89f,h)*Ramp(.235f,.12f,a);
-            float chest=-.028f*Sin(beat)*flight;
+            float chest=-.024f*Sin(beat-.45f)*flight-.036f*(1-flight);
             float hinge=Clamp(.39f-h,-.095f,.14f);
             return Follow(.067f*tail)+new Vector2(
                 s*wing*(reach*(cs-1)-hinge*sn*.8f-tuck+.045f*load)
-                +tail*.033f*Sin(beat-.9f-3*h),
+                +tail*.023f*Sin(beat-.9f-3*h)*flight,
                 chest+wing*(reach*sn+hinge*(cs-1)-tuck)
-                +feather*.045f*Cos(beat-3*h)*flight+tail*.034f*Cos(beat-2*h));
+                +feather*.032f*Cos(beat-3*h)*flight+tail*.025f*Cos(beat-2*h)*flight);
         }
 
-        internal Vector3 CrownOffset => new Vector3(.014f*Sin(clock*.088f*.52f)*mirror,0,
-            .035f*Sin(clock*.088f)+.027f*Cos(clock*.088f)+.035f*load)*4.5f;
+        internal float CrownBeat=>clock*.025f;
+        internal Vector3 CrownOffset {get;private set;}
+        internal Vector3 SocketOffset {get;private set;}
+        internal Vector3 EmitterOffset {get;private set;}
+        internal bool Facing(Rot4 direction)=>facing==direction.AsInt;
+        Vector3 OffsetAt(int row,int column,Vector2 size)
+            => points[row*(N+1)+column] - new Vector3((column/(float)N-.5f)*size.x,0,(.5f-row/(float)N)*size.y);
 
         Vector2 Truth(float x,float h)
         {
@@ -230,7 +310,7 @@ namespace Yunjianzi
             float head=Ramp(.34f,.15f,h);
             return Follow(wrist*.047f)+new Vector2(
                 blade*s*(.26f+wrist*.8f)*open+tail*.027f*Sin(pulse-6*h)
-                +head*.014f*Sin(pulse*.52f),
+                +head*.014f*Sin(clock*.046f),
                 .035f*Sin(pulse)+head*(.027f*Cos(pulse)+.035f*load)
                 +blade*(.032f*Cos(pulse+s*.95f)+.079f*load)-.033f*tail*Sin(pulse-4*h));
         }
@@ -244,13 +324,14 @@ namespace Yunjianzi
             float ripple=Tau*stride+7*x;
             float breath=clock*.072f;
             float drive=Sin(ripple)*speed;
-            float sweep=Sin(breath*1.55f-6*x-3*h);
-            return new Vector2(
-                sole*(.027f*drive+.012f*Sin(breath-9*x)-.046f*speed*Cos(ripple)*drift.x*mirror)+s*edge*.02f*Cos(breath)
-                +tentacle*s*(.05f*load+.031f*sweep)+attack*.081f*(1-sole),
-                sole*(.046f*Max(0,drive)+.012f*Cos(breath-8*x)-.046f*speed*Cos(ripple)*drift.z)
-                +(1-sole)*(.021f*Sin(breath-3*h)-.029f*speed*Cos(Tau*stride))
-                +tentacle*(.074f*sweep+.081f*attack+.06f*load)
+            var press=sweep*(attack*.056f*(1-sole));
+            float wave=Sin(clock*.1116f-6*x-3*h);
+            return press+new Vector2(
+                sole*(.019f*drive+.008f*Sin(breath-9*x)-.045f*speed*Cos(ripple)*drift.x*mirror)+s*edge*.015f*Cos(breath)
+                +tentacle*s*(.05f*load+.031f*wave),
+                sole*(.043f*Max(0,drive)+.012f*Cos(breath-8*x)-.046f*speed*Cos(ripple)*drift.z)
+                +(1-sole)*(.021f*Sin(breath-3*h)-.019f*speed*Cos(Tau*stride))
+                +tentacle*(.056f*wave+.081f*attack+.06f*load)
                 +edge*.024f*Sin(breath+7*x)-load*.043f*(1-sole));
         }
 
@@ -260,16 +341,16 @@ namespace Yunjianzi
             float skirt=Ramp(.35f,.95f,h);
             float pulse=clock*.067f;
             float jet=Sin(pulse);
-            float curl=Sin(pulse*1.25f-6*h+10*x);
+            float curl=Sin(clock*.084f-6*h+10*x);
             float ground=1-flight;
             float foot=Sin(stride*Tau+9*x);
             float bell=1-Ramp(.25f,.63f,h);
-            return Follow(skirt*.115f*flight)+new Vector2(
-                x*bell*(.084f*jet+.092f*load)
-                +skirt*(.041f*curl+.021f*Sin(pulse-8*h)+ground*speed*.022f*foot),
+            return Follow(skirt*.093f*flight)+new Vector2(
+                x*bell*(.059f*jet+.092f*load)
+                +skirt*(.033f*curl+.018f*Sin(pulse-8*h)+ground*speed*(.018f*foot-.042f*Cos(stride*Tau+9*x)*drift.x*mirror)),
                 flight*.038f*Sin(pulse-.95f)+bell*(.025f*Cos(pulse)-load*.067f)
-                +skirt*(.033f*Sin(pulse-5*h+11*x)+.037f*jet*flight
-                    +ground*(.061f*speed*Max(0,foot)+.046f))
+                +skirt*(.033f*Sin(pulse-5*h+11*x)+.029f*jet*flight
+                    +ground*(.049f*speed*Max(0,foot)+.046f-.042f*speed*Cos(stride*Tau+9*x)*drift.z))
                 +a*load*.048f);
         }
     }

@@ -29,6 +29,9 @@ namespace Yunjianzi
         internal const float Capacity = 100f;
         internal const int SweepTicks = 48;
         internal const int SweepCount = 3;
+        internal const float SweepPower = 55f;
+        internal const float FinisherPower = 2f * SweepPower;
+        internal const float FinisherPenetration = 1.5f;
         internal const float ExtraSweepDegrees = 20f;
         internal static float Charge(float current, bool combined) => Mathf.Min(Capacity, current + (combined ? 10f : 4f));
         internal static float Feedback(float damage, bool combined) => Mathf.Min(20f, damage * .2f) + (combined ? 10f : 0f);
@@ -121,7 +124,8 @@ namespace Yunjianzi
                 { volleyAge = -1; swept.Clear(); beamTrail.Clear(); }
                 else TickVolley();
             }
-            if (automaticVolley && volleyAge < 0 && charge >= SanyuanRules.Capacity && now % 15 == 0) TryStartVolley();
+            if (automaticVolley && volleyAge < 0 && charge >= SanyuanRules.Capacity && now % 15 == 0 &&
+                Wearer.CurJobDef!=HolyDefs.YJZ_HolyPrayer) TryStartVolley();
             if (now % 60 != 0) return;
             for (int i = marked.Count - 1; i >= 0; i--)
                 if (markExpiry[i] <= now || !Enemy(marked[i])) { marked.RemoveAt(i); markExpiry.RemoveAt(i); }
@@ -217,6 +221,9 @@ namespace Yunjianzi
             {
                 float progress = (localAge + 1f) / SanyuanRules.SweepTicks;
                 Vector3 end = Clip(origin, BeamEnd(pass, progress));
+                bool finisher = pass == SanyuanRules.SweepCount - 1;
+                float power = finisher ? SanyuanRules.FinisherPower : SanyuanRules.SweepPower;
+                float damage = YunjianziStrength.Damage(power) * (1f + .04f * Wearer.TryGetComp<CompYunjianziCultivation>().ThreadPower(Stitch.Beam));
                 foreach (Pawn target in Wearer.Map.mapPawns.AllPawnsSpawned.Where(Enemy).ToArray())
                 {
                     Vector3 point = target.Position.ToVector3Shifted();
@@ -224,7 +231,7 @@ namespace Yunjianzi
                     if ((point - nearest).sqrMagnitude > 1.25f * 1.25f || swept.Contains(target) ||
                         !GenSight.LineOfSight(origin.ToIntVec3(), target.Position, Wearer.Map)) continue;
                     swept.Add(target);
-                    Deal(target,(pass==2?60f:35f)*(1+.04f*Wearer.TryGetComp<CompYunjianziCultivation>().ThreadPower(Stitch.Beam)));
+                    Deal(target,damage,finisher ? SanyuanRules.FinisherPenetration : 1f);
                     if (!Enemy(target)) continue;
                     int index = marked.IndexOf(target);
                     if (index < 0) { marked.Add(target); markExpiry.Add(Find.TickManager.TicksGame + 480); }
@@ -232,6 +239,7 @@ namespace Yunjianzi
                 }
                 foreach (Pawn target in swept.Where(Enemy).OrderByDescending(p => p.Position.DistanceTo(origin.ToIntVec3())).ToArray())
                 {
+                    if (PairedMelee.Active(target)) continue;
                     Vector3 pushEnd = pass == 2 ? end : Clip(origin, endpoint);
                     Vector3 far = Clip(target.Position.ToVector3Shifted(), pushEnd);
                     Vector3 from = target.Position.ToVector3Shifted();
@@ -247,10 +255,10 @@ namespace Yunjianzi
             if (volleyAge >= SanyuanRules.SweepTicks * SanyuanRules.SweepCount) { volleyAge = -1; swept.Clear(); beamTrail.Clear(); }
         }
 
-        private void Deal(Pawn target, float amount)
+        private void Deal(Pawn target, float amount, float penetration = 1f)
         {
             SanyuanDamage.InsideEffect++;
-            try { target.TakeDamage(new DamageInfo(DamageDefOf.Burn, amount, 1f, -1f, Wearer)); }
+            try { target.TakeDamage(new DamageInfo(DamageDefOf.Burn, amount, penetration, -1f, Wearer)); }
             finally { SanyuanDamage.InsideEffect--; }
         }
 
@@ -264,9 +272,10 @@ namespace Yunjianzi
         public override IEnumerable<Gizmo> CompGetWornGizmosExtra()
         {
             var cmd = new Command_ElementCycle {
-                defaultLabel = $"三曜归墟 {charge:0}/100" + (automaticVolley ? "（自动）" : ""),
-                defaultDesc = "左键指定二十八格内的可见地点，消耗满充打出三段扫射。右键切换满充自动出击。",
-                icon = parent.def.uiIcon, Toggle = () => automaticVolley = !automaticVolley,
+                defaultLabel = "三曜归墟",
+                Status = (automaticVolley ? "自动 " : "") + $"{charge:0}%",
+                defaultDesc = "左键指定二十八格内的可见地点，消耗全部充能。前两道星光自左右扫合，将敌人推向远端。第三道汇聚三曜之力，沿中线贯穿敌阵，破甲之力更强。右键切换满充自动出击。",
+                icon = YunjianziAbilityTextures.ThreeStars, Toggle = () => automaticVolley = !automaticVolley,
                 action = () => {
                     var map = Wearer.Map;
                     var target = TargetingParameters.ForCell();
@@ -406,7 +415,10 @@ namespace Yunjianzi
             var victim = (__instance as Pawn)?.TryGetComp<CompYunjianziShenji>();
             if (victim != null && dinfo.Def.harmsHealth) victim.sanyuanCombatTick = now;
             if (InsideEffect > 0 || !dinfo.Def.harmsHealth) return;
-            var shenji = (dinfo.Instigator as Pawn)?.TryGetComp<CompYunjianziShenji>();
+            if (dinfo.Instigator is not Pawn shooter) return;
+            var shenji = shooter.TryGetComp<CompYunjianziShenji>();
+            if (shooter.Faction == Faction.OfPlayer && YunjianziStrength.IsUnitAttack(shooter, shenji, dinfo))
+                dinfo.SetAmount(YunjianziStrength.Damage(dinfo.Amount));
             if (shenji == null) return;
             shenji.sanyuanCombatTick = now;
             var master=shenji.Cultivation;
@@ -418,6 +430,7 @@ namespace Yunjianzi
             if (InsideEffect > 0 || __result == null || __result.totalDamageDealt <= 0 || !dinfo.Def.harmsHealth) return;
             Pawn attacker = dinfo.Instigator as Pawn;
             var mech=attacker?.TryGetComp<CompYunjianziShenji>();
+            if (mech!=null && __instance is Pawn foe) mech.MirrorOrdinaryAttack(foe,dinfo);
             if(__state)mech?.Cultivation?.TraceWeave(__instance,Stitch.Salvo);
             if(mech?.Owner!=null && __instance.HostileTo(mech.Owner))
             {

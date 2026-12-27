@@ -116,27 +116,43 @@ namespace Yunjianzi
         internal void CheckSupportChoices(Pawn mech,Pawn foe,Action<bool,string> ok)
         {
             Energy=EnergyMax;ChoiceTick();
-            ok(!renewGuard && !repeatOrder && !releasePrayer && guardReady==0 && wishReady==0 && orderReady==0 && chorusReady==0,
+            ok(!renewGuard && !repeatOrder && guardReady==0 && wishReady==0 && orderReady==0 && chorusReady==0,
                 "support defaults and manual ultimates preserved");
-            Choice("静心祝").Toggle();
             Pray();int start=HolyLight.Now;
             ok(prayerStart==start && Pawn.CurJobDef==HolyDefs.YJZ_HolyPrayer,"player begins prayer");
+            var light=Pawn.Map.mapPawns;
+            MingshengGuardian[] Trio()=>light.AllPawnsSpawned.OfType<MingshengGuardian>()
+                .Where(g=>g.PrayerMaster==Pawn).ToArray();
+            CallPrayerGuards(mech);
+            ok(Trio().Length==3 && Trio().All(g=>g.Ward==mech) &&
+                Trio().Select(g=>g.Position).Distinct().Count()==3 && PrayerGuardWait==GenDate.TicksPerDay &&
+                guardReady==0,"one prayer call gives three separate guards and an independent one-day cooldown");
+            Trio()[0].Kill(null);
+            CallPrayerGuards(Pawn);
+            ok(Trio().Length==2 && !CanCallPrayerGuards,"no replacement for a defeated prayer guard");
             Find.TickManager.DebugSetTicksGame(start+179);TickHoly();
             ok(prayerStart==start,"no early prayer release");
             Find.TickManager.DebugSetTicksGame(start+180);TickHoly();
-            ok(prayerStart<0 && Pawn.CurJobDef!=HolyDefs.YJZ_HolyPrayer && mech.health.hediffSet.HasHediff(HolyDefs.YJZ_HolyWard),
-                "prayer releases with ward after three seconds");
-            Choice("圣卫侍机").Toggle();Choice("巽令").Toggle();ChoiceTick();
-            ok(guardReady==0 && orderReady==0 && repeatTarget==null && guardContactUntil==0,"options wait for the first manual order");
-            GiveWindOrder(foe);CallGuard();
+            ok(Praying && Hediff_HolyMandate.On(mech)?.CurStageIndex==2 && Hediff_HolyMandate.On(Pawn)==null,
+                "full prayer remains active and empowers the mech instead of its owner");
+            Pray();
+            ok(Trio().Length==0 && PrayerGuardWait==GenDate.TicksPerDay-180,
+                "release dismisses only the prayer guards without refunding the call");
+            ok(!Praying && Hediff_HolyMandate.On(mech)==null && mech.health.hediffSet.HasHediff(HolyDefs.YJZ_HolyWard),
+                "manual release after three seconds leaves a ward");
+            Choice("圣卫侍机").Toggle();Choice("巽令").Toggle();
+            ok(guardReady==0 && guardContactUntil==0 && repeatTarget==foe && UnderOrder(foe) && orderReady>HolyLight.Now,
+                "wind opens immediately, guard still awaits manual command");
+            CallGuard();
             ok(repeatTarget==foe && guardContactUntil>HolyLight.Now && guardReady>HolyLight.Now && orderReady>HolyLight.Now,
-                "player arms wind and guard independently");
+                "auto wind and manual guard independent");
         }
 
         internal void ResumeChoices(Pawn mech,Action<bool,string> ok)
         {
+            ok(PrayerGuardWait>0,"prayer guard cooldown survives reload");
             var foe=repeatTarget;
-            ok(renewGuard && repeatOrder && releasePrayer && foe?.Spawned==true && guardContactUntil>HolyLight.Now,"preferences and active orders persist");
+            ok(renewGuard && repeatOrder && foe?.Spawned==true && guardContactUntil>HolyLight.Now,"preferences and active orders persist");
             var map=Pawn.Map;
             var first=map.mapPawns.AllPawnsSpawned.OfType<MingshengGuardian>().Single(g=>g.Ward==mech);
             float before=Energy;int order=orderReady,guard=guardReady;
@@ -144,7 +160,7 @@ namespace Yunjianzi
             ok(orderReady==order && guardReady==guard && wishReady==0 && chorusReady==0 && Energy==before,"independent cooldowns and no automatic ultimates");
             first.Destroy();
             for(int i=0;i<10;i++)ChoiceTick();
-            ok(orderReady>order && WindTarget==foe && guardReady==guard && Energy==before,"only the manually specified target is marked again");
+            ok(orderReady>order && WindTarget==foe && guardReady==guard && Energy==before,"same valid target marked again");
             for(int i=0;i<31;i++)ChoiceTick();
             ok(guardReady>guard && before-Energy==ElementCost(YunjianziSkills.Guard) &&
                 map.mapPawns.AllPawnsSpawned.OfType<MingshengGuardian>().Count(g=>g.Ward==mech)==1,"threatened machine receives one replacement guard");
@@ -152,21 +168,47 @@ namespace Yunjianzi
             foe.Position=Pawn.Position+IntVec3.East*40;foe.Notify_Teleported();
             for(int i=0;i<15;i++)ChoiceTick();
             ok(repeatTarget==null && guardContactUntil==0,"loss of contact ends both repeats");
-            foe.Position=Pawn.Position+IntVec3.East*8;foe.Notify_Teleported();
             ChoiceTick(2500);
-            ok(orderReady==order && guardReady==guard && before==Energy && wishReady==0 && chorusReady==0,"re-entry needs a new manual decision");
-            GiveWindOrder(foe);Choice("巽令").Toggle();
+            ok(orderReady==order && guardReady==guard && repeatTarget==null && repeatOrder,"no target waits without consuming cooldown");
+            Pawn.drafter.Drafted=true;Pawn.drafter.FireAtWill=false;
+            foe.Position=Pawn.Position+IntVec3.East*8;foe.Notify_Teleported();
+            ChoiceTick();
+            ok(orderReady==order && repeatTarget==null,"hold fire blocks acquisition");
+            Pawn.drafter.FireAtWill=true;
+            var wall=GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Wall,ThingDefOf.WoodLog),Pawn.Position+IntVec3.East*4,map);
+            ChoiceTick();
+            ok(orderReady==order && repeatTarget==null,"wall blocks acquisition");
+            wall.Destroy();
+            ChoiceTick();
+            ok(orderReady>order && repeatTarget==foe && guardReady==guard && before==Energy && wishReady==0 && chorusReady==0,
+                "restored vision automatically reacquires without another manual cast");
+            order=orderReady;
+            Choice("巽令").Toggle();
             ok(repeatTarget==null && !repeatOrder,"right-click during cooldown cancels renewal");
             ChoiceTick(1500);
-            Choice("巽令").Toggle();GiveWindOrder(foe);
+            ok(orderReady==order && WindTarget==null,"disabled order stays idle after cooldown");
+            GiveWindOrder(foe);
+            order=orderReady;
+            Choice("巽令").Toggle();
+            ok(repeatTarget==foe && UnderOrder(foe) && orderReady==order,"enabling during manual order adopts it without refreshing cooldown");
             var next=PawnGenerator.GeneratePawn(PawnKindDef.Named("YJZ_Entity_Blade"),Faction.OfEntities);
             GenSpawn.Spawn(next,foe.Position+IntVec3.North,map);
             order=orderReady;
             foe.Kill(null);
             ok(repeatTarget==null && WindTarget==next,"death relays the remaining sign but never the repeat order");
+            ChoiceTick(540);
+            ok(orderReady==order && !UnderOrder(next),"relay does not start another full cast early");
+            ChoiceTick(1100);
+            ok(orderReady>order && UnderOrder(next) && repeatTarget==next,"next target automatically gets a fresh order when ready");
+            var near=PawnGenerator.GeneratePawn(PawnKindDef.Named("YJZ_Entity_Blade"),Faction.OfEntities);
+            GenSpawn.Spawn(near,Pawn.Position+IntVec3.East*3,map);
             ChoiceTick(1600);
-            ok(orderReady==order && !UnderOrder(next),"new foe never inherits a paid or repeated cast");
-            Choice("静心祝").Toggle();Pray();
+            ok(repeatTarget==next,"nearer foe does not steal a valid repeat");
+            next.Position=Pawn.Position+IntVec3.East*35;next.Notify_Teleported();
+            ChoiceTick(1600);
+            ok(repeatTarget==near && UnderOrder(near),"nearest in range replaces lost focus");
+            Choice("巽令").Toggle();
+            Pray();
             ChoiceTick(240);
             ok(prayerStart>=0 && Pawn.CurJobDef==HolyDefs.YJZ_HolyPrayer,"long manual prayer remains available");
             Pray();

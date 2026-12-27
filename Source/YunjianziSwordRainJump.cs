@@ -10,7 +10,7 @@ namespace Yunjianzi
     {
         private bool CanBeginSwordRainJump => Pawn != null && Pawn.Spawned && !Pawn.Dead &&
             !Pawn.Downed && !Pawn.InMentalState && !Pawn.stances.stunner.Stunned &&
-            !Pawn.Position.Roofed(Pawn.Map);
+            !InMeleeAnimation && !Pawn.Position.Roofed(Pawn.Map);
 
         private bool IsValidSwordRainLanding(IntVec3 cell)
         {
@@ -130,6 +130,7 @@ namespace Yunjianzi
             IntVec3 center = caster.Position;
             PlayImpact(map, center.ToVector3Shifted());
             ThingYunjianziSwordShadow.LandRain(caster, impactRadius, direction);
+            caster.TryGetComp<CompYunjianziCultivation>()?.BeginRainEcho();
             var echo = (ThingYunjianziSwordRainEcho)ThingMaker.MakeThing(YJZDefOf.YJZ_Thing_SwordRainEcho);
             echo.Initialize(caster, impactDamage, impactRadius, center.ToVector3Shifted(), travel, gatheredBlades);
             GenSpawn.Spawn(echo, center, map);

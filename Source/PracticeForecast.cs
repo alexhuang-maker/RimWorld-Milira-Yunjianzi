@@ -51,25 +51,31 @@ namespace Yunjianzi
         internal float Missing => Mathf.Max(0,RealmEnergyCap-EnergyMax);
         internal float PillGain => Mathf.Min(RealmEnergyCap*.10f,Mathf.Max(80f,RealmEnergyCap*.02f));
         internal float PracticeRate(float factor,float song=1f) =>
-            (Realm==4 ? 6f : CultivationGainPerHour)*factor*(song+.04f*ThreadPower(Stitch.Practice));
+            (Realm==4 ? 6f * YunjianziStrength.Practice : CultivationGainPerHour)*factor*(song+.04f*ThreadPower(Stitch.Practice));
         internal float BoostRate(float normal) => normal*.5f + RealmEnergyCap*.006f;
         internal static float RetreatWork(int realm) => GenDate.TicksPerDay*Mathf.Pow(2f,realm-1);
         internal float RetreatHours(CompYunjianziMeditationSeat seat) => RetreatWork(Realm)/GenDate.TicksPerHour/seat.RetreatSpeed;
+        internal int PrayerLeft => CloudFaith.Instance?.PrayerFor(Pawn) ?? 0;
         internal float PracticeHours(float gap,float factor,int empowered)
         {
             if(gap<=.001f)return 0;
             float rate=PracticeRate(factor);
             float pill=empowered/(float)GenDate.TicksPerHour;
             float insight=Realm==4 ? insightTicks/(float)GenDate.TicksPerHour : 0;
+            float prayer=PrayerLeft/(float)GenDate.TicksPerHour;
             float time=0;
-            float Spend(float duration,float speed)
+            // All three reservoirs run concurrently. Recalculate when the next one runs out.
+            while (gap>0 && (pill>time || insight>time || prayer>time))
             {
-                float hours=Math.Min(duration,gap/speed);
+                float end=float.PositiveInfinity, speed=rate;
+                if(pill>time) { end=pill; speed+=BoostRate(rate); }
+                if(insight>time) { end=Math.Min(end,insight); speed+=InsightPerHour; }
+                if(prayer>time) { end=Math.Min(end,prayer); speed+=CloudFaith.PrayerRate; }
+                float hours=Math.Min(end-time,gap/speed);
+                if (hours<end-time) return time+hours;
                 gap=Math.Max(0,gap-hours*speed);
-                return hours;
+                time=end;
             }
-            time+=Spend(Math.Min(pill,insight),rate+BoostRate(rate)+InsightPerHour);
-            time+=Spend(Math.Abs(pill-insight),rate+(pill>insight?BoostRate(rate):InsightPerHour));
             return time+gap/rate;
         }
 
@@ -80,6 +86,22 @@ namespace Yunjianzi
                 return Pawn.CurJob.GetTarget(TargetIndex.B).Thing?.TryGetComp<CompYunjianziMeditationSeat>();
             return YunjianziCultivationSchedule.BestReachableSeat(Pawn,closing && Realm>=3)
                 ?.TryGetComp<CompYunjianziMeditationSeat>();
+        }
+
+        internal (string label, string tip) MissingPracticeSpot(bool closing)
+        {
+            bool jadeOnly = closing && Realm >= 3;
+            bool Built(ThingDef def) => YunjianziOptionalBuildingDefs.ThingsOfDef(Pawn.Map, def)
+                .Any(t => t.Spawned && t.Faction == Pawn.Faction);
+            bool jade = Built(YunjianziOptionalBuildingDefs.WhiteJadePlatform);
+            bool cushion = !jadeOnly && Built(YunjianziOptionalBuildingDefs.MeditationCushion);
+            string need = jadeOnly ? $"突破至{RealmName(Realm + 1)}须在白玉修行台上闭关。"
+                : (closing ? "闭关" : "打坐") + "需要云纹蒲团或白玉修行台。";
+            if (!jade && !cushion)
+                return (jadeOnly ? "需白玉修行台" : "需蒲团或修行台", need +
+                    (jadeOnly ? "请在当前地图建造白玉修行台。" : "请在当前地图建造其中一种。"));
+            string name = jade && cushion ? "蒲团和修行台" : jade ? "白玉修行台" : "云纹蒲团";
+            return (name + "不可用", need + "请检查" + name + "是否被占用、已禁用或无法到达。");
         }
 
         internal string NextLesson
@@ -112,24 +134,34 @@ namespace Yunjianzi
                 Pawn.Map.mapPawns.SpawnedPawnsInFaction(Faction.OfPlayer).Count(p=>!p.Downed &&
                     p.TryGetComp<CompYunjianziShenji>()?.IsBoundTo(Pawn)==true)==1)
                 s+=HasSkill(YunjianziSkills.ShenjiPairControl)
-                    ? $"\n可同时操控 {ShenjiLimit} 台神机。现役神机与核心共用名额。"
+                    ? $"\n可同时操控 {ShenjiLimit} 台神机。"
                     : "\n筑基可参悟「神分两仪」，同时操控两台神机。";
             if(Realm==4 && Missing>.001f)
                 s+=insightTicks>0 ? $"\n战后静悟还剩 {insightTicks/2500f:0.##} 小时，每小时额外增长 {InsightPerHour:0} 点。"
                     : nextInsight>Find.TickManager.TicksGame ? $"\n战后静悟还需 {(nextInsight-Find.TickManager.TicksGame)/2500f:0.##} 小时可再触发。"
                     : "\n亲自或由绑定神机斩杀邪物后，可获 6 小时战后静悟，每日最多一次。";
-            if(Energy<EnergyMax-.001f && Missing>.001f)s+="先回满灵力，以下估时不含回灵。";
+            if(PrayerLeft>0)s+=$"\n众愿明心还剩 {PrayerLeft/2500f:0.##} 小时，满灵静坐或抚筝每小时另得 {CloudFaith.PrayerRate} 点修为。";
+            if(Energy<EnergyMax-.001f && Missing>.001f)s+="\n先回满灵力，以下估时不含回灵。";
             if(Missing>.001f)
             {
-                if(seat==null) s+="\n缺可用座具，请放置云纹蒲团或白玉修行台。";
+                if(seat==null) s+="\n"+MissingPracticeSpot(false).tip;
                 else s+=$"\n{seat.parent.LabelShortCap} ×{seat.TotalRecoveryFactor:0.##}　按静坐还需约 {PracticeHours(Missing,seat.TotalRecoveryFactor,zuowangTicks):0.##} 小时。";
             }
             if(Realm<5)
             {
                 var close=BestSeat(true);
-                if(close!=null)s+=$"\n{close.parent.LabelShortCap}闭关全程约 {RetreatHours(close):0.##} 小时。";
-                else if(Realm>=3)s+="\n缺可用白玉修行台。检查占用、禁用与通路。";
-                else s+="\n闭关需要可用的蒲团或白玉修行台。";
+                if(close!=null)
+                {
+                    float hours=RetreatHours(close);
+                    bool guarded=Pawn.jobs?.curDriver is JobDriver_YunjianziBreakthrough { Guarded:true };
+                    if(guarded) hours*=CloudFaith.GuardWork;
+                    s+=$"\n{close.parent.LabelShortCap}闭关全程约 {hours:0.##} 小时。";
+                    int cost=CloudFaith.Instance?.GuardCost(Pawn) ?? 0;
+                    if(guarded) s+="万家护法中，强行出关保留九成修为。";
+                    else if(cost>0 && Pawn.CurJobDef!=YJZDefOf.YJZ_Breakthrough)
+                        s+=$"\n入定前可用 {cost} 香火请万家护法，约需 {hours*CloudFaith.GuardWork:0.##} 小时。";
+                }
+                else if(Realm>=3 || Missing<=.001f || seat!=null) s+="\n"+MissingPracticeSpot(true).tip;
             }
             else s+="\n化神无需继续破境，修满 32000 并非远征条件。";
             var story=GameComponent_YunjianziPursuit.Instance;
@@ -194,7 +226,8 @@ namespace Yunjianzi
             {
                 if(zuowangTicks>0)return "已有坐忘药力，耗尽后才能再服。";
                 float normal=PracticeRate(seat.TotalRecoveryFactor);
-                return $"六小时满灵静坐可得 {Math.Min(Missing,6*(normal+BoostRate(normal))+InsightPerHour*insightTicks/GenDate.TicksPerHour):0.##} 修为，约省 {PracticeHours(Missing,seat.TotalRecoveryFactor,0)-PracticeHours(Missing,seat.TotalRecoveryFactor,6*GenDate.TicksPerHour):0.##} 小时。";
+                float extra=(InsightPerHour*(Realm==4 ? insightTicks : 0)+CloudFaith.PrayerRate*PrayerLeft)/GenDate.TicksPerHour;
+                return $"六小时满灵静坐可得 {Math.Min(Missing,6*(normal+BoostRate(normal))+extra):0.##} 修为，约省 {PracticeHours(Missing,seat.TotalRecoveryFactor,0)-PracticeHours(Missing,seat.TotalRecoveryFactor,6*GenDate.TicksPerHour):0.##} 小时。";
             }
             return product.description;
         }
@@ -205,31 +238,43 @@ namespace Yunjianzi
             var story=GameComponent_YunjianziPursuit.Instance;
             bool home=story?.Home(Pawn)==true && story.enabled && !story.finished;
             float hours=RetreatHours(seat);
-            string desc=$"闭关至{RealmName(expected+1)}约需 {hours:0.##} 小时。";
-            desc+="\n"+RetreatDefense(building,seat,home);
-            desc+=$"\n入定后可选中云间子强行出关迎敌。本次突破会失败，修为减半至 {EnergyMax*.5f:0.##}，境界保留。";
-            void Order(bool rest)
+            var faith=CloudFaith.Instance;
+            int cost=faith?.GuardCost(Pawn) ?? 0;
+            bool canRest=home && story.CanRest && expected==4;
+            void Order(bool rest,bool guard)
             {
                 if(!CanBreakthrough || Realm!=expected || !Pawn.Spawned || !building.Spawned ||
                     building.Map!=Pawn.Map || building.Faction!=Pawn.Faction || !Pawn.CanReserveAndReach(building,PathEndMode.OnCell,Danger.Deadly))return;
                 var job=JobMaker.MakeJob(YJZDefOf.YJZ_Breakthrough,building.Position,building);
                 // This job has no item count. Persist opt-in only on this order, never on the pawn.
-                if(rest) job.count=1;
+                job.count=JobDriver_YunjianziBreakthrough.OrderCode(expected,rest,guard);
                 Pawn.jobs.TryTakeOrderedJob(job,JobTag.Misc);
             }
-            if(home && story.CanRest && Realm==4)
+            if (cost==0 && !canRest) { Confirm(false,false); return; }
+            var options=new List<FloatMenuOption>();
+            void Option(bool rest,bool guard)
             {
-                desc+="\n可在入定时启用一次 96 小时休整，仅阻止新的驻地追兵。";
-                Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>{
-                    new FloatMenuOption("启用休整并闭关",()=>Confirm(true)),
-                    new FloatMenuOption("保留休整，照常闭关",()=>Confirm(false))}));
+                string label=canRest ? (rest ? "启用休整  ·  " : "保留休整  ·  ") : "";
+                label+=guard ? $"万家护法  /  {cost} 香火  ·  {hours*CloudFaith.GuardWork:0.##} 小时" : $"照常闭关  ·  {hours:0.##} 小时";
+                bool available=!guard || faith.faith>=cost;
+                if (!available) label+=$"（现有 {faith.faith}）";
+                options.Add(new FloatMenuOption(label,available ? ()=>Confirm(rest,guard) : null));
             }
-            else Confirm(false);
-            void Confirm(bool rest)
+            Option(false,false);
+            if (cost>0) Option(false,true);
+            if (canRest) { Option(true,false); if (cost>0) Option(true,true); }
+            Find.WindowStack.Add(new FloatMenu(options));
+            void Confirm(bool rest,bool guard)
             {
-                string forecast=home ? "\n"+story.RetreatForecast(hours,rest) : "";
-                Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(desc+forecast,()=>Order(rest),
-                    title:rest?"启用休整并闭关":"闭关突破"));
+                float duration=guard ? hours*CloudFaith.GuardWork : hours;
+                float keep=guard ? CloudFaith.GuardRetention : .5f;
+                string desc=$"闭关至{RealmName(expected+1)}约需 {duration:0.##} 小时。\n"+RetreatDefense(building,seat,home);
+                if (guard) desc+=$"\n万家护法在入定时扣除 {cost} 香火，闭关时间缩短三分之一。中途出关不退香火。";
+                desc+=$"\n入定后可强行出关迎敌。本次突破会失败，境界保留，修为保留 {keep:P0}，余 {EnergyMax*keep:0.##}。";
+                if (rest) desc+="\n入定时启用一次 96 小时休整，仅阻止新的驻地追兵。";
+                if (home) desc+="\n"+story.RetreatForecast(duration,rest);
+                Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(desc,()=>Order(rest,guard),
+                    title:guard?"万家护法":rest?"启用休整并闭关":"闭关突破"));
             }
         }
     }

@@ -140,7 +140,11 @@ namespace Yunjianzi
             if(mat==null)
             {
                 string suffix=rest?"Rest":side?"_east":rear?"_north":"_south";
-                art[view]=mat=MaterialPool.MatFrom(config.groundTexPath+suffix,ShaderDatabase.Cutout);
+                string path=config.groundTexPath+suffix;
+                art[view]=mat=config.stage==5
+                    ? MaterialPool.MatFrom(BestiaryInk.Surface(ContentFinder<Texture2D>.Get(path),
+                        BestiaryInk.Part.Mane),ShaderDatabase.Cutout, Color.white)
+                    : MaterialPool.MatFrom(path,ShaderDatabase.Cutout);
             }
             bool profile=side && !rest && !inert;
             Prepare(west,profile,config.stage);

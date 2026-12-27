@@ -7,14 +7,20 @@ namespace Yunjianzi
     {
         internal const int DurationTicks = 900;
         internal const int CooldownTicks = 3600;
+        internal const int RushTicks = 360;
+        internal const int DisengageTicks = 600;
+        internal const int GuardRadius = 25;
         public bool WasInCombat;
         public int ReadyTick;
 
+        // Once per encounter, independently of the longer attack-buff cooldown.
+        internal bool BeginRush { get; private set; }
+
         internal bool TryEnterCombat(int now, bool inCombat, bool canRoar)
         {
-            bool entered = inCombat && !WasInCombat;
-            WasInCombat = inCombat;
-            if (!entered || !canRoar || now < ReadyTick) return false;
+            BeginRush = inCombat && canRoar && !WasInCombat;
+            WasInCombat = inCombat && (WasInCombat || canRoar);
+            if (!BeginRush || now < ReadyTick) return false;
             ReadyTick = now + CooldownTicks;
             return true;
         }

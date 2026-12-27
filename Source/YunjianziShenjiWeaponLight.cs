@@ -14,6 +14,13 @@ namespace Yunjianzi
 
     internal static class ShenjiWeaponLight
     {
+        // The bore on the 512px Gauss art ends at (420, 241.5), above
+        // the pivot. Align it in mesh space so flipping and rotation agree.
+        internal static void AlignGaussBore(ref Matrix4x4 matrix)
+        {
+            matrix = matrix * Matrix4x4.Translate(new Vector3(0f, 0f, -14.5f / 512f));
+        }
+
         internal static int Kind(ThingDef def)
         {
             switch (def?.defName)
@@ -48,6 +55,7 @@ namespace Yunjianzi
             int kind=Kind(verb.EquipmentSource?.def);
             if(kind==0 || kind==4 || melee!=(kind>=5) || verb.CasterPawn?.Map==null || !verb.CurrentTarget.IsValid) return;
             var pawn=verb.CasterPawn; var map=pawn.Map; var from=pawn.DrawPos; var end=verb.CurrentTarget.CenterVector3;
+            if (kind == 2 && verb.CurrentTarget.HasThing) end = verb.CurrentTarget.Thing.DrawPos;
             var d=end-from; d.y=0; if(d.sqrMagnitude<.001f)return; d.Normalize();
             float a=Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg;
             var tip=from+d*(kind==1?.84f:1.04f); var side=new Vector3(d.z,0,-d.x);
@@ -56,7 +64,13 @@ namespace Yunjianzi
             switch(kind)
             {
                 case 1: Draw(map,plume,tip,a-45,.45f,.8f); break;
-                case 2: Draw(map,iris,tip,a,.77f,.25f);Draw(map,star,tip+d*.20f,a,.31f,1.05f,2f);break;
+                case 2:
+                    var gun = verb.EquipmentSource;
+                    float grip = (.4f + gun.def.equippedDistanceOffset) * pawn.ageTracker.CurLifeStage.equipmentDrawDistanceFactor;
+                    tip = from + d * (grip + gun.Graphic.drawSize.x * (164f / 512f));
+                    Draw(map,iris,tip,a,.77f,.25f);
+                    Draw(map,star,tip+d*.26f,a,.31f,1.05f,2f);
+                    break;
                 case 3: Draw(map,star,tip+d*.18f,a,.40f,1.20f,4f);
                         Draw(map,star,tip+side*.16f,a,.18f,.25f);Draw(map,star,tip-side*.16f,a,.18f,.25f);break;
                 case 5: case 6:
@@ -76,7 +90,15 @@ namespace Yunjianzi
 
     [HarmonyPatch(typeof(Verb_LaunchProjectile),"TryCastShot")]
     internal static class Patch_ShenjiLightShot
-    { static void Postfix(Verb_LaunchProjectile __instance,bool __result){if(__result)ShenjiWeaponLight.Attack(__instance,false);} }
+    {
+        static void Prefix(Verb_LaunchProjectile __instance,int ___burstShotsLeft)
+        {
+            if (___burstShotsLeft == __instance.BurstShotCount && __instance.Caster is Pawn p &&
+                p.TryGetComp<CompYunjianziShenji>() is { } unit && __instance.EquipmentSource == p.equipment?.Primary)
+                unit.chipVolley++;
+        }
+        static void Postfix(Verb_LaunchProjectile __instance,bool __result){if(__result)ShenjiWeaponLight.Attack(__instance,false);}
+    }
 
     [HarmonyPatch(typeof(Verb_MeleeAttack),"TryCastShot")]
     internal static class Patch_ShenjiLightThrust

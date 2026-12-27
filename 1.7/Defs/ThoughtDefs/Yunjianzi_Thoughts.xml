@@ -12,22 +12,22 @@
       </li>
       <li>
         <label>筑基</label>
-        <description>走得比以前快，也没那么容易累了。</description>
+        <description>有时候飞着飞着，我才想起来，翅膀已经好一阵没动了。</description>
         <baseMoodEffect>4</baseMoodEffect>
       </li>
       <li>
         <label>紫府</label>
-        <description>不饿，也不困。今晚想练多久就练多久。</description>
+        <description>往日错过一场日出，总得等到明天。如今闭上眼，紫府里还有一轮朝阳。</description>
         <baseMoodEffect>7</baseMoodEffect>
       </li>
       <li>
         <label>金丹</label>
-        <description>金丹缓缓转着，我的心也静了下来。</description>
+        <description>我有时也偷个懒。金丹倒是勤快，一刻也没歇过。</description>
         <baseMoodEffect>12</baseMoodEffect>
       </li>
       <li>
         <label>化神</label>
-        <description>以前得飞上天才能看这么远。现在闭上眼就行。</description>
+        <description>神游万里，回望人间，最先认出来的还是自家那盏灯。</description>
         <baseMoodEffect>16</baseMoodEffect>
       </li>
     </stages>

@@ -11,8 +11,8 @@ namespace Yunjianzi
 {
     public sealed partial class CompYunjianziCultivation
     {
-        internal bool AuditSwordFactors(float normal) =>
-            Mathf.Abs(ShadowDamage-SwordDamage*normal)<.01f && Mathf.Abs(RainShadowDamage-SwordDamage*.7f)<.01f;
+        internal bool AuditSwordFactors(float normal, float landing) =>
+            Mathf.Abs(ShadowDamage-SwordDamage*normal)<.01f && Mathf.Abs(RainShadowDamage-SwordDamage*landing)<.01f;
     }
 
     internal static partial class PracticeRuntime
@@ -201,7 +201,7 @@ namespace Yunjianzi
             try
             {
                 PrepareRally(realm);
-                Check(c.AuditSwordFactors(realm==5?.55f:realm==4?.62f:.70f),"ordinary and landing sword factors");
+                Check(c.AuditSwordFactors(realm==5?.55f:realm==4?.07f:.11f,realm==5?.70f:realm==4?.05f:.08f),"ordinary and landing sword factors");
                 var team=RallyTeam();
                 Note($"R{realm} blades={c.ShadowCount} speed={pawn.GetStatValue(StatDefOf.MoveSpeed):F2}/{mech.GetStatValue(StatDefOf.MoveSpeed):F2} hitFactor={pawn.GetStatValue(StatDefOf.IncomingDamageFactor):F2} sword={c.SwordDamage:F1}");
                 March(pawn,14);March(team[0],12);March(team[1],16);

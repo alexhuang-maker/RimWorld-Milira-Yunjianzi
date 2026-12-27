@@ -29,10 +29,10 @@ def extract(source: Image.Image, box: tuple[int, int, int, int], size: int) -> I
 def main() -> None:
     source = Image.open(SOURCE).convert("RGBA")
     split = int(source.width * 0.40)
-    cushion = extract(source, (0, 0, split, source.height), 512)
+    # The seat and its action icon are baked together by ArtSource/ListeningRoom/bake.cjs.
+    cushion = Image.open(OUTPUT / "MeditationCushion.png").convert("RGBA")
     platform = extract(source, (split, 0, source.width, source.height), 1024)
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    cushion.save(OUTPUT / "MeditationCushion.png", optimize=True)
     platform.save(OUTPUT / "WhiteJadePlatform.png", optimize=True)
 
     preview = Image.new("RGBA", (1400, 760), (11, 25, 32, 255))

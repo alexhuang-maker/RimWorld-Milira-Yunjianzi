@@ -11,11 +11,12 @@ namespace Yunjianzi
     {
         // UF's Lorentz Spear shell: 1200 Bomb damage, 10 AP, 3-tile sweep,
         // 5-tile blast. Keep that damage baseline, but widen our landing to 7.5 tiles.
-        // Realm IV reaches that per-hit baseline, V adds 25%.
+        // At Golden Core the siege value is reserved for buildings.
         internal const float SweepRadius = 3f;
         internal const float BlastRadius = 7.5f;
         internal const float ArmorPenetration = 10f;
-        internal static float DamageAtRealm(int level) => 300f * Mathf.Clamp(level, 1, 5);
+        internal static float DamageAtRealm(int level) => YunjianziStrength.Damage(300f) * Mathf.Clamp(level, 1, 5);
+        internal static float UnitDamage(int level) => level == 4 ? YunjianziStrength.Damage(8f) : DamageAtRealm(level);
 
         private static readonly Material SpearMaterial = MaterialPool.MatFrom(
             "Yunjianzi/Effects/ThunderSpear/ThunderSpear", ShaderDatabase.MoteGlow);
@@ -96,7 +97,8 @@ namespace Yunjianzi
                 Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * radius * .28f;
                 FleckMaker.ThrowMicroSparks(cell.ToVector3Shifted() + offset, Map);
             }
-            YunjianziCombatEffects.ShowLightningAt(cell, Map, caster, visualStrength: 1.65f);
+            YunjianziCombatEffects.ShowLightningAt(cell, Map, caster, visualStrength: 1.65f,
+                damage: realm == 4 ? YunjianziStrength.Damage(6f) : -1f);
             CompYunjianziCultivation cultivation = caster.TryGetComp<CompYunjianziCultivation>();
             if (cultivation != null) cultivation.NotifyThunderSpearImpact(cell, destination.x >= origin.x);
             Destroy(DestroyMode.Vanish);
@@ -147,7 +149,8 @@ namespace Yunjianzi
             if (thing.Destroyed || !thing.Spawned || (thing is Pawn pawn && pawn.Dead)) return;
             // A separate Bomb-based Def retains heavy-shell injury propagation and
             // building multipliers, without altering ordinary Shenxiao lightning.
-            thing.TakeDamage(new DamageInfo(YJZDefOf.YJZ_ThunderSpearBlast, DamageAtRealm(realm),
+            thing.TakeDamage(new DamageInfo(YJZDefOf.YJZ_ThunderSpearBlast,
+                thing is Pawn ? UnitDamage(realm) : DamageAtRealm(realm),
                 ArmorPenetration, -1f, caster, weapon: def, intendedTarget: thing));
         }
 

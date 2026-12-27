@@ -6,7 +6,9 @@
 
 我照着旧约唤她，她便低下头，把额角搁在我手心里。
 
-云麒麟平日帮忙搬运，临阵踏雷迎敌，也将瑞气分给身旁的人。紫府显出灵麟之形，金丹负霆，到化神便能见到她的真容。
+云麒麟可供远行队骑乘。紫府、金丹、化神的骑乘速度系数分别为 2、2.25、2.5。随契主同行时，纯米莉拉队伍保留原有的 20 倍远行加速。
+
+外出时，云麒麟自动迎击威胁自身或云间子的敌人。进入战斗时移速翻倍，持续 6 秒。可与麟威战吼叠加。
 
 伤重时她会散作云气，待旧约再续，便能相见。云气不留皮肉，偶尔能收到她自愿赠出的麟涎。</description>
     <thingClass>Pawn</thingClass>
@@ -38,9 +40,8 @@
       <herdAnimal>false</herdAnimal>
       <predator>false</predator>
       <packAnimal>true</packAnimal>
-      <!-- Match the vanilla thrumbo's maximum food consumption. A zero hunger
-           rate also makes caravan food-day estimation hit an invalid edge case. -->
-      <baseHungerRate>1.75</baseHungerRate>
+      <!-- Keep a nonzero rate for caravan food-day estimation. -->
+      <baseHungerRate>0.5</baseHungerRate>
       <foodType>OmnivoreAnimal</foodType>
       <lifeExpectancy>9999</lifeExpectancy>
       <!-- Sample inside her thirtieth year, independently of the legendary lifespan. -->
@@ -55,6 +56,7 @@
       </lifeStageAges>
     </race>
     <comps>
+      <li Class="Yunjianzi.CompProperties_SummonShield" />
       <li Class="Yunjianzi.CompProperties_QilinSaliva">
         <intervalDays>10</intervalDays>
         <amount>1</amount>
@@ -72,6 +74,7 @@
     <label>云中灵麟</label>
     <uiIconPath>Yunjianzi/Qilin/CloudIcon</uiIconPath>
     <statBases>
+      <CaravanRidingSpeedFactor>2</CaravanRidingSpeedFactor>
       <MoveSpeed>4.14</MoveSpeed><MaxHitPoints>6000</MaxHitPoints><MarketValue>24000</MarketValue>
     </statBases>
     <race><baseBodySize>4</baseBodySize><baseHealthScale>6</baseHealthScale></race>
@@ -86,6 +89,7 @@
     <label>负霆瑞兽</label>
     <uiIconPath>Yunjianzi/Qilin/ThunderIcon</uiIconPath>
     <statBases>
+      <CaravanRidingSpeedFactor>2.25</CaravanRidingSpeedFactor>
       <MoveSpeed>4.6</MoveSpeed><MaxHitPoints>30000</MaxHitPoints><MarketValue>65000</MarketValue>
       <ArmorRating_Sharp>2.0</ArmorRating_Sharp><ArmorRating_Blunt>1.5</ArmorRating_Blunt><ArmorRating_Heat>1.8</ArmorRating_Heat>
     </statBases>
@@ -101,6 +105,7 @@
     <label>九天麟主</label>
     <uiIconPath>Yunjianzi/Qilin/HeavenIcon</uiIconPath>
     <statBases>
+      <CaravanRidingSpeedFactor>2.5</CaravanRidingSpeedFactor>
       <MoveSpeed>5.98</MoveSpeed><MaxHitPoints>500000</MaxHitPoints><MarketValue>250000</MarketValue>
       <ArmorRating_Sharp>2.8</ArmorRating_Sharp><ArmorRating_Blunt>2.2</ArmorRating_Blunt><ArmorRating_Heat>2.5</ArmorRating_Heat>
     </statBases>
@@ -195,9 +200,23 @@
   </HediffDef>
 
   <HediffDef>
+    <defName>YJZ_QilinCloudRush</defName>
+    <label>踏云疾行</label>
+    <description>进入战斗时移速翻倍，持续 6 秒。持续交战不刷新。与麟威战吼同时生效时，移速为平时的 3 倍。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>false</isBad>
+    <stages><li><statFactors><MoveSpeed>2</MoveSpeed></statFactors></li></stages>
+    <comps>
+      <li Class="HediffCompProperties_Disappears">
+        <disappearsAfterTicks><min>360</min><max>360</max></disappearsAfterTicks>
+      </li>
+    </comps>
+  </HediffDef>
+
+  <HediffDef>
     <defName>YJZ_QilinBattleRoar</defName>
     <label>麟威战吼</label>
-    <description>战吼激起血脉之力，暂时加快云麒麟的移动与攻击。</description>
+    <description>进入战斗时，移速和攻击速度提高 50%，持续 15 秒。冷却 60 秒。</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>false</isBad>
     <stages>

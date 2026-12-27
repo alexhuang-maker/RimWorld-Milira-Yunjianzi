@@ -68,6 +68,8 @@ namespace Yunjianzi
     public sealed class MingshengGuardian : Pawn
     {
         internal Pawn Ward;
+        internal Pawn PrayerMaster;
+        internal Pawn Summoner;
         internal bool gateWard;
         internal int End;
         private Apparel shield;
@@ -94,7 +96,7 @@ namespace Yunjianzi
         }
         internal static void Pursue(Pawn attacker,Pawn target)
         {
-            if(attacker.jobs==null || attacker.Downed || attacker.Dead) return;
+            if(attacker.jobs==null || attacker.Downed || attacker.Dead || PairedMelee.Active(attacker)) return;
             var job=JobMaker.MakeJob(JobDefOf.AttackMelee,target);
             job.expiryInterval=150; job.checkOverrideOnExpire=true;
             attacker.jobs.StartJob(job,JobCondition.InterruptForced);
@@ -103,7 +105,17 @@ namespace Yunjianzi
         {
             base.Tick();
             if(!Spawned || Dead) return;
-            if((!gateWard && (Ward?.Spawned!=true || Ward.Dead || Ward.Map!=Map)) || HolyLight.Now>=End || Downed) { Destroy(); return; }
+            if(Downed) { Destroy(); return; }
+            if(PrayerMaster!=null)
+            {
+                if(PrayerMaster.Map!=Map || PrayerMaster.Dead || PrayerMaster.Downed ||
+                    PrayerMaster.TryGetComp<CompYunjianziCultivation>()?.Praying!=true)
+                { Destroy(); return; }
+                // The vow is bound to the prayer, even if its beneficiary leaves.
+                if(!HolyLight.Ally(Ward,PrayerMaster) || Ward.IsPrisoner) Ward=PrayerMaster;
+            }
+            else if((!gateWard && (Ward?.Spawned!=true || Ward.Dead || Ward.Map!=Map)) || HolyLight.Now>=End)
+            { Destroy(); return; }
             if(this.IsHashIntervalTick(75)) HolyLight.Sparks(this,1);
             if(gateWard || !this.IsHashIntervalTick(10)) return;
             Defend();
@@ -117,7 +129,7 @@ namespace Yunjianzi
             if(threat!=null)
             {
                 rotationTracker.FaceTarget(threat);
-                if(threat.Position.AdjacentTo8WayOrInside(Ward.Position) && now>=nextPush)
+                if(!PairedMelee.Active(threat) && threat.Position.AdjacentTo8WayOrInside(Ward.Position) && now>=nextPush)
                 {
                     var away=GenAdj.AdjacentCells.Select(d=>threat.Position+d)
                         .Where(c=>c.InBounds(Map) && c.Standable(Map) && c.GetFirstPawn(Map)==null &&
@@ -131,7 +143,11 @@ namespace Yunjianzi
                     }
                     nextPush=now+120;
                 }
-                if(threat.CurJobDef!=JobDefOf.AttackMelee || threat.CurJob.targetA.Thing!=this) Pursue(threat,this);
+                // A trio shares one interception. Don't restart an enemy's
+                // attack job every time another member checks the same ward.
+                if(threat.CurJobDef!=JobDefOf.AttackMelee ||
+                    threat.CurJob.targetA.Thing is not MingshengGuardian other || other.Ward!=Ward)
+                    Pursue(threat,this);
                 if(Position.AdjacentTo8WayOrInside(threat.Position)) meleeVerbs.TryMeleeAttack(threat);
                 else if(!pather.Moving || pather.Destination.Thing!=threat) pather.StartPath(threat,PathEndMode.Touch);
                 return;
@@ -161,6 +177,8 @@ namespace Yunjianzi
         public override void ExposeData()
         {
             base.ExposeData(); Scribe_References.Look(ref Ward,"holyWardTarget"); Scribe_Values.Look(ref End,"holyEnd");
+            Scribe_References.Look(ref PrayerMaster,"holyPrayerMaster");
+            Scribe_References.Look(ref Summoner,"yjzHolySummoner");
             Scribe_Values.Look(ref gateWard,"yjzGateWard");
             Scribe_References.Look(ref spear,"summonedSpear"); Scribe_References.Look(ref shield,"summonedShield");
             Scribe_Values.Look(ref nextPush,"holyPush"); Scribe_Values.Look(ref nextThrow,"holyThrow");

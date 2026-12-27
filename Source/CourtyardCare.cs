@@ -93,7 +93,7 @@ namespace Yunjianzi
             {
                 defaultLabel = $"甘霖救火 · {count} 处",
                 defaultDesc = "同时扑灭问道仪与各聚元池覆盖内、家园区里的普通火焰。也能解救着火的己方人员。保留燧焰和葫芦地火。同图冷却六小时。",
-                icon = YunjianziOptionalBuildingDefs.SpiritConvergencePool.uiIcon,
+                icon = YunjianziUtilityTextures.RainRescue,
                 action = () =>
                 {
                     int n=Rain(gate);

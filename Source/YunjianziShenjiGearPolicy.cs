@@ -108,6 +108,12 @@ namespace Yunjianzi
         [HarmonyPriority(Priority.Last)]
         private static void Postfix(Thing thing, Pawn pawn, ref string cantReason, ref bool __result)
         {
+            if (__result && thing is Apparel && YunjianziDaoArtifacts.WearBlock(pawn, thing.def) is string reason)
+            {
+                __result = false;
+                cantReason = reason;
+                return;
+            }
             if (YunjianziShenjiGearPolicy.Allows(thing?.def, pawn)) return;
             __result = false;
             cantReason = YunjianziShenjiGearPolicy.RejectionReason(thing?.def);

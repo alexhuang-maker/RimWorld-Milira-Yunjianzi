@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
+  <!-- Preserve the Shenji damage rules without requiring Milira Imperium. -->
+  <DamageDef ParentName="Bullet">
+    <defName>YJZ_ShenjiRadiance</defName>
+    <label>神机辉光</label>
+    <workerClass>AriandelLibrary.DamageWorker_AddInjury_NoDamageFactor</workerClass>
+    <deathMessage>{0}被神机辉光击穿。</deathMessage>
+    <modExtensions>
+      <li Class="AriandelLibrary.AL_NoDamageFactor_Extension">
+        <penetrationFactor>1</penetrationFactor>
+      </li>
+    </modExtensions>
+  </DamageDef>
+
   <!-- 独立于原版落雷与 Burn 的诛邪雷炁。仍使用标准伤口结算，
        但拥有自己的伤害身份、死亡文本和紫色电灼表现。 -->
   <DamageDef ParentName="Flame">

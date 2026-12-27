@@ -387,7 +387,7 @@ namespace Yunjianzi
                 ThingYunjianziCrossSwordStrike strike =
                     (ThingYunjianziCrossSwordStrike)ThingMaker.MakeThing(
                         DefDatabase<ThingDef>.GetNamed("YJZ_Thing_CrossSwordStrike"));
-                strike.Initialize(shotInstigator, 2.5f, 224, .45f);
+                strike.Initialize(shotInstigator, 2.5f, YunjianziStrength.Blast(224), .45f);
                 GenSpawn.Spawn(strike, impactCell, impactMap);
             }
 

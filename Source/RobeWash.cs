@@ -32,7 +32,7 @@ namespace Yunjianzi
         }
 
         // A zero choice keeps the old stitch. The cost was paid when revealing the hand.
-        internal bool FinishWash(Pawn user, int expectedCut, int roll, int choice, Infusion kind=Infusion.None)
+        internal bool FinishWash(Pawn user, int expectedCut, int roll, int choice)
         {
             if (!CanUse(user) || expectedCut != Cut) return false;
             var path = Active;
@@ -40,12 +40,11 @@ namespace Yunjianzi
             if (choice != 0)
             {
                 int oldId = path.washOld / 4;
-                if (path.washSlot >= Math.Min(path.Level,Limit) || !MatchesOffer(path.washCards,choice,kind,path.washOld) ||
+                if (path.washSlot >= Math.Min(path.Level,Limit) || !path.washCards.Contains(choice) || !path.Eligible(choice) ||
                     !RobePath.Pools[0].Contains(choice/4) || choice/4 == oldId || choice%4 < path.washOld%4)
                     return false;
                 path.ForgetPulse((Stitch)oldId);
                 path.picks[path.washSlot] = choice;
-                if(!path.washCards.Contains(choice))infusions &= ~kind;
                 if (!path.picks.Any(v=>v/4 == oldId))
                 {
                     path.ClearMedicine((Stitch)oldId);

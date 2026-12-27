@@ -4,6 +4,52 @@ using Verse;
 
 namespace Yunjianzi
 {
+    // The hull, equipment and weave callbacks remain exclusive to actual Shenji.
+    internal static class ShenjiDeflection
+    {
+        internal const int RebootTicks = 1200;
+        internal static int Tier(CompYunjianziCultivation c) =>
+            c?.HasSkill(YunjianziSkills.ShenjiShield) != true ? 0 :
+            c.HasSkill(YunjianziSkills.ShenjiDarkShield) ? 2 : 1;
+        internal static float Capacity(int tier) => tier == 2 ? 2000f : tier == 1 ? 600f : 0f;
+        internal static float Recharge(float maximum) => maximum / 40f;
+
+        // Call only while the shield has energy. The last point deflects a whole hit.
+        internal static bool Block(Pawn pawn, ref DamageInfo dinfo, bool dark, ref float energy,
+            ref int lastHit, int now, CompYunjianziShenji gear = null)
+        {
+            bool emp = dinfo.Def == DamageDefOf.EMP;
+            if (!emp && !dinfo.Def.harmsHealth) return false;
+            lastHit = now;
+            if (emp && dark)
+            {
+                dinfo.SetAmount(0f);
+                return true;
+            }
+
+            // Bomb and several mod energy attacks omit isRanged. Only explicit
+            // melee metadata should apply the higher melee cost.
+            bool melee = dinfo.Tool != null || dinfo.WeaponBodyPartGroup != null ||
+                dinfo.WeaponLinkedHediff != null || dinfo.Weapon?.IsMeleeWeapon == true;
+            float cost = emp ? energy : dark ? (melee ? 50f : 20f) : (melee ? 300f : 50f);
+            if (!emp && gear != null)
+            {
+                cost /= 1f + (melee ? .04f * gear.Weave(Stitch.Parry) : .03f * gear.Weave(Stitch.Deflect));
+                cost = gear.WindShieldCost(dinfo,now,cost,melee);
+                if (gear.ProtectShield(dinfo,now,cost,melee))
+                {
+                    dinfo.SetAmount(0f);
+                    return true;
+                }
+            }
+            energy = Mathf.Max(0f, energy - cost);
+            if (!emp) dinfo.SetAmount(0f);
+            if (pawn?.Spawned == true)
+                FleckMaker.Static(pawn.Position, pawn.Map, FleckDefOf.PsycastAreaEffect, .45f);
+            return !emp;
+        }
+    }
+
     public sealed partial class CompYunjianziShenji
     {
         public override void PostPreApplyDamage(ref DamageInfo dinfo, out bool absorbed)
@@ -11,7 +57,7 @@ namespace Yunjianzi
             absorbed = false;
             int now = Find.TickManager.TicksGame;
 #if NET10_0_OR_GREATER
-            if (TryGuard(dinfo, now))
+            if (TryGuard(dinfo, now) || GuardProjection(dinfo,now) || TryFlagGuard(dinfo,now))
             {
                 absorbed = true;
                 dinfo.SetAmount(0f);
@@ -28,41 +74,14 @@ namespace Yunjianzi
                 return;
             }
 
-            // EMP does not harm health, so it must be handled before that filter.
-            bool emp = dinfo.Def == DamageDefOf.EMP;
-            if (!emp && !dinfo.Def.harmsHealth) return;
-            bool darkMatter = Cultivation != null && Cultivation.HasSkill(YunjianziSkills.ShenjiDarkShield);
-            if (emp && darkMatter)
-            {
-                absorbed = true;
-                dinfo.SetAmount(0f);
-                lastShieldHitTick = now;
-                return;
-            }
-
-            // Absence of isRanged is not evidence of melee: vanilla Bomb and
-            // several mod energy attacks omit it. Follow the actual weapon /
-            // melee tool metadata, as Milira Imperium's deflector does.
-            bool melee = dinfo.Tool != null || dinfo.WeaponBodyPartGroup != null ||
-                dinfo.WeaponLinkedHediff != null || dinfo.Weapon?.IsMeleeWeapon == true;
-            float cost = emp ? shield : darkMatter ? (melee ? 50f : 20f) : (melee ? 300f : 50f);
-            if(!emp)cost/=1+(melee?.04f*Weave(Stitch.Parry):.03f*Weave(Stitch.Deflect));
-            shield = Mathf.Max(0f, shield - cost);
-
-            // A deflection is a whole hit, including the hit that depletes the
-            // last energy. Never leak a percentage of an arbitrarily large hit.
-            // Solar EMP deliberately passes through after disrupting the shield.
-            absorbed = !emp;
-            if (absorbed) dinfo.SetAmount(0f);
-            lastShieldHitTick = now;
+            absorbed = ShenjiDeflection.Block(Pawn, ref dinfo, RequiredShieldModelVersion == 2,
+                ref shield, ref lastShieldHitTick, now, this);
             if (shield <= 0f)
             {
-                shieldBrokenUntil = now + WeaveDelay(1200,Stitch.Reboot,.04f);
-                if(shieldBrokenUntil<now+1200)Cultivation?.TraceWeave(Pawn,Stitch.Reboot);
+                shieldBrokenUntil = now + WeaveDelay(ShenjiDeflection.RebootTicks,Stitch.Reboot,.04f);
+                if(shieldBrokenUntil<now+ShenjiDeflection.RebootTicks)Cultivation?.TraceWeave(Pawn,Stitch.Reboot);
                 TryTriggerCloudCommandBurst();
             }
-            if (Pawn != null && Pawn.Spawned)
-                FleckMaker.Static(Pawn.Position, Pawn.Map, FleckDefOf.PsycastAreaEffect, .45f);
         }
     }
 }

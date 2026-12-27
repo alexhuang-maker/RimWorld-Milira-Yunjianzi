@@ -82,32 +82,36 @@ namespace Yunjianzi
             if (!autoFeed) return "自动添火 · 已关闭";
             if (!stoke) return "自动添火 · 封火暂停";
             if (!NeedsFuel || this.IsForbidden(Faction.OfPlayer)) return "自动添火 · 丹炉不可用";
-            bool marked=false,eligible=false,oversize=false,busy=false;
+            bool marked=false,manual=false,dry=false,oversize=false,busy=false;
             foreach (var item in Map.listerThings.ThingsInGroup(ThingRequestGroup.Corpse))
             {
                 if (item is not Corpse body || !body.Spawned || body.Position.Fogged(Map) || body.IsBurning()) continue;
-                if (body.IsForbidden(Faction.OfPlayer) && !MayCollectMarked(body)) { marked=true; continue; }
-                if (!IsAutoFuel(body)) continue;
-                int value=Fuel(body);
-                if (value<=0) continue;
+                if (body.Bugged || !FuelFilter.Allows(body)) continue;
+                int value=FuelValue(body,out var reason);
+                if (value<=0) { dry|=reason==DryRemains; continue; }
+                if (!AutoFaction(body.InnerPawn))
+                {
+                    if (!body.IsForbidden(Faction.OfPlayer) && !Map.reservationManager.IsReserved(body)) manual=true;
+                    continue;
+                }
                 if (value>FireCapacity-fireTicks) { oversize=true; continue; }
+                if (body.IsForbidden(Faction.OfPlayer) && !MayCollectMarked(body)) { marked=true; continue; }
                 if (Map.reservationManager.IsReserved(body)) { busy=true; continue; }
-                eligible=true;
-                break;
+                return Urgent ? "优先添火 · 等待搬运" : "自动备火 · 等待搬运";
             }
-            if (eligible) return Urgent ? "优先添火 · 等待搬运" : "自动备火 · 等待搬运";
             if (busy) return "自动添火 · 尸体已被占用";
             if (oversize) return "自动添火 · 等待炉中腾出余量";
-            if (marked) return "自动添火 · 暂无可用尸体，地图上有禁用遗体";
+            if (marked) return "自动添火 · 可用尸体已被禁用";
+            if (manual) return "自动添火 · 非敌对遗体需手动指定";
+            if (dry) return "自动添火 · 暂无可用尸体，白骨无法添火";
             return "自动添火 · 等待符合筛选的尸体";
         }
 
-        private bool IsAutoFuel(Corpse body)
-        {
-            if (body.Bugged || !FuelFilter.Allows(body)) return false;
-            var p=body.InnerPawn;
-            return p!=null && (p.Faction==null ? !p.RaceProps.Humanlike : p.Faction.HostileTo(Faction.OfPlayer));
-        }
+        private static bool AutoFaction(Pawn p) => p!=null &&
+            (p.Faction==null ? !p.RaceProps.Humanlike : p.Faction.HostileTo(Faction.OfPlayer));
+
+        private bool IsAutoFuel(Corpse body) =>
+            !body.Bugged && FuelFilter.Allows(body) && AutoFaction(body.InnerPawn);
 
         private bool AvailableNow(Pawn p)
         {
@@ -137,7 +141,8 @@ namespace Yunjianzi
                 job.workGiverDef=scanner.def;
                 if (p.jobs.TryTakeOrderedJob(job)) return true;
             }
-            Messages.Message(FeedStatus()+"。未找到能立即往返的搬运者。",this,MessageTypeDefOf.RejectInput,false);
+            string explanation=Offering!=null || HasCandidate() ? "。未找到能立即往返的搬运者。" : "。";
+            Messages.Message(FeedStatus()+explanation,this,MessageTypeDefOf.RejectInput,false);
             return false;
         }
     }

@@ -103,6 +103,12 @@ namespace Yunjianzi
         {
             if (nodes.Count == 0 || !cell.InBounds(map)) return default;
             RefreshRoutes();
+            return AtCurrentRoutes(cell);
+        }
+
+        // Gate defense resolves several positions in one pass after RefreshRoutes.
+        private SpringLink AtCurrentRoutes(IntVec3 cell)
+        {
             CompJadeSpring pool = null, gate = null;
             int best = int.MaxValue;
             foreach (var node in nodes)
@@ -176,6 +182,7 @@ namespace Yunjianzi
         internal IntVec3 location;
         internal int hops;
         internal bool live;
+        internal bool qilinDew;
         private SpringFocus focus;
         internal int rainReady;
         internal bool clean = true, douse = true;
@@ -199,6 +206,7 @@ namespace Yunjianzi
         public override void PostExposeData()
         {
             base.PostExposeData();
+            Scribe_Values.Look(ref qilinDew,"yjzQilinDew");
             Scribe_Values.Look(ref focus, "yjzSpringFocus", SpringFocus.Default);
             if (!IsGate) ExposePoolSpirit();
             if (IsGate)
@@ -240,7 +248,7 @@ namespace Yunjianzi
         }
         public override string CompInspectStringExtra() => parent.Faction != Faction.OfPlayer ? null :
             (IsGate ? WardReadout() : SpiritReadout+"\n") + $"照拂 {Radius} 格  ·  {Caption(Focus)}  ·  {Status}" +
-            (!Online ? "" : !IsGate ? "\n清泉抚伤 · 疼痛 −35%  |  逐步清除作物枯萎病" :
+            (!Online ? "" : !IsGate ? "\n玉泉舒脉 · 疼痛 −35%  |  春泽祛疫 · 逐步清除作物枯萎病" :
                 JadeVoyage.Aboard(this) ? "\n" + JadeVoyage.Bonus : "");
 
         public override void PostDrawExtraSelectionOverlays()
@@ -261,7 +269,7 @@ namespace Yunjianzi
             {
                 defaultLabel = "洞府总览",
                 defaultDesc = "分配药圃、清修、安居三种侧重，查阅灵药和道场。问道仪可遥调接入的聚元池。每段最多二十四格，传灵可穿墙，照拂需视线。",
-                icon = parent.def.uiIcon,
+                icon = YunjianziUtilityTextures.CourtyardMap,
                 action = () => Find.WindowStack.Add(new CourtyardWindow(this))
             };
             if (IsGate) yield return parent.Map.GetComponent<JadeCourtyards>().RainCommand(this);

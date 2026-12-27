@@ -14,6 +14,7 @@ namespace Yunjianzi
         {
             int required = def?.defName switch
             {
+                "YJZ_Decor_Crane" => CloudFaith.Instance?.Founded == true ? 0 : 3,
                 "YJZ_Building_SpiritConvergencePool" => 3,
                 "YJZ_Building_CelestialDaoGate" or "YJZ_EngineRefit" => 4,
                 _ => 0
@@ -27,6 +28,7 @@ namespace Yunjianzi
                 if (c?.IsYunjianzi == true && c.Realm >= required)
                     return AcceptanceReport.WasAccepted;
             }
+            if (def == ListeningRoomDefs.YJZ_Decor_Crane) return "云间子达到紫府境后可铺设云鹤团花，开宗立教。";
             return required == 3 ? "云间子达到紫府境后解锁青灵聚元池。"
                 : "云间子达到金丹境后解锁云阙问道仪。";
         }
@@ -84,7 +86,8 @@ namespace Yunjianzi
         private static bool Prefix(Designator_Build __instance, Rect rect, Material buttonMat)
         {
             if (!__instance.Disabled || __instance.PlacingDef is not ThingDef def ||
-                (def != YunjianziOptionalBuildingDefs.SpiritConvergencePool &&
+                (def != ListeningRoomDefs.YJZ_Decor_Crane &&
+                 def != YunjianziOptionalBuildingDefs.SpiritConvergencePool &&
                  def != YunjianziOptionalBuildingDefs.CelestialDaoGate)) return true;
 
             rect.position += Vector2.Scale(def.uiIconOffset, rect.size);
@@ -94,7 +97,7 @@ namespace Yunjianzi
         }
     }
 
-    public sealed class PlaceWorker_SpringRange : PlaceWorker
+    public class PlaceWorker_Realm : PlaceWorker
     {
         public override AcceptanceReport AllowsPlacing(BuildableDef checkingDef, IntVec3 loc, Rot4 rot, Map map,
             Thing thingToIgnore = null, Thing thing = null)
@@ -103,7 +106,10 @@ namespace Yunjianzi
             if (moving is Building && moving.def == checkingDef) return AcceptanceReport.WasAccepted;
             return JadeConstruction.Check(checkingDef);
         }
+    }
 
+    public sealed class PlaceWorker_SpringRange : PlaceWorker_Realm
+    {
         public override void DrawGhost(ThingDef def, IntVec3 center, Rot4 rot, Color ghostCol, Thing thing = null)
         {
             var map = Find.CurrentMap;

@@ -84,7 +84,7 @@ namespace Yunjianzi
                 Check(!pawn.Spawned,"zero-blade takeoff");
                 for(int i=0;i<100 && !pawn.Spawned;i++)Find.TickManager.DoSingleTick();
                 Check(pawn.Spawned && RainBlades().Length==0 && RainEchoes()==1, "ordinary eight-slash jump without extra blades");
-                for(int i=0;i<160;i++)Find.TickManager.DoSingleTick();
+                for(int i=0;i<SwordRainEchoMotion.Duration+16;i++)Find.TickManager.DoSingleTick();
                 pawn.apparel.Wear((Apparel)ThingMaker.MakeThing(YJZDefOf.YJZ_Apparel_CloudSwordArray),true);
                 Check(c.ShadowCount==6 && !RainBlades().Any(),"six fully docked swords");
                 Perk(YunjianziSkills.SwordRainGolden);
@@ -102,7 +102,8 @@ namespace Yunjianzi
                 Check(pawn.Spawned && RainEchoes()==2 && slots.SequenceEqual(RainBlades().Select(b=>b.thingIDNumber)) &&
                     rainHits.Count==6 && rainHits.All(id=>id>0) && rainHits.Distinct().Count()==6, "two casts, two echoes, six blades hit six of eight foes");
                 foreach(var p in map.mapPawns.AllPawnsSpawned.Where(p=>p.Faction==Faction.OfEntities).ToList())p.Destroy();
-                for(int i=0;i<160;i++)Find.TickManager.DoSingleTick();
+                int untilDocked=c.ShadowLaunchDelay(c.ShadowCount-1,true)+SwordRainStroke.ReleaseTicks+100;
+                for(int i=0;i<untilDocked && RainBlades().Any();i++)Find.TickManager.DoSingleTick();
                 Check(!RainBlades().Any(),"automatic return to case after battle");
                 return true;
             }

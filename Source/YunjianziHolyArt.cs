@@ -160,17 +160,72 @@ namespace Yunjianzi
             }
         }
 
-        internal static void Prayer(Vector3 at, int age, bool resonance)
+        internal static void Prayer(Vector3 at,int age,float lift)
         {
-            float born = Ease(age / 24f), charge = resonance ? Ease(age / 180f) : .12f;
-            float ready = resonance ? Ease((age - 161) / 19f) : 0;
-            float breath = Mathf.Sin(age * .057f);
-            var foot = At(at, true) - Up * .34f;
-            Flower(foot, (.78f + .49f * charge + .05f * breath) * born, age * .009f, born * (.44f + .38f * charge), 6);
-            Drift(At(foot), age / 74f, .74f + charge * .31f, 1.55f, 9, born * .78f);
-            Wings(foot + Up * .52f, 1.13f + .08f * breath, ready, ready * .8f, 3);
-            if (resonance && age >= 180)
-                Gleam(At(at) + Up * 1.08f, .22f + .58f * Pulse((age - 180) / 29f), .94f);
+            float born=Ease(age/28f),charge=Ease(age/180f),breath=Mathf.Sin(age*.057f);
+            float crest=Pulse((age-163)/48f),open=Ease((age-25)/65f);
+            var foot=At(at,true)-Up*.57f;
+            var heart=foot+Up*(.78f+lift);
+            float radius=born*(.83f+.44f*charge+.045f*breath);
+            Flower(foot,radius,age*.009f,born*(.57f+.27f*charge),6);
+            Print(Lotus,foot+Up*.17f,radius*2.04f,radius*1.12f,.45f*born);
+            // Ascending curtains stay behind the face. Each side unfolds in
+            // three strokes and gathers around a single suspended light.
+            var crown=heart+Up*(1.42f+.19f*charge+.046f*breath);
+            for(int s=-1;s<=1;s+=2)
+            {
+                Vector3 side=s*Right;
+                for(int i=0;i<3;i++)
+                {
+                    float u=Ease((age-12-i*14)/62f);
+                    var root=foot+side*(.33f+.12f*i);
+                    var tip=heart+side*((.56f+.47f*i+.06f*breath)*u)+Up*((1.46f-.36f*i+.14f*crest)*u);
+                    var ctrl=heart+side*((.43f+.39f*i)*u)-Up*.22f;
+                    Curve(root,ctrl,tip,.22f,u*(.44f+.24f*crest));
+                    Curve(root,ctrl+side*.17f,tip,.067f,.86f*u);
+                    var d=tip-ctrl;
+                    Print(Feather,tip-d*.26f,.82f,.82f,u*.66f,s*(45-Mathf.Atan2(d.z,Mathf.Abs(d.x))*Mathf.Rad2Deg),s<0);
+                    Gleam(tip,.16f+.08f*crest,u*.84f);
+                }
+                var high=crown+Up*(1.42f+.27f*breath)+side*(.23f+.25f*breath);
+                Stroke(foot+side*.26f,high,.57f,open*(.24f+.24f*crest),.29f);
+                var n=side*(1.46f+.10f*breath);
+                Curve(foot+n*.44f,heart+n*1.41f,crown,.064f,open*(.62f+.33f*charge),24);
+                float k=Mathf.Repeat(age/99f+(s+1)*.25f,1);
+                var bead=Vector3.Lerp(Vector3.Lerp(foot+n*.44f,heart+n*1.41f,k),Vector3.Lerp(heart+n*1.41f,crown,k),k);
+                Gleam(bead,.23f,open*Pulse(k));
+            }
+            Drift(At(foot),age/86f,.96f+.44f*charge,2.12f,15,born*.85f);
+            Gleam(crown,open*(.29f+.12f*charge+.45f*crest),open);
+            if(crest>0)Stroke(foot,crown+Up*2,.42f,crest*.68f);
+        }
+
+        internal static void Mandate(Vector3 at,int age,int id,int stage,float reserve,Vector3 source)
+        {
+            bool mech=stage==2;
+            float born=Ease(age/24f),open=stage==0?0:Ease((age-179)/20f);
+            float accent=Pulse((age-179)/42f),phase=(age+id%101)*.058f;
+            float shine=born*(.53f+.2f*reserve+.12f*Mathf.Sin(phase)+.17f*accent);
+            var root=At(at,true)-Up*.46f;
+            float span=(mech?.71f:.52f)+.08f*open+.07f*accent;
+            if(mech)Wings(root+Up*.56f,.86f+.065f*Mathf.Sin(phase)+.18f*accent,
+                open*(.92f+.057f*Mathf.Sin(phase)),open*(.63f+.23f*reserve),3);
+            for(int s=-1;s<=1;s+=2)
+            {
+                var side=Right*s;
+                var tip=root+side*span+Up*(.34f+.18f*open+.09f*Mathf.Sin(phase));
+                Curve(root-side*.1f,root+side*span*.86f-Up*.18f,tip,.095f,shine,9);
+                if(mech)
+                {
+                    var edge=root+side*.29f+Up*.59f;
+                    Curve(root+side*.27f,tip+side*.23f,edge,.13f,shine*open,9);
+                }
+            }
+            Drift(At(root),age/82f+id%31,span,.96f,mech?5:3,shine);
+            if(accent>0)Stroke(root,root+Up*2.54f,.5f,.79f*accent);
+            // A passing glint carries the blessing. Never draw a beam across a map.
+            float pass=Mathf.Repeat(age+id%73,171f);
+            if(source!=default && pass<47f)Stream(source+Up*.22f,at,pass/47f,id%2==0?.8f:-.8f);
         }
 
         internal static void Release(Vector3 at, float t, int prayerAge)

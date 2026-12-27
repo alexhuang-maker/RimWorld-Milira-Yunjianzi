@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <DesignatorDropdownGroupDef>
+    <defName>YJZ_MountainLiving</defName>
+    <label>山居日用</label>
+    <iconSource>Placed</iconSource>
+  </DesignatorDropdownGroupDef>
+
+  <ThingDef Name="YJZ_MountainLivingBase" ParentName="YJZ_ListeningRoomBase" Abstract="True">
+    <designatorDropdown>YJZ_MountainLiving</designatorDropdown>
+    <costList><Milira_SplendidSteel>8</Milira_SplendidSteel></costList>
+    <statBases><WorkToBuild>260</WorkToBuild><Mass>3</Mass></statBases>
+    <graphicData>
+      <drawSize>(1.45,1.45)</drawSize>
+      <drawOffset>(0,0,0.185)</drawOffset>
+      <shadowData><volume>(0.54,0.14,0.37)</volume></shadowData>
+    </graphicData>
+    <passability>PassThroughOnly</passability>
+    <pathCost>0</pathCost>
+    <fillPercent>0</fillPercent>
+    <altitudeLayer>Building</altitudeLayer>
+  </ThingDef>
+
+  <ThingDef ParentName="YJZ_MountainLivingBase">
+    <defName>YJZ_Decor_Censer</defName>
+    <label>山居日用 · 博山炉</label>
+    <description>香灰快冷了，青山顶上还留着一缕云。偶尔坐得久些，倒像看见了山里的晨雾。
+
+炉烟仅供观赏，无需添香，不照明，也不影响修行。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Censer</texPath></graphicData>
+    <drawerType>MapMeshAndRealTime</drawerType>
+    <comps><li><compClass>Yunjianzi.CompBoshanIncense</compClass></li></comps>
+    <uiOrder>4040</uiOrder>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_MountainLivingBase">
+    <defName>YJZ_Decor_SwordRest</defName>
+    <label>山居日用 · 拭剑架</label>
+    <description>剑擦到一半，院里有人来敲门。剑穗还垂在架外，空鞘搁在下层。
+
+剑和鞘都固定在架上，仅供陈设。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/SwordRest</texPath></graphicData>
+    <uiOrder>4041</uiOrder>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_MountainLivingBase">
+    <defName>YJZ_Decor_Herb</defName>
+    <label>山居日用 · 晒药匾</label>
+    <description>赤灵芝铺在左边，望舒花摆在右边。花瓣薄，翻面时得捏住花梗。
+
+竹匾与药材均由辉钢仿制，仅供观赏。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Herb</texPath></graphicData>
+    <uiOrder>4042</uiOrder>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_MountainLivingBase">
+    <defName>YJZ_Decor_Cloak</defName>
+    <label>山居日用 · 归山衣架</label>
+    <description>解下外袍，抖落山里的松针。转到背面，能看见师姐绣在肩头的那只鹤。
+
+衣袍和木架铸成一体，仅供陈设。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Cloak</texPath></graphicData>
+    <uiOrder>4043</uiOrder>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_MountainLivingBase">
+    <defName>YJZ_Decor_Star</defName>
+    <label>山居日用 · 日月浑仪</label>
+    <description>沿着金环拨过一周，日月便在掌心交了班。看守星楼的小弟子等天黑时常这样打发时间。
+
+星环固定在座上，仅供观赏。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Star</texPath></graphicData>
+    <uiOrder>4044</uiOrder>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_MountainLivingBase">
+    <defName>YJZ_Decor_Basin</defName>
+    <label>山居日用 · 净手架</label>
+    <description>晨课前才换的清水。擦手的巾子还搭在盆沿，水面又落了几瓣梅花。
+
+辉钢仿制的水盆与巾帕，仅供陈设。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Basin</texPath></graphicData>
+    <uiOrder>4045</uiOrder>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_MountainLivingBase">
+    <defName>YJZ_Decor_Pack</defName>
+    <label>山居日用 · 远游背篓</label>
+    <description>铺盖卷好，路引和两卷闲书也塞进去了。临出门又折回药圃，捎了几枝新叶。
+
+背篓、行卷与葫芦都是摆件，不能存放物品。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Pack</texPath></graphicData>
+    <uiOrder>4046</uiOrder>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_HangingBase">
+    <defName>YJZ_Decor_Slips</defName>
+    <label>听雨壁挂 · 晾符</label>
+    <description>朱砂未干，三张符纸先挂上红绳。窗一开，最中间的那张就卷了起来。
+
+辉钢制成的符纸挂饰，不触发符法。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Slips</texPath></graphicData>
+    <uiIconPath>Yunjianzi/Buildings/ListeningRoom/Slips_north</uiIconPath>
+    <uiOrder>4026</uiOrder>
+  </ThingDef>
+  <ThingDef ParentName="YJZ_HangingBase">
+    <defName>YJZ_Decor_Gourd</defName>
+    <label>听雨壁挂 · 拂尘悬壶</label>
+    <description>拂尘和随身葫芦一同挂在门边。见它们还在，就知道主人今日没有下山。
+
+辉钢铸成的壁挂，仅供陈设。</description>
+    <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Gourd</texPath></graphicData>
+    <uiIconPath>Yunjianzi/Buildings/ListeningRoom/Gourd_north</uiIconPath>
+    <uiOrder>4027</uiOrder>
+  </ThingDef>
+</Defs>

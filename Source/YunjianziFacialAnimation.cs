@@ -20,7 +20,7 @@ namespace Yunjianzi.FA
     [HarmonyPatch]
     internal static class InheritedEyes
     {
-        private static readonly Color Lake = new Color32(98, 197, 232, 255);
+        private static Color Lake => CompYunjianziCultivation.LakeEyeColor;
 
         internal static bool Apply(EyeballControllerComp eyes, CompYunjianziCultivation cultivation)
         {
@@ -47,11 +47,33 @@ namespace Yunjianzi.FA
         {
             var pawn = __instance.Pawn;
             if (pawn?.kindDef?.defName != "YJZ_Yunjianzi" || !__instance.HasOpenedBoundScroll) return;
-            var eyes = pawn.TryGetComp<EyeballControllerComp>();
-            if (!Apply(eyes, __instance)) return;
-            eyes.ReloadIfNeed();
-            pawn.Drawer.renderer.SetAllGraphicsDirty();
-            PortraitsCache.SetDirty(pawn);
+            // Map.FinalizeLoading runs PostSpawnSetup on a worker thread.
+            // FA's ReloadIfNeed touches GraphicDatabase, which requires the main thread.
+            LongEventHandler.ExecuteWhenFinished(() =>
+            {
+                if (pawn.Destroyed) return;
+                var eyes = pawn.TryGetComp<EyeballControllerComp>();
+                if (!Apply(eyes, __instance)) return;
+                eyes.ReloadIfNeed();
+                pawn.Drawer.renderer.SetAllGraphicsDirty();
+                PortraitsCache.SetDirty(pawn);
+            });
+        }
+    }
+
+    // Milira FA replaces the drafted addon with a cross baked into
+    // MiliraBattle. Reset only the iris shape for this pawn, leaving the
+    // shared animation frame, lids, gaze and injury masks untouched.
+    [HarmonyPatch("FacialAnimation.AnimationFrameMapper", "ApplyFrame")]
+    internal static class Patch_InheritedBattleEyes
+    {
+        static void Postfix(FaceAnimationDef.AnimationFrame nextFrame, EyeballControllerComp ___eyeballController)
+        {
+            if (nextFrame.eyeballShapeDef?.defName != "MiliraBattle" ||
+                !(___eyeballController?.parent is Pawn pawn) || pawn.kindDef?.defName != "YJZ_Yunjianzi" ||
+                pawn.TryGetComp<CompYunjianziCultivation>()?.HasOpenedBoundScroll != true) return;
+            var normal = DefDatabase<EyeballShapeDef>.GetNamedSilentFail("normal");
+            if (normal != null) ___eyeballController.SetShape(normal);
         }
     }
 

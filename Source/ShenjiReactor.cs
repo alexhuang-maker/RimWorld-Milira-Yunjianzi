@@ -5,6 +5,20 @@ using Verse;
 
 namespace Yunjianzi
 {
+    // Milian Modification reads recipeMaker.factionPrerequisiteTags on every
+    // fitting at game start and on load, including the gift-only reactor.
+    // Supply metadata after vanilla has generated recipes, so the damaged
+    // reactor never acquires a Make_ recipe or appears at a workbench.
+    [StaticConstructorOnStartup]
+    internal static class StarterReactorRecipeMetadata
+    {
+        static StarterReactorRecipeMetadata()
+        {
+            var damaged = DefDatabase<ThingDef>.GetNamed("YJZ_ReactorDamaged");
+            damaged.recipeMaker ??= new RecipeMakerProperties();
+        }
+    }
+
     public sealed partial class CompYunjianziShenji
     {
         private bool starterReactorIssued;

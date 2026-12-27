@@ -49,7 +49,8 @@ namespace Yunjianzi
             shadowIndex = index;
             target = initialTarget;
             exactPosition = Dock(out _);
-            nextChargeTick = Find.TickManager.TicksGame + index * 3;
+            var caster=pawn.TryGetComp<CompYunjianziCultivation>();
+            nextChargeTick = Find.TickManager.TicksGame + (caster?.IsYunjianzi==true ? caster.ShadowLaunchDelay(index,false) : index*3);
             flightState = FlightState.Idle;
             flightMechanismVersion = 3;
         }
@@ -58,8 +59,7 @@ namespace Yunjianzi
         {
             base.Tick();
             CompYunjianziCultivation comp = owner == null ? null : owner.TryGetComp<CompYunjianziCultivation>();
-            CompYangfuBeanSoldier beanComp = owner == null ? null : owner.TryGetComp<CompYangfuBeanSoldier>();
-            int activeShadowCount = owner is SuimingEcho echo ? echo.ShadowCount : comp != null ? comp.ShadowCount : beanComp != null ? beanComp.SwordShadowCount : 0;
+            int activeShadowCount = owner is SuimingEcho echo ? echo.ShadowCount : comp != null ? comp.ShadowCount : 0;
             if (flightState == FlightState.SwordRain && Spawned && owner != null && !owner.Dead &&
                 shadowIndex < activeShadowCount && owner.ParentHolder is PawnFlyerYunjianziSwordRain flyer &&
                 flyer.Spawned && flyer.Map == Map && flyer.FlyingPawn == owner)
@@ -87,7 +87,7 @@ namespace Yunjianzi
             }
             Vector3 before=exactPosition;
             bool wasAiming=flightState==FlightState.Windup;
-            Fly(now,comp,beanComp,activeShadowCount);
+            Fly(now,comp,activeShadowCount);
             if (Destroyed || !Spawned || Map == null) return;
 
             Vector3 movement = exactPosition - before;
@@ -225,7 +225,7 @@ namespace Yunjianzi
             SwordPalette.Sparks(exactPosition, Map);
         }
 
-        private void TickCharge(int now, CompYunjianziCultivation comp, CompYangfuBeanSoldier beanComp, int activeShadowCount)
+        private void TickCharge(int now, CompYunjianziCultivation comp, int activeShadowCount)
         {
             Vector3 before = exactPosition;
             // A short acceleration makes the point of departure readable at normal speed.
@@ -236,16 +236,16 @@ namespace Yunjianzi
             travel=Mathf.Min(travel+speed,lengths[Half*2]);
             if(prior<lengths[Half] && travel>lengths[Half])
             {
-                HitAlongSegment(before,throughPoint,comp,beanComp);
+                HitAlongSegment(before,throughPoint,comp);
                 before=throughPoint;
             }
             exactPosition=AtDistance(travel);
-            HitAlongSegment(before, exactPosition, comp, beanComp);
+            HitAlongSegment(before, exactPosition, comp);
             if(travel<lengths[Half*2])return;
             EndPass(now,activeShadowCount);
         }
 
-        private void HitAlongSegment(Vector3 from, Vector3 to, CompYunjianziCultivation comp, CompYangfuBeanSoldier beanComp)
+        private void HitAlongSegment(Vector3 from, Vector3 to, CompYunjianziCultivation comp)
         {
             Vector3 midpoint = (from + to) * .5f;
             float radius = Vector3.Distance(from, to) * .5f + 1.35f;
@@ -254,7 +254,7 @@ namespace Yunjianzi
                 if (!ValidTarget(thing) || hitThisRun.Contains(thing)) continue;
                 if (DistanceToSegment(thing.DrawPos, from, to) > 1.05f) continue;
                 hitThisRun.Add(thing);
-                Strike(thing,comp,beanComp);
+                Strike(thing,comp);
                 if (Map != null)
                 {
                     SwordPalette.Sparks(thing.DrawPos, Map);
@@ -264,14 +264,13 @@ namespace Yunjianzi
             }
         }
 
-        private void Strike(Thing thing, CompYunjianziCultivation comp, CompYangfuBeanSoldier beanComp)
+        private void Strike(Thing thing, CompYunjianziCultivation comp)
         {
             ShadowAudio.strikeDepth++;
             try
             {
                 if (owner is SuimingEcho echo) echo.Strike(thing,true);
                 else if (comp!=null) comp.OnShadowProjectileHit(thing,shadowIndex,flightState == FlightState.SwordRain);
-                else beanComp?.OnSwordShadowHit(thing);
             }
             finally { ShadowAudio.strikeDepth--; }
         }

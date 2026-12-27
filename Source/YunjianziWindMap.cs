@@ -4,7 +4,7 @@ using Verse;
 
 namespace Yunjianzi
 {
-    public sealed class WindMap : MapComponent
+    public sealed partial class WindMap : MapComponent
     {
         private readonly VisualStyleCycle touchStyles = new VisualStyleCycle(3, 0xA391C47Fu);
         private readonly List<Pawn> wards=new List<Pawn>();
@@ -27,12 +27,13 @@ namespace Yunjianzi
         internal void Carry(Vector3 from,Vector3 to)
         {
             var direction=(to-from).normalized;
-            map.GetComponent<ElementMotion>().Gust(from,to,false);
+            Whirl(Flow.Pass,from,to,32);
             Touch(from,direction);Touch(to,direction);
         }
         internal void ShowWard(Pawn p)
         {
             if(!wards.Contains(p))wards.Add(p);
+            Whirl(Flow.Parry,p.DrawPos,p.DrawPos,36);
             particles.Throw(WindDefs.YJZ_Fleck_WindBlade,p.DrawPos,1.25f,30,60,.95f,55);
         }
         internal void Catch(Vector3 point,Vector3 side)
@@ -88,17 +89,24 @@ namespace Yunjianzi
             int now=HolyLight.Now;
             var view=Find.CameraDriver.CurrentViewRect.ExpandedBy(2);
             bool Visible(Pawn p)=>p?.Spawned==true && p.Map==map && view.Contains(p.Position) && !p.Position.Fogged(map);
+            DrawGusts(now,view);
             for(int i=wards.Count-1;i>=0;i--)
             {
                 var p=wards[i];
                 if(!p.Spawned || p.Map!=map || !p.health.hediffSet.HasHediff(WindDefs.YJZ_WindWard)){wards.RemoveAt(i);continue;}
-                if(Visible(p))Sprite(p.DrawPos,curl??=Art("WindCurl"),1.25f,now%360);
+                if(Visible(p))WindArt.Guard(p.DrawPos,now);
             }
             foreach(var c in map.GetComponent<HolyMap>().casters)
             {
+                c.DrawMovingWind(map,now,view);
                 if(!c.WindActive)continue;
                 var target=c.WindTarget;
-                if(Visible(target))Sprite(target.DrawPos+new Vector3(0,0,-.18f),silk??=Art("WindBlade"),.89f,12f*Mathf.Sin(now*.055f));
+                if(Visible(target))
+                {
+                    bool ordered=c.UnderOrder(target);
+                    WindArt.Mark(target.DrawPos,now,ordered);
+                    if(ordered && Visible(c.Pawn))WindArt.Tailwind(c.Pawn.DrawPos,now);
+                }
                 var b=c.Bell;
                 if(b==null)continue;
                 foreach(var p in b.Bound)

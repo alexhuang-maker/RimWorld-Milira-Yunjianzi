@@ -9,6 +9,17 @@
     </value>
   </Operation>
 
+  <!-- Milira FA may already have removed the race's drafted cross. -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>/Defs/AlienRace.ThingDef_AlienRace[defName='Milira_Race']/alienRace/generalSettings/alienPartGenerator/bodyAddons/li[name='milira highlight']/conditions</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>/Defs/AlienRace.ThingDef_AlienRace[defName='Milira_Race']/alienRace/generalSettings/alienPartGenerator/bodyAddons/li[name='milira highlight']/conditions</xpath>
+      <value>
+        <Not><Backstory><backstory>YJZ_Backstory_Adulthood</backstory></Backstory></Not>
+      </value>
+    </match>
+  </Operation>
+
   <!-- Remove every randomized Milira head addon for Yunjianzi. -->
   <Operation Class="PatchOperationAdd">
     <xpath>/Defs/AlienRace.ThingDef_AlienRace[defName='Milira_Race']/alienRace/generalSettings/alienPartGenerator/bodyAddons/li[name='milira halo']/conditions</xpath>

@@ -30,11 +30,15 @@
 坐下打坐可以恢复灵力，灵力充盈后增长修为。放在玉筝的演奏位上，还能抚筝修行。</description>
     <stuffCategories><li>Fabric</li></stuffCategories>
     <costStuffCount>45</costStuffCount>
+    <rotatable>true</rotatable>
+    <defaultPlacingRot>South</defaultPlacingRot>
+    <uiIconPath>Yunjianzi/Buildings/Meditation/MeditationCushion</uiIconPath>
     <graphicData>
       <texPath>Yunjianzi/Buildings/Meditation/MeditationCushion</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
-      <shaderType>CutoutComplex</shaderType>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <shaderType>Cutout</shaderType>
       <drawSize>(1,1)</drawSize>
+      <drawOffset>(0,0,0.06)</drawOffset>
     </graphicData>
     <uiIconScale>0.9</uiIconScale>
     <statBases>

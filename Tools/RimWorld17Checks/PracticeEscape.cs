@@ -11,11 +11,12 @@ namespace Yunjianzi
         static Command_Action ExitCommand() => pawn.GetGizmos().OfType<Command_Action>()
             .SingleOrDefault(g=>g.defaultLabel=="强行出关");
 
-        static void StartAttempt(Building seat)
+        static void StartAttempt(Building seat,bool guard=false)
         {
             Move(pawn,seat.Position);
             var job=JobMaker.MakeJob(YJZDefOf.YJZ_Breakthrough,seat.Position,seat);
             job.playerForced=true;
+            if(guard) job.count=JobDriver_YunjianziBreakthrough.OrderCode(c.Realm,false,true);
             pawn.jobs.StartJob(job,JobCondition.InterruptForced);
             for(int n=0;n<12;n++){At(Now+1);pawn.jobs.curDriver.DriverTick();}
             Check(pawn.CurJob==job && ExitCommand()!=null,"active retreat has an emergency command");
@@ -106,8 +107,12 @@ namespace Yunjianzi
             Check(c.CompleteBreakthrough(2) && Near(food.CurLevelPercentage,.70f) && Near(rest.CurLevelPercentage,.70f) &&
                 Near(joy.CurLevel,.15f),"promotion sets both floors without joy");
             string panel=c.RealmTip(false),book=c.RealmTip(true);
-            Check(panel.Contains("一饭一梦") && book.Contains("新米香") && book.Contains("夜雨敲檐") &&
-                panel.Contains("凡心") && book.Contains("凡心") && panel.Contains("70") && book.Contains("70") &&
+            var stage=c.RealmHediff.CurStage;
+            string health=c.RealmHediff.GetTooltip(pawn,false);
+            Check(panel.Contains("【紫府】") && panel.Contains(stage.overrideTooltip) && !panel.Contains(stage.extraTooltip) &&
+                book.Contains(stage.overrideTooltip) && book.Contains(stage.extraTooltip) && book.Contains("一饭一梦") &&
+                health.Contains(stage.overrideTooltip) && health.Contains(stage.extraTooltip) &&
+                panel.Contains("70") && book.Contains("70") &&
                 panel.Substring(panel.IndexOf("辟谷"))==book.Substring(book.IndexOf("辟谷")),
                 "two reflections share identical fasting rules from Zifu");
             food.CurLevelPercentage=rest.CurLevelPercentage=1f;

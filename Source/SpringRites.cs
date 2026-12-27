@@ -15,7 +15,7 @@ namespace Yunjianzi
         internal SpringMeteor fallingStar;
         // Hold room for the full refund until the meteor lands.
         internal int FillLimit=>fallingStar?.Spawned==true ? ReserveMax-JadeCourtyards.StarCost : ReserveMax;
-        internal string SpiritReadout=>$"池灵 {reserve:0.#} / {ReserveMax}  ·  "+(fallingStar?.Spawned==true ? "引星中 · 预留返还容量" : Online?"每小时积蓄 20":"暂停积蓄");
+        internal string SpiritReadout=>$"池灵 {reserve:0.#} / {ReserveMax}  ·  "+(fallingStar?.Spawned==true ? JadeCourtyards.StarRite+" · 预留返还容量" : Online?$"每小时积蓄 {YunjianziStrength.PoolPerHour:0.##}":"暂停积蓄");
         private void ExposePoolSpirit()
         {
             Scribe_Values.Look(ref reserve,"yjzPoolSpirit");
@@ -24,20 +24,54 @@ namespace Yunjianzi
         }
         internal void GatherSpirit()
         {
-            if(!IsGate && Online)reserve=Mathf.Min(FillLimit,reserve+2f);
+            if(!IsGate && Online)reserve=Mathf.Min(FillLimit,reserve+YunjianziStrength.PoolPerHour/10f);
         }
         internal bool CanDraw(int cost)=>!IsGate && Online && cost>0 && reserve>=cost;
         internal string SpiritTip => SpiritReadout + "。\n" +
-            (Online ? "点击施术，可灭火、行雨、放晴、布雾、唤极光、催熟、清障或引落矿星。" : "聚元池已停转，恢复运转后可施术。") +
+            (Online ? "点击施术。可息焰润田、拨云布雨、引星落地，亦可洗去死忠、引人入道。" : "聚元池已停转，恢复运转后可施术。") +
             "\n云间子在池畔可用「灵力调度」存取灵力。各池分别储存，停转保留余量。";
         internal void OpenRites() => parent.Map?.GetComponent<JadeCourtyards>().ChooseRite(this);
+    }
+
+    // Use the vanilla Aurora def so outdoor mood, skygazing and the existing
+    // "already active" check all recognize the pool's aurora.
+    public sealed class GameCondition_SpringAurora : GameCondition_Aurora
+    {
+        public override string Label => "天河流彩";
+        public override string Description => base.Description+"\n\n天河流彩映照全图，入夜愈明。剩余 "+Mathf.Max(0,TicksLeft).ToStringTicksToPeriod();
+
+        internal static void Summon(Thing source)
+        {
+            var sky=new GameCondition_SpringAurora {
+                def=GameConditionDefOf.Aurora, startTick=GenTicks.TicksGame, Duration=GenDate.TicksPerDay
+            };
+            sky.PostMake();
+            source.Map.gameConditionManager.RegisterCondition(sky);
+        }
+
+        public override void GameConditionTick()
+        {
+            // Keep vanilla color changes, but undo its automatic early fade in
+            // daylight. Only restore time removed during this particular tick.
+            int scheduled=Duration;
+            base.GameConditionTick();
+            if(Duration<scheduled && TicksLeft==TransitionTicks)Duration=scheduled;
+        }
+
+        public override void GameConditionDraw(Map map)
+        {
+            if(map!=SingleMap || map!=Find.CurrentMap || Find.Camera==null ||
+                map.GameConditionManager.IsAlwaysDarkOutside || HiddenByOtherCondition(map))return;
+            SpringAuroraSky.Draw(Find.Camera,TicksPassed,TicksLeft,GenCelestial.CurCelestialSunGlow(map),CurrentColor);
+        }
     }
 
     public sealed partial class JadeCourtyards
     {
         internal int skyReady;
         internal enum Sky { Rain, Clear, Fog, Aurora }
-        static readonly string[] skyNames={"行雨","放晴","布雾","唤极光 · 8 小时"};
+        private const string HarvestRite="一念秋成", StoneRite="移山辟野";
+        static readonly string[] skyNames={"云行雨施 · 降雨","拨云见日 · 放晴","雾锁千山 · 起雾","天河流彩 · 极光 24 小时"};
         internal static int SkyCost(Sky kind)=>kind switch {Sky.Clear=>160,Sky.Fog=>180,Sky.Rain=>240,_=>300};
         static readonly Func<WeatherDecider,WeatherDef,float> Chance=
             AccessTools.MethodDelegate<Func<WeatherDecider,WeatherDef,float>>(AccessTools.Method(typeof(WeatherDecider),"CurrentWeatherCommonality"));
@@ -63,7 +97,7 @@ namespace Yunjianzi
             int cost=SkyCost(kind);
             if(!pool.CanDraw(cost) || pool.parent.Map!=map || SkyBlock(kind,out var weather)!=null)return false;
             if(kind==Sky.Aurora)
-                map.gameConditionManager.RegisterCondition(GameConditionMaker.MakeCondition(GameConditionDefOf.Aurora,8*GenDate.TicksPerHour));
+                GameCondition_SpringAurora.Summon(pool.parent);
             else
             {
                 map.weatherManager.TransitionTo(weather);
@@ -93,19 +127,20 @@ namespace Yunjianzi
         {
             if(!pool.Online || pool.parent.Map!=map || map!=Find.CurrentMap)return;
             var opts=new List<FloatMenuOption>();
-            void Offer(string label,int price,string reason,Action cast)
+            void Offer(string label,int price,string reason,Action cast,bool variable=false)
             {
                 if(pool.reserve<price)reason=$"差 {Mathf.CeilToInt(price-pool.reserve)} 点";
-                opts.Add(new FloatMenuOption(label+"  ·  "+price+(reason==null?"":"  ｜  "+reason),reason==null?cast:null));
+                opts.Add(new FloatMenuOption(label+"  ·  "+price+(variable?" 起":"")+(reason==null?"":"  ｜  "+reason),reason==null?cast:null));
             }
-            Offer("涌泉灭火 · 池畔 8 格",80,
+            Offer("沧浪息焰 · 灭火 8 格",80,
                 map.listerThings.ThingsOfDef(ThingDefOf.Fire).Any(f=>FireCell(f,out var c)&&pool.Covers(c))?null:"家园区暂无火情",
                 ()=>Surge(pool));
             foreach(Sky s in Enum.GetValues(typeof(Sky)))
                 Offer(skyNames[(int)s],SkyCost(s),SkyBlock(s,out _),()=>ChangeSky(pool,s));
-            Offer("催熟整片种植区 · 起价",58,null,()=>TargetField(pool,true));
-            Offer("清障 · 5×5 格 · 起价",44,null,()=>TargetField(pool,false));
-            Offer("天外来矿 · 随机矿脉 4～9 格",StarCost,StarBlock(),()=>TargetStar(pool));
+            Offer(HarvestRite+" · 催熟作物",58,null,()=>TargetField(pool,true),true);
+            Offer(StoneRite+" · 清障 5×5 格",44,null,()=>TargetField(pool,false),true);
+            Offer(StarRite+" · 引落陨石",StarCost,StarBlock(),()=>TargetStar(pool));
+            SpringBelief.AddRites(pool,opts);
             Find.WindowStack.Add(new FloatMenu(opts));
         }
 
@@ -183,7 +218,7 @@ namespace Yunjianzi
                     }
                     string detail=grow?$"催熟 {targets.Count} 株作物，仍须自行收获。":
                         $"清除 {targets.Count(t=>t is Plant)} 株野草和 {targets.Count(t=>t is Mineable)} 格裸岩，不产出资源。树木、矿脉、种植区、建筑与屋顶支撑均保留。";
-                    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(detail+$"\n消耗 {price} 点池灵，剩余 {pool.reserve-price:0.#} 点。",()=>{
+                    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation((grow?HarvestRite:StoneRite)+"\n\n"+detail+$"\n消耗 {price} 点池灵，剩余 {pool.reserve-price:0.#} 点。",()=>{
                         if(Find.CurrentMap!=map || !ApplyField(pool,center,grow,targets))
                             Messages.Message("选区或池灵有变，本次未消耗。",MessageTypeDefOf.RejectInput,false);
                     }));

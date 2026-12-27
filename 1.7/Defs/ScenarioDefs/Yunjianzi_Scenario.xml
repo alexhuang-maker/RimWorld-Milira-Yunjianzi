@@ -13,13 +13,66 @@
 
   <ScenPartDef>
     <defName>YJZ_UnlockBaseMiliraResearch</defName>
-    <label>解锁米莉拉本体科技</label>
-    <description>开局时完成由“Milira Race”本体定义的全部研究，不包含其他米莉拉拓展 Mod 的研究。</description>
+    <label>云中仙途初始科技</label>
+    <description>西娅带来了营建、勘探、精密装配、高级装配和米莉安培育改装所需的技术。使用这份初始研究清单时，派系和文化不会额外赠送科技或科技蓝图。</description>
     <category>Rule</category>
     <scenPartClass>Yunjianzi.ScenPart_UnlockBaseMiliraResearch</scenPartClass>
     <selectionWeight>0</selectionWeight>
     <summaryPriority>510</summaryPriority>
     <maxUses>1</maxUses>
+    <modExtensions>
+      <li Class="Yunjianzi.YunjianziStartingResearch">
+        <projects>
+          <!-- 营建与生产 -->
+          <li>Stonecutting</li>
+          <li>PassiveCooler</li>
+          <li>ComplexFurniture</li>
+          <li>ComplexClothing</li>
+          <li>Smithing</li>
+          <li>Electricity</li>
+          <li>Machining</li>
+          <li>Autodoors</li>
+          <li>AirConditioning</li>
+          <!-- 精密装配、勘探与逆重。标准逆重同时完成基础逆重。 -->
+          <li>MicroelectronicsBasics</li>
+          <li>MultiAnalyzer</li>
+          <li>Fabrication</li>
+          <li>AdvancedFabrication</li>
+          <li>LongRangeMineralScanner</li>
+          <li>DeepDrilling</li>
+          <li>GroundPenetratingScanner</li>
+          <li MayRequire="Ludeon.RimWorld.Odyssey">StandardGravtech</li>
+          <!-- 米莉拉衣食、燃料与冶炼 -->
+          <li>Milira_Apparel_I</li>
+          <li>Milira_TailoringBench</li>
+          <li>Milira_Apparel_II</li>
+          <li>Milira_TravellerFood</li>
+          <li>Milira_UniversalPrinter</li>
+          <li>Milira_ParticleAcceleratorI</li>
+          <li>BiofuelRefining</li>
+          <li>Milira_SunLightDaisyPlanting</li>
+          <li>Milira_SunLightFuelExtract</li>
+          <li>Milira_SunBlastFurnace_Build</li>
+          <li>Milira_SunBlastFurnace_Use</li>
+          <li>Milira_SunPlateSteelSmelt</li>
+          <!-- 防护、力场与浮游单元 -->
+          <li>Milira_SuspensionSystem</li>
+          <li>Milira_ShieldI</li>
+          <li>Milira_ShieldII</li>
+          <li>Milira_FieldTheory</li>
+          <li>Milira_FieldTrap</li>
+          <li>Milira_Drones</li>
+          <li>Milira_FloatUnit</li>
+          <li>Milira_FloatUnitII</li>
+          <!-- 米莉安工事与权限 -->
+          <li>Milira_MilianTech_Recharger</li>
+          <li>Milira_MilianTech_Gestator</li>
+          <li>Milira_MilianTech_Modification</li>
+          <li>Milira_MilianTech_WorkManagement</li>
+          <li>Milira_MilianTech_AutoFight</li>
+        </projects>
+      </li>
+    </modExtensions>
   </ScenPartDef>
 
   <ScenPartDef>
@@ -36,13 +89,11 @@
   <ScenarioDef ParentName="ScenarioBase" MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_YunjianziAnomalyStart</defName>
     <label>云中仙途</label>
-    <description>风把星图吹翻了。我捡块石头压住纸角，照着前代留下的圈记又对了一遍。
+    <description>我循着星图上的圈记，寻到了师门手记中那座巨石。石上异纹逐一亮起，一股阴寒之气自地底升腾而出。
 
-没走错。眼前这块巨石已经醒了。
-
-圈旁那半行小字，我总觉得在哪儿见过。先翻翻《问道录》。</description>
+巨石已经苏醒。要查清这场异变的源头，须先研读《问道录》，修习云间一脉的御剑之法。</description>
     <scenario>
-      <summary>我循着星图找到了这块巨石。它已经醒了。
+      <summary>西娅循星图抵达地表遗址。巨石已苏醒，须研读《问道录》开启修行。
 
 【起步】选中西娅，右键身旁的《问道录》研读。</summary>
       <playerFaction Inherit="false">
@@ -73,7 +124,7 @@
           <def>YJZ_StartingShenji</def>
         </li>
 
-        <!-- Keep the complete RimWorld 1.6 Milira ordinary-start inventory. -->
+        <!-- Keep the complete Milira ordinary-start inventory. -->
         <li Class="ScenPart_StartingThing_Defined">
           <def>StartingThing_Defined</def>
           <thingDef>Milian_Recharger</thingDef>
@@ -158,7 +209,7 @@
           <def>DisableExostriderRemains</def>
         </li>
 
-        <!-- Vanilla Anomaly 1.6 scenario parts. A zero delay means the
+        <!-- Vanilla Anomaly scenario parts. A zero delay means the
              generated monolith is activated as soon as the game starts. -->
         <li Class="ScenPart_MonolithGeneration">
           <def>ScenPart_MonolithGeneration</def>

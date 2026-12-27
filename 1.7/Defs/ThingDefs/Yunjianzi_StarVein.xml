@@ -1,9 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
+  <!-- The Milira druse is dismantled, not mined. This deposit is exclusive to 星落成脉. -->
+  <ThingDef ParentName="RockBase">
+    <defName>YJZ_MineableSolarCrystal</defName>
+    <label>日凌晶矿</label>
+    <description>陨星的外壳已经冷透，石缝里却还透着一线日光。开采可得日凌晶。</description>
+    <graphicData>
+      <texPath>Things/Building/Linked/RockFlecked_Atlas</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>CutoutComplex</shaderType>
+      <color>(84,71,102)</color>
+      <colorTwo>(255,211,92)</colorTwo>
+    </graphicData>
+    <statBases><MaxHitPoints>1500</MaxHitPoints></statBases>
+    <building>
+      <isResourceRock>true</isResourceRock>
+      <mineableThing>Milira_SolarCrystal</mineableThing>
+      <mineableYield>4</mineableYield>
+      <mineableScatterCommonality>0</mineableScatterCommonality>
+      <mineablePreventMeteorite>true</mineablePreventMeteorite>
+      <veinMineable>true</veinMineable>
+    </building>
+  </ThingDef>
+
   <!-- Independent of the incident: a guided fall must not punch roofs or explode. -->
   <ThingDef ParentName="SkyfallerBase">
     <defName>YJZ_SpringMeteor</defName>
-    <label>天外来矿</label>
+    <label>星落成脉</label>
     <thingClass>Yunjianzi.SpringMeteor</thingClass>
     <graphicData>
       <texPath>Things/Skyfaller/Meteorite</texPath>

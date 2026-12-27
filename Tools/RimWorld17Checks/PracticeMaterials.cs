@@ -83,6 +83,12 @@ namespace Yunjianzi
             Traverse.Create(legacy).Field<CompCloudWardrobe>("old").Value=new CompCloudWardrobe{parent=(ThingWithComps)old,seed=321};
             foreach(var recipe in recipes)
             {
+                if(recipe.ProducedThingDef?.GetModExtension<YunjianziDaoArtifactExtension>() is { } art)
+                {
+                    c.ClearDaoChoices();
+                    Perk(YunjianziSkills.Get(art.Art).Prerequisites.Single());
+                    Perk(art.Art);
+                }
                 if(recipe.researchPrerequisite!=null)
                     Find.ResearchManager.FinishProject(recipe.researchPrerequisite,doCompletionDialog:false,null,doCompletionLetter:false);
                 var table=new[]{forge,ta,bench}.First(t=>t.def.AllRecipes.Contains(recipe));

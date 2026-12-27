@@ -9,8 +9,8 @@ namespace Yunjianzi
 {
     public sealed class Building_YunjianziStartingShenjiArk : Building, IOpenable
     {
-        internal const string LockedHint = "舱盖纹丝不动。雾蒙蒙的舷窗里，映着走廊尽头的一盏灯。";
-        internal const string LockedMenuLabel = "暂时无法开启";
+        internal const string LockedHint = "碎片方舟尚未解封。请先让西娅研读白玉碑前的《问道录》，承名后即可开舱。";
+        internal const string LockedMenuLabel = "承名后方可开启碎片方舟";
         private Pawn inheritor;
         private bool opened;
         // Missing in legacy saves means the original single ark keeps its gift.
@@ -37,11 +37,11 @@ namespace Yunjianzi
                     .Count(a => a.opened && !a.containsCompanion && a.inheritor == inheritor);
                 string trace = empty switch
                 {
-                    1 => "空舱。枕边这道凹痕，刚好能搁下一支笔。",
-                    2 => "空舱。舱盖上刻了几颗星，我认得两颗。",
-                    3 => "空舱。衬里还留着一根羽毛的印子。",
-                    4 => "空舱。这道划痕在里面。有人自己出去过。",
-                    _ => "空舱。有人在这里画了六座方舟。最小的那座还画歪了。"
+                    1 => "碎片方舟内空无一人。枕边一处笔槽，墨痕早已干透。",
+                    2 => "碎片方舟内空无一人。舱盖上的星图依旧指向孤云遗冢。",
+                    3 => "碎片方舟内空无一人。岁月磨尽了舱上的铭文，衬里还留着一道羽痕。",
+                    4 => "碎片方舟内空无一人。舱盖内侧留有一道划痕，昔日有人从这里破舱而出。",
+                    _ => "第五座空舱已开启。舱壁上刻着六座方舟，只有一座刻有青羽印记。"
                 };
                 Messages.Message(trace,this,MessageTypeDefOf.NeutralEvent);
                 return;
@@ -53,8 +53,8 @@ namespace Yunjianzi
             if(part?.GrantAt(owner,Position)!=true)return;
             opened=true;
             DirtyMapMesh(Map);
-            owner?.TryGetComp<CompYunjianziCultivation>()?.RememberMoment("青羽机侍一醒来，就把笔递到了我左手里。我惯用右手。");
-            Messages.Message("青羽机侍醒了。它递来一支笔，看我换到右手，又低头看了看自己的手。",this,MessageTypeDefOf.PositiveEvent);
+            owner?.TryGetComp<CompYunjianziCultivation>()?.RememberMoment("昔日随师尊远行的青羽机侍已从方舟中苏醒，今后将与我同行。");
+            Messages.Message("青羽机侍已苏醒。它认出了云间一脉的剑意，俯身行礼，与我结契。",this,MessageTypeDefOf.PositiveEvent);
         }
         public override IEnumerable<FloatMenuOption> GetFloatMenuOptions(Pawn selPawn) => GetMultiSelectFloatMenuOptions(new[]{selPawn});
         public override IEnumerable<FloatMenuOption> GetMultiSelectFloatMenuOptions(IEnumerable<Pawn> selPawns)

@@ -47,6 +47,9 @@ namespace Yunjianzi
             Guiyuan="YJZ_GuiyuanPill", Xumai="YJZ_XumaiPill",
             Ningshen="YJZ_NingshenPill", Zuowang="YJZ_ZuowangPill";
 
+        internal static bool HasTreatableInjury(Pawn pawn) =>
+            pawn.health.hediffSet.hediffs.OfType<Hediff_Injury>().Any(h => h.Severity > 0 && !h.IsPermanent());
+
         public override AcceptanceReport CanBeUsedBy(Pawn pawn)
         {
             var c = pawn?.TryGetComp<CompYunjianziCultivation>();
@@ -60,7 +63,7 @@ namespace Yunjianzi
                     if (c.Energy >= c.EnergyMax - .001f) return "灵力已满。";
                     break;
                 case Xumai:
-                    if (!pawn.health.hediffSet.hediffs.OfType<Hediff_Injury>().Any(h => h.Severity > 0 && !h.IsPermanent()))
+                    if (!HasTreatableInjury(pawn))
                         return "没有可疗愈的普通伤势。";
                     break;
                 case Ningshen:
@@ -83,7 +86,7 @@ namespace Yunjianzi
         {
             var c=p.TryGetComp<CompYunjianziCultivation>();
             if (parent.def.defName == Daoyuan)
-                return $"服下道源丹，将洗去{c.ChosenDaoNames}及其已悟节点。专属词条退回参悟次数，可免费重选。境界、修为、主线与杂线保留，当前灵力回满。可愿重问道途？";
+                return $"服下道源丹，将洗去{c.ChosenDaoNames}及其已悟节点。对应法宝将自动卸下，暂时无法炼制和佩戴。专属词条退回参悟次数，可免费重选。境界、修为、主线、丹器与研究保留，当前灵力回满。可愿重问道途？";
             if (parent.def.defName == Ningshen && c?.WornRobe is CompCloudWardrobe robe)
             {
                 if (!robe.CanAddFocus) return "凝神余量不足以再存一次重抽。这枚丹药只能增加一次洗纹，仍要服下吗？";
@@ -115,12 +118,11 @@ namespace Yunjianzi
                 case Zuowang: c.zuowangTicks=6*GenDate.TicksPerHour; break;
                 default: return;
             }
-            // No infusion from failed uses, direct offerings or pills consumed by recipes.
-            var kind=CompCloudWardrobe.InfusionOf(parent.def.defName);
+            string pill=parent.def.defName;
             parent.SplitOff(1).Destroy();
             var worn=c.WornRobe;
             if (worn!=null && worn.CanUse(usedBy))
-                c.TakeMedicine(worn,kind);
+                c.TakeMedicine(worn,pill);
         }
     }
 
@@ -143,12 +145,15 @@ namespace Yunjianzi
             CloseThunderDomain();
             autoFireVolley = autoWaterWave = fireCombat = waterCombat = false;
             ClearFollowUps();
-            orbitStars = mantleLayers = mantleUntil = wishUntil = hymnUntil = orderUntil = windUntil = 0;
+            orbitStars = mantleLayers = mantleUntil = wishUntil = orderUntil = windUntil = 0;
             windTarget = previousWindSword = null;
+            vortex = null;
+            legacyWindCall = WindCall.None;
             chorusWaiting.Clear();
             borrowedWind.Clear();
             lastRipple = mantleCell = IntVec3.Invalid;
             prayerStart = -1;
+            ClearMandates();
             if (Pawn.CurJobDef == HolyDefs.YJZ_HolyPrayer) Pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
             int cloth=(garment?.PendingReturns??0)-oldRobe, arts=(sword?.Returned??0)-oldSword;
             string notice="丹华散尽，旧途已释。";

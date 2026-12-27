@@ -114,10 +114,18 @@ namespace Yunjianzi
             if(r>.001f)MeshAt(mesh,p,new Vector3(r,1,r),angle,color);
         }
 
+        // Charge and flight have separate clocks. Split the same shrinking
+        // reticle at launch, so switching clocks cannot reopen the centre.
+        internal static float WarningProgress(float progress,int role,bool airborne)
+        {
+            float t=Mathf.Clamp01(progress);
+            const float launch=.48f;
+            return role==6?(airborne?Mathf.Lerp(launch,1,t):launch*t):t;
+        }
         internal static void Warning(Vector3 p,float radius,float progress,int role,bool airborne=false)
         {
             p.y=AltitudeLayer.MetaOverlays.AltitudeFor();
-            float t=Mathf.Clamp01(progress);
+            float t=WarningProgress(progress,role,airborne);
             float beat=.5f+.5f*Mathf.Sin(Now*.22f);
             // The outer boundary never contracts. Only the inner seal counts down.
             Stamp(Rim,p,radius,0,Fade(Lacquer,.95f));
@@ -136,24 +144,45 @@ namespace Yunjianzi
             Stamp(Blades,p.WithY(p.y+.004f),inner,45+90*t,Color.Lerp(Cinnabar,Ember,t));
             Stamp(Segments,p.WithY(p.y+.003f),inner,90*t,Fade(Ember,.35f+.34f*t));
             }
-            if(airborne || t>.78f)
-                Stamp(Glint,p.WithY(p.y+.005f),.22f+.16f*beat,45,Ember);
-            if(airborne)Stamp(Crosshair,p.WithY(p.y+.006f),radius*.72f,0,Ember);
+            float urgency=Mathf.InverseLerp(role==6?.48f:.78f,1,t);
+            if(urgency>0)
+                Stamp(Glint,p.WithY(p.y+.005f),(.22f+.16f*beat)*urgency,45,Ember);
         }
 
-        internal static void Channel(Vector3 start,Vector3 end,float t,bool mend)
+        internal static void MuzzleFlash(Vector3 at,float t,bool shell)
+        {
+            at.y=Over;
+            float r=shell?.75f:.34f;
+            Stamp(Splinters,at,r*(.46f+.72f*t),10,Fade(Cinnabar,(1-t)*(1-t)));
+            Stamp(Glint,at.WithY(Over+.003f),r*(1-t),12,Fade(Ember,1-t));
+        }
+
+        internal static void Channel(Vector3 start,Vector3 end,float t,bool mend,bool sight=false)
         {
             start.y=end.y=Over;
-            var edge=mend?new Color(.96f,.36f,.57f):Cinnabar;
-            Line(start,end,mend?.065f:.085f,Fade(Lacquer,.84f));
-            Line(start.WithY(Over+.002f),end.WithY(Over+.002f),.032f,edge);
-            for(int i=0;i<3;i++)
+            t=Mathf.Clamp01(t);
+            if(mend)
             {
-                float u=Mathf.Repeat(t*2+i/3f,1);
-                Stamp(Glint,Vector3.Lerp(start,end,u).WithY(Over+.005f),
-                    .16f*Mathf.Sin(Mathf.PI*u),45,mend?edge:Ember);
+                // A pair of flowing rose-coloured beads reads as a transfer,
+                // distinct from a continuous hostile sight line.
+                float envelope=Mathf.Clamp01(Mathf.Min(t,1-t)*9);
+                var rose=new Color(.97f,.53f,.65f);
+                for(int i=0;i<2;i++)
+                {
+                    float u=Mathf.Repeat(t*2+i*.5f,1);
+                    float glow=Mathf.Sin(u*Mathf.PI)*envelope;
+                    var tip=Vector3.Lerp(start,end,u);
+                    Line(Vector3.Lerp(start,end,u-.16f),tip,.048f,Fade(rose,.68f*glow));
+                    Stamp(Glint,tip.WithY(Over+.004f),.19f*glow,35,Fade(rose,glow));
+                }
+                return;
             }
-            if(!mend)Stamp(Blades,end,.75f-.38f*t,45,Ember);
+            float lockOn=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.55f,1,t));
+            Line(start,end,sight?.061f:.081f,Fade(Lacquer,.48f+.31f*lockOn));
+            Line(start.WithY(Over+.002f),end.WithY(Over+.002f),.032f,
+                Fade(Color.Lerp(Cinnabar,Ember,.35f*lockOn),.63f+.37f*lockOn));
+            Stamp(Blades,end,.64f-.31f*t,45,Fade(Ember,.6f+.4f*t));
+            if(sight)Stamp(Glint,start.WithY(Over+.005f),.095f+.135f*lockOn,12,Fade(Ember,.65f+.35f*t));
         }
 
         internal static void Gather(Vector3 body,float t,int role)
@@ -190,7 +219,8 @@ namespace Yunjianzi
             Line(p.WithY(Over+.002f),(p-back*(length*.64f)).WithY(Over+.002f),.029f,core);
         }
 
-        internal static void EnemyTrail(Vector3 p,Quaternion rot) => Comet(p,rot,1.3f,Cinnabar,Ember);
+        internal static void EnemyTrail(Vector3 p,Quaternion rot,float travelled)
+            =>Comet(p,rot,Mathf.Min(1.3f,travelled),Cinnabar,Ember);
 
         internal static void SwordLight(Vector3 p,Quaternion rot,float aim)
         {

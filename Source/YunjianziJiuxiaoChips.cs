@@ -67,25 +67,33 @@ namespace Yunjianzi
             Scribe_Values.Look(ref markTarget, "yjzChipTarget");
             Scribe_Values.Look(ref markUntil, "yjzChipMarkUntil");
             Scribe_Values.Look(ref markHits, "yjzChipHits");
+            ExposeRelics();
         }
 
         internal void OnChipHit(Hediff chip, Pawn target, DamageInfo hit)
         {
             int now = Find.TickManager.TicksGame;
-            if (now < chipReadyAt) return;
             var active = ActiveChip;
             if (active == null || active.milianComponent.installHediff != chip.def) return;
             if (active.defName == WindChip)
             {
                 if (!hit.Weapon.IsMeleeWeapon || !Pawn.Position.AdjacentTo8WayOrInside(target.Position) ||
                     hit.Def.isExplosive) return;
+                PlantFlag(target.Position, now);
+                WindStrike(target, now);
+                if (now < chipReadyAt) return;
                 guardUntil = now + 240;
                 guardCount = 3;
                 chipReadyAt = now + 600;
-                FleckMaker.Static(Pawn.Position, Pawn.Map, ShenjiLightDefs.YJZ_Fleck_ShenjiIris, 2.1f);
+                RaiseGate(target.Position, now);
                 return;
             }
-            if (!hit.Weapon.IsRangedWeapon || target.Dead || target.Downed) return;
+            if (resolvingBranch || !hit.Weapon.IsRangedWeapon || target.Dead || target.Downed) return;
+            if (now < chipReadyAt)
+            {
+                OnStarHit(target, now);
+                return;
+            }
             if (now >= markUntil || markTarget != target.thingIDNumber)
             {
                 markUntil = now + 240;
@@ -96,11 +104,16 @@ namespace Yunjianzi
             markHits = 0;
             chipReadyAt = now + 600;
             ApplySeal(target);
+            var anchors = new System.Collections.Generic.List<Pawn> { target };
             foreach (var other in GenRadial.RadialDistinctThingsAround(target.Position, Pawn.Map, 5f, true)
                 .OfType<Pawn>().Where(p => p != target && !p.Dead && !p.Downed && p.HostileTo(Pawn)
                     && GenSight.LineOfSight(target.Position, p.Position, Pawn.Map))
                 .OrderBy(p => p.Position.DistanceToSquared(target.Position)).ThenBy(p => p.thingIDNumber).Take(2))
+            {
                 ApplySeal(other);
+                anchors.Add(other);
+            }
+            WeaveStars(anchors, now);
         }
 
         private static void ApplySeal(Pawn target)
@@ -109,7 +122,6 @@ namespace Yunjianzi
             var seal = target.health.hediffSet.GetFirstHediffOfDef(def);
             if (seal == null) target.health.AddHediff(def);
             else seal.TryGetComp<HediffComp_Disappears>().ticksToDisappear = 360;
-            FleckMaker.Static(target.DrawPos + Vector3.forward * .55f, target.Map, ShenjiLightDefs.YJZ_Fleck_ShenjiStar, 1.3f);
         }
 
         private bool TryGuard(DamageInfo hit, int now)
@@ -119,16 +131,17 @@ namespace Yunjianzi
                 !Pawn.Spawned || Pawn.Downed || !hit.Instigator.HostileTo(Pawn) ||
                 ActiveChip?.defName != WindChip) return false;
             guardCount--;
+            StoreAttack(hit);
             RestoreWaterShield(ShieldMax * .03f);
             lastShieldHitTick = now;
-            FleckMaker.Static(Pawn.Position, Pawn.Map, ShenjiLightDefs.YJZ_Fleck_ShenjiPlume, 1.6f);
+            Trace(SkyFx.Parry,Pawn.DrawPos,hit.Instigator.DrawPos,16);
             return true;
         }
 
         private string ChipStatus()
         {
             var active = ActiveChip;
-            if (active == null) return "";
+            if (active == null) return CommandStatus();
             int now = Find.TickManager.TicksGame;
             string state = "就绪";
             if (active.defName == WindChip && guardCount > 0 && now < guardUntil)

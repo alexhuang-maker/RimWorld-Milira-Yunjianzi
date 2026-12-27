@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <RecipeDef>
-    <defName>YJZ_Make_WaterJade</defName><label>炼制沧浪佩</label><description>取两朵望舒花浸玉，待两道水纹浮现，再将潮息封入玉佩。</description><jobString>正在炼制沧浪佩。</jobString>
-    <researchPrerequisite>YJZ_Research_WaterJade</researchPrerequisite>
+    <defName>YJZ_Make_WaterJade</defName><label>炼制沧浪佩</label><description>取两朵望舒花浸玉，待两道水纹浮现，再将潮息封入玉佩。\n\n须由金丹境及以上、当前实修「潋滟诀」的云间子参悟此宝后亲制。</description><jobString>正在炼制沧浪佩。</jobString>
+    <workerClass>Yunjianzi.RecipeWorker_DaoArtifact</workerClass>
     <workAmount>24000</workAmount><workSkill>Crafting</workSkill><workSpeedStat>GeneralLaborSpeed</workSpeedStat>
     <effectWorking>Smith</effectWorking><soundWorking>Recipe_Smith</soundWorking><skillRequirements><Crafting>12</Crafting></skillRequirements>
     <ingredients>

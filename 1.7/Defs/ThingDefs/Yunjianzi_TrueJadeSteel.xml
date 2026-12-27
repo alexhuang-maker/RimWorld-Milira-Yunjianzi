@@ -70,7 +70,7 @@
     <label>合玉炉</label>
     <description>在卡利多，几个工匠共用一座太阳熔炉，得先登记。如今这座炉子归我了，我还是顺手在门边挂了张预约表。
 
-合玉炉能把日盘钢与翡翠熔成真玉钢，也能升炼神机核心、制作机甲、枪矛、盾牌、芯片和完整的云间反应炉。云海剑匣与九霄仙絮在这里炼制。</description>
+合玉炉能把日盘钢与翡翠熔成真玉钢，也能升炼神机核心、制作机甲、枪矛、盾牌、芯片和完整的云间反应炉。</description>
     <thingClass>Building_WorkTable</thingClass>
     <size>(2,1)</size>
     <rotatable>true</rotatable>

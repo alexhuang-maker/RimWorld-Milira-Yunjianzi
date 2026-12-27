@@ -88,9 +88,9 @@ namespace Yunjianzi
             if(list.Count==0)return true;
             parms.raidArrivalMode.Worker.Arrive(list,parms);
             LordMaker.MakeNewLord(Faction.OfEntities,new LordJob_AssaultColony(Faction.OfEntities,canKidnap:false,canTimeoutOrFlee:false,canSteal:false),map,list);
-            // Names only, per the requested UI scope.
             string names=string.Join("、",list.Select(p=>p.kindDef.label).Distinct());
-            Find.LetterStack.ReceiveLetter(names,names,LetterDefOf.ThreatBig,new LookTargets(list));
+            Find.LetterStack.ReceiveLetter("邪物群来袭",$"一群邪物正向殖民地进攻。\n\n来敌共 {list.Count} 只，包括{names}。",
+                LetterDefOf.ThreatBig,new LookTargets(list));
             __result=true;return false;
         }
     }

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Separate groups keep the six carry counts independent of medical supplies. -->
+  <InventoryStockGroupDef>
+    <defName>YJZ_GuiyuanPillStock</defName><max>9</max>
+    <thingDefs><li>YJZ_GuiyuanPill</li></thingDefs>
+  </InventoryStockGroupDef>
+  <InventoryStockGroupDef>
+    <defName>YJZ_XumaiPillStock</defName><max>9</max>
+    <thingDefs><li>YJZ_XumaiPill</li></thingDefs>
+  </InventoryStockGroupDef>
+  <InventoryStockGroupDef>
+    <defName>YJZ_LingqiPillStock</defName><max>9</max>
+    <thingDefs><li>YJZ_LingqiPill</li></thingDefs>
+  </InventoryStockGroupDef>
+  <InventoryStockGroupDef>
+    <defName>YJZ_ZuowangPillStock</defName><max>9</max>
+    <thingDefs><li>YJZ_ZuowangPill</li></thingDefs>
+  </InventoryStockGroupDef>
+  <InventoryStockGroupDef>
+    <defName>YJZ_NingshenPillStock</defName><max>9</max>
+    <thingDefs><li>YJZ_NingshenPill</li></thingDefs>
+  </InventoryStockGroupDef>
+  <InventoryStockGroupDef>
+    <defName>YJZ_DaoyuanPillStock</defName><max>9</max>
+    <thingDefs><li>YJZ_DaoyuanPill</li></thingDefs>
+  </InventoryStockGroupDef>
+</Defs>

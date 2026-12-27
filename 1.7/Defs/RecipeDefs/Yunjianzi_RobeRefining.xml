@@ -27,15 +27,15 @@
   <RecipeDef ParentName="YJZ_RobeRefining">
     <defName>YJZ_Refine_VineScale</defName>
     <label>鞣制长生藤甲片</label>
-    <description>将灵气丹化入药汁，浸透魔菇布，再以日光果实的浆液封住经络。甲片曲折如意，断口处偶有新芽。\n\n云间子须达紫府，在《问道录》「丹器」中参悟「长生藤甲片」后亲制。用于轻甲或均衡道袍，淬炼值 +4800，下一次参悟三张均为绝品。</description>
+    <description>将灵气丹化入药汁，浸透羽仿布，再以日光果实的浆液封住经络。甲片曲折如意，断口处偶有新芽。\n\n云间子须达紫府，在《问道录》「丹器」中参悟「长生藤甲片」后亲制。用于轻甲或均衡道袍，淬炼值 +4800，下一次参悟三张均为绝品。</description>
     <jobString>正在鞣制长生藤甲片。</jobString>
     <ingredients>
-      <li><filter><thingDefs><li>DevilstrandCloth</li></thingDefs></filter><count>40</count></li>
+      <li><filter><thingDefs><li>Milira_FeatherThread</li></thingDefs></filter><count>40</count></li>
       <li><filter><thingDefs><li>MedicineHerbal</li></thingDefs></filter><count>12</count></li>
       <li><filter><thingDefs><li>Milira_SunLightFruit</li></thingDefs></filter><count>24</count></li>
       <li><filter><thingDefs><li>YJZ_LingqiPill</li></thingDefs></filter><count>3</count></li>
     </ingredients>
-    <fixedIngredientFilter><thingDefs><li>DevilstrandCloth</li><li>MedicineHerbal</li><li>Milira_SunLightFruit</li><li>YJZ_LingqiPill</li></thingDefs></fixedIngredientFilter>
+    <fixedIngredientFilter><thingDefs><li>Milira_FeatherThread</li><li>MedicineHerbal</li><li>Milira_SunLightFruit</li><li>YJZ_LingqiPill</li></thingDefs></fixedIngredientFilter>
     <products><YJZ_Item_VineScale>1</YJZ_Item_VineScale></products>
   </RecipeDef>
   <RecipeDef ParentName="YJZ_RobeRefining">

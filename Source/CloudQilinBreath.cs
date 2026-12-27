@@ -62,7 +62,7 @@ namespace Yunjianzi
             {
                 if (!pawn.Spawned || pawn.Dead || pawn.Map != map || pawn.Downed) return;
                 if (!target.Spawned || target.Map != map || target.Destroyed) continue;
-                target.TakeDamage(new DamageInfo(DamageDefOf.Burn, damage, high ? 2.2f : 1.1f, -1f, pawn));
+                target.TakeDamage(new DamageInfo(DamageDefOf.Burn, YunjianziStrength.Damage(damage), high ? 2.2f : 1.1f, -1f, pawn));
                 YunjianziEmp.Apply(target, pawn, damage * .5f);
                 if (target is Pawn hit && hit.Spawned && !hit.Dead)
                     hit.stances?.stunner.StunFor(stun, pawn, addBattleLog: false);

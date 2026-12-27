@@ -24,22 +24,21 @@
   </MilianModification.MilianComponentDef>
   <MilianModification.MilianComponentDef ParentName="YJZ_ReactorBase">
     <defName>YJZ_ReactorIntact</defName><label>完整的云间反应炉</label>
-    <description>我用真玉钢护住炉心，再让天工机簧调节日凌晶的出力。
+    <description>我将辉钢拉成细丝，绕在真玉钢炉心上。合上胸甲，静听片刻，竟也有了呼吸般的起伏。
 
 三种神机均可安装，占用唯一的躯干槽，每日补充 50 点电量。工作仍耗电，外接充电时暂停自充。由合玉炉制作。</description>
     <descriptionHyperlinks><HediffDef>YJZ_ReactorIntact</HediffDef></descriptionHyperlinks>
-    <statBases><WorkToMake>12000</WorkToMake></statBases>
+    <statBases><WorkToMake>4500</WorkToMake></statBases>
     <graphicData><texPath>Yunjianzi/Items/Components/ReactorIntact</texPath></graphicData>
     <costList Inherit="False">
-      <YJZ_TrueJadeSteel>24</YJZ_TrueJadeSteel>
-      <Milira_SolarCrystal>6</Milira_SolarCrystal>
-      <ComponentSpacer>2</ComponentSpacer>
-      <YJZ_Item_HeavenSpring>1</YJZ_Item_HeavenSpring>
+      <YJZ_TrueJadeSteel>8</YJZ_TrueJadeSteel>
+      <Milira_SplendidSteel>21</Milira_SplendidSteel>
+      <ComponentIndustrial>2</ComponentIndustrial>
     </costList>
     <recipeMaker Inherit="False">
       <recipeUsers><li>YJZ_Building_TrueJadeForge</li></recipeUsers>
       <workSpeedStat>GeneralLaborSpeed</workSpeedStat><workSkill>Crafting</workSkill>
-      <skillRequirements><Crafting>10</Crafting></skillRequirements>
+      <skillRequirements><Crafting>6</Crafting></skillRequirements>
       <effectWorking>Smith</effectWorking><soundWorking>Recipe_Smith</soundWorking>
     </recipeMaker>
     <milianComponent><installHediff>YJZ_ReactorIntact</installHediff></milianComponent>

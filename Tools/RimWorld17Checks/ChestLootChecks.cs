@@ -151,17 +151,17 @@ namespace Yunjianzi
         {
             Building_TreasureCasket storage=chest;
             var jianmu=DefDatabase<ThingDef>.GetNamed("YJZ_TreasureCasket");
-            Check(storage.StorageAvailable && storage.StorageStackCapacity==30,"Shared storage state/capacity incorrect");
+            Check(storage.StorageAvailable && storage.StorageStackCapacity==200,"Cargo capacity incorrect");
             Check(chest.def.inspectorTabs.SequenceEqual(jianmu.inspectorTabs),"Daily storage tabs differ from Jianmu");
-            Check(chest.def.building.fixedStorageSettings.filter.AllowedThingDefs.OrderBy(d=>d.defName).SequenceEqual(jianmu.building.fixedStorageSettings.filter.AllowedThingDefs.OrderBy(d=>d.defName)),"Storage category filters differ");
+            Check(chest.GetParentStoreSettings().filter.Allows(ThingDefOf.Steel),"Storage filter excludes supplies");
             Check(chest.GetComp<CompForbiddable>()!=null,"Forbid command missing");
             var steel=ThingMaker.MakeThing(ThingDefOf.Steel);steel.stackCount=3;
             GenSpawn.Spawn(steel,chest.Position,chest.Map);
-            Check(ITab_YunjianziCasketContents.Contents(chest).Contains(steel) && storage.StoredStackCount==1 && storage.StoredMass>0,"Shared contents tab fails to list stored stack");
+            Check(ITab_YunjianziCasketContents.Contents(chest).Contains(steel) && storage.StoredStackCount==1,"Shared contents tab fails to list stored stack");
             Check(TreasureCasketDrawUtility.IsStoredInCasket(steel),"Stored item not concealed");
-            Check(chest.GetInspectString().Contains("1 / 30") && !chest.GetInspectString().Contains("封印"),"Daily inspection differs or still sealed");
+            Check(!chest.GetInspectString().Contains("物品重量") && !chest.GetInspectString().Contains("封印"),"Unexpected storage statistics or still sealed");
             steel.Destroy();
-            Pass("shared Jianmu daily storage tabs, filters, forbid control, contents listing, hidden stacks and capacity inspection; no lamps/life support; anonymous relic names");
+            Pass("200-stack cargo storage, filters, forbid control, contents listing and hidden stacks; no lamps/life support; anonymous relic names");
         }
     }
 }

@@ -23,7 +23,7 @@ namespace Yunjianzi
             yield return new Command_Toggle {
                 defaultLabel="御气抚筝",
                 defaultDesc="在白玉修行台打坐时，以气拨动同室最近的一架空闲云间玉筝。保留修行台与设施的加成，并发挥「琴心」。无琴时照常打坐。",
-                icon=YJZGuzhengDefOf.YJZ_Building_Guzheng.uiIcon,
+                icon=YunjianziUtilityTextures.RoomZither,
                 isActive=()=>roomZither,toggleAction=()=>roomZither=!roomZither
             };
         }

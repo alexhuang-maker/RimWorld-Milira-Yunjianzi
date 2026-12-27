@@ -18,11 +18,11 @@ namespace Yunjianzi
             get
             {
                 float factor=PassiveFactor;
-                if(!Fighting) return .0012f*factor;
+                if(!Fighting) return .0012f*YunjianziStrength.Recovery*factor;
                 // Double the combined affix bonus once. Equipment keeps its normal rate,
                 // and even a dedicated recovery build still recovers faster at rest.
                 float equipment=RobeBaseRecovery*CloudSwordArrayRecoveryFactor;
-                return .00048f*(factor+(factor-equipment));
+                return .00048f*YunjianziStrength.Recovery*(factor+(factor-equipment));
             }
         }
         internal string SpiritTip => $"{(Fighting?"戒备":"日常")}回灵每小时 +{PassivePerSecond*GenDate.TicksPerHour/60f:0.#%}。戒备时，泉涌、枯荣和潮生合计提供的自然回灵加成翻倍。打坐与抚筝可更快回满。";
@@ -103,7 +103,7 @@ namespace Yunjianzi
             var cmd=new Command_Action{
                 defaultLabel="灵力调度",
                 defaultDesc=SpiritTip+"\n用当前灵力赶工、补剑罡或支援 18 格内可见的绑定神机。超频持续 4 小时，启动至少需 25 点电量。补剑罡冷却 2 小时，接引冷却 4 小时。\n在聚元池 8 格内存取，每次最多转移灵力上限的 25%，间隔 1 小时。以上均不消耗修为。",
-                icon=YunjianziOptionalBuildingDefs.SpiritConvergencePool.uiIcon,
+                icon=YunjianziAbilityTextures.SpiritTransfer,
                 action=OpenSpiritControl
             };
             if(!CanDirect)cmd.Disable("需要清醒且能行动的云间子，闭关时不可调度。");
