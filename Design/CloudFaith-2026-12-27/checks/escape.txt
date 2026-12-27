@@ -1,0 +1,37 @@
+Practice audit loaded
+PASS no command outside retreat
+PASS active retreat has an emergency command
+PASS confirmation has both choices
+PASS cancel leaves progress and price untouched
+PASS early exit halves only cultivation and allows low energy
+PASS active retreat has an emergency command
+PASS stale callback cannot consume another retreat
+PASS new attempt can complete normally
+PASS active retreat has an emergency command
+PASS ward active before leaving
+PASS mid-retreat save restores command
+PASS confirmation has both choices
+PASS single charge, unchanged realm and learned skills, immediate draft
+PASS platform released
+PASS melee order accepted immediately
+PASS no fasting tip before Zifu
+PASS early realm unaffected
+PASS promotion sets both floors without joy
+PASS two reflections share identical fasting rules from Zifu
+PASS fed and rested pawn can lose both needs
+PASS natural fall stops at 70% with no free joy
+PASS instant depletion is clamped
+PASS meal improves food and recreation 0.150 -> 0.200
+PASS resting while awake is not sleep
+PASS floor leaves enough room for ordinary sleep
+PASS vanilla lay-down job actually enters sleep
+PASS sleep restores rest and recreation 0.200 -> 0.247
+PASS regular colonists have no floor
+PASS Huashen retains the same floor
+PASS empty blade does not force meditation at max cultivation
+PASS meditation multiplier adds no charges
+PASS one hour of ordinary time charges one empowered hit
+PASS hit consumes one charge
+PASS six charges capped after seven hours
+PASS no charge without the trait
+COMPLETE

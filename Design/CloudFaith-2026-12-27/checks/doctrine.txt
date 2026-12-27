@@ -1,0 +1,85 @@
+Practice audit loaded
+PASS initial inheritance 10/100
+PASS own residence
+离练气圆满还差 90 修为。
+白玉修行台 ×3　按静坐还需约 50 小时。
+白玉修行台闭关全程约 8 小时。
+驻地追兵最早约 480 小时后抵达。
+PASS new route
+PASS crane pre-purple gate
+PASS purple unlock
+Founding:  classic=False home=True
+PASS founding command
+PASS two exclusive memes and crane crest
+PASS mandatory charity, indifference to corpses, strict precepts
+PASS all three qilin stages venerated
+PASS three named relics
+PASS two exclusive memes and crane crest
+PASS mandatory charity, indifference to corpses, strict precepts
+PASS all three qilin stages venerated
+PASS three named relics
+PASS actual culture, god, leader, no mass conversion
+PASS old leader released, no duplicate creation or nonbeliever dispatch
+PASS invalid target no charge
+PASS pool guided conversion
+PASS pool guided conversion
+PASS below 100% ineligible
+PASS pool guided conversion
+PASS full faith stops further charges
+PASS both meme factors on ordinary convert
+PASS sermon cooldown
+PASS moral guide available with 3 believers:
+PASS leader and preacher stay home
+minerals=Milira_SunPlateSteel,Plasteel,Silver,Jade,Steel,Uranium,ComponentIndustrial,Gold crops=YJZ_CloudGrain,WoodLog,RawHops,RawPotatoes,SmokeleafLeaves,Chocolate,Cloth,Hay,Milira_SunLightFruit,YJZ_MoonBloom,Dye,RawToxipotato,YJZ_Lingzhi,RawCorn,RawRice,PsychoidLeaves,MedicineHerbal,RawBerries,RawFungus,DevilstrandCloth
+PASS scan, crops and realm limits
+PASS wash leaves prisoner and resistance intact
+PASS rain heals prisoner and colonist together
+PASS no duplicate purchase or decay at low energy
+PASS one effective hour of prayer
+PASS forecast stacks three durations
+PASS eligible to depart:
+PASS dispatch
+PASS one holder, 5 days, teacher retained
+PASS no roof punching or lost shipment
+PASS one physical pod on schedule, no return
+PASS interactive dispatch letter
+PASS two exclusive memes and crane crest
+PASS mandatory charity, indifference to corpses, strict precepts
+PASS all three qilin stages venerated
+PASS three named relics
+PASS prayer survives save
+PASS roles survive reload
+PASS deep owner, equipment, ideology and schedule survive reload
+PASS reply dispatches gift only once
+PASS golden core 4 days
+now=605000 due=845000 trips=2 faith=93 active=True realm=4 target=RawRice duty=Preach home=True
+PASS preaching adds incense
+PASS divine 3 days
+now=785000 due=965000 trips=3 faith=101 active=True realm=5 target=RawRice duty=Explore home=True
+PASS continued off-map until recall
+PASS mined and harvested products physically landed
+PASS faith replenishes energy
+PASS removing shrine preserves member
+PASS same person recalled once at new shrine
+PASS spawned relic 归云铃, 圣物
+PASS spawned relic 济世愿书, 圣物
+PASS spawned relic 照心鉴, 圣物
+PASS relic income
+PASS insufficient incense and wrong founder
+PASS active retreat has an emergency command
+PASS golden guard charged only at entry
+PASS guard preserved across save, no second charge
+PASS confirmation has both choices
+PASS guarded exit retains 90 percent
+PASS retreat 3 in 18.286h (current Wait_MaintainPosture (Job_48))
+PASS guarded breakthrough price and duration 24
+PASS rest available before guarded spirit retreat
+PASS retreat 4 in 36.572h (current Wait_MaintainPosture (Job_50))
+PASS respite and guard work together
+PASS guarded breakthrough price and duration 60
+PASS two exclusive memes and crane crest
+PASS mandatory charity, indifference to corpses, strict precepts
+PASS all three qilin stages venerated
+PASS three named relics
+PASS legacy save keeps name, roles, incense, letter and envoy
+COMPLETE

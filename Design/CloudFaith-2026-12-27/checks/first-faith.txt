@@ -1,0 +1,46 @@
+Practice audit loaded
+PASS initial inheritance 10/100
+PASS own residence
+离练气圆满还差 90 修为。
+白玉修行台 ×3　按静坐还需约 50 小时。
+白玉修行台闭关全程约 8 小时。
+驻地追兵最早约 480 小时后抵达。
+PASS new route
+PASS crane pre-purple gate
+PASS purple unlock
+Founding:  classic=False home=True
+PASS founding command
+PASS actual culture, god, leader, no mass conversion
+PASS old leader released, no duplicate creation or nonbeliever dispatch
+PASS invalid target no charge
+PASS pool guided conversion
+PASS pool guided conversion
+PASS below 100% ineligible
+PASS pool guided conversion
+PASS full faith stops further charges
+PASS sermon cooldown
+PASS moral guide available with 3 believers:
+PASS leader and preacher stay home
+minerals=Milira_SunPlateSteel,Plasteel,Silver,Jade,Steel,Uranium,ComponentIndustrial,Gold crops=YJZ_CloudGrain,WoodLog,RawHops,RawPotatoes,SmokeleafLeaves,Chocolate,Cloth,Hay,Milira_SunLightFruit,YJZ_MoonBloom,Dye,RawToxipotato,YJZ_Lingzhi,RawCorn,RawRice,PsychoidLeaves,MedicineHerbal,RawBerries,RawFungus,DevilstrandCloth
+PASS scan, crops and realm limits
+PASS wash leaves prisoner and resistance intact
+PASS eligible to depart:
+PASS dispatch
+PASS one holder, 5 days, teacher retained
+PASS no roof punching or lost shipment
+PASS one physical pod on schedule, no return
+PASS interactive dispatch letter
+PASS roles survive reload
+PASS deep owner, equipment, ideology and schedule survive reload
+PASS reply dispatches gift only once
+PASS golden core 4 days
+now=605000 due=845000 trips=2 faith=25 active=True realm=4 target=RawRice duty=Preach home=True
+PASS preaching adds incense
+PASS divine 3 days
+now=785000 due=965000 trips=3 faith=33 active=True realm=5 target=RawRice duty=Explore home=True
+PASS continued off-map until recall
+PASS mined and harvested products physically landed
+PASS faith replenishes energy
+PASS removing shrine preserves member
+PASS same person recalled once at new shrine
+COMPLETE

@@ -1,0 +1,84 @@
+Practice audit loaded
+PASS twenty-four active listening room designs
+PASS YJZ_Decor_Tea cost, menu, four materials
+PASS YJZ_Decor_Ink cost, menu, four materials
+PASS YJZ_Decor_Plum cost, menu, four materials
+PASS YJZ_Decor_Chess cost, menu, four materials
+PASS YJZ_Decor_Pine cost, menu, four materials
+PASS YJZ_Decor_Incense cost, menu, four materials
+PASS YJZ_Decor_Mending cost, menu, four materials
+PASS YJZ_Decor_Mulberry cost, menu, four materials
+PASS YJZ_Decor_Lamp cost, menu, four materials
+PASS YJZ_Decor_Pendant cost, menu, four materials
+PASS YJZ_Decor_Peak cost, menu, four materials
+PASS YJZ_Decor_Coral cost, menu, four materials
+PASS YJZ_Decor_Hare cost, menu, four materials
+PASS YJZ_Decor_Jingwei cost, menu, four materials
+PASS YJZ_Decor_Crane cost, menu, four materials
+PASS YJZ_Decor_Censer cost, menu, four materials
+PASS YJZ_Decor_SwordRest cost, menu, four materials
+PASS YJZ_Decor_Herb cost, menu, four materials
+PASS YJZ_Decor_Cloak cost, menu, four materials
+PASS YJZ_Decor_Star cost, menu, four materials
+PASS YJZ_Decor_Basin cost, menu, four materials
+PASS YJZ_Decor_Pack cost, menu, four materials
+PASS YJZ_Decor_Slips cost, menu, four materials
+PASS YJZ_Decor_Gourd cost, menu, four materials
+PASS no build or copy for Band
+PASS no build or copy for Bend
+PASS no build or copy for Knot
+PASS no build or copy for Tip
+PASS no build or copy for Fork
+PASS fabric and cushion directions
+PASS wall required
+PASS one hanging per wall face above table
+PASS absence before floor installed
+PASS no double overlay
+PASS floor and walkability preserved
+PASS shrine presence with no room constraints
+PASS other precepts unaffected
+PASS does not satisfy other ideoligions
+PASS unowned floor ignored
+PASS outdoors cannot bypass room requirements
+PASS indoor shrine passes, fully met rooms skipped on request
+PASS unmet requirements, alert target
+PASS no physical columns, vanilla demand active
+PASS crane waives columns and clears the alert
+PASS other missing items remain, no column in explanation
+PASS crane succeeds alongside unmet vanilla altar
+PASS vanilla altar still requires columns after removing crane
+PASS reinstalling crane clears alert without editing saved demand
+PASS saved column alternatives with only Column left
+PASS column may occur anywhere in an acceptable pillar list
+PASS non-column alternative counts remain mandatory
+PASS vanilla altar with saved pillar alternatives still needs columns
+PASS saved pillar alternatives clear when the crane returns
+PASS shrine requirement restored after removal
+PASS floor and furniture in both placement orders
+PASS wall shelves, hangings, cushions and desks in all four directions
+PASS paired mounts 0
+PASS paired mounts 1
+PASS paired mounts 2
+PASS paired mounts 3
+PASS paired mounts 4
+PASS paired mounts 5
+PASS four myth variants and six wall designs in every orientation
+PASS daily wall pieces require a wall
+PASS burner has smoke only, no light or ticker
+PASS nine daily life pieces installed in all four directions
+PASS single right-click dropdown YJZ_ListeningRoomTables
+PASS distinct placed icons 8
+PASS right-click variant selected 听雨小几 · 扶桑载日
+PASS single right-click dropdown YJZ_ListeningRoomHangings
+PASS distinct placed icons 8
+PASS right-click variant selected 听雨壁挂 · 晾符
+PASS single wall size restored 0
+PASS single wall size restored 1
+PASS single wall size restored 2
+PASS single wall size restored 3
+PASS single wall size restored 4
+PASS single wall size restored 5
+PASS single right-click dropdown YJZ_MountainLiving
+PASS distinct placed icons 7
+PASS right-click variant selected 山居日用 · 拭剑架
+COMPLETE
