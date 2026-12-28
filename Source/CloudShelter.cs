@@ -156,6 +156,7 @@ namespace Yunjianzi
             if(f.rescue!=quest||f.rescuePaid||!f.Active||maid.MapHeld!=map)return;
             f.rescuePaid=true;
             f.Embrace(maid,1f);
+            f.Admit(maid,true);
             var social=maid.skills.GetSkill(SkillDefOf.Social);
             social.Level=Math.Min(SkillRecord.MaxLevel,social.levelInt+7);
             social.passion=Passion.Major;

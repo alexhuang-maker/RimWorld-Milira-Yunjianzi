@@ -136,20 +136,29 @@ namespace Yunjianzi
                 var pool=spring.TryGetComp<CompJadeSpring>();
                 pool.reserve=1200;
                 Check(pool.Online && !SpringBelief.Cast(pool,agent,true) && pool.reserve==1200,"invalid target no charge");
-                for(int i=0;i<8 && !f.Devout(agent);i++)
+                for(int i=0;i<8 && !f.Certain(agent);i++)
                 {
                     Check(SpringBelief.Cast(pool,agent,false),"pool guided conversion");
-                    if(agent.Ideo==draft && !f.Devout(agent)) Check(f.AwayBlock(agent,altar)!=null,"below 100% ineligible");
+                    if(agent.Ideo==draft && !f.Certain(agent)) Check(f.AwayBlock(agent,altar)!=null,"below 100% ineligible");
                 }
                 agent.ideo.OffsetCertainty(-.01f);
-                Check(!f.Devout(agent) && f.AwayBlock(agent,altar)!=null,"99 percent barred");
+                Check(!f.Certain(agent) && f.AwayBlock(agent,altar)!=null,"99 percent barred");
                 agent.ideo.Reassure(1f);
-                Check(f.Devout(agent) && pool.reserve<1200 && !SpringBelief.Cast(pool,agent,false),"full faith stops further charges");
+                Check(f.Certain(agent) && pool.reserve<1200 && !SpringBelief.Cast(pool,agent,false),"full faith stops further charges");
                 Check(Math.Abs(Stat("IncomingDamageFactor")-incoming)<.001f && Math.Abs(Stat("InjuryHealingFactor")-healing)<.001f,"retired combat factors absent on ordinary convert");
+                Check(!f.Devout(agent)&&f.AwayBlock(agent,altar)!=null,"pool faith alone never bypasses personal transmission");
+                f.Teach(agent);
+                Check(f.Devout(agent)&&f.PersonalLimit==1&&f.DevoutCount==1,"personal transmission takes free slot");
+                f.teachReady=Now;
+                Check(f.TeachBlock(guide)!=null,"cannot teach beyond cap");
+                f.OpenSky();f.faith=40;
+                Check(f.Build(f.sky[0],Palace.Heart)&&f.Build(f.sky[1],Palace.Companion)&&f.PersonalLimit==5,"more disciples after building");
                 f.Teach(guide);
                 Check(f.teachReady==Now+GenDate.TicksPerDay && f.TeachBlock(guide)!=null,"sermon cooldown");
                 guide.ideo.SetIdeo(draft);
                 guide.ideo.Reassure(10f);
+                if(!f.Devout(guide)){f.teachReady=Now;f.Teach(guide);}
+                Check(f.Devout(guide),"founder admits teacher");
                 Check(f.GuideBlock(guide)==null,"moral guide available with 3 believers: "+f.GuideBlock(guide));
                 f.Appoint(guide);
                 Check(f.Teacher==guide && f.AwayBlock(guide,altar)!=null && f.AwayBlock(pawn,altar)!=null,"leader and preacher stay home");
@@ -203,7 +212,7 @@ namespace Yunjianzi
                 Check(f.AwayBlock(agent,altar)==null,"eligible to depart: "+f.AwayBlock(agent,altar));
                 Check(f.Dispatch(agent,altar,ThingDefOf.Steel,CloudDuty.Gather),"dispatch");
                 var m=f.missions.Single();
-                Check(!agent.Spawned && m.Member==agent && m.due==Now+300000 && f.Teacher?.thingIDNumber==guideId,"one holder, 5 days, teacher retained");
+                Check(!agent.Spawned && m.Member==agent && m.due==Now+480000 && f.Teacher?.thingIDNumber==guideId,"one holder, 8 days, teacher retained");
                 var hidden = CellRect.CenteredOn(altar.Position,72).ClipInsideMap(map)
                     .Where(cell=>!cell.Roofed(map)).ToList();
                 foreach(var cell in hidden) map.roofGrid.SetRoof(cell,RoofDefOf.RoofConstructed);
@@ -213,7 +222,7 @@ namespace Yunjianzi
                 foreach(var cell in hidden) map.roofGrid.SetRoof(cell,null);
                 At(f.nextRetry);f.GameComponentTick(); f.GameComponentTick();
                 Check(m.trips==1 && f.freight.Count==0 && !agent.Spawned && map.listerThings.ThingsOfDef(ThingDefOf.DropPodIncoming).Count>0,"one retry without duplicate production or return");
-                Check(f.lastReport.Contains("这五日共有 1 位") && !Find.LetterStack.LettersListForReading.OfType<CloudDispatchLetter>().Any(),"one aggregate report replaces per-pawn choice");
+                Check(f.lastReport.Contains("本趟共有 1 位") && !Find.LetterStack.LettersListForReading.OfType<CloudDispatchLetter>().Any(),"one aggregate report replaces per-pawn choice");
                 lastDue=m.due;
                 faithBook.away=true;Next();return false;
             }
@@ -253,7 +262,7 @@ namespace Yunjianzi
             }
             if(phase==10 || phase==11)
             {
-                Check(f.ideo.PreceptsListForReading.OfType<Precept_Relic>().Count(r=>r.GeneratedRelic!=null)==3 && f.Daily==4,"three historical objects kept without relic income");
+                Check(f.ideo.PreceptsListForReading.OfType<Precept_Relic>().Count(r=>r.GeneratedRelic!=null)==3 && f.personal.Count>=2 && f.DevoutCount==1 && f.Daily==3,"legacy disciples preserved with one active teacher and no relic income");
                 Check(pawn.jobs.curDriver is JobDriver_YunjianziBreakthrough {Guarded:true,paidIncense:24} && f.faith==100,"legacy meditation preserved without charging");
                 if(phase==10){GameDataSaveLoader.SaveGame("OldAgain");Reload(11,"OldAgain");return false;}
                 return true;
@@ -324,7 +333,7 @@ namespace Yunjianzi
                 mission.Member.Ideo==f.ideo && !mission.Member.Spawned,"deep owner, equipment, ideology and schedule survive reload");
             Check(f.remainder==6 && f.lastReport!=null,"saved aggregate balance and report");
             c.RealmHediff.Severity=4;
-            Check(f.Change(mission,Def("RawRice"),CloudDuty.Preach) && mission.due==Now+240000,"golden core 4 days");
+            Check(f.Change(mission,Def("RawRice"),CloudDuty.Preach) && mission.due==Now+480000,"golden core base 8 days");
             int faithBefore=f.faith;
             void HourlyDelivery()
             {
@@ -335,7 +344,7 @@ namespace Yunjianzi
             HourlyDelivery();
             Check(mission.trips==2 && f.faith>=faithBefore+16,"preaching adds incense");
             c.RealmHediff.Severity=5;
-            Check(f.Change(mission,Def("RawRice"),CloudDuty.Explore) && mission.due==Now+180000,"divine 3 days");
+            Check(f.Change(mission,Def("RawRice"),CloudDuty.Explore) && mission.due==Now+480000,"divine base 8 days");
             HourlyDelivery();
             Check(mission.trips==3 && f.missions.Count==1,"continued off-map until recall");
             int Count(ThingDef d) => map.listerThings.ThingsOfDef(d).Sum(t=>t.stackCount);
@@ -347,7 +356,7 @@ namespace Yunjianzi
             Check(Count(ThingDefOf.Steel)>steel && Count(Def("RawRice"))>rice,"mined and harvested products physically landed");
             c.Energy=0;
             int stock=f.faith;
-            f.Restore();
+            f.TryRestore(c);
             Check(c.Energy>0 && f.faith==stock-10,"faith replenishes energy");
             Pawn person=mission.Member;
             a.DeSpawn();
@@ -357,7 +366,7 @@ namespace Yunjianzi
             Check(f.Daily==4,"only teacher and one member contribute");
             WardRealm(3);
             c.AddCultivation(c.Missing,false);
-            f.OpenSky();f.faith=79;
+            f.sky.Clear();f.OpenSky();f.faith=79;
             Check(!c.CanBreakthrough && f.Build(f.sky[0],Palace.Heart) && !c.CanBreakthrough && f.Improve(f.sky[0]) && c.CanBreakthrough,"manual construction and upgrade before golden retreat");
             Check(!f.CanPay(pawn,true) && f.faith==19 && !f.CanPay(person,true),"insufficient incense and wrong founder");
             f.faith=120;

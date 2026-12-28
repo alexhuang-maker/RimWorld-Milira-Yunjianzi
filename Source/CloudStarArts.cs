@@ -10,17 +10,6 @@ namespace Yunjianzi
 {
     public sealed partial class CloudFaith
     {
-        internal Command_Action RestoreCommand()
-        {
-            var cmd=new Command_Action {
-                defaultLabel="百川归元",icon=CloudStarWindow.Crest,
-                defaultDesc=$"回复灵力上限的 {RestorePercent}%。优先使用储备，余 {stored} 次。无储备时消耗 10 香火，现有 {faith}。",
-                action=()=>WarnBefore(RestorePrice,Restore)
-            };
-            if (!CanRestore) cmd.Disable(faith<RestorePrice?"香火不足":"灵力已满");
-            return cmd;
-        }
-
         // Reassure scales its argument by pawn stats. Star powers grant fixed percentage points.
         static readonly AccessTools.FieldRef<Pawn_IdeoTracker,float> Certainty =
             AccessTools.FieldRefAccess<Pawn_IdeoTracker,float>("certaintyInt");
@@ -38,7 +27,7 @@ namespace Yunjianzi
                 if(p.Dead||!p.RaceProps.Humanlike||p.DevelopmentalStage.Baby()||p.IsQuestLodger()||
                     p.ideo==null||!p.IsPrisonerOfColony&&!p.IsSlaveOfColony&&
                     !(p.IsFreeNonSlaveColonist&&p.HomeFaction==Faction.OfPlayer))continue;
-                if(converts ? p.Ideo!=ideo : p.Ideo==ideo&&!Devout(p))yield return p;
+                if(converts ? p.Ideo!=ideo : p.Ideo==ideo&&!Certain(p))yield return p;
             }
         }
 
@@ -52,8 +41,6 @@ namespace Yunjianzi
             int rank=Level(Palace.Balance);
             return Math.Max(1,cost-(rank>0?1+rank:0));
         }
-        IEnumerable<CloudMission> SlowTrips=>missions.Where(m=>m.due>Now+GenDate.TicksPerDay && m.Member!=null)
-            .OrderByDescending(m=>m.due);
         internal string SpellBlock(Palace id,Thing altar)
         {
             if(!Shrine(altar)||Level(id)==0||StarRule.ById[id].Cost==0)return "尚未得此神通";
@@ -61,11 +48,9 @@ namespace Yunjianzi
             if(faith<SpellPrice(id))return "香火不足";
             return id switch {
                 Palace.Convert when !Listeners(altar,true).Any()=>"本图没有可改信者",
-                Palace.Reservoir when stored>0=>"请先用完储备",
                 Palace.Sermon when !Listeners(altar,false).Any()=>"本图无人需要坚信",
                 Palace.Voyage when fullUntil>Now=>"引路仍在生效",
                 Palace.Aid when !Wounded(altar).Any()=>"本图无人需要疗伤",
-                Palace.Hasten when !SlowTrips.Any()=>"没有明日之后回报的门人",
                 Palace.Echo when teachReady<=Now=>"请先使用普通讲道",
                 _=>null
             };
@@ -80,7 +65,6 @@ namespace Yunjianzi
                     if(!Listeners(altar,true).Contains(target))return false;
                     Embrace(target,.25f*(1+rank));
                     break;
-                case Palace.Reservoir:stored=1+rank;break;
                 case Palace.Sermon:
                     foreach(var p in Listeners(altar,false).ToList())AdjustBelief(p,.05f*(3+rank));
                     break;
@@ -88,10 +72,6 @@ namespace Yunjianzi
                 case Palace.Aid:
                     foreach(var p in Wounded(altar).OrderBy(p=>p.health.summaryHealth.SummaryHealthPercent).Take(rank).ToList())
                         HolyLight.Restore(p,12);
-                    break;
-                case Palace.Hasten:
-                    foreach(var m in SlowTrips.Take(rank).ToList())
-                        m.due=Math.Max(Now+GenDate.TicksPerDay,m.due-GenDate.TicksPerDay);
                     break;
                 case Palace.Echo:teachReady=Now;break;
                 default:return false;

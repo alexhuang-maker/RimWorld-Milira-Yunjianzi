@@ -50,7 +50,6 @@ namespace Yunjianzi
         internal static List<ThingDef> Crops => crops ??= Products(DefDatabase<ThingDef>.AllDefsListForReading
             .Where(d => d.plant is { Sowable:true, Harvestable:true }).Select(d => d.plant.harvestedThingDef));
         internal static bool Valid(ThingDef target) => Minerals.Contains(target) || Crops.Contains(target);
-        internal static int Days(int realm) => Mathf.Clamp(8-realm,3,5);
         internal static int Cost(CloudDuty duty) => duty == CloudDuty.Explore ? 5 : 3;
         internal static string Name(CloudDuty duty) => duty switch {
             CloudDuty.Preach => "游方传道", CloudDuty.Explore => "探访遗迹", _ => "专心采集"
@@ -119,7 +118,7 @@ namespace Yunjianzi
             if (rescue?.State==QuestState.Ongoing && rescue.GetFirstPartOfType<QuestPart_CloudShelter>()?.maid==p)
                 return "请先击退追兵";
             if (p == Teacher || ideo.GetRole(p) != null) return "请先卸任";
-            if (!Devout(p)) return "须信奉本教且确信度达到 100%";
+            if (!Devout(p)) return "须由云间子亲传并达到 100% 确信度";
             if (p.Downed || p.InMentalState || p.Drafted || !p.Awake() || p.health.hediffSet.BleedRateTotal > 0)
                 return "须清醒、未征召、无流血且行动自如";
             if (p.GetLord() != null || p.carryTracker?.CarriedThing != null)
@@ -133,7 +132,7 @@ namespace Yunjianzi
             var map = p.Map;
             var cell = p.Position;
             var m = new CloudMission { target=target, duty=duty, home=map.uniqueID,
-                due=Now + TripDays(missions.Count)*GenDate.TicksPerDay };
+                due=Now + TripDays*GenDate.TicksPerDay };
             p.jobs.StopAll();
             p.DeSpawn();
             if (!m.holder.TryAdd(p,false))
@@ -141,7 +140,6 @@ namespace Yunjianzi
                 GenSpawn.Spawn(p,cell,map);
                 return false;
             }
-            if (nextSummary == 0) RestartBatch();
             missions.Add(m);
             RefreshMembership();
             return true;
@@ -163,7 +161,6 @@ namespace Yunjianzi
                 nearPlaceValidator:c => c.Standable(map) && !c.Fogged(map) && !c.GetTerrain(map).exposesToVacuum &&
                     c.GetFirstPawn(map) == null && !c.ContainsStaticFire(map))) return false;
             missions.Remove(m);
-            ReconcileKin();
             RefreshMembership();
             if (notify) Messages.Message($"{p.LabelShort}已应召归来。",p,MessageTypeDefOf.PositiveEvent,false);
             return true;
@@ -174,10 +171,9 @@ namespace Yunjianzi
             if (!missions.Contains(m) || !Active || !CloudHarvest.Valid(target) || Realm < CloudHarvest.Cost(duty)) return false;
             if (m.target != target || m.duty != duty)
             {
-                m.due = Now + TripDays(missions.IndexOf(m))*GenDate.TicksPerDay;
+                m.due = Now + TripDays*GenDate.TicksPerDay;
                 m.target = target;
                 m.duty = duty;
-                ReconcileKin();
             }
             return true;
         }
@@ -198,7 +194,7 @@ namespace Yunjianzi
             int count = CloudHarvest.Yield(m.Member,m.target,realm,HarvestDuty(duty));
             // Tenths are shared across all people and trips, with no floating point drift.
             int credit = remainder + CloudHarvest.Incense(realm,duty)*12;
-            int earned = credit / 10 + RoadBonus(m) + Spread(m);
+            int earned = credit / 10 + RoadBonus(m);
             remainder = credit % 10;
             faith += earned;
             Record($"{m.Member.LabelShort} · {CloudHarvest.Name(duty)}",earned);
@@ -212,7 +208,7 @@ namespace Yunjianzi
                 cargo += $"，另得{reward.label} ×{extra}";
             }
             m.trips++;
-            m.due = Now + GenDate.TicksPerDay*TripDays(missions.IndexOf(m));
+            m.due = Now + GenDate.TicksPerDay*TripDays;
             m.opportunity = new EnvoyReport(m,duty);
             reports.Add(new CloudReport {
                 name=m.opportunity.name, id=m.opportunity.id, home=m.home, incense=earned,

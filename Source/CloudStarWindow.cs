@@ -140,10 +140,9 @@ namespace Yunjianzi
             Widgets.DrawBoxSolid(track,Night);
             track.width*=Mathf.Clamp01(pct);
             Widgets.DrawBoxSolid(track,new Color(.38f,.91f,.81f));
-            string price=f.stored>0?$"储备 {f.stored}":"香火 10";
-            if(Chip(new Rect(r.xMax-187,r.y+12,173,50),$"百川归元 · {price}",true,
-                f.CanRestore?null:c.Energy>=c.EnergyMax?"灵力已满":"香火不足",$"回复上限的 {f.RestorePercent}%。先用储备。"))
-                f.WarnBefore(f.RestorePrice,f.Restore);
+            var auto=new Rect(r.xMax-194,r.y+10,182,56);
+            Word(auto,"灵力低于 10% 自动回灵\n10 香火  ·  回复 50%",f.faith<CloudFaith.EmergencyCost?Mist:Gold,true,false,true);
+            TooltipHandler.TipRegion(auto,"每次回复灵力上限的 50%。香火不足时不触发。");
         }
 
         void Sky(Rect box)

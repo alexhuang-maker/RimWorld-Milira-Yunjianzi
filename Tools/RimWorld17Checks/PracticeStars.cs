@@ -147,9 +147,9 @@ namespace Yunjianzi
                 initialBalance=f.faith;
                 Save("StarGrid",9);return false;
             }
-            Check(f.Placed==9 && f.faith==initialBalance && f.Level(Palace.Heart)==3 && f.kin.Count==1 &&
-                f.Offering?.thingIDNumber==originalRelic && f.stored>0&&f.ledger.Count>0&&
-                Math.Abs(f.sky[1].x-.535f)<.001f,"9 seats, balances, charge, links, offering, positions restored");
+            Check(f.Placed==9 && f.faith==initialBalance && f.Level(Palace.Heart)==3 && f.ordinary==2000 && f.PersonalLimit==15 && f.TripDays==5 &&
+                f.Offering?.thingIDNumber==originalRelic && f.stored==0&&f.Devout(maid)&&f.ledger.Count>0&&
+                Math.Abs(f.sky[1].x-.535f)<.001f,"9 seats, balance, disciples, population, offering, positions restored");
             var relic=f.Offering;
             pawn.apparel.Remove(relic);
             Check(f.offering==-1 && CloudFaith.Bless(pawn,"water")==0,"removal clears original binding");
@@ -165,20 +165,22 @@ namespace Yunjianzi
             bool Build(int i,Palace id)=>f.Build(f.sky[i],id);
             void Rank(int i,int n=3){while(f.sky[i].level<n)Check(f.Improve(f.sky[i]),"upgrade "+f.sky[i].id);}
             bool Spell(Palace id,Pawn target=null){f.starsReady=Now;return f.Cast(id,altar,target);}
-            Check(!Build(0,Palace.Moon)&&Build(0,Palace.Heart)&&!Build(1,Palace.Heart)&&!Build(1,Palace.Lineage)&&
-                Build(1,Palace.Moon)&&Build(2,Palace.Reservoir)&&f.faith==10,"starter 30+10+10 and stage gates");
-            c.Energy=0;f.Restore();
-            Check(f.faith==0&&Math.Abs(c.Energy-c.EnergyMax*.3f)<.001f,"low-energy lunar conversion");
+            Check(f.PersonalLimit==1&&f.DevoutCount==1&&f.TripDays==8&&f.OrdinaryLimit==0,"one initial disciple, eight-day cycle");
+            Check(!StarRule.All.Any(t=>t.Id is Palace.Moon or Palace.Reservoir or Palace.Post or Palace.Freight)&&
+                StarRule.All.Length==17,"retired palaces absent");
+            Check(!Build(0,Palace.Hasten)&&Build(0,Palace.Heart)&&!Build(1,Palace.Heart)&&!Build(1,Palace.Lineage)&&
+                Build(1,Palace.Companion)&&Build(2,Palace.Convert)&&f.faith==10,"starter 30+10+10 and stage gates");
+            c.Energy=c.EnergyMax*.1f;
+            Check(!f.TryRestore(c)&&f.faith==10,"exactly 10 percent never fires");
+            c.Energy=c.EnergyMax*.09f;
+            Check(f.TryRestore(c)&&f.faith==0&&Math.Abs(c.Energy-c.EnergyMax*.59f)<.001f&&!f.TryRestore(c),"9 percent becomes 59 exactly once");
+            c.Energy=0;f.faith=9;
+            Check(!f.TryRestore(c)&&f.faith==9&&c.Energy==0,"no partial payment");
+            f.faith=10;c.CompTick();
+            Check(f.faith==0&&c.Energy>=c.EnergyMax*.5f&&c.Energy<c.EnergyMax*.52f,"automatic emergency restore in live pawn tick");
             f.faith=3000;
-            Rank(2);
-            Check(Spell(Palace.Reservoir)&&f.stored==4,"tier three reservoir");
-            Check(f.starsReady==Now+5*GenDate.TicksPerDay&&f.RestoreCommand().defaultLabel=="百川归元","shared five-day cooldown and emergency command");
+            Check(f.PersonalLimit==5&&f.Improve(f.sky[1])&&f.PersonalLimit==10&&f.Improve(f.sky[1])&&f.PersonalLimit==15,"5 10 15 capacity");
             int balance=f.faith;
-            c.Energy=c.EnergyMax;f.Restore();
-            Check(f.stored==4&&f.faith==balance,"no cost when full");
-            c.Energy=0;f.Restore();
-            Check(f.stored==3&&f.faith==balance&&Build(2,Palace.Convert)&&f.stored==3&&f.faith==balance-5&&!f.Cast(Palace.Convert,altar),
-                "reserve used before incense, paid charges and cooldown persist through swap");
             var captive=PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist,Faction.OfPirates);
             GenSpawn.Spawn(captive,Cell(4,3),map);
             captive.guest.SetGuestStatus(Faction.OfPlayer,GuestStatus.Prisoner);
@@ -198,23 +200,31 @@ namespace Yunjianzi
                 f.Improve(f.sky[0])&&f.faith==balance-30&&f.Level(Palace.Heart)==2&&f.Capacity==3&&
                 f.CanPay(pawn,false)&&!f.Improve(f.sky[0]),"rank two before golden core, no extra seats or early rank three");
             WardRealm(4);f.OpenSky();
-            Check(f.sky.Count==6&&f.sky[0].level==2&&f.PriceFor(f.sky[3],Palace.Post)==20&&
-                Build(1,Palace.Post)&&Build(2,Palace.Lineage)&&Build(3,Palace.Companion)&&Build(4,Palace.Freight)&&
-                Build(5,Palace.Road)&&f.TripDays(0)==3&&f.TripDays(1)==4&&f.BatchPeriod==240000,"six seats and independent clocks");
-            Check(f.Dispatch(maid,altar,ThingDefOf.Steel,CloudDuty.Preach)&&f.nextSummary==Now+240000,"dispatch maid with new shipping interval");
-            Rank(4);
-            Check(f.nextSummary==Now+120000&&f.BatchPeriod==120000,"freight upgrades use original batch start");
+            Check(f.sky.Count==6&&f.sky[0].level==2&&f.PriceFor(f.sky[3],Palace.Hasten)==20&&
+                Build(2,Palace.Lineage)&&Build(3,Palace.Hasten)&&Build(4,Palace.Sermon)&&Build(5,Palace.Road)&&
+                f.TripDays==7&&f.OrdinaryLimit==1000,"seven-day settlement, thousand followers");
+            int pawns=map.mapPawns.AllPawnsSpawned.Count;
+            for(int i=0;i<19;i++)f.ReceiveDaily();
+            Check(f.ordinary==95&&f.OrdinaryDaily==0,"under one hundred");
+            f.ReceiveDaily();
+            Check(f.ordinary==100&&f.OrdinaryDaily==1&&f.Growth==5,"one per hundred, no recursive growth");
+            Check(f.Dispatch(maid,altar,ThingDefOf.Steel,CloudDuty.Preach)&&f.Growth==5&&f.Daily==1,"away disciple still spreads without daily offering");
             var trip=f.missions.Single();
-            Check(trip.due==Now+180000&&Build(5,Palace.Hasten)&&Spell(Palace.Hasten)&&trip.due==Now+120000,"hasten current trip");
+            Check(trip.due==Now+420000&&f.Improve(f.sky[3])&&trip.due==Now+360000&&f.TripDays==6&&
+                f.Improve(f.sky[3])&&trip.due==Now+300000&&f.TripDays==5&&!Spell(Palace.Hasten),"passive 7 6 5 with one deadline");
             Check(Build(5,Palace.Voyage)&&Spell(Palace.Voyage)&&Build(5,Palace.Road),"voyage survives change");
-            void Ship(){trip.due=Now;f.Deliver(trip);}
-            balance=f.faith;Ship();
-            Check(f.faith==balance+20&&f.kin.Count==1&&f.ToggleKin(f.kin[0])&&
-                f.freight.First(x=>x.product==ThingDefOf.Steel).count==CloudHarvest.Yield(maid,ThingDefOf.Steel,4,CloudDuty.Gather),
-                "first trip new convert not yet paid, full goods");
-            balance=f.faith;Ship();
-            Check(f.faith==balance+22&&f.kin.Count==1&&f.Change(trip,ThingDefOf.Steel,CloudDuty.Gather)&&
-                !f.Linked(f.kin[0])&&f.Recall(trip,altar),"one generation only, slot and recall");
+            balance=f.faith;
+            f.Deliver(trip);Check(f.faith==balance&&f.freight.Count==0,"no early payout");
+            trip.due=Now;f.Deliver(trip);f.Deliver(trip);
+            Check(f.faith==balance+20&&f.ordinary==100&&f.freight.First(x=>x.product==ThingDefOf.Steel).count==
+                CloudHarvest.Yield(maid,ThingDefOf.Steel,4,CloudDuty.Gather),"only trip income, full goods");
+            f.CheckShipments();
+            Check(f.freight.Count==0&&f.reports.Count==0&&f.faith==balance+20&&f.Recall(trip,altar),"same tick shipment and one award");
+            for(int i=0;i<182;i++)f.ReceiveDaily();
+            Check(f.ordinary==1000&&f.OrdinaryDaily==10&&f.Growth==0,"first ordinary cap");
+            Check(f.Improve(f.sky[2])&&f.OrdinaryLimit==2000&&!f.Improve(f.sky[2]),"only two ordinary tiers");
+            for(int i=0;i<202;i++)f.ReceiveDaily();
+            Check(f.ordinary==2000&&f.OrdinaryDaily==20&&map.mapPawns.AllPawnsSpawned.Count==pawns,"two thousand without pawn generation");
             balance=f.faith;
             Check(!f.CanPay(pawn,false)&&!c.CompleteBreakthrough(4)&&f.Improve(f.sky[0])&&f.faith==balance-150&&
                 f.Level(Palace.Heart)==3&&f.Capacity==6&&f.CanPay(pawn,false),"rank three before spirit, no direct advancement");

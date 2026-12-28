@@ -23,16 +23,15 @@ namespace Yunjianzi
             Id=id; Name=name; Group=group; Limit=limit; MinRealm=minRealm;
             Cost=cost; Action=action; this.effect=effect; this.amounts=amounts;
         }
-        internal string Describe(int level) => string.Format(effect, amounts[Math.Clamp(level,1,3)-1]);
+        internal int MaxLevel=>amounts.Length;
+        internal string Describe(int level) => string.Format(effect, amounts[Math.Clamp(level,1,MaxLevel)-1]);
         internal static readonly StarRule[] All =
         {
-            new(Palace.Reservoir, "归元宫", "授法", 1, 3, 15, "蓄灵", "储存 {0} 次百川归元，用完后可再蓄。", "2", "3", "4"),
             new(Palace.Sermon, "传灯宫", "授法", 1, 3, 12, "传道", "同图本教信众确信度增加 {0} 个百分点，不占普通讲道次数。", "20", "25", "30"),
             new(Palace.Voyage, "引航宫", "授法", 1, 3, 20, "引路", "{0} 日内，游方传道按全额物资回报，香火不变。", "5", "7", "9"),
             new(Palace.Aid, "济世宫", "授法", 1, 3, 8, "救急", "救治至多 {0} 名伤势最重的伤员，每人至多 12 点。", "1", "2", "3"),
-            new(Palace.Hasten, "斗转宫", "授法", 1, 3, 15, "催归", "最晚回报的 {0} 名门人本趟提前一天，最早明天。", "1", "2", "3"),
+            new(Palace.Hasten, "斗转宫", "外派", 1, 3, 0, "回报", "门人每 {0} 日回报，香火和物资同到。未建为 8 日。", "7", "6", "5"),
             new(Palace.Echo, "回响宫", "授法", 1, 3, 10, "再讲", "当日再开放一次普通讲道，基础花费 {0} 点。", "10", "7", "4"),
-            new(Palace.Moon, "太阴宫", "圣宝阁", 1, 3, 0, "低灵回元", "灵力不超过25%时，百川归元回复上限的{0}%。", "30", "35", "40"),
             new(Palace.Rain, "天医宫", "圣宝阁", 1, 3, 0, "甘霖", "甘霖济伤降至 {0} 香火。", "16", "14", "12"),
             new(Palace.Mind, "文昌宫", "圣宝阁", 1, 3, 0, "明心", "众愿明心降至 {0} 香火。", "9", "8", "7"),
             new(Palace.Harmony, "同心宫", "圣宝阁", 1, 3, 0, "讲道", "普通讲道对本教信众再加 {0} 个百分点。", "10", "15", "20"),
@@ -42,10 +41,8 @@ namespace Yunjianzi
             new(Palace.Treasure, "奉宝阁", "中枢", 1, 3, 0, "供奉", "供奉一件道途法宝，获{0}级加成。", "1", "2", "3"),
             new(Palace.Home, "聚香殿", "香火", 2, 3, 0, "本地供奉", "一名留守虔信者每日另供 {0} 香火，一人一殿。", "1", "2", "3"),
             new(Palace.Road, "行愿殿", "香火", 2, 3, 0, "外派回报", "一名外派门人每趟另得 {0} 香火，一人一殿。", "1", "2", "3"),
-            new(Palace.Companion, "同游殿", "外派", 1, 4, 0, "随行", "可派 {0} 位山下信众随行，每趟各供 2 点，替代原有 1 点。", "1", "2", "3"),
-            new(Palace.Lineage, "薪传殿", "外派", 1, 4, 0, "结缘", "每位传道者带来至多 {0} 人，总限为此数四倍。仅传一代。", "1", "2", "3"),
-            new(Palace.Post, "星驿殿", "外派", 1, 3, 0, "加快往返", "按名册顺序，{0}下一趟少用一天。", "首位门人", "前三位门人", "全部在外门人"),
-            new(Palace.Freight, "云辇殿", "外派", 1, 3, 0, "提前收取", "每 {0} 日合送物资和摘要，香火仍按趟结算。", "4", "3", "2"),
+            new(Palace.Companion, "亲传殿", "信众", 1, 3, 0, "亲传", "云间子可亲传 {0} 人。未建时 1 人，外派仍占名额。", "5", "10", "15"),
+            new(Palace.Lineage, "万民殿", "信众", 1, 4, 0, "传信", "普通信徒上限 {0} 人。每名虔信徒每日引来 5 人，每满百人日供 1 点。", "1000", "2000"),
             new(Palace.Convert, "摄心殿", "授法", 1, 3, 30, "一念归道", "令一名异信者改信，初始确信 {0}%。不改身份或死忠。", "50", "75", "100"),
         };
         internal static readonly Dictionary<Palace, StarRule> ById=All.ToDictionary(r=>r.Id);
@@ -65,13 +62,13 @@ namespace Yunjianzi
             Scribe_Values.Look(ref y,"y",-1f);
             if(Scribe.mode==LoadSaveMode.PostLoadInit)
             {
-                if(!StarRule.ById.ContainsKey(id)) id=Palace.Empty;
+                // Retired IDs must survive until the owner can refund them once.
                 level=id==Palace.Empty?0:Math.Clamp(level,1,3);
             }
         }
     }
 
-    // The second generation is a record only. Never put it into the actual Pawn list.
+    // Read-only migration from the previous release. No new followers get individual records.
     public sealed class CloudFollower : IExposable
     {
         internal int source;
@@ -91,7 +88,7 @@ namespace Yunjianzi
         internal List<StarSeat> sky=new();
         internal List<CloudFollower> kin=new();
         internal List<string> ledger=new();
-        internal int starsReady, stored, fullUntil, offering=-1, lastBatch=-1;
+        internal int starsReady, stored, fullUntil, offering=-1;
         internal int Capacity=>Math.Clamp(Realm-2,0,3)*3;
         internal int Placed=>sky.Count(x=>x.id!=Palace.Empty);
         internal int Level(Palace id)
@@ -114,10 +111,12 @@ namespace Yunjianzi
             Scribe_Values.Look(ref stored,"starEnergy");
             Scribe_Values.Look(ref fullUntil,"starVoyageEnd");
             Scribe_Values.Look(ref offering,"starOffering",-1);
-            Scribe_Values.Look(ref lastBatch,"starSummaryBase",-1);
+            Scribe_Collections.Look(ref personal,"cloudDisciples",LookMode.Reference);
+            Scribe_Values.Look(ref counted,"cloudCounted");
+            Scribe_Values.Look(ref ordinary,"cloudOrdinary");
             ExposeRescue();
             if(Scribe.mode!=LoadSaveMode.PostLoadInit)return;
-            sky??=new(); kin??=new(); ledger??=new();
+            sky??=new(); kin??=new(); ledger??=new(); personal??=new();
             sky.RemoveAll(x=>x==null);kin.RemoveAll(x=>x==null);
         }
         internal void OpenSky()
@@ -159,17 +158,18 @@ namespace Yunjianzi
         {
             if(CanBuild(slot,id)!=null)return false;
             int cost=PriceFor(slot,id);
+            int before=TripDays;
             string old=slot.id==Palace.Empty?"点亮":slot.Rule.Name+"换为";
             if(slot.id==Palace.Treasure)offering=-1;
             slot.id=id;slot.level=1;
-            faith-=cost;Record(old+slot.Rule.Name,-cost);SeatChanged();return true;
+            faith-=cost;Record(old+slot.Rule.Name,-cost);AdjustTrips(before);return true;
         }
         internal static int UpgradeCost(StarSeat seat)=>seat.id==Palace.Heart?HallPrice(seat.level):
             seat.level switch {1=>20,2=>50,_=>0};
         internal string UpgradeBlock(StarSeat seat)
         {
             if(!Active||!sky.Take(Capacity).Contains(seat)||seat.id==Palace.Empty)return "无可升级的星宫";
-            if(seat.level>=3)return "已升至三级";
+            if(seat.level>=seat.Rule.MaxLevel)return "已满级";
             if(seat.id==Palace.Heart&&seat.level==2&&Realm<4)return "结丹后方可升至三级";
             int cost=UpgradeCost(seat);
             return cost<=0?"无法升阶":faith<cost?Shortfall(cost):null;
@@ -177,65 +177,105 @@ namespace Yunjianzi
         internal bool Improve(StarSeat seat)
         {
             if(UpgradeBlock(seat)!=null)return false;
-            int cost=UpgradeCost(seat);
+            int cost=UpgradeCost(seat),before=TripDays;
             faith-=cost;seat.level++;Record($"{seat.Rule.Name}升至 {seat.level} 级",-cost);
-            SeatChanged();return true;
+            AdjustTrips(before);return true;
         }
-        void SeatChanged()
+        // One record per actual colonist. Store references, never duplicate the pawn or its equipment.
+        internal List<Pawn> personal=new();
+        internal int ordinary;
+        bool counted;
+        internal int PersonalLimit=>Math.Max(1,5*Level(Palace.Companion));
+        internal int OrdinaryLimit=>Realm>=4?1000*Level(Palace.Lineage):0;
+        internal int OrdinaryDaily=>Math.Min(ordinary,OrdinaryLimit)/100;
+        internal int TripDays=>8-Level(Palace.Hasten);
+        internal bool Certain(Pawn p)=>Founded && p!=null && p.Ideo==ideo && p.ideo.Certainty>=1f;
+        internal bool Registered(Pawn p)=>personal.Contains(p);
+        internal bool Seated(Pawn p)=>personal.Take(PersonalLimit).Contains(p);
+        internal bool Devout(Pawn p)=>Seated(p)&&Certain(p);
+        internal int DevoutCount=>personal.Take(PersonalLimit).Count(Certain);
+        internal int Growth=>Math.Min(Math.Max(0,OrdinaryLimit-ordinary),DevoutCount*5);
+        internal void Admit(Pawn p,bool rescue=false)
         {
-            ReconcileKin();
-            if(nextSummary==0)return;
-            if(lastBatch<0)lastBatch=nextSummary-SummaryInterval;
-            nextSummary=Math.Max(Now+1,lastBatch+BatchPeriod);
+            if(p==founder||!Certain(p)||!p.IsFreeNonSlaveColonist||p.IsQuestLodger())return;
+            if(rescue)
+            {
+                personal.Remove(p);
+                personal.Insert(0,p);
+            }
+            else if(personal.Count<PersonalLimit&&!Registered(p))personal.Add(p);
         }
-        internal int BatchPeriod=>(5-Level(Palace.Freight))*GenDate.TicksPerDay;
+        void PrunePersonal()
+        {
+            personal.RemoveAll(p=>p==null||p.Dead||p.Destroyed||
+                (!missions.Any(m=>m.Member==p)&&(!p.IsFreeNonSlaveColonist||p.Ideo!=ideo)));
+        }
+        // Existing save files may contain more disciples than the new cap. Keep all identities.
+        public override void FinalizeInit()
+        {
+            base.FinalizeInit();
+            if(!Founded)return;
+            if(!counted)
+            {
+                var applicants=PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists
+                    .Where(p=>p!=founder&&p.IsFreeNonSlaveColonist&&!p.IsQuestLodger()&&Certain(p));
+                var guest=rescuePaid?rescue?.GetFirstPartOfType<QuestPart_CloudShelter>()?.maid:null;
+                personal=missions.Select(m=>m.Member).Concat(applicants).Where(p=>p!=null)
+                    .Distinct().OrderByDescending(p=>p==guest).ThenByDescending(p=>p==Teacher).ToList();
+                counted=true;
+            }
+            PrunePersonal();
+            MigrateSky();
+        }
+        void MigrateSky()
+        {
+            // Retired seats are refunded once. Swap old supplementary clocks for the single trip clock.
+            int refund=0,n=0;
+            foreach(var seat in sky)
+            {
+                if(seat.id==Palace.Empty)continue;
+                if(!StarRule.ById.TryGetValue(seat.id,out var rule))
+                {
+                    refund+=10*(1+n/3)+(seat.level==3?70:seat.level==2?20:0);
+                    seat.id=Palace.Empty;seat.level=0;
+                }
+                else if(seat.level>rule.MaxLevel)
+                {
+                    seat.level=rule.MaxLevel;refund+=50;
+                }
+                n++;
+            }
+            if(stored>0){refund+=Math.Min(15,stored*10);stored=0;}
+            if(kin.Count>0){ordinary+=kin.Count;kin.Clear();}
+            if(refund>0){faith+=refund;Record("旧星宫与回灵储备折还",refund);}
+        }
+        internal void ReceiveDaily()
+        {
+            if(!Active)return;
+            PrunePersonal();
+            int gain=Growth;
+            ordinary+=gain;
+            int income=Daily;
+            faith+=income;
+            if(income>0||gain>0)Record(gain>0?$"每日供奉 · 普通信徒 +{gain}":"每日供奉",income);
+        }
         internal int StarDaily(int localCount)
         {
             if(localCount==0)return 0;
             return (missions.Count>0?Level(Palace.Watch):0)+
                 sky.Where(s=>s.id==Palace.Home).OrderByDescending(s=>s.level).Take(localCount).Sum(s=>s.level);
         }
-        internal int TripDays(int index)
-        {
-            int first=Level(Palace.Post) switch {1=>1,2=>3,3=>int.MaxValue,_=>0};
-            return CloudHarvest.Days(Realm)-(index>=0&&index<first?1:0);
-        }
         internal int RoadBonus(CloudMission m)
         {
             int ix=missions.IndexOf(m);
             return ix<0?0:sky.Where(s=>s.id==Palace.Road).Select(s=>s.level).OrderByDescending(x=>x).ElementAtOrDefault(ix);
         }
-        internal bool Linked(CloudFollower k)
+        void AdjustTrips(int before)
         {
-            int max=Level(Palace.Lineage);
-            return Realm>=4&&max>0&&kin.IndexOf(k)>=0&&kin.IndexOf(k)<4*max&&
-                kin.Where(t=>t.source==k.source).Take(max).Contains(k)&&
-                missions.Any(m=>m.Member?.thingIDNumber==k.source&&m.duty==CloudDuty.Preach);
-        }
-        internal void ReconcileKin()
-        {
-            int capacity=Level(Palace.Companion);
-            foreach(var k in kin.Where(x=>x.travelling))
-                if(!Linked(k)||capacity--<=0)k.travelling=false;
-        }
-        internal bool ToggleKin(CloudFollower k)
-        {
-            if(!Linked(k)||!k.travelling&&kin.Count(x=>x.travelling)>=Level(Palace.Companion))return false;
-            k.travelling=!k.travelling;Record(k.name+(k.travelling?"随行":"归里"));return true;
-        }
-        internal int Spread(CloudMission m)
-        {
-            int rank=Level(Palace.Lineage);
-            if(rank==0||Realm<4||m.duty!=CloudDuty.Preach||m.Member==null||!missions.Contains(m))return 0;
-            int source=m.Member.thingIDNumber;
-            int paid=kin.Where(k=>k.source==source&&Linked(k)).Sum(k=>k.travelling?2:1);
-            if(kin.Count<4*rank&&kin.Count(k=>k.source==source)<rank)
-            {
-                string name=new[]{"安禾","林澈","杜若","程青","陆芸","南星","松年","江雨","阿珂","小满","齐宁","云舒"}[kin.Count];
-                kin.Add(new CloudFollower {source=source,teacher=m.Member.LabelShort,name=name});
-                Record($"薪传 · {m.Member.LabelShort}引入{name}");
-            }
-            return paid;
+            int change=(TripDays-before)*GenDate.TicksPerDay;
+            if(change==0)return;
+            foreach(var m in missions)
+                if(m.due>Now)m.due=Math.Max(Now,m.due+change);
         }
     }
 }

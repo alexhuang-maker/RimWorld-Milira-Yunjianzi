@@ -250,7 +250,6 @@ namespace Yunjianzi
                 blade.DeSpawn();
                 Check(trader.inventory.innerContainer.TryAdd(blade) && f.LocateSword(pawn)==blade,"caravan owns the sword");
                 registerStart=Now;
-                f.nextSummary=Now+5*60000;
                 registerBalance=f.faith;
                 int daily=f.Daily;
                 var roster=new List<Pawn>();
@@ -263,8 +262,10 @@ namespace Yunjianzi
                     registerIds[p.thingIDNumber]=p.equipment.Primary.thingIDNumber;
                     roster.Add(p);
                 }
+                // Simulate a pre-cap roster, including its full set of external holders.
+                f.personal.AddRange(roster);
                 var before=Census("home");
-                Check(f.Daily==daily+30,"all thirty at home");
+                Check(f.personal.Count==30&&f.Daily==daily+1&&!f.Devout(roster[1]),"30 retained, one active without palace");
                 var carrier=roster.First(p=>p.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation));
                 Check(carrier.carryTracker.TryStartCarry(Place<Thing>("Steel",0,13),1,false)==1 && f.AwayBlock(carrier,altar)!=null,"hauling blocks");
                 carrier.carryTracker.TryDropCarriedThing(carrier.Position,ThingPlaceMode.Near,out _);
@@ -273,17 +274,19 @@ namespace Yunjianzi
                 Check(f.AwayBlock(carrier,altar)!=null,"bleeding blocks");carrier.health.RemoveHediff(wound);
                 foreach(var p in roster)
                 {
+                    f.personal.Remove(p);
+                    f.personal.Insert(0,p);
                     if(!f.Dispatch(p,altar,ThingDefOf.Gold,CloudDuty.Preach))throw new Exception("dispatch "+f.AwayBlock(p,altar));
                     if(f.missions.Count is 1 or 5 or 30)
                     {
                         int n=f.missions.Count;
                         var now=Census("away "+n);
                         Check(now.count==before.count-n && now.wealth<before.wealth && now.points<before.points &&
-                            f.Daily==daily+30-n,"census and daily "+n);
+                            f.Daily==daily,"census and daily "+n);
                     }
                 }
                 registerLetterCount=Find.LetterStack.LettersListForReading.Count;
-                for(int d=1;d<=8;d++)RegisterDay(f,d);
+                for(int d=1;d<=16;d++)RegisterDay(f,d);
                 var mission=f.missions[0];
                 Check(f.Change(mission,ThingDefOf.Steel,CloudDuty.Gather) && mission.opportunity.duty==CloudDuty.Preach &&
                     mission.trips==2 && f.Change(mission,ThingDefOf.Gold,CloudDuty.Preach),"preserve performed duty on transfer");
@@ -299,7 +302,7 @@ namespace Yunjianzi
                 SummonBlade();
                 Check(pawn.equipment.Primary==sword && c.Blade.merit==7 && c.Blade.slots[0]==0,"same object summoned");
                 Check(f.missions.Count==30 && f.missions.All(m=>m.trips==2 && m.opportunity?.id==m.Member.thingIDNumber),"all holders and trip reports reloaded");
-                for(int d=9;d<=15;d++) RegisterDay(f,d);
+                for(int d=17;d<=24;d++) RegisterDay(f,d);
                 Check(f.faith==registerBalance+1728 && f.remainder==0 && f.missions.All(m=>m.trips==3) &&
                     f.freight.Count==0 && f.reports.Count==0,"90 trips, 1728 incense, no duplicates");
                 var altar=Place<Building>(ListeningRoomDefs.YJZ_Decor_Crane.defName,-5,6);
@@ -311,7 +314,7 @@ namespace Yunjianzi
                     if (!f.Recall(m,altar,false) || registerIds[p.thingIDNumber]!=p.equipment.Primary.thingIDNumber)
                         throw new Exception("recall or equipment "+p);
                 }
-                Check(!f.Recall(first,altar) && f.missions.Count==0 && f.Daily==30,"rebuild shrine and recall exactly once");
+                Check(!f.Recall(first,altar) && f.missions.Count==0 && f.Daily==1 && f.personal.Count==30,"rebuild shrine and recall exactly once");
                 Census("returned");
                 Save(2,"HomeAgain");return false;
             }
@@ -342,7 +345,7 @@ namespace Yunjianzi
             At(registerStart+day*60000);
             foreach(var m in f.missions) { f.Deliver(m); f.Deliver(m); }
             f.CheckShipments();
-            Check(Find.LetterStack.LettersListForReading.Count==registerLetterCount+day/5,"summary day "+day);
+            Check(Find.LetterStack.LettersListForReading.Count==registerLetterCount+day/8,"summary day "+day);
         }
     }
 }

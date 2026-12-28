@@ -75,8 +75,7 @@ namespace Yunjianzi
 
     public sealed partial class CloudFaith
     {
-        internal const int SummaryInterval=5*GenDate.TicksPerDay;
-        internal int remainder,nextSummary,nextRetry;
+        internal int remainder,nextRetry;
         internal bool donate;
         internal string lastReport;
         internal List<CloudCargo> freight=new();
@@ -84,7 +83,6 @@ namespace Yunjianzi
         private void ExposeReports()
         {
             Scribe_Values.Look(ref remainder,"offeringTenths");
-            Scribe_Values.Look(ref nextSummary,"nextSummary");
             Scribe_Values.Look(ref nextRetry,"shipmentRetry");
             Scribe_Values.Look(ref donate,"leaveGifts");
             Scribe_Values.Look(ref lastReport,"lastSummary");
@@ -96,15 +94,9 @@ namespace Yunjianzi
                 freight ??= new();
             }
         }
-        void RestartBatch()
-        {
-            lastBatch=Now;
-            nextSummary=Now+BatchPeriod;
-        }
         internal void QueueGoods(int home, ThingDef product,int amount)
         {
             if (product==null || amount<=0) return;
-            if (nextSummary==0) RestartBatch();
             var pack=freight.FirstOrDefault(p=>!p.ready && p.home==home && p.product==product);
             if (pack==null) freight.Add(pack=new CloudCargo {home=home,product=product});
             pack.count+=amount;
@@ -143,13 +135,12 @@ namespace Yunjianzi
 
         internal void CheckShipments()
         {
-            if (nextSummary==0) RestartBatch();
-            if (Now<nextSummary)
+            // One settlement per group due now. A missing landing spot only defers the cargo.
+            if (reports.Count==0 && !freight.Any(x=>!x.ready))
             {
-                if (nextRetry!=0 && Now>=nextRetry) Ship();
+                if(nextRetry!=0 && Now>=nextRetry)Ship();
                 return;
             }
-            RestartBatch();
             var report=reports.RandomElementWithFallback();
             int paid=reports.Sum(r=>r.incense);
             string tale="";
@@ -175,8 +166,7 @@ namespace Yunjianzi
             if (report==null) return;
             int people=reports.Select(r=>r.id).Distinct().Count();
             var note=freight.Count==0 ? "物资已发运。" : "暂无安全落点，待运物资将择日再送。";
-            string period=BatchPeriod==SummaryInterval?"这五日":$"这 {BatchPeriod/GenDate.TicksPerDay} 日";
-            string text=$"{period}共有 {people} 位在外门人回报，合计入账香火 {paid} 点。{cargo}。{note}\n\n{tale}";
+            string text=$"本趟共有 {people} 位在外门人回报，合计入账香火 {paid} 点。{cargo}。{note}\n\n{tale}";
             lastReport=text+"\n\n"+string.Join("\n",reports.Select(r=>r.detail));
             reports.Clear();
             Find.LetterStack.ReceiveLetter("门人近况",text,LetterDefOf.NeutralEvent);

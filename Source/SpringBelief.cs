@@ -23,7 +23,7 @@ namespace Yunjianzi
                 Realm(p.Map) < 3) return false;
             if (wash) return p.IsPrisonerOfColony && p.guest?.Recruitable == false;
             var faith = CloudFaith.Instance;
-            return faith.Founded && p.ideo != null && !faith.Devout(p) &&
+            return faith.Founded && p.ideo != null && !faith.Certain(p) &&
                 (p.IsPrisonerOfColony || p.IsSlaveOfColony || (p.IsFreeNonSlaveColonist && p.HomeFaction == Faction.OfPlayer));
         }
 

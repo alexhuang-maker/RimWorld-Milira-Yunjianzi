@@ -132,6 +132,7 @@ namespace Yunjianzi
             ideo = draft;
             doctrineVersion = CurrentDoctrine;
             founder = god;
+            counted = true;
             LocateSword(god);
             nextRequest=Now+2*GenDate.TicksPerDay;
             nextDaily = Now + GenDate.TicksPerDay;
@@ -159,7 +160,6 @@ namespace Yunjianzi
             }
         }
 
-        internal bool Devout(Pawn p) => Founded && p?.Ideo == ideo && p.ideo.Certainty >= 1f;
         internal int Daily
         {
             get
@@ -167,7 +167,7 @@ namespace Yunjianzi
                 if (!Active) return 0;
                 var locals = PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists
                     .Where(p => p != founder && !missions.Any(m => m.Member == p) && p.IsFreeNonSlaveColonist && !p.IsQuestLodger() && Devout(p)).ToList();
-                return locals.Sum(p => p == Teacher ? 3 : 1) + StarDaily(locals.Count);
+                return locals.Sum(p => p == Teacher ? 3 : 1) + StarDaily(locals.Count) + OrdinaryDaily;
             }
         }
 
@@ -183,9 +183,7 @@ namespace Yunjianzi
             if (Now >= nextDaily)
             {
                 nextDaily = Now + GenDate.TicksPerDay;
-                int income=Daily;
-                faith += income;
-                if (income>0) Record("每日供奉",income);
+                ReceiveDaily();
                 RetireUnclaimed();
                 SeatLeader();
             }
@@ -217,6 +215,8 @@ namespace Yunjianzi
         internal string TeachBlock(Pawn p)
         {
             if (!Active || p == founder || !Colonist(p) || Devout(p)) return "无需讲道";
+            if (!Seated(p)&&personal.Count>=PersonalLimit) return "亲传名额已满，建造或升级亲传殿可增加名额。";
+            if (!Registered(p)&&!CanTeach(founder,p.Map)) return "新收虔信徒须由云间子亲自到场传道。";
             if (Now < teachReady) return "下次讲道还需 "+(teachReady-Now).ToStringTicksToPeriod();
             if (!CanTeach(Teacher,p.Map) && !CanTeach(founder,p.Map)) return "须有清醒的云间子或传道者在本图";
             return null;
@@ -228,7 +228,12 @@ namespace Yunjianzi
         {
             if (TeachBlock(p) != null) return;
             teachReady = Now + GenDate.TicksPerDay;
-            Influence(p,CanTeach(Teacher,p.Map) ? .65f : .4f);
+            if(!Certain(p))Influence(p,CanTeach(Teacher,p.Map) ? .65f : .4f);
+            if(!Registered(p)&&Certain(p))
+            {
+                Admit(p);
+                Record("亲传 · "+p.LabelShort);
+            }
         }
 
         internal void Influence(Pawn p,float power)
@@ -247,19 +252,15 @@ namespace Yunjianzi
             Messages.Message($"{p.LabelShort}"+result,p,MessageTypeDefOf.NeutralEvent,false);
         }
 
-        internal int RestorePrice => stored>0 ? 0 : 10;
-        internal int RestorePercent => 25+(founder.TryGetComp<CompYunjianziCultivation>() is {} c &&
-            c.Energy<=c.EnergyMax*.25f ? 5*Level(Palace.Moon) : 0);
-        internal bool CanRestore => Active && faith >= RestorePrice &&
-            founder.TryGetComp<CompYunjianziCultivation>() is { } c && c.Energy < c.EnergyMax;
-        internal void Restore()
+        internal const int EmergencyCost=10;
+        internal bool TryRestore(CompYunjianziCultivation c)
         {
-            if (!CanRestore) return;
-            var c = founder.TryGetComp<CompYunjianziCultivation>();
-            int cost=RestorePrice;
-            c.Energy += c.EnergyMax * (RestorePercent/100f);
-            if (cost==0) stored--; else faith -= cost;
-            Record(cost==0?"百川归元 · 储备":"百川归元",-cost);
+            if(c==null || c.Pawn!=founder || faith<EmergencyCost || !Active ||
+                c.EnergyMax<=0 || c.Energy>=c.EnergyMax*.1f)return false;
+            faith-=EmergencyCost;
+            c.Energy+=c.EnergyMax*.5f;
+            Record("百川归元 · 灵力 +50%",-EmergencyCost);
+            return true;
         }
     }
 }

@@ -52,7 +52,7 @@ namespace Yunjianzi
             bool ready=f.Level(Palace.Heart)>0;
             Heading(r,"星宫图录",!ready?"请先花 30 点香火点亮紫薇殿。":Seat.id==Palace.Heart?
                 "请在星图选择附殿或空星位。主殿须单独升阶。":
-                $"选一座{(Seat.id==Palace.Empty?"新建":"替换")}，花 {price} 点。附殿升二级需 20，升三级需 50。");
+                $"选一座{(Seat.id==Palace.Empty?"新建":"替换")}，花 {price} 点。升二级需 20，升三级需 50。万民殿最高二级。");
             var area=Row(r,111,r.height-157);
             var items=StarRule.All.OrderByDescending(x=>x.Id==Palace.Heart&&!ready)
                 .ThenBy(x=>x.Id==Palace.Heart).ThenBy(x=>x.Group).ToArray();
@@ -74,8 +74,8 @@ namespace Yunjianzi
                     Word(new Rect(49,a.y+5,148,34),item.Name+" · "+item.Group,Jade);
                     Word(new Rect(a.width-71,a.y+5,67,34),status,block==null?Jade:Umber,true);
                     Word(new Rect(7,a.y+40,a.width-14,49),item.Describe(1),Ink,false,false,true);
-                    string tip=$"{item.Name} · {limit}\n"+string.Join("\n",Enumerable.Range(1,3).Select(j=>$"{j} 级   {item.Describe(j)}"));
-                    if(item.Cost>0)tip+=$"\n神通基础花费 {item.Cost}，七门共用五日间隔。";
+                    string tip=$"{item.Name} · {limit}\n"+string.Join("\n",Enumerable.Range(1,item.MaxLevel).Select(j=>$"{j} 级   {item.Describe(j)}"));
+                    if(item.Cost>0)tip+=$"\n神通基础花费 {item.Cost}，五门共用五日间隔。";
                     TooltipHandler.TipRegion(a,tip+(block==null?"":"\n"+block));
                     if(block==null&&Widgets.ButtonInvisible(a)){Construct(item);break;}
                 }
@@ -162,7 +162,7 @@ namespace Yunjianzi
                 string block=f.SpellBlock(seat.id,altar);
                 if(Act(Row(r,159,40),$"{rule.Action}  ·  {f.SpellPrice(seat.id)} 香火",block,true))
                     Invoke(seat.id);
-                Word(Row(r,200,49),block??"七门神通共用五日间隔。",Umber,false,false,true);
+                Word(Row(r,200,49),block??"五门神通共用五日间隔。",Umber,false,false,true);
             }
             else if(seat.id==Palace.Treasure)
             {
@@ -184,14 +184,14 @@ namespace Yunjianzi
                 else if(Act(Row(r,202,38),"查看信众名册"))Go(Pane.Kindred);
             }
             Rule(Row(r,260,1),Umber);
-            if(seat.level<3)
+            if(seat.level<rule.MaxLevel)
             {
                 int cost=CloudFaith.UpgradeCost(seat);
                 Word(Row(r,276,69),"下一级  ·  "+rule.Describe(seat.level+1),Walnut,false,false,true);
                 if(Act(Row(r,h-100,40),$"升至 {seat.level+1} 级  ·  {cost} 香火",f.faith<cost?"香火不足":null,true))
                     f.WarnBefore(cost,()=>f.Improve(seat));
             }
-            else Word(Row(r,287,57),"已臻三级",Jade,true,true);
+            else Word(Row(r,287,57),"已达满级",Jade,true,true);
             if(Act(Row(r,h-48,38),"替换星宫  ·  5 香火"))Go(Pane.Catalog);
         }
         void Invoke(Palace id)
@@ -205,34 +205,21 @@ namespace Yunjianzi
         }
         void Followers(Rect r)
         {
-            Heading(r,"信众名册",$"留守日供 +{f.Daily}    随行 {f.kin.Count(k=>k.travelling)} / {f.Level(Palace.Companion)}\n传道门人只引入一代信众。");
-            if(Act(new Rect(r.x,r.y+116,134,39),"本地 · 讲道"))Register();
+            int waiting=Math.Max(0,f.personal.Count-f.PersonalLimit);
+            Heading(r,"信众名册",$"虔信徒  {f.DevoutCount} / {f.PersonalLimit}    日供合计 +{f.Daily}\n亲传殿可增加名额，外派仍占名额。");
+            if(Act(new Rect(r.x,r.y+116,134,39),"本地 · 亲传"))Register();
             if(Act(new Rect(r.x+144,r.y+116,138,39),$"外派 · {f.missions.Count} 人"))Register(true);
-            Word(Row(r,166),$"山下信众  ·  {f.kin.Count} 人",Jade);
-            if(f.kin.Count==0)Word(Row(r,210,118),"金丹后建薪传殿，再派门人游方传道。新信众从引路人的下一趟回报起供香。建同游殿可派人随行。",Walnut,false,false,true);
-            else
-            {
-                var area=Row(r,204,r.height-251);
-                var list=new Rect(0,0,area.width-19,64*f.kin.Count);
-                BeginList(area,ref scroll,list);
-                try
-                {
-                    for(int i=0;i<f.kin.Count;i++)
-                    {
-                        var k=f.kin[i];bool on=f.Linked(k);
-                        var a=new Rect(0,i*64,160,61);
-                        Word(a,$"{k.name} · {k.teacher}\n"+(on?k.travelling?"随行 +2 / 趟":"留驻 +1 / 趟":"暂停供奉"),on?Jade:Walnut,false,false,true);
-                        if(Act(new Rect(165,a.y+12,91,35),k.travelling?"归里":"随行",!on?"引路人未传道或薪传名额不足":
-                            !k.travelling&&f.kin.Count(t=>t.travelling)>=f.Level(Palace.Companion)?"同游名额不足":null))
-                            f.ToggleKin(k);
-                    }
-                }finally{Widgets.EndScrollView();}
-            }
+            Word(Row(r,173),$"普通信徒   {f.ordinary} / {f.OrdinaryLimit}",Jade);
+            Word(Row(r,211,68),f.OrdinaryLimit==0?"金丹起可建万民殿。普通信徒只记人数，无需派遣。":
+                $"每日新增 {f.Growth} 人，当前供香 {f.OrdinaryDaily} 点。\n每名虔信徒日传 5 人，每满百人日供 1 点。",Walnut,false,false,true);
+            Rule(Row(r,286,1),Umber);
+            Word(Row(r,299,63),$"每 {f.TripDays} 日回报，香火和物资同到。\n斗转宫可将周期缩至 7 / 6 / 5 日。",Jade,false,false,true);
+            if(waiting>0)Word(Row(r,364,46),$"保留 {waiting} 人候补，扩充名额后恢复。",Umber,false,false,true);
             Back(r,()=>Go(Pane.Stars));
         }
         void Ledger(Rect r)
         {
-            Heading(r,"收支簿",$"香火 {f.faith}    每日 +{f.Daily}    回灵储备 {f.stored}\n物资每 {f.BatchPeriod/GenDate.TicksPerDay} 日合送，香火按趟入账。");
+            Heading(r,"收支簿",$"香火 {f.faith}    日供 +{f.Daily}\n门人每 {f.TripDays} 日带回香火和物资。");
             int left=f.fullUntil-CloudFaith.Now;
             Word(Row(r,107),left>0?"引路尚余 "+left.ToStringTicksToPeriod():"近 75 笔收支与星宫变动",Jade);
             var area=Row(r,151,r.height-203);
