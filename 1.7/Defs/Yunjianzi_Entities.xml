@@ -79,6 +79,7 @@
   <ThingDef ParentName="YJZ_EntityBase" MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_Entity_Blade</defName>
     <label>裂刃侍</label>
+    <description>魔神遣来的近战猎杀邪物。双臂畸化为锯齿般的裂骨长刃，扑杀迅疾，劈斩极擅撕开护甲。</description>
     <race>
       <baseBodySize>1.8</baseBodySize>
       <baseHealthScale>2.4</baseHealthScale>
@@ -134,6 +135,7 @@
   <ThingDef ParentName="YJZ_EntityBase" MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_Entity_Shield</defName>
     <label>负碑卫</label>
+    <description>背负残破暗石的厚甲邪物。步履沉缓却皮糙肉厚，常顶在阵前替同伙硬吃正面火力。</description>
     <race>
       <baseBodySize>2.4</baseBodySize>
       <baseHealthScale>3.6</baseHealthScale>
@@ -189,6 +191,7 @@
   <ThingDef ParentName="YJZ_EntityBase" MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_Entity_Hunter</defName>
     <label>钩肢猎</label>
+    <description>细长多节的高速邪物。奔袭极快，惯于借阴影隐匿逼近，以畸形钩肢缠住落单目标的脚踝。</description>
     <race>
       <baseBodySize>1.6</baseBodySize>
       <baseHealthScale>2.2</baseHealthScale>
@@ -244,6 +247,7 @@
   <ThingDef ParentName="YJZ_EntityBase" MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_Entity_Sniper</defName>
     <label>穿髓眸</label>
+    <description>悬着畸形复眼的远程邪物。常伏在阵后无声蓄力，喷射极高穿甲的骨质髓刺，专盯防线后排。</description>
     <race>
       <baseBodySize>1.6</baseBodySize>
       <baseHealthScale>2.2</baseHealthScale>
@@ -316,6 +320,7 @@
   <ThingDef ParentName="YJZ_EntityBase" MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_Entity_Mender</defName>
     <label>缝心祟</label>
+    <description>形貌扭曲的辅战邪物。正面搏杀不强，却能在混战中以诡异血肉脉络缝合、维系其余邪物的残躯。</description>
     <race>
       <baseBodySize>1.8</baseBodySize>
       <baseHealthScale>2.6</baseHealthScale>
@@ -371,6 +376,7 @@
   <ThingDef ParentName="YJZ_EntityBase" MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_Entity_Breaker</defName>
     <label>摧阵魁</label>
+    <description>体型庞大的重装攻城邪物。暗甲厚重如撞锤，重击势大力沉且极擅破甲，专用来硬生生砸开防线与工事。</description>
     <race>
       <baseBodySize>5</baseBodySize>
       <baseHealthScale>8</baseHealthScale>
@@ -426,6 +432,7 @@
   <ThingDef ParentName="YJZ_EntityBase" MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_Entity_Mortar</defName>
     <label>裂穹母</label>
+    <description>背腔鼓胀的远程炮击母体。能在防线外高抛充满腐蚀血肉的「裂穹弹」，越过掩体轰击聚集的目标与建筑。</description>
     <race>
       <baseBodySize>5</baseBodySize>
       <baseHealthScale>7.5</baseHealthScale>
@@ -500,6 +507,9 @@
   <ThingDef ParentName="YJZ_EntityBase" MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_Entity_Tomb</defName>
     <label>葬星碑主</label>
+    <description>葬星碑庭的镇守者。沉重如半座坍塌的荒山，步履迟缓却甲坚难撼。
+
+现身时会在战场上立起葬星邪碑，以阴冷碑域压制生灵、强化同伙；尽量远离邪碑或先毁碑体，方能减轻其压制。</description>
     <race>
       <baseBodySize>10</baseBodySize>
       <baseHealthScale>16</baseHealthScale>
@@ -591,7 +601,7 @@
   <HediffDef MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_EntityTendonSnare</defName>
     <label>缚筋</label>
-    <description>诡异的筋索缠住肢体，短暂拖慢移动速度。</description>
+    <description>冰冷的畸形筋索死死缠住四肢，短时间内大幅拖慢移动速度。</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>true</isBad>
     <comps>
@@ -610,7 +620,7 @@
   <HediffDef MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_EntityHunterCloak</defName>
     <label>隐匿</label>
-    <description>猎杀实体将身形藏入阴影，短暂隐去踪迹。干扰装置可以破坏这种隐匿。</description>
+    <description>猎杀邪物将身形没入阴影，短暂隐去行迹。干扰脉冲或照明探测手段可强行破除这种隐匿。</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>false</isBad>
     <comps>

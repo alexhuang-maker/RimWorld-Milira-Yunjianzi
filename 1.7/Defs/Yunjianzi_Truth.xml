@@ -3,6 +3,9 @@
   <ThingDef ParentName="YJZ_EntityBase" MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_Entity_Truth</defName>
     <label>真理曲象</label>
+    <description>曲理圣所的镇守者。非人几何与苍白棱面在半空无声咬合，周围的距离与方位在它身畔自行折返。
+
+战斗中可展开隔绝领域并召出曲解战局的发光构件；优先击碎发光构件可破其势，并短暂窥得其破绽。</description>
     <race>
       <baseBodySize>5</baseBodySize>
       <baseHealthScale>45</baseHealthScale>
@@ -60,7 +63,7 @@
   <HediffDef MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_TruthInsight</defName>
     <label>窥破公理</label>
-    <description>击碎正在曲解恩赐的几何构件后，短暂提高近战命中与伤害。</description>
+    <description>击碎正在曲解战局的几何构件后，暂时看穿空间折返的破绽，短时间内提高近战命中与伤害。</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>false</isBad>
     <comps>

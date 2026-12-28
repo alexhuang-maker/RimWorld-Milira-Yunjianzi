@@ -5,10 +5,10 @@
 <statBases><MaxHitPoints>300</MaxHitPoints><Mass>2</Mass><MarketValue>0</MarketValue><Flammability>0</Flammability><DeteriorationRate>0</DeteriorationRate></statBases>
 <thingCategories Inherit="False"><li>YJZ_BossRelics</li></thingCategories><graphicData><graphicClass>Graphic_Single</graphicClass><drawSize>(1.2,1.2)</drawSize></graphicData>
 </ThingDef>
-<ThingDef ParentName="YJZ_BossRelicBase" MayRequire="Ludeon.RimWorld.Anomaly"><defName>YJZ_UnfinishedAxiom</defName><label>未竟公理</label><description>我沿着裂口描了一遍，翻到背面又描了一遍。两条线居然对不上。两张拓片我都留了。
+<ThingDef ParentName="YJZ_BossRelicBase" MayRequire="Ludeon.RimWorld.Anomaly"><defName>YJZ_UnfinishedAxiom</defName><label>未竟公理</label><description>我沿着石片正面的裂口描了一遍，翻到背面又描了一遍。两张拓片叠在灯下，同一道裂口居然对不上。我没扔，把两张拓片一块夹进了笔记。
 
-拔除曲理圣所后，可在「洞府总览」陈列这份战果，重抽衣纹前能预览下一手。陈列不消耗实物，石片本身不能重铸。</description><graphicData><texPath>Yunjianzi/Items/BossRelics/UnfinishedAxiom</texPath></graphicData></ThingDef>
-<ThingDef ParentName="YJZ_BossRelicBase" MayRequire="Ludeon.RimWorld.Anomaly"><defName>YJZ_StarTombRemains</defName><label>葬星碑骸</label><description>葬星碑主留下的碑骸，正面的字全毁了。我试着拓了侧面，一道道凿痕倒是很清楚。
+拔除曲理圣所后，可在「洞府总览」陈列这份战果，重抽衣纹前可预览下一手。陈列不消耗实物，石片本身不能重铸。</description><graphicData><texPath>Yunjianzi/Items/BossRelics/UnfinishedAxiom</texPath></graphicData></ThingDef>
+<ThingDef ParentName="YJZ_BossRelicBase" MayRequire="Ludeon.RimWorld.Anomaly"><defName>YJZ_StarTombRemains</defName><label>葬星碑骸</label><description>葬星碑主崩裂后留下的半截碑骸。正面刻着生者道号的字迹已被剑痕劈得支离破碎，唯独侧面那一排极有耐心的旧凿痕，拓下来依然清晰得刺眼。
 
 拔除葬星碑庭后，可在「洞府总览」陈列战果，指定一座独立聚元池。闭关时，若同图有运转的问道仪，这座池也能养护神机。陈列不消耗实物，碑骸不能重铸。</description><graphicData><texPath>Yunjianzi/Items/BossRelics/StarTombRemains</texPath></graphicData></ThingDef>
 </Defs>

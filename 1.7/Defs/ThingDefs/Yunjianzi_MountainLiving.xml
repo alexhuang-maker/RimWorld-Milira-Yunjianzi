@@ -24,7 +24,7 @@
   <ThingDef ParentName="YJZ_MountainLivingBase">
     <defName>YJZ_Decor_Censer</defName>
     <label>山居日用 · 博山炉</label>
-    <description>香灰快冷了，青山顶上还留着一缕云。偶尔坐得久些，倒像看见了山里的晨雾。
+    <description>错金峰峦间盘着一缕极细的冷烟。在封闭舱室或寒夜洞府里坐久了，抬头看它一眼，倒像仍置身雾气未散的山巅。
 
 炉烟仅供观赏，无需添香，不照明，也不影响修行。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Censer</texPath></graphicData>
@@ -35,7 +35,7 @@
   <ThingDef ParentName="YJZ_MountainLivingBase">
     <defName>YJZ_Decor_SwordRest</defName>
     <label>山居日用 · 拭剑架</label>
-    <description>剑擦到一半，院里有人来敲门。剑穗还垂在架外，空鞘搁在下层。
+    <description>照前代旧剑架的尺寸仿制的摆件。剑身横卧上层，空鞘搁在下方，像是主人随时会抽剑出门。
 
 剑和鞘都固定在架上，仅供陈设。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/SwordRest</texPath></graphicData>
@@ -44,7 +44,7 @@
   <ThingDef ParentName="YJZ_MountainLivingBase">
     <defName>YJZ_Decor_Herb</defName>
     <label>山居日用 · 晒药匾</label>
-    <description>赤灵芝铺在左边，望舒花摆在右边。花瓣薄，翻面时得捏住花梗。
+    <description>赤灵芝排在左半，望舒花摊在右半。真药材晾久了会失药性，于是用辉钢照原样翻模了一匾，摆在案旁对照成色。
 
 竹匾与药材均由辉钢仿制，仅供观赏。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Herb</texPath></graphicData>
@@ -53,7 +53,7 @@
   <ThingDef ParentName="YJZ_MountainLivingBase">
     <defName>YJZ_Decor_Cloak</defName>
     <label>山居日用 · 归山衣架</label>
-    <description>解下外袍，抖落山里的松针。转到背面，能看见师姐绣在肩头的那只鹤。
+    <description>照旧图录里云间一脉的远行外袍铸成的衣架，肩头留着一只利落的白鹤徽纹，领口还带着风尘未掸的折痕。
 
 衣袍和木架铸成一体，仅供陈设。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Cloak</texPath></graphicData>
@@ -62,7 +62,7 @@
   <ThingDef ParentName="YJZ_MountainLivingBase">
     <defName>YJZ_Decor_Star</defName>
     <label>山居日用 · 日月浑仪</label>
-    <description>沿着金环拨过一周，日月便在掌心交了班。看守星楼的小弟子等天黑时常这样打发时间。
+    <description>嵌套的金环按旧世星轨刻着刻度。这件仿品虽转不动，却仍忠实标出了学院航图里早已删去的那道偏角。
 
 星环固定在座上，仅供观赏。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Star</texPath></graphicData>
@@ -71,7 +71,7 @@
   <ThingDef ParentName="YJZ_MountainLivingBase">
     <defName>YJZ_Decor_Basin</defName>
     <label>山居日用 · 净手架</label>
-    <description>晨课前才换的清水。擦手的巾子还搭在盆沿，水面又落了几瓣梅花。
+    <description>冷钢盆沿搭着一块折得齐整的巾帕，盆面定格着一汪平静的金属水影。旧式洞府讲究进门先洗去外头尘血，如今留作一景。
 
 辉钢仿制的水盆与巾帕，仅供陈设。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Basin</texPath></graphicData>
@@ -80,7 +80,7 @@
   <ThingDef ParentName="YJZ_MountainLivingBase">
     <defName>YJZ_Decor_Pack</defName>
     <label>山居日用 · 远游背篓</label>
-    <description>铺盖卷好，路引和两卷闲书也塞进去了。临出门又折回药圃，捎了几枝新叶。
+    <description>卷紧的毯筒、拓片卷轴与旧式水葫芦一并卡在篓架里，像极了当年动身离开卡利多时背在身后的行囊。
 
 背篓、行卷与葫芦都是摆件，不能存放物品。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Pack</texPath></graphicData>
@@ -89,7 +89,7 @@
   <ThingDef ParentName="YJZ_HangingBase">
     <defName>YJZ_Decor_Slips</defName>
     <label>听雨壁挂 · 晾符</label>
-    <description>朱砂未干，三张符纸先挂上红绳。窗一开，最中间的那张就卷了起来。
+    <description>三枚仿朱砂符样悬在细索上，边缘微微卷起，按前代留下的符路拓样铸成，留作对照笔势的标本。
 
 辉钢制成的符纸挂饰，不触发符法。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Slips</texPath></graphicData>
@@ -99,7 +99,7 @@
   <ThingDef ParentName="YJZ_HangingBase">
     <defName>YJZ_Decor_Gourd</defName>
     <label>听雨壁挂 · 拂尘悬壶</label>
-    <description>拂尘和随身葫芦一同挂在门边。见它们还在，就知道主人今日没有下山。
+    <description>拂尘与随身药壶并排挂在门侧。外头风沙再大，只要这两件还安静悬在墙上，便知山门今日无事。
 
 辉钢铸成的壁挂，仅供陈设。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Gourd</texPath></graphicData>

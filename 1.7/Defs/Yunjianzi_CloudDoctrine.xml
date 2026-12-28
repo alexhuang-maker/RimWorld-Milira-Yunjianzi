@@ -23,7 +23,7 @@
   <MemeDef ParentName="YJZ_CloudVow">
     <defName>YJZ_MemeMercy</defName>
     <label>悬壶济世</label>
-    <description>云间子腰间的药壶从未盛满过。每救下一个人，壶底就多出一滴水。门人须济困扶危，遇见伤者，先止血，再问来路。\n\n门人的医疗照料质量提高 50%，手术成功率乘以 135%，伤口自愈速度翻倍，作物收获量提高 30%。</description>
+    <description>边缘星上缺医少粮，活下来比讲道理要紧。云中道门人行于世间，见伤者先止血，再问来路。\n\n门人的医疗照料质量提高 50%，手术成功率乘以 135%，伤口自愈速度翻倍，作物收获量提高 30%。</description>
     <iconPath>Yunjianzi/UI/Faith/Mercy</iconPath>
     <veneratedAnimalsCountOverride>0</veneratedAnimalsCountOverride>
     <worshipRoomLabel>听愿堂</worshipRoomLabel>
@@ -53,7 +53,7 @@
   <MemeDef ParentName="YJZ_CloudVow">
     <defName>YJZ_MemeSword</defName>
     <label>仗剑护生</label>
-    <description>门前悬剑，剑锋朝外。来犯者死于阵前，门人收剑便走。若他放下武器，门人也须放下剑，不许取首示众。\n\n门人受到的伤害降低 25%，近战与射击冷却缩短 25%，移动速度提高 15%。</description>
+    <description>山门悬剑，剑锋朝外。凡执刃来犯者，斩于阵前；若其弃械伏首，便收剑而去，不立首级，不辱尸骨。\n\n门人受到的伤害降低 25%，近战与射击冷却缩短 25%，移动速度提高 15%。</description>
     <iconPath>Yunjianzi/UI/Faith/Sword</iconPath>
     <generalRules>
       <rulesStrings>
@@ -86,7 +86,7 @@
     <defName>YJZ_PreceptMercy</defName>
     <issue>YJZ_Mercy</issue>
     <label>医食同施</label>
-    <description>救急须有药，救荒须有粮。行医的门人随身带一包种子，开荒的门人在田边留一畦药草。</description>
+    <description>行医的不空谈仁义，箱里总备着实在的绷带与药剂；垦荒的不只顾眼前收成，仓底总留着救急的粮与草药。先让活人熬过今夜，再论道统。</description>
     <impact>High</impact>
     <requiredMemes><li>YJZ_MemeMercy</li></requiredMemes>
     <statFactors>
@@ -105,7 +105,7 @@
     <defName>YJZ_PreceptSword</defName>
     <issue>YJZ_Sword</issue>
     <label>以身为盾</label>
-    <description>撤离时，持剑的门人走在最后。若有人落在身后，便回头去接。</description>
+    <description>撤离时，持剑者断后。只要还有人落在火线之外，便不能先关上撤离的门。</description>
     <impact>High</impact>
     <requiredMemes><li>YJZ_MemeSword</li></requiredMemes>
     <statFactors>
