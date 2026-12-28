@@ -130,6 +130,26 @@ namespace Yunjianzi
                     Check(p.quest.Historical && f.faith==old,"prisoner death fails rescue");
                 }
             }
+            // A failed rescue must leave the story available. Bring the same
+            // prisoner home as a non-player pawn and check the actual shipment.
+            var rescue=Start("一炷香");
+            int Medicine()=>f.freight.Where(row=>row.product==ThingDefOf.MedicineIndustrial).Sum(row=>row.count);
+            int beforeGift=Medicine(),beforeRescue=f.faith;
+            var camp=GetOrGenerateMapUtility.GetOrGenerateMap(rescue.site.Tile,new IntVec3(160,1,160),null);
+            rescue.Check();
+            var father=rescue.captive;
+            Check(father.Map==camp && father.IsPrisoner && rescue.Card.Contains("工业医药 ×3") &&
+                Medicine()==beforeGift && !rescue.quest.Historical,"rescue offer and no premature medicine");
+            father.DeSpawn();
+            father.SetFaction(town.Faction);
+            GenSpawn.Spawn(father,Cell(-7,6),map);
+            rescue.Check();
+            rescue.Check();
+            Check(rescue.quest.State==QuestState.EndedSuccess && f.faith==beforeRescue+50 &&
+                Medicine()==beforeGift+3 && f.rewarded.Count(id=>id==rescue.quest.id)==1 &&
+                f.completed.Count(id=>id=="一炷香")==1 && father.Faction==town.Faction,
+                "one rescue settlement, 50 incense and 3 industrial medicine, no forced recruitment");
+
             int balance=f.faith;
             var loss=Start("山下大旱");
             var faction=town.Faction;

@@ -152,6 +152,85 @@ namespace Yunjianzi
             stressStart=Now;
         }
 
+        // Keep the controlled firing-range checks. A second fight uses a live
+        // Royalty cluster, with a lord and buildings, on a clean copy of ChipStart.
+        static CompYunjianziShenji[] squad;
+        static int lastRefund,lastDispatch,refunds,dispatches;
+        static void StartClusterFight()
+        {
+            Bind();
+            MechClusterSketch sketch=null;
+            Rand.PushState(122817);
+            try
+            {
+                for(int i=0;i<12;i++)
+                {
+                    sketch=MechClusterGenerator.GenerateClusterSketch(2400f,map,startDormant:false,forceNoConditionCauser:true);
+                    if(sketch.pawns?.Count>=2)break;
+                }
+            }
+            finally{Rand.PopState();}
+            Check(sketch?.pawns?.Count>=2,"原版集群包含机械守军");
+            var cluster=MechClusterUtility.SpawnCluster(Cell(20,12),map,sketch,dropInPods:false);
+            var attackers=cluster.OfType<Pawn>().Where(p=>p.Spawned && p.HostileTo(pawn)).ToArray();
+            int buildings=cluster.OfType<Building>().Count(b=>b.Spawned);
+            Check(attackers.Length>=2 && buildings>0,$"集群实际落地 {buildings} 建筑、{attackers.Length} 守军");
+            var boss=PawnGenerator.GeneratePawn(PawnKindDef.Named("YJZ_Entity_Reincarnation"),Faction.OfEntities);
+            GenSpawn.Spawn(boss,Cell(11,5),map);
+            var star=General("Starseer",-2,8);
+            var wind=General("Windstep",1,12);
+            var ward=General("CloudCommandChip",-2,15);
+            squad=new[]{star,wind,ward};
+            stressCaster=star.Pawn.thingIDNumber;
+            stressStart=Now;
+            chipShots=chipFriendlyHits=lastRefund=lastDispatch=refunds=dispatches=0;
+            penetrations.Clear();
+            chipAmounts.Clear();
+            var front=attackers.OrderBy(p=>p.Position.DistanceToSquared(wind.Pawn.Position)).First();
+            void Attack(CompYunjianziShenji u,Pawn target,JobDef kind)
+            {
+                var job=JobMaker.MakeJob(kind,target);
+                job.playerForced=true;
+                u.Pawn.jobs.StartJob(job,Verse.AI.JobCondition.InterruptForced);
+            }
+            Attack(star,boss,JobDefOf.AttackStatic);
+            Attack(wind,front,JobDefOf.AttackMelee);
+            Attack(ward,front,JobDefOf.AttackStatic);
+            Find.CameraDriver.SetRootPosAndSize(Cell(10,10).ToVector3Shifted(),18);
+        }
+
+        static bool ClusterFight()
+        {
+            for(int i=0;i<4;i++)
+            {
+                Find.TickManager.DoSingleTick();
+                int refund=squad[0].AuditStars?.nextReturn??0;
+                int dispatch=squad[2].AuditWard?.dispatch??0;
+                if(refund>lastRefund)
+                {
+                    if(lastRefund!=0)Check(refund-lastRefund>=360,"集群实战返冷间隔不低于六秒");
+                    refunds++;
+                    lastRefund=refund;
+                }
+                if(dispatch>lastDispatch)
+                {
+                    if(lastDispatch!=0)
+                    {
+                        Check(dispatch-lastDispatch>=360,"集群实战扰阵间隔不低于六秒");
+                        dispatches++;
+                    }
+                    lastDispatch=dispatch;
+                }
+            }
+            int elapsed=Now-stressStart;
+            if(elapsed==120 || elapsed==600)ScreenCapture.CaptureScreenshot(Path.Combine(Folder,$"cluster-{elapsed}.png"));
+            if(elapsed<1200)return false;
+            Note($"原版集群与永生轮回 {elapsed} 刻，主武器 {chipShots} 发，星陨命中 {penetrations.Count}，返冷 {refunds} 次，扰阵计时 {dispatches} 次");
+            Check(chipShots>0 && penetrations.Count>0 && chipFriendlyHits==0,"集群实战主武器与齐射均生效，无星陨误伤");
+            Check(squad[1].AuditWind?.ready>stressStart && dispatches>0,"集群实战踏云与扰阵均已启动");
+            return true;
+        }
+
         static bool StressTest()
         {
             if(phase==0)
@@ -185,6 +264,12 @@ namespace Yunjianzi
                 LiveFire();
                 phase=6203;frame=0;return false;
             }
+            if(phase==6204)
+            {
+                StartClusterFight();
+                phase=6205;frame=0;return false;
+            }
+            if(phase==6205)return ClusterFight();
             for(int i=0;i<4;i++)Find.TickManager.DoSingleTick();
             if(Now-stressStart==40 || Now-stressStart==400)
                 ScreenCapture.CaptureScreenshot(Path.Combine(Folder,"squad-"+(Now-stressStart)+".png"));
@@ -194,7 +279,8 @@ namespace Yunjianzi
             Check(field.units.Any(u=>u.AuditWard?.dispatch>Now),"六秒扰阵时钟续转");
             Check(chipFriendlyHits==0,"实战无星陨误伤");
             Note("三机实战 "+(Now-stressStart)+" 刻，主武器 "+chipShots+" 发，星陨命中 "+penetrations.Count);
-            return true;
+            if(!ModsConfig.RoyaltyActive)return true;
+            Reload(6204,"ChipStart");return false;
         }
     }
 }
