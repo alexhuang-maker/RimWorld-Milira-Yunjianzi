@@ -430,7 +430,6 @@ namespace Yunjianzi
             if (InsideEffect > 0 || __result == null || __result.totalDamageDealt <= 0 || !dinfo.Def.harmsHealth) return;
             Pawn attacker = dinfo.Instigator as Pawn;
             var mech=attacker?.TryGetComp<CompYunjianziShenji>();
-            if (mech!=null && __instance is Pawn foe) mech.MirrorOrdinaryAttack(foe,dinfo);
             if(__state)mech?.Cultivation?.TraceWeave(__instance,Stitch.Salvo);
             if(mech?.Owner!=null && __instance.HostileTo(mech.Owner))
             {

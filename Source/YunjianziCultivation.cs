@@ -1358,6 +1358,10 @@ namespace Yunjianzi
         public static HediffDef YJZ_ShenjiArmor_Intermediate;
         public static HediffDef YJZ_ShenjiArmor_Final;
         public static HediffDef YJZ_Hediff_CloudCommandChip;
+        public static HediffDef YJZ_Hediff_CloudDisrupt;
+        public static HediffDef YJZ_Hediff_JiuxiaoGateWeight;
+        public static HediffDef YJZ_Hediff_JiuxiaoStarSeal;
+        public static ThingDef YJZ_Projectile_JiuxiaoStarfall;
         public static ThingDef YJZ_MilianFitting_CloudCommandChip;
         public static PawnKindDef YJZ_ThunderBeast;
         public static PawnKindDef YJZ_ThunderBeast_Weak => DefDatabase<PawnKindDef>.GetNamedSilentFail("YJZ_ThunderBeast_Weak");

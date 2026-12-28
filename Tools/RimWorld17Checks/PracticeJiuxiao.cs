@@ -15,171 +15,13 @@ namespace Yunjianzi
         internal StarFormation AuditStars=>stars;
         internal CommandWard AuditWard=>ward;
         internal void AuditShield(float value){shield=value;shieldBrokenUntil=0;}
-        internal void AuditRun()
-        {
-            TickRelics(GenTicks.TicksGame);
-            Field.TickGates(GenTicks.TicksGame);
-        }
-    }
-    public sealed partial class JiuxiaoField
-    {
-        internal int NewThrusts(JiuxiaoGate g,int tick)=>flashes.Count(f=>f.kind==SkyFx.Thrust &&
-            f.tick==tick && f.b.ToIntVec3()==g.center);
-        internal int AuditFx(SkyFx kind)=>flashes.Count(f=>f.kind==kind && GenTicks.TicksGame<f.tick+f.life)+
-            (kind==SkyFx.WindEdge?units.Sum(u=>u.AuditWind?.flights?.Count??0):0);
-        internal bool AuditSplit(Vector3 origin)
-        {
-            var beams=flashes.Where(f=>f.kind==SkyFx.Split && (f.a-origin).sqrMagnitude<.0001f).ToArray();
-            return beams.Length==2 && beams[0].focus!=beams[1].focus;
-        }
+        internal int AuditBurst=>cloudCommandBurstReadyTick;
+        internal void AuditDisrupt()=>Disrupt(Field,GenTicks.TicksGame);
+        internal void AuditRun()=>TickRelics(GenTicks.TicksGame);
+        internal void AuditReady(int ticks)=>Battery.remaining=ticks;
     }
     internal static partial class PracticeRuntime
     {
-        static CompYunjianziShenji filmedUnit,filmedCommander;
-        static Pawn closeFoe,farFoe;
-        static Material filmedReflection;
-        static int filmIndex,echoAt,segments;
-        static bool Film=>GenCommandLine.CommandLineArgPassed("YJZChipFilm");
-        static void ChipFrame(string label)
-        {
-            Messages.Clear();
-            ScreenCapture.CaptureScreenshot(Path.Combine(Folder,label+"-"+filmIndex.ToString("D3")+".png"));
-        }
-        static bool RecordChip()
-        {
-            // Let the camera settle after each jump before advancing the paused fight.
-            if(frame<60)return false;
-            var field=map.GetComponent<JiuxiaoField>();
-            if(phase==5130)
-            {
-                if(filmIndex==0)ScreenCapture.CaptureScreenshot(Path.Combine(Folder,"jiuxiao-shadow.png"));
-                if(filmIndex++<8)return false;
-                filmedUnit=General("Windstep",10,12);
-                closeFoe=ChipFoe(11,12);
-                farFoe=ChipFoe(20,13);
-                BladeHit(filmedUnit,closeFoe);
-                Find.CameraDriver.SetRootPosAndSize(Cell(15,13).ToVector3Shifted(),5);
-                phase=5131;frame=filmIndex=0;
-                return false;
-            }
-            if(phase==5131)
-            {
-                int n=filmIndex;
-                if(n==1 || n==11 || n==21)Receive(filmedUnit,farFoe);
-                if(n==34)
-                {
-                    Check(filmedUnit.AuditWind.shooters.Count==3,"藏锋炉蓄积三枚风刃");
-                    BladeHit(filmedUnit,closeFoe);
-                }
-                At(Now+2);filmedUnit.AuditRun();
-                if(n==35)Check(field.AuditFx(SkyFx.WindEdge)==3 && farFoe.stances.stunner.Stunned &&
-                    filmedUnit.AuditWind.shooters.Count==0,"三枚风刃追击原射手并打断");
-                if(n==39 || n==40 || n==45 || n==46)
-                    Check(filmedUnit.AuditWind.flights.Count==(n<40?2:n<46?1:0),"风刃已结算队列，释放后 "+(n-34)*2+" 刻");
-                if(n<60)ChipFrame("wind");
-                if(++filmIndex<68)return false;
-                Check(field.AuditFx(SkyFx.WindEdge)==0,"风刃命中后消散");
-                // A fresh recipient, outside the flag radius, receives actual hostile hits.
-                // Let the previous clip's wounded front line leave combat first.
-                // Otherwise it can legitimately take the new commander's first dispatch.
-                At(Now+CompYunjianziShenji.DisengageTicks+1);
-                filmedCommander=General("CloudCommandChip",-17,14);
-                filmedUnit=General("Starseer",-14,14);
-                farFoe=ChipFoe(-9,14);
-                filmedUnit.contactUntil=Now+300;
-                filmedCommander.CommandTick(Now,field);
-                Check(filmedCommander.AuditWard.dispatch<=Now,"辅助演示开场时点将台可用");
-                Check(filmedUnit.AuditWard.lit && field.AuditFx(SkyFx.Lamp)==0,"获得宫灯时友机不显示常驻灯效");
-                Find.CameraDriver.SetRootPosAndSize(Cell(-13,14).ToVector3Shifted(),5);
-                phase=5133;frame=filmIndex=0;
-                return false;
-            }
-            if(phase==5133)
-            {
-                int n=filmIndex;
-                if(n==8)
-                {
-                    filmedUnit.AuditShield(190);
-                    Receive(filmedUnit,farFoe);
-                    Check(field.AuditFx(SkyFx.Lamp)==1 && filmedUnit.AuditWard.blocks==2,"实际拦截只显一盏宫灯");
-                }
-                if(n==25)Receive(filmedUnit,farFoe,true);
-                if(n==35)
-                {
-                    filmedUnit.AuditShield(40);
-                    Receive(filmedUnit,farFoe);
-                    Check(field.AuditFx(SkyFx.Bell)==1 && filmedUnit.ShieldEnergy==190,"触发回天钟并恢复护盾峰值");
-                }
-                if(n==66)
-                {
-                    filmedCommander.CommandTick(Now,field);
-                    Note($"点将台 受援={filmedUnit.Pawn.LabelShort} 护盾={filmedUnit.ShieldEnergy}/{filmedUnit.ShieldMax} 守剑={filmedUnit.AuditWard.guard} 攻剑={filmedUnit.AuditWard.copy} 飞剑数={field.AuditFx(SkyFx.Blade)} 冷却={filmedCommander.AuditWard.dispatch-Now}");
-                    Check(filmedUnit.AuditWard.guard && filmedUnit.AuditWard.copy &&
-                        field.AuditFx(SkyFx.Blade)==1,"点将台派剑反击，未使用的剑影不常驻");
-                }
-                if(n==79)
-                {
-                    Receive(filmedUnit,farFoe);
-                    Check(!filmedUnit.AuditWard.guard && field.AuditFx(SkyFx.TwinBlade)==1,"守剑受击时显形");
-                }
-                if(n==93)
-                {
-                    BladeHit(filmedUnit,farFoe);
-                    filmedUnit.AuditRun();
-                    Check(!filmedUnit.AuditWard.copy && field.AuditFx(SkyFx.Blade)==1,"攻剑随普攻追加一次");
-                }
-                if(n==108)
-                {
-                    var emp=new DamageInfo(DamageDefOf.EMP,25f,0,-1,farFoe);
-                    filmedCommander.PostPreApplyDamage(ref emp,out _);
-                    Check(field.AuditFx(SkyFx.Rebuild)==1 && filmedCommander.ShieldEnergy==filmedCommander.ShieldMax,
-                        "重建屏障只生成一次碎片回聚");
-                }
-                At(Now+2);
-                for(int i=0;i<2;i++)map.flecks.FleckManagerTick();
-                if(n<135)ChipFrame("ward");
-                if(++filmIndex<140)return false;
-                Check(field.AuditFx(SkyFx.Bell)==0 && field.AuditFx(SkyFx.Lamp)==0,"友机宫灯和回天钟按时消散");
-                Find.ScreenshotModeHandler.Active=false;
-                filmedUnit=filmedCommander=null;closeFoe=farFoe=null;
-                Reload(5112,"PracticeJiuxiao");
-                return false;
-            }
-            if(filmIndex<150)
-            {
-                Find.TickManager.DoSingleTick();Find.TickManager.DoSingleTick();
-                if(filmIndex<33)
-                {
-                    var current=filmedUnit.AuditStars;
-                    if(current!=null && current.rays.Count>0)
-                    {
-                        segments=Math.Max(segments,current.rays[0].points.Count/2);
-                        echoAt=current.echo;
-                    }
-                    if(filmIndex==32)
-                    {
-                        filmedReflection=current?.reflection;
-                        Check(filmedReflection?.mainTexture is Texture2D { width:192, height:192 },"水镜使用施放者的实机渲染倒影");
-                        Check(filmedUnit.chipVolley==1 && segments>=2 && echoAt>Now,"实机齐射记录主束及折射，光段数 "+segments);
-                    }
-                }
-                else if(Now==echoAt || Now==echoAt+1)
-                {
-                    Check(field.AuditFx(SkyFx.Echo)>=2 && field.AuditFx(SkyFx.Fusion)==1,"返照镜逆扫实际折射、主束并镜光追击");
-                    Note("逆扫起始帧 "+filmIndex);
-                }
-                ChipFrame("mirror");
-                filmIndex++;return false;
-            }
-            if(filmIndex++<159)return false;
-            Check(filmedReflection!=null && filmedUnit.AuditStars?.reflection==filmedReflection,"同一水镜复用倒影，不逐帧重绘神机");
-            filmedReflection=null;
-            Check(filmedUnit.AuditStars?.remaining==0,"单镜完成三轮自动分射");
-            Check(field.AuditFx(SkyFx.Echo)==0 && field.AuditFx(SkyFx.Fusion)==0,"逆扫和镜光光束消散");
-            Find.ScreenshotModeHandler.Active=false;
-            filmedUnit=null;
-            return LoadOldChipSave();
-        }
         static CompYunjianziShenji General(string chip,int x,int z)
         {
             var p=PawnGenerator.GeneratePawn(YJZDefOf.YJZ_Shenji_Tianjiang,Faction.OfPlayer);
@@ -223,274 +65,296 @@ namespace Yunjianzi
             u.PostPreApplyDamage(ref hit,out bool absorb);
             Check(absorb && hit.Amount==0,"敌袭被拦截 "+u.ShieldEnergy);
         }
+        static void PrepareChips()
+        {
+            Setup();
+            WardRealm(4);
+            c.AddCultivation(c.Missing,false);
+            Perk(YunjianziSkills.ShenjiSummon);
+            Perk(YunjianziSkills.ShenjiShield);
+            Perk(YunjianziSkills.ShenjiGatling);
+            Perk(YunjianziSkills.ShenjiGauss);
+            Perk(YunjianziSkills.ShenjiRicochetLaser);
+        }
+
+        static void ChipAim(Pawn attacker,Pawn target) =>
+            attacker.stances.SetStance(new Stance_Warmup(240,target,attacker.equipment.PrimaryEq.PrimaryVerb));
+
+        static void CheckWind(CompYunjianziShenji w)
+        {
+            var unit=w.Pawn;
+            int start=Now;
+            var main=ChipFoe(-5,-10);
+            var near=ChipFoe(-6,-8);
+            var outside=ChipFoe(-6,-7);
+            var far=ChipFoe(-6,-6);
+            var initial=near.Position;
+            var cool=new Stance_Cooldown(45,main,unit.equipment.PrimaryEq.PrimaryVerb);
+            unit.stances.SetStance(cool);
+            ChipAim(main,unit);
+            ChipAim(near,unit);
+            w.AuditShield(w.ShieldMax*.45f);
+            Check(unit.GetComp<CompYunjianziShenji>().CompGetGizmosExtra().OfType<Command_Target>()
+                .Any(g=>g.defaultLabel=="踏云冲阵" && !g.Disabled),"手动冲阵指令");
+            Check(!w.TryCharge(Cell(-14,-10)) && !w.TryCharge(Cell(-4,-10)),"拒绝不足四格或超过十二格");
+            var wall=Place<Building>("Wall",-12,-10,ThingDefOf.Steel);
+            Check(!w.TryCharge(main.Position,main),"不穿墙");
+            wall.Destroy();
+            map.fogGrid.Refog(CellRect.CenteredOn(Cell(-12,-10),0));
+            Check(!w.TryCharge(main.Position,main),"拒绝雾中路径");
+            map.fogGrid.ClearAllFog();
+            Check(!w.TryCharge(main.Position) && w.TryCharge(main.Position,main),"拒绝占位，十二格主目标可冲阵");
+            for(int i=0;i<15 && w.AuditWind.Moving;i++){At(Now+1);w.AuditRun();}
+            Check(unit.Position==Cell(-6,-10) && w.AuditWind.ready==start+720 && !w.TryCharge(Cell(-10,-10)),"安全落点与十二秒冷却");
+            Check(unit.stances.curStance==cool && cool.ticksLeft==45,"冲阵不覆盖近战收招");
+            Check(main.stances.stunner.StunTicksLeft==90 && near.stances.stunner.StunTicksLeft==48 &&
+                outside.stances.stunner.StunTicksLeft==0 && near.Position==initial &&
+                main.stances.curStance is not Stance_Warmup && near.stances.curStance is not Stance_Warmup,
+                "震荡主次时长、断预热、无牵引");
+            Check(Math.Abs(w.ShieldEnergy/w.ShieldMax-.57f)<.001f,"冲阵恢复12%盾");
+            var weight=YJZDefOf.YJZ_Hediff_JiuxiaoGateWeight;
+            Check(outside.health.hediffSet.HasHediff(weight) && !far.health.hediffSet.HasHediff(weight) &&
+                w.AuditWind.gateEnd==Now+300,"天门半径三格、持续五秒");
+            Check(Math.Abs(outside.GetStatValue(StatDefOf.MeleeCooldownFactor)/far.GetStatValue(StatDefOf.MeleeCooldownFactor)-1.2f)<.001f &&
+                Math.Abs(outside.GetStatValue(StatDefOf.MoveSpeed)/far.GetStatValue(StatDefOf.MoveSpeed)-.7f)<.001f,"天门实际近战冷却与移速");
+            float before=w.ShieldEnergy;
+            Receive(w,main);
+            Receive(w,main,true);
+            Check(Math.Abs(before-w.ShieldEnergy-262.5f)<.01f,"门内本机远近减耗25%");
+            Move(unit,Cell(-10,-10));
+            before=w.ShieldEnergy;
+            Receive(w,main);
+            Check(Math.Abs(before-w.ShieldEnergy-50)<.01,"离开门域后无减耗");
+            Move(unit,Cell(-6,-10));
+            At(Now+60);
+            BladeHit(w,main,3);
+            Check(w.AuditWind.gateEnd==Now+300 && w.AuditWind.hits==0 && near.Position==initial &&
+                outside.stances.stunner.StunTicksLeft==0,"冷却中三击开单门，无二次眩晕或拉回");
+            var emp=new DamageInfo(DamageDefOf.EMP,20,0,-1,main);
+            w.PostPreApplyDamage(ref emp,out var blocked);
+            Check(!blocked && w.ShieldEnergy==0,"天门不能阻止EMP");
+            w.AuditShield(w.ShieldMax);
+        }
+
+        static void CheckStars(CompYunjianziShenji r)
+        {
+            var foe=ChipFoe(16,-11);
+            var other=ChipFoe(19,-13);
+            var third=ChipFoe(20,-12);
+            var seal=YJZDefOf.YJZ_Hediff_JiuxiaoStarSeal;
+            var wall=Place<Building>("Sandbags",15,-11,ThingDefOf.Cloth);
+            Check(CoverUtility.CalculateOverallBlockChance(foe,r.Pawn.Position,map)>0,"原版沙袋提供掩护");
+            BladeHit(r,foe,2);
+            BladeHit(r,other);
+            Check(r.AuditStars.hits==1 && r.AuditStars.remaining==408 &&
+                !foe.health.hediffSet.HasHediff(seal),"换目标清连击，每次命中减24刻");
+            BladeHit(r,foe,3);
+            Check(foe.health.hediffSet.HasHediff(seal) && r.AuditStars.remaining==336 &&
+                r.AuditStars.nextSeal==Now+240 && CoverUtility.CalculateOverallBlockChance(foe,r.Pawn.Position,map)==0,
+                "连击挂印，六秒标记，掩护失效");
+            var shot=new DamageInfo(DamageDefOf.Bullet,20f,1,-1,r.Pawn);
+            var cut=new DamageInfo(DamageDefOf.Cut,20f,1,-1,r.Pawn);
+            foe.PreApplyDamage(ref shot,out _);
+            foe.PreApplyDamage(ref cut,out _);
+            Check(Math.Abs(shot.Amount-25)<.01f && Math.Abs(cut.Amount-20)<.01f,"仅远程增伤25%");
+            int start=Now;
+            At(start+239);
+            r.Mark(other,Now);
+            Check(!other.health.hediffSet.HasHediff(seal),"挂印保护239刻");
+            At(start+240);
+            r.Mark(other,Now);
+            Check(other.health.hediffSet.HasHediff(seal),"挂印第240刻开放");
+            foe.Kill(null);
+            Check(r.AuditStars.nextReturn==Now+360 && r.AuditStars.remaining==218,"死亡返还剩余35%并进入六秒保护");
+            other.Kill(null);
+            Check(r.AuditStars.remaining==218,"同刻第二名死亡不返冷");
+            wall.Destroy();
+            At(start+480);
+            r.Mark(third,Now);
+            Check(r.AuditStars.marks.Count==1 && r.AuditStars.nextSeal==Now+240,"双冷却分离");
+            r.contactUntil=Now+1200;
+            r.AuditRun();
+            Check(r.AuditStars.remaining==217,"独立充能");
+        }
+
+        static int oldWarmId, oldWarmUntil, oldRefund, oldReady;
+        static void CheckSupport(CompYunjianziShenji a, CompYunjianziShenji w, CompYunjianziShenji r)
+        {
+            var field=map.GetComponent<JiuxiaoField>();
+            var disrupt=YJZDefOf.YJZ_Hediff_CloudDisrupt;
+            var warm=ChipFoe(15,10);
+            var rush=ChipFoe(-10,10);
+            var idle=ChipFoe(-8,12);
+            var near=General("Starseer",-12,10);
+            float aim=warm.GetStatValue(StatDefOf.ShootingAccuracyPawn);
+            float hit=warm.GetStatValue(StatDefOf.MeleeHitChance);
+            float speed=warm.GetStatValue(StatDefOf.MoveSpeed);
+            ChipAim(warm,w.Pawn);
+            a.contactUntil=Now+1800;
+            a.CommandTick(Now,field);
+            Check(field.units.All(u=>u.AuditWard?.lit==true),"开战全图同契含本机点灯");
+            w.AuditShield(51);
+            Receive(w,warm);
+            Check(w.ShieldEnergy==1 && w.AuditWard.lit,"不提前耗灯");
+            a.Pawn.stances.stunner.StunFor(60,warm,false,false);
+            Receive(w,warm);
+            Check(Math.Abs(w.ShieldEnergy-w.ShieldMax*.4f)<.01 && !w.AuditWard.lit &&
+                w.AuditWard.barrierEnd==Now+120,"施援者受控仍可亮灯，回盾40%");
+            float energy=w.ShieldEnergy;
+            for(int i=0;i<3;i++)Receive(w,warm);
+            Check(w.ShieldEnergy==energy,"两秒内连续拦截直射弹");
+            Receive(w,warm,true);
+            Check(w.ShieldEnergy==energy-300,"钟影不拦近战");
+            a.Pawn.stances.stunner.StopStun();
+            r.AuditShield(1);
+            Receive(r,warm);
+            w.AuditShield(60);
+            At(Now+120);
+            Receive(w,warm);
+            Check(w.ShieldEnergy==10,"第120刻拦截结束");
+            var emp=new DamageInfo(DamageDefOf.EMP,20,0,-1,warm);
+            a.PostPreApplyDamage(ref emp,out bool absorbed);
+            Check(!absorbed && a.ShieldEnergy==0 && a.AuditWard.lit && a.AuditBurst<=Now,"EMP不耗灯、不触发重建");
+            a.AuditShield(1);
+            var push=ChipFoe(-20,15);
+            var unchanged=ChipFoe(-26,10);
+            var initial=unchanged.Position;
+            Receive(a,warm);
+            Check(a.ShieldEnergy==a.ShieldMax && a.AuditBurst==Now+60000 && !a.AuditWard.lit &&
+                push.Position==Cell(-20,19) && unchanged.Position==initial,"施援者重建与五格边界");
+            push.Destroy();
+            a.CommandTick(Now,field); // Keep the encounter alive across the simulated tick jump.
+            At(Now+239);
+            a.CommandTick(Now,field);
+            Check(!w.AuditWard.lit && !r.AuditWard.lit && warm.stances.curStance is Stance_Warmup,"六秒前不补灯不打断");
+            At(Now+1);
+            var stance=a.Pawn.stances.curStance;
+            a.CommandTick(Now,field);
+            Check(w.AuditWard.lit && !r.AuditWard.lit,"只补最低护盾比例一盏");
+            Check(a.Pawn.stances.curStance==stance && warm.stances.curStance is not Stance_Warmup &&
+                warm.health.hediffSet.HasHediff(disrupt) && rush.health.hediffSet.HasHediff(disrupt) &&
+                !idle.health.hediffSet.HasHediff(disrupt) && rush.Position==Cell(-8,10),
+                "打断重火力、后排拆火两格、每轮至多两名");
+            Check(Math.Abs(warm.GetStatValue(StatDefOf.ShootingAccuracyPawn)/aim-.6f)<.001 &&
+                Math.Abs(warm.GetStatValue(StatDefOf.MeleeHitChance)/hit-.75f)<.001 &&
+                Math.Abs(warm.GetStatValue(StatDefOf.MoveSpeed)/speed-.75f)<.001 &&
+                warm.health.hediffSet.GetFirstHediffOfDef(disrupt).TryGetComp<HediffComp_Disappears>().ticksToDisappear==240,
+                "心神失准四秒，实际射击、近战和移速倍率");
+            ChipAim(warm,r.Pawn);
+            a.AuditDisrupt();
+            Check(warm.stances.curStance is Stance_Warmup,"同一敌人重复打断拦截");
+            oldWarmId=warm.thingIDNumber;
+            oldWarmUntil=Now+600;
+            oldRefund=r.AuditStars.nextReturn;
+            oldReady=a.AuditBurst;
+        }
+
         static bool JiuxiaoAudit()
         {
-            if(GenCommandLine.CommandLineArgPassed("YJZChipStress"))return StressTest();
-            if(phase>=5130 && phase<=5133)return RecordChip();
-            if(phase==0)
+            if (GenCommandLine.CommandLineArgPassed("YJZChipStress")) return StressTest();
+            if (phase==0)
             {
-                Setup();
-                WardRealm(4);c.AddCultivation(c.Missing,false);
-                Perk(YunjianziSkills.ShenjiSummon);Perk(YunjianziSkills.ShenjiShield);
-                Perk(YunjianziSkills.ShenjiGatling);Perk(YunjianziSkills.ShenjiGauss);Perk(YunjianziSkills.ShenjiRicochetLaser);
-                bool wide=GenCommandLine.CommandLineArgPassed("YJZWideGate");
-                var w=wide?General("Windstep",-2,-8):General("Windstep",-3,-7);
-                var r=General("Starseer",-6,-10);
-                var a=General("CloudCommandChip",-9,-6);
-                var extras=Enumerable.Range(0,5).Select(i=>General("Starseer",16+i,17)).ToArray();
-                var solo=ChipFoe(22,20);
-                Pawn f=ChipFoe(-2,-7), second=wide?ChipFoe(-5,-7):ChipFoe(-2,-4), third=ChipFoe(2,-8);
-                var beforePull=second.Position;
-                ChipFoe(2,-4);
-                var grid=map.GetComponent<JiuxiaoField>();
-                w.contactUntil=Now+300;
-                a.CommandTick(Now,grid);
+                PrepareChips();
+                var w=General("Windstep",-17,-10);
+                var r=General("Starseer",10,-11);
+                var a=General("CloudCommandChip",-20,10);
                 Check(DefDatabase<AbilityDef>.GetNamedSilentFail("YJZ_Ability_ReleaseCloudCommandSoldiers")==null &&
                     DefDatabase<ThingDef>.GetNamedSilentFail("YJZ_BeanSoldierRace_CloudCommand")==null &&
-                    DefDatabase<PawnKindDef>.GetNamedSilentFail("YJZ_BeanSoldier_CloudCommand")==null,"无撒豆成兵技能及符兵单位");
+                    DefDatabase<PawnKindDef>.GetNamedSilentFail("YJZ_BeanSoldier_CloudCommand")==null,"无撒豆成兵及符兵单位");
                 var fixture=new System.Xml.XmlDocument();
                 fixture.LoadXml("<things><thing><yjz_shadowOwner>Thing_YJZ_BeanSoldierRace_CloudCommand42</yjz_shadowOwner></thing>"+
                     "<thing><yjz_shadowOwner>Thing_Milira_Race123</yjz_shadowOwner></thing></things>");
                 RetiredSoldiers.Clean(fixture.DocumentElement);
                 Check(fixture.DocumentElement.ChildNodes.Count==1 && fixture.DocumentElement.InnerText=="Thing_Milira_Race123",
-                    "混合剑影存档只移除旧符兵所持剑影");
-                a.CommandTick(Now,grid);
-                Check(grid.units.Count==9 && grid.units.All(u=>u.AuditWard?.lit==true),"单辅助覆盖同图 9 台");
-                var single=extras[0];
-                BladeHit(single,solo,3);single.AuditRun();
-                Check(single.AuditStars?.marks.Count==1 && single.AuditStars.b!=single.AuditStars.c &&
-                    single.AuditStars.remaining==2,"单体悬星补足，单镜追击");
-                foreach(var extra in extras)extra.Pawn.Destroy();
-                if(solo.Spawned)solo.Destroy();
-                Check(grid.units.Count==4,"撤出机体后不留失效索引");
-                w.AuditShield(140);
-                BladeHit(w,f);
-                Check(w.AuditWind?.flagEnd>Now && w.AuditWind.gateEnd>Now,"近战实伤立旗开门");
-                Receive(w,f);Receive(w,f,true);
-                Check(w.AuditWind.cuts==1 && w.AuditWind.shooters.Count==1 && w.AuditWard.lit && w.ShieldEnergy>140,"云罡优先抵挡、回盾，分别记录远近反击");
-                BladeHit(w,f);
-                At(Now+1);w.AuditRun();
-                Check(w.AuditWind.cuts==0 && w.AuditWind.shooters.Count==0 && w.AuditWind.portal.pulled.Count>=2 &&
-                    second.Position!=beforePull,"虚矛合击、牵引、藏锋释放");
-                Check(second.stances.stunner.Stunned && f.stances.stunner.Stunned &&
-                    w.ShieldEnergy>=140+w.ShieldMax*.139f,"牵引两名敌人，眩晕并回补护盾");
-                Check(w.AuditWind.image!=null,"留影旗按当前天将装束生成战影");
-                BladeHit(r,third,3);
-                Check(r.AuditStars!=null && r.AuditStars.marks.Count>=2 && r.AuditStars.sweep,"三次主武器实伤触发星印");
-                r.AuditRun();
-                Check(r.AuditStars.remaining==2 && !r.AuditStars.sweep && r.AuditStars.snared.Count>0,"星线截击、首次单镜分射");
-                Check(grid.AuditSplit(r.AuditStars.MirrorCenter(r.Pawn.DrawPos,Now)),"两束镜光共用一个镜心，分别出射");
-                r.BeginChipRay(233,12,r.Pawn.DrawPos,second.DrawPos);r.EndChipRay();
-                r.BranchRay(233,second.DrawPos,f.DrawPos);
-                r.BeginChipRay(234,12,r.Pawn.DrawPos,f.DrawPos);r.EndChipRay();
-                Check(r.AuditStars.rays.Count==2 && r.AuditStars.rays[1].points.Count==4,"记录实际折射，单轮只记录一束");
-                r.AuditShield(190);Receive(r,f);
-                Check(!r.AuditWard.lit && r.AuditWard.blocks==2 && r.ShieldEnergy==190,"先扣灯再判破盾，按实际偏射消耗判定");
-                Receive(r,f);Receive(r,f);
-                Check(r.AuditWard.blocks==0 && r.ShieldEnergy==190,"护灯再拦截两发");
-                r.AuditShield(40);Receive(r,f);
-                Check(r.ShieldEnergy==190 && r.AuditWard.bellLock>Now && a.AuditWard.bell>Now,"回天钟还原峰值");
-                At(Now+29);
-                for(int i=0;i<32;i++)map.flecks.FleckManagerTick();
-                Move(w.Pawn,Cell(-6,-4));
-                Move(a.Pawn,Cell(-8,-6));
-                Move(f,Cell(-1,-8));
-                Move(second,Cell(0,-6));
-                Messages.Clear();
-                foreach(var window in Find.WindowStack.Windows.Where(w=>w.GetType().Name=="EditWindow_Log").ToList())
-                    Find.WindowStack.TryRemove(window,false);
-                Find.ScreenshotModeHandler.Active=true;
-                Find.Selector.ClearSelection();Find.CameraDriver.SetRootPosAndSize(Cell(-3,-7).ToVector3Shifted(),5);
-                phase=5110;frame=0;return false;
-            }
-            if(phase==5110)
-            {
-                if(frame<14)return false;
-                ScreenCapture.CaptureScreenshot(Path.Combine(Folder,"jiuxiao.png"));
-                phase=5111;frame=0;return false;
-            }
-            if(phase==5111)
-            {
-                if(frame<12)return false;
-                var test=map.GetComponent<JiuxiaoField>();
-                var front=test.units.First(u=>u.AuditWind!=null);
-                var marks=test.units.First(u=>u.AuditStars!=null);
-                var main=marks.AuditStars.main;
-                Receive(front,main);
-                marks.chipVolley++;
-                BladeHit(marks,main);
-                At(Now+1);
-                marks.AuditRun();front.AuditRun();
-                At(Now+5);
-                phase=5113;frame=0;return false;
-            }
-            if(phase==5113)
-            {
-                if(frame<10)return false;
-                ScreenCapture.CaptureScreenshot(Path.Combine(Folder,"jiuxiao-pulse.png"));
-                phase=5114;frame=0;return false;
-            }
-            if(phase==5114)
-            {
-                if(frame<10)return false;
-                At(Now+60);
-                var front=map.GetComponent<JiuxiaoField>().units.First(u=>u.AuditWind!=null);
-                front.AuditRun();
-                At(Now+9);
-                frame=0;phase=5115;return false;
-            }
-            if(phase==5115)
-            {
-                if(frame<10)return false;
-                ScreenCapture.CaptureScreenshot(Path.Combine(Folder,"jiuxiao-sustain.png"));
-                phase=5116;frame=0;return false;
-            }
-            if(phase==5116)
-            {
-                if(frame<10)return false;
+                    "混合存档只移除旧符兵所持剑影");
+                CheckWind(w);
+                CheckStars(r);
+                CheckSupport(a,w,r);
+                Check(w.TryCharge(Cell(-14,-10)),"手动指定空地");
+                var victim=ChipFoe(22,-17);
+                r.Mark(victim,Now);
+                victim.Kill(null);
+                oldRefund=r.AuditStars.nextReturn;
+                Check(oldRefund==Now+360 && r.AuditStars.remaining==141,"保护到期可再次返还");
                 GameDataSaveLoader.SaveGame("PracticeJiuxiao");
-                var group=map.GetComponent<JiuxiaoField>().units;
-                var protectedUnit=group.First(u=>u.CanCommand);
-                Move(protectedUnit.Pawn,Cell(-5,-8));
-                Receive(protectedUnit,group.First(u=>u.AuditStars!=null).AuditStars.main);
-                Check(group.First(u=>u.AuditWind!=null).AuditWind.blockAt==Now,"留影举盾响应友机受击");
-                At(Now+13);phase=5118;frame=0;return false;
-            }
-            if(phase==5118)
-            {
-                if(frame<10)return false;
-                ScreenCapture.CaptureScreenshot(Path.Combine(Folder,"jiuxiao-cover.png"));
-                phase=5119;frame=0;return false;
-            }
-            if(phase==5119)
-            {
-                if(frame<10)return false;
-                if(Film)
-                {
-                    var group=map.GetComponent<JiuxiaoField>().units;
-                    var unit=group.First(u=>u.AuditWind!=null);
-                    At(unit.AuditWind.gateEnd+42);
-                    unit.AuditRun();
-                    group.First(u=>u.AuditStars!=null).AuditRun();
-                    Check(unit.AuditWind.gateEnd==0 && unit.AuditWind.flagEnd>Now && unit.AuditWind.image!=null,
-                        "关门后留影独立显示");
-                    phase=5130;filmIndex=frame=0;return false;
-                }
-                Find.ScreenshotModeHandler.Active=false;
-                Reload(5112,"PracticeJiuxiao");return false;
-            }
-            Bind();
-            var field=map.GetComponent<JiuxiaoField>();
-            if(phase==5120)
-            {
-                Check(field.units.Count==4 && field.units.Count(u=>u.CanCommand)==1 &&
-                    field.units.Any(u=>u.AuditWind!=null) && field.units.Any(u=>u.AuditStars!=null),
-                    "旧档保留四台神机、灵术演算芯片及旗门和星网状态");
-                GameDataSaveLoader.SaveGame("AfterChipCleanup");
-                var clean=File.ReadAllText(Path.Combine(Folder,"Saves","AfterChipCleanup.rws"));
-                Check(!clean.Contains("YJZ_BeanSoldier") && !clean.Contains("YJZ_Ability_ReleaseCloudCommandSoldiers"),
-                    "含四具符兵的旧档重存后无符兵、召唤技能及其引用");
-                return true;
-            }
-            Note($"地图登记 {field.units.Count} 时间 {Now}");
-            foreach(var u in field.units)
-                Note($"已载入 {u.Pawn.Label} wind={u.AuditWind!=null} stars={u.AuditStars!=null} command={u.CanCommand} ward={u.AuditWard!=null} awake={u.Pawn.Awake()}\n{u.CompInspectStringExtra()}");
-            var wind=field.units.First(u=>u.AuditWind!=null);
-            var stars=field.units.First(u=>u.AuditStars!=null);
-            var support=field.units.First(u=>u.Pawn.health.hediffSet.HasHediff(YJZDefOf.YJZ_Hediff_CloudCommandChip));
-            field.MapComponentUpdate();
-            Check(wind.AuditWind.image!=null,"暂停读档恢复战影");
-            Check(stars.AuditStars.rays.Count==2 && wind.AuditWind.flagEnd>Now && support.AuditWard.bell>Now,"读档保留旗门、镜光与辅助冷却");
-            Check(support.CanCommand && field.units.Count==4,"读档后辅助芯片正常在位");
-            var foe=ChipFoe(7,-11);
-            wind.AuditShield(wind.ShieldMax);
-            Receive(wind,foe);
-            Check(Mathf.Abs(wind.ShieldMax-wind.ShieldEnergy-25)<.01f,"云罡耗尽后开门期间远程偏射消耗 25");
-            Receive(wind,foe,true);
-            Check(Mathf.Abs(wind.ShieldMax-wind.ShieldEnergy-175)<.01f,"开门期间近战偏射消耗 150");
-            var home=support.Pawn.Position;
-            Move(support.Pawn,Cell(-4,-6));
-            support.AuditShield(support.ShieldMax);
-            Receive(support,foe);
-            Check(support.ShieldEnergy==support.ShieldMax && support.AuditWard.lit &&
-                wind.AuditWind.coverReady==Now+120,"战影替附近友机拦截，保留宫灯和护盾");
-            Receive(support,foe);
-            Check(support.ShieldEnergy==support.ShieldMax-50,"留影旗冷却期间不重复挡伤");
-            Move(support.Pawn,home);
-            var two=General("CloudCommandChip",-22,-12);
-            var low=mech.GetComp<CompYunjianziShenji>();
-            low.AuditShield(20);Receive(low,foe);Receive(low,foe,true);Receive(low,foe);
-            Check(two.AuditWard.bell>Now && low.AuditWard.bellLock>Now,"第二台跨距离保护另一目标");
-            two.CommandTick(Now,field);
-            Check(low.AuditWard.guard && low.AuditWard.copy,"点将台自动分派双剑影");
-            Receive(low,foe);
-            Check(!low.AuditWard.guard && low.ShieldEnergy>0,"守剑挡伤");
-            BladeHit(low,foe);
-            Check(!low.AuditWard.copy && low.AuditWard.pending==foe,"攻剑记录下一次普攻");
-            low.AuditRun();
-            Check(low.AuditWard.pending==null,"投影只追加一次攻击");
-            At(Now+180);stars.AuditRun();
-            Check(stars.AuditStars.echo==0 && stars.AuditStars.rays.Count==0,"返照逆扫后清空光路");
-            At(Now+80);wind.AuditRun();support.CommandTick(Now,field);
-            Check(wind.AuditWind.shooters.Count==0 && field.units.Count(u=>u.AuditWard.lit)>=3,"云罡到期化刃，辅助补灯");
-            At(Now+110);wind.AuditRun();stars.AuditRun();
-            Check(wind.AuditWind.gateEnd==0 && stars.AuditStars==null,"天门合击与星网收束后结束");
-            wind.AuditShield(wind.ShieldMax);
-            if(wind.AuditWard.guard && wind.AuditWard.shadowEnd>Now)
-            {
-                Receive(wind,foe);
-                Check(!wind.AuditWard.guard && wind.ShieldEnergy==wind.ShieldMax,"多敌锁定触发的守剑先于常态偏射消耗");
-            }
-            Receive(wind,foe);
-            Check(Mathf.Abs(wind.ShieldMax-wind.ShieldEnergy-37.5f)<.01f,"关门后远程偏射消耗 37.5");
-            var emp=new DamageInfo(DamageDefOf.EMP,25f,0,-1,foe);
-            support.PostPreApplyDamage(ref emp,out _);
-            Check(support.ShieldEnergy==support.ShieldMax && support.ShieldBrokenTicksRemaining==0 &&
-                support.AuditWard.lit,"原有破盾震退与满盾重建保留，电磁脉冲不耗灯");
-            var peak=new CommandWard();
-            peak.Record(Now,600);peak.Record(Now+60,500);
-            Check(peak.Record(Now+181,150)==500 && peak.Record(Now+241,90)==150,"回溯窗口淘汰超过三秒的峰值");
-            if(Film && foe.Spawned)foe.Destroy();
-            var probe=General("Starseer",10,-12);
-            var target=ChipFoe(17,-12);
-            var outer=ChipFoe(20,-11);var upper=ChipFoe(19,-9);
-            if(Film)
-            {
-                foreach(var dummy in new[]{target,outer,upper})dummy.stances.stunner.StunFor(420,pawn,false,false);
-                if(probe.Pawn.drafter!=null)
-                {
-                    probe.Pawn.drafter.Drafted=true;
-                    probe.Pawn.drafter.FireAtWill=false;
-                }
-            }
-            var verb=probe.Pawn.equipment.PrimaryEq.PrimaryVerb;
-            Check(verb.TryStartCastOn(target),"九霄神光仪实机开火");
-            if(Film)
-            {
-                filmedUnit=probe;
-                Find.ScreenshotModeHandler.Active=true;
-                Find.Selector.ClearSelection();
-                Find.CameraDriver.SetRootPosAndSize(Cell(15,-11).ToVector3Shifted(),5);
-                phase=5132;frame=filmIndex=segments=echoAt=0;return false;
-            }
-            int path=0;
-            for(int i=0;i<55;i++)
-            {
-                Find.TickManager.DoSingleTick();
-                var current=probe.AuditStars;
-                if(current!=null && current.rays.Count>0)path=Math.Max(path,current.rays[0].points.Count);
-            }
-            Note($"实际齐射序号 {probe.chipVolley}，实测主束与折射段数 {path/2}");
-            Check(probe.chipVolley==1 && path>=4,"八发一轮，自然叠印并记录主束与折射");
-            return LoadOldChipSave();
-        }
-        static bool LoadOldChipSave()
-        {
-            if(File.Exists(Path.Combine(Folder,"Saves","BeforeChipCleanup.rws")))
-            {
-                Reload(5120,"BeforeChipCleanup");
+                Reload(5112,"PracticeJiuxiao");
                 return false;
             }
+
+            Bind();
+            var field=map.GetComponent<JiuxiaoField>();
+            if (phase==5112)
+            {
+                var w=field.units.Single(u=>u.AuditWind!=null);
+                var r=field.units.Single(u=>u.AuditStars!=null);
+                var a=field.units.Single(u=>u.HasCommander);
+                var warm=map.mapPawns.AllPawnsSpawned.Single(p=>p.thingIDNumber==oldWarmId);
+                Note($"读档 tick={Now} 冲阵={w.AuditWind.destination},余{w.AuditWind.ready-Now} 宫灯={w.AuditWard?.lit} 重建={a.AuditBurst}/{oldReady} 扰阵={a.AuditWard?.dispatch}/{oldWarmUntil-240} 充能={r.AuditStars.remaining}");
+                Check(w.AuditWind.Moving && w.AuditWind.ready==Now+720 && w.AuditWard.lit &&
+                    a.AuditBurst==oldReady && a.AuditWard.dispatch==oldWarmUntil-240,"冲阵途中、宫灯及一天冷却存读");
+                Check(r.AuditStars.nextReturn==oldRefund && r.AuditStars.nextSeal==oldRefund-120 &&
+                    r.AuditStars.remaining==141,"挂印、返冷及蓄能存读");
+                for(int i=0;i<12 && w.AuditWind.Moving;i++){At(Now+1);w.AuditRun();}
+                Check(w.Pawn.Position==Cell(-14,-10) && w.AuditWind.gateEnd==Now+300,"读档冲阵正常落地开门");
+                var another=General("CloudCommandChip",6,12);
+                ChipAim(warm,w.Pawn);
+                At(oldWarmUntil-1);
+                another.AuditDisrupt();
+                Check(field.Protected(warm,Now) && warm.stances.curStance is Stance_Warmup,"跨机读档第599刻保护");
+                At(oldWarmUntil);
+                another.AuditDisrupt();
+                Check(warm.stances.curStance is not Stance_Warmup && field.Protected(warm,Now),"第600刻允许再次打断");
+                a.AuditShield(1);
+                Receive(a,warm);
+                Check(Math.Abs(a.ShieldEnergy-a.ShieldMax*.4f)<.01f && a.AuditBurst==oldReady,
+                    "新遭遇的宫灯恢复四成，一天内不重复回满");
+                Receive(a,warm,true);
+                Check(a.ShieldEnergy==0 && a.AuditBurst==oldReady,"无灯且重建未就绪时照常破盾");
+                GameDataSaveLoader.SaveGame("AfterCharge");
+                Reload(5113,"AfterCharge");
+                return false;
+            }
+            if (phase==5113)
+            {
+                Check(field.units.Count(u=>u.HasCommander)==2,"重复读档不复制神机");
+                if(File.Exists(Path.Combine(Folder,"Saves","BeforeRework.rws")))
+                {
+                    Reload(5114,"BeforeRework");
+                    return false;
+                }
+                Note("SKIP BeforeRework.rws");
+            }
+            if (phase==5114 || phase==5115)
+            {
+                var name=phase==5114?"BeforeRework":"BeforeChipCleanup";
+                var xml=new System.Xml.XmlDocument();
+                xml.Load(Path.Combine(Folder,"Saves",name+".rws"));
+                foreach(var suffix in new[]{"Windstep","Starseer","CloudCommandChip"})
+                {
+                    var fitting=(MilianComponentDef)Def("YJZ_MilianFitting_"+suffix);
+                    // Both fixtures retain five dead dummies in worldPawns.
+                    // Match each live map pawn by ID, not the total implant count.
+                    var prior=xml.SelectNodes("//maps/li/things/thing[healthTracker/hediffSet/hediffs/li/componentDef='"+
+                        fitting.defName+"']/id").Cast<System.Xml.XmlNode>().Select(n=>n.InnerText).OrderBy(x=>x).ToArray();
+                    var kept=field.units.Where(u=>u.Pawn.TryGetComp<CompModification>()?.componentSlotInstalled
+                        .TryGetValue(ComponentSlot.Head,out var chip)==true && chip==fitting &&
+                        u.Pawn.health.hediffSet.HasHediff(fitting.milianComponent.installHediff))
+                        .Select(u=>u.Pawn.ThingID).OrderBy(x=>x).ToArray();
+                    Check(prior.Length>0 && prior.SequenceEqual(kept),name+" 旧档原机体、头槽和植入物 "+suffix+" "+string.Join(",",kept));
+                }
+                Check(field.units.Any(u=>u.HasCommander),"旧档灵术演算可用");
+                GameDataSaveLoader.SaveGame("After"+name);
+                var clean=File.ReadAllText(Path.Combine(Folder,"Saves","After"+name+".rws"));
+                Check(!clean.Contains("YJZ_BeanSoldier") && !clean.Contains("YJZ_Ability_ReleaseCloudCommandSoldiers") &&
+                    !clean.Contains("yjzWindFormation") && !clean.Contains("yjzStarFormation"),"旧档重存无符兵、留影旗及星网");
+                if(phase==5115)return true;
+            }
+            if(File.Exists(Path.Combine(Folder,"Saves","BeforeChipCleanup.rws")))
+            {
+                Reload(5115,"BeforeChipCleanup");
+                return false;
+            }
+            Note("SKIP BeforeChipCleanup.rws");
             return true;
         }
     }

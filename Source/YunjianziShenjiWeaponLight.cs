@@ -91,12 +91,6 @@ namespace Yunjianzi
     [HarmonyPatch(typeof(Verb_LaunchProjectile),"TryCastShot")]
     internal static class Patch_ShenjiLightShot
     {
-        static void Prefix(Verb_LaunchProjectile __instance,int ___burstShotsLeft)
-        {
-            if (___burstShotsLeft == __instance.BurstShotCount && __instance.Caster is Pawn p &&
-                p.TryGetComp<CompYunjianziShenji>() is { } unit && __instance.EquipmentSource == p.equipment?.Primary)
-                unit.chipVolley++;
-        }
         static void Postfix(Verb_LaunchProjectile __instance,bool __result){if(__result)ShenjiWeaponLight.Attack(__instance,false);}
     }
 

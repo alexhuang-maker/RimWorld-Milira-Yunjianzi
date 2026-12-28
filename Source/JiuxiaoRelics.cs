@@ -32,7 +32,6 @@ namespace Yunjianzi
             return true;
         }
     }
-    // The map owns shared gates. Individual flags, blades and wards stay on their caster.
     public sealed partial class JiuxiaoField : MapComponent
     {
         private readonly Dictionary<(int,bool),int> sparks=new();
@@ -55,7 +54,6 @@ namespace Yunjianzi
             units.Clear();
             foreach(var p in map.mapPawns.AllPawnsSpawned)
                 if(p.TryGetComp<CompYunjianziShenji>() is { } unit)Register(unit);
-            RestoreGates();
         }
         internal void Register(CompYunjianziShenji unit)
         {
@@ -63,21 +61,19 @@ namespace Yunjianzi
         }
         public override void MapRemoved()
         {
-            gates.Clear();
             flashes.Clear();
-            foreach(var unit in units)unit.RetireImages(null);
             units.Clear();
         }
         public override void MapComponentTick()
         {
             int now = GenTicks.TicksGame;
-            TickGates(now);
+            CleanChipState(now);
             if (now % 10 != 0) return;
             for (int i=units.Count-1;i>=0;i--)
             {
                 var u = units[i];
-                if (u.Pawn.Map != map) { LeaveGate(u); units.RemoveAt(i); continue; }
-                if (u.CanCommand) u.CommandTick(now, this);
+                if (u.Pawn.Map != map) { units.RemoveAt(i); continue; }
+                if (u.HasCommander) u.CommandTick(now, this);
             }
         }
     }
@@ -86,47 +82,49 @@ namespace Yunjianzi
     {
         private JiuxiaoField Field => Pawn.Map.GetComponent<JiuxiaoField>();
         private WindFormation wind;
-        internal void RetireImages(Map map)
-        {
-            wind?.Retire(map);
-            stars?.Retire(map);
-        }
         private StarFormation stars;
         private CommandWard ward;
-        internal int chipVolley;
-        private void ExposeRelics()
-        {
-            Scribe_Deep.Look(ref wind,"yjzWindFormation");
-            Scribe_Deep.Look(ref stars,"yjzStarFormation");
-            Scribe_Deep.Look(ref ward,"yjzCommandWard");
-            Scribe_Values.Look(ref chipVolley,"yjzChipVolley");
-        }
         public override void PostDeSpawn(Map map,DestroyMode mode=DestroyMode.Vanish)
         {
-            var field=map.GetComponent<JiuxiaoField>();
-            field?.LeaveGate(this);
-            field?.units.Remove(this);
-            // Fixed map positions must never follow a caravan onto another map.
-            RetireImages(map);
-            wind = null;
-            stars = null;
-            ward?.LeaveField();
+            map.GetComponent<JiuxiaoField>()?.units.Remove(this);
+            // Despawning invalidates map positions, never a cooldown.
+            wind?.LeaveMap();
+            stars?.LeaveMap();
+            ward=null;
             base.PostDeSpawn(map,mode);
         }
+
+        private bool Fighting(int now) => now-sanyuanCombatTick < DisengageTicks ||
+            contactUntil > now && (rushUntil <= now || Pawn.Map.attackTargetsCache.TargetsHostileToColony.Count > 0);
+
+        private bool ReadyForChip => Pawn.Spawned && !Pawn.Downed && !Pawn.Dead && Pawn.Awake() &&
+            !Pawn.InMentalState && !Pawn.stances.stunner.Stunned && Pawn.needs?.energy?.currentCharger == null &&
+            !PairedMelee.Active(Pawn);
+
         private void TickRelics(int now)
         {
-            if (wind != null)
-            {
-                if (ActiveChip?.defName != WindChip) { Field.LeaveGate(this); wind.Retire(Pawn.Map); wind=null; guardCount=guardUntil=0; }
-                else TickWind(now);
-            }
-            if (stars != null)
-            {
-                if (ActiveChip?.defName != StarChip) { stars.Retire(Pawn.Map); stars=null; }
-                else TickStars(now);
-            }
-            if (ward?.pending != null) ResolveProjection(now);
+            if (Pawn.kindDef != YJZDefOf.YJZ_Shenji_Tianjiang) return;
+            var chip = ActiveChip?.defName;
+            if (chip == WindChip) TickWind(now);
+            else wind?.LeaveMap();
+            if (chip == StarChip) TickStars(now);
+            else stars?.LeaveMap();
         }
+
+        private static Pawn Focus(Pawn p)
+        {
+            if (p.stances?.curStance is Stance_Busy busy && busy.focusTarg.Thing is Pawn focus) return focus;
+            if (p.CurJobDef == JobDefOf.AttackMelee || p.CurJobDef == JobDefOf.AttackStatic)
+                return p.CurJob.targetA.Thing as Pawn;
+            return p.mindState?.enemyTarget as Pawn;
+        }
+
+        internal static void TimedStatus(Pawn target, HediffDef def, int duration)
+        {
+            var effect = target.health.hediffSet.GetFirstHediffOfDef(def) ?? target.health.AddHediff(def);
+            if (effect?.TryGetComp<HediffComp_Disappears>() is { } timer) timer.ticksToDisappear = duration;
+        }
+
         internal bool Comrade(CompYunjianziShenji other) =>
             other != null && ownerThingId >= 0 && other.ownerThingId == ownerThingId &&
             other.Pawn.Spawned && !other.Pawn.Downed && !other.Pawn.Dead &&
@@ -135,8 +133,6 @@ namespace Yunjianzi
             t.Map == Pawn.Map && t.HostileTo(Pawn);
         private bool Clear(IntVec3 from,IntVec3 to) => from.InBounds(Pawn.Map) && to.InBounds(Pawn.Map) &&
             (from==to || GenSight.LineOfSight(from,to,Pawn.Map,true));
-        private bool CanReach(Thing t,IntVec3 from, float radius=40f) =>
-            HostileUnit(t) && from.InHorDistOf(t.Position,radius) && Clear(from,t.Position);
         // Cache distance keys for the sort. Clear references before returning
         // a separate snapshot so that recursive damage cannot mutate it.
         private long[] enemyOrder=System.Array.Empty<long>();
@@ -170,27 +166,6 @@ namespace Yunjianzi
             System.Array.Copy(enemyBuffer,result,count);
             System.Array.Clear(enemyBuffer,0,count);
             return result;
-        }
-        private static bool OnSegment(Vector3 p, Vector3 a, Vector3 b, float width=.64f)
-        {
-            var d=(b-a).Yto0();
-            var v=(p-a).Yto0();
-            float t=d.sqrMagnitude<.001f?0:Mathf.Clamp01(Vector3.Dot(v,d)/d.sqrMagnitude);
-            return (v-d*t).sqrMagnitude<=width*width;
-        }
-        private static bool CloseStrike(DamageInfo hit) => hit.Tool!=null || hit.WeaponBodyPartGroup!=null ||
-            hit.WeaponLinkedHediff!=null || hit.Weapon?.IsMeleeWeapon==true;
-        private void RelicHit(Pawn enemy, int amount, bool blade=false)
-        {
-            if (!HostileUnit(enemy)) return;
-            var kind=blade ? DamageDefOf.Cut : YJZDefOf.YJZ_Projectile_ShenjiChainLaser.projectile.damageDef;
-            JiuxiaoImpact.Apply(enemy,new DamageInfo(kind,YunjianziStrength.Damage(amount),.85f,-1,Pawn));
-        }
-        private void StopEnemy(Pawn p,int ticks)
-        {
-            if (!HostileUnit(p) || PairedMelee.Active(p)) return;
-            p.stances?.CancelBusyStanceHard();
-            p.stances?.stunner?.StunFor(ticks,Pawn,false,false);
         }
         private void Trace(SkyFx effect,Vector3 a,Vector3 b,int ticks=18) => Field.Emit(effect,a,b,ticks);
     }

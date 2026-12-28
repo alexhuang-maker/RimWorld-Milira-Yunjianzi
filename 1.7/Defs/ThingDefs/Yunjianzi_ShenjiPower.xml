@@ -11,7 +11,7 @@
   </MilianModification.MilianComponentDef>
   <MilianModification.MilianComponentDef ParentName="YJZ_ReactorBase">
     <defName>YJZ_ReactorDamaged</defName><label>破损的云间反应炉</label>
-    <description>我拆开旧机侍的胸甲，反应炉里还有一半灵路能用。
+    <description>拆开旧机侍胸甲时，这具老炉子已裂了半边外壳，好在里头还剩一半灵路勉强走电。
 
 占用神机唯一的躯干槽，每日补充 25 点电量。工作仍耗电，外接充电时暂停自充。合玉炉可另制完整反应炉。</description>
     <descriptionHyperlinks><HediffDef>YJZ_ReactorDamaged</HediffDef></descriptionHyperlinks>
@@ -24,7 +24,7 @@
   </MilianModification.MilianComponentDef>
   <MilianModification.MilianComponentDef ParentName="YJZ_ReactorBase">
     <defName>YJZ_ReactorIntact</defName><label>完整的云间反应炉</label>
-    <description>我将辉钢拉成细丝，绕在真玉钢炉心上。合上胸甲，静听片刻，竟也有了呼吸般的起伏。
+    <description>将辉钢抽成细丝缠在真玉钢炉心外侧，合上胸甲静听片刻，里头竟透出近似呼吸的低沉起伏。
 
 三种神机均可安装，占用唯一的躯干槽，每日补充 50 点电量。工作仍耗电，外接充电时暂停自充。由合玉炉制作。</description>
     <descriptionHyperlinks><HediffDef>YJZ_ReactorIntact</HediffDef></descriptionHyperlinks>
@@ -45,13 +45,17 @@
   </MilianModification.MilianComponentDef>
   <HediffDef ParentName="Milian_ImplantHediffBase">
     <defName>YJZ_ReactorDamaged</defName><label>破损的云间反应炉</label>
-    <description>内置充电速率为充电站的一半，每天 25 点。卸下后停止。</description>
+    <description>拆开旧机侍胸甲时，这具老炉子已裂了半边外壳，好在里头还剩一半灵路勉强走电。
+
+占用神机唯一的躯干槽，每日补充 25 点电量。工作仍耗电，外接充电时暂停自充。合玉炉可另制完整反应炉。</description>
     <descriptionHyperlinks><ThingDef>YJZ_ReactorDamaged</ThingDef></descriptionHyperlinks>
     <spawnThingOnRemoved>YJZ_ReactorDamaged</spawnThingOnRemoved>
   </HediffDef>
   <HediffDef ParentName="Milian_ImplantHediffBase">
     <defName>YJZ_ReactorIntact</defName><label>完整的云间反应炉</label>
-    <description>内置充电速率与充电站相同，每天 50 点。卸下后停止。</description>
+    <description>将辉钢抽成细丝缠在真玉钢炉心外侧，合上胸甲静听片刻，里头竟透出近似呼吸的低沉起伏。
+
+三种神机均可安装，占用唯一的躯干槽，每日补充 50 点电量。工作仍耗电，外接充电时暂停自充。由合玉炉制作。</description>
     <descriptionHyperlinks><ThingDef>YJZ_ReactorIntact</ThingDef></descriptionHyperlinks>
     <spawnThingOnRemoved>YJZ_ReactorIntact</spawnThingOnRemoved>
   </HediffDef>

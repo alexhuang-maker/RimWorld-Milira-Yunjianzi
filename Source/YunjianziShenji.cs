@@ -216,6 +216,8 @@ namespace Yunjianzi
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {
             foreach (Gizmo gizmo in base.CompGetGizmosExtra()) yield return gizmo;
+            if (Pawn?.Spawned == true && Pawn.Faction == Faction.OfPlayer && ActiveChip?.defName == WindChip)
+                yield return ChargeCommand();
             if (Pawn != null && Pawn.Faction == Faction.OfPlayer && ShieldMax > 0f)
                 yield return new Gizmo_YunjianziShenjiShieldStatus(this);
         }
@@ -285,7 +287,7 @@ namespace Yunjianzi
                     // MI belts recharge at 0.15 against a 6.0 capacity: 2.5%
                     // per second, or about 40 seconds from empty to full.
                     shield = Mathf.Min(ShieldMax, shield + ShenjiDeflection.Recharge(ShieldMax) * (1+.04f*Weave(Stitch.Dynamo)) * (Cultivation?.Sanyuan?.Active == true ? 1.5f : 1f));
-                if (!HasSpearChargeOrder(pawn)) TryAutomaticRocketJump();
+                if (!HasSpearChargeOrder(pawn) && !(ActiveChip?.defName == WindChip && pawn.equipment?.Primary?.def.IsMeleeWeapon == true)) TryAutomaticRocketJump();
             }
         }
 
@@ -453,54 +455,6 @@ namespace Yunjianzi
             }
         }
 
-        private void TryTriggerCloudCommandBurst()
-        {
-            Pawn pawn = Pawn;
-            int now = Find.TickManager.TicksGame;
-            if (pawn == null || !pawn.Spawned || pawn.Map == null || now < cloudCommandBurstReadyTick ||
-                YJZDefOf.YJZ_Hediff_CloudCommandChip == null ||
-                pawn.health?.hediffSet?.HasHediff(YJZDefOf.YJZ_Hediff_CloudCommandChip) != true)
-                return;
-
-            cloudCommandBurstReadyTick = now + 60000;
-            shield = ShieldMax;
-            shieldBrokenUntil = 0;
-            Map map = pawn.Map;
-            List<Pawn> enemies = GenRadial.RadialDistinctThingsAround(pawn.Position, map, 6f, true)
-                .OfType<Pawn>()
-                .Where(enemy => enemy != pawn && enemy.Spawned && !enemy.Dead && enemy.HostileTo(pawn))
-                .ToList();
-
-            Trace(SkyFx.Rebuild,pawn.DrawPos,pawn.DrawPos,35);
-            for (int index = 0; index < enemies.Count; index++)
-            {
-                Pawn enemy = enemies[index];
-                int dx = Math.Sign(enemy.Position.x - pawn.Position.x);
-                int dz = Math.Sign(enemy.Position.z - pawn.Position.z);
-                if (dx == 0 && dz == 0)
-                {
-                    Rot4 fallback = new Rot4(index % 4);
-                    dx = fallback.FacingCell.x;
-                    dz = fallback.FacingCell.z;
-                }
-                IntVec3 direction = new IntVec3(dx, 0, dz);
-                IntVec3 destination = enemy.Position;
-                for (int step = 1; step <= 4; step++)
-                {
-                    IntVec3 candidate = enemy.Position + direction * step;
-                    if (!candidate.InBounds(map) || !candidate.Standable(map) || candidate.Fogged(map) ||
-                        candidate.GetFirstPawn(map) != null) break;
-                    destination = candidate;
-                }
-                if (destination == enemy.Position || PairedMelee.Active(enemy)) continue;
-                Vector3 from = enemy.DrawPos;
-                enemy.pather?.StopDead();
-                enemy.Position = destination;
-                enemy.Notify_Teleported(false, true);
-                YunjianziCombatEffects.ShowKnockback(from, enemy.DrawPos, map);
-            }
-        }
-
         public bool TryPreventDeath()
         {
             CompYunjianziCultivation c = Cultivation;
@@ -650,18 +604,6 @@ namespace Yunjianzi
     /// </summary>
     public sealed class Projectile_YunjianziShenjiLaser : AncotLibrary.Beam
     {
-        private int volley;
-        public override void Launch(Thing launcher, Vector3 origin, LocalTargetInfo usedTarget, LocalTargetInfo intendedTarget,
-            ProjectileHitFlags hitFlags, bool preventFriendlyFire=false, Thing equipment=null, ThingDef targetCoverDef=null)
-        {
-            volley = (launcher as Pawn)?.TryGetComp<CompYunjianziShenji>()?.chipVolley ?? 0;
-            base.Launch(launcher,origin,usedTarget,intendedTarget,hitFlags,preventFriendlyFire,equipment,targetCoverDef);
-        }
-        public override void ExposeData()
-        {
-            base.ExposeData();
-            Scribe_Values.Look(ref volley,"yjzVolley");
-        }
         protected override void Impact(Thing hitThing, bool blockedByShield = false)
         {
             Map map = Map;
@@ -676,9 +618,7 @@ namespace Yunjianzi
             bool canRicochet = !blockedByShield && hitThing != null && map != null && shenji != null &&
                 shenji.Cultivation != null && shenji.Cultivation.HasSkill(YunjianziSkills.ShenjiRicochetLaser);
 
-            shenji?.BeginChipRay(thingIDNumber,volley,origin,blockedByShield ? ExactPosition : firstOrigin);
-            try { base.Impact(hitThing, blockedByShield); }
-            finally { shenji?.EndChipRay(); }
+            base.Impact(hitThing, blockedByShield);
             if (!canRicochet) return;
 
             List<Thing> visited = new List<Thing> { hitThing };
@@ -695,7 +635,6 @@ namespace Yunjianzi
 
                 Projectile beam = ThingMaker.MakeThing(YJZDefOf.YJZ_Projectile_ShenjiChainLaser) as Projectile;
                 if (beam == null) break;
-                if (beam is Projectile_JiuxiaoBranch branch) branch.sourceRay = thingIDNumber;
                 GenSpawn.Spawn(beam, center, map);
                 beam.Launch(firingThing, source, next, next, ProjectileHitFlags.IntendedTarget, false, equipment, equipmentDef);
                 visited.Add(next);

@@ -3,15 +3,13 @@
   <MilianModification.MilianComponentDef ParentName="MilianComponentBase_Head">
     <defName>YJZ_MilianFitting_CloudCommandChip</defName>
     <label>灵术演算芯片</label>
-    <description>九霄天将专用辅助芯片。援护同一地图内同一契主的全部友方神机，包含自身。下列效果均自动触发。
+    <description>我把旧世阵图里的推演算法写进了灵术中枢。一台神机再能打，也拦不住四面八方同时飞来的冷枪与火箭弹——总得有一双藏在阵后的眼睛，替同袍盯着死角，也替敌人添点乱子。
 
-【九宫灯】进入战斗时，每台神机获得 1 盏宫灯。施援者的宫灯在战斗中可见，友机的宫灯仅在拦截时显现。若敌袭将使机体护盾降至 30% 或更低，消耗宫灯抵消该次伤害，随后 2 秒内再拦截至多 2 发直射弹或 1 次近战攻击。每 4 秒补 1 盏灯，优先补给护盾比例最低的机体。施援者受控时，已点亮的宫灯和已触发的拦截仍在有效期内生效。
+九霄天将专用辅助芯片，主打全图团队保护与远程精准骚扰。援护同图同契主的全部神机（含自身），下列效果均自动触发，不占用本机普通攻击。
 
-【回天钟】若敌袭将击破机体护盾，抵消该次伤害，将护盾恢复至最近 3 秒的最高值。冷却 12 秒。同一神机每 12 秒最多受援 1 次。宫灯优先于鸣钟，电磁脉冲不触发这两项援护。
+【九宫护灯】开战时为每台友方神机点亮 1 盏宫灯（每 6 秒优先为无灯且护盾最低者补灯）。当持灯者遭遇破盾攻击时，宫灯化钟影抵消该次伤害、将护盾拉回至上限 40%，并在 2 秒内拦截飞向该机的直射弹丸（电磁脉冲不触发）。施援者自身破盾时，额外震退 5 格内敌人并回满护盾（冷却 1 天）。
 
-【点将台】向遭到至少 2 名敌人锁定或受击后护盾不高于 40% 的神机派出双剑影，持续 4 秒。守剑抵挡 1 次攻击。攻剑立即反击，造成 24 点切割伤害，并追加受援者下次普通武器命中的伤害。冷却 8 秒。同一神机每 8 秒最多受援 1 次。
-
-【重建屏障】本机破盾时恢复全部护盾，将 6 格内的敌人震退至多 4 格。冷却 1 天。</description>
+【慑魂扰阵】交战时每 6 秒隔空锁定 35 格内至多 2 名高威胁敌人（优先打断正在瞄准的重火力射手，其次拆火逼近后排的突袭者；同一敌人 10 秒内不重复打断），投射钟影与剑影强制打断其瞄准蓄力，施加持续 4 秒的「心神失准」（射击精度降低 40%、近战命中与移速降低 25%）；若其贴近友军，额外击退 2 格。</description>
     <descriptionHyperlinks>
       <HediffDef>YJZ_Hediff_CloudCommandChip</HediffDef>
     </descriptionHyperlinks>
@@ -36,15 +34,13 @@
   <HediffDef ParentName="Milian_ImplantHediffBase">
     <defName>YJZ_Hediff_CloudCommandChip</defName>
     <label>灵术演算芯片</label>
-    <description>九霄天将专用辅助芯片。援护同一地图内同一契主的全部友方神机，包含自身。下列效果均自动触发。
+    <description>我把旧世阵图里的推演算法写进了灵术中枢。一台神机再能打，也拦不住四面八方同时飞来的冷枪与火箭弹——总得有一双藏在阵后的眼睛，替同袍盯着死角，也替敌人添点乱子。
 
-【九宫灯】进入战斗时，每台神机获得 1 盏宫灯。施援者的宫灯在战斗中可见，友机的宫灯仅在拦截时显现。若敌袭将使机体护盾降至 30% 或更低，消耗宫灯抵消该次伤害，随后 2 秒内再拦截至多 2 发直射弹或 1 次近战攻击。每 4 秒补 1 盏灯，优先补给护盾比例最低的机体。施援者受控时，已点亮的宫灯和已触发的拦截仍在有效期内生效。
+九霄天将专用辅助芯片，主打全图团队保护与远程精准骚扰。援护同图同契主的全部神机（含自身），下列效果均自动触发，不占用本机普通攻击。
 
-【回天钟】若敌袭将击破机体护盾，抵消该次伤害，将护盾恢复至最近 3 秒的最高值。冷却 12 秒。同一神机每 12 秒最多受援 1 次。宫灯优先于鸣钟，电磁脉冲不触发这两项援护。
+【九宫护灯】开战时为每台友方神机点亮 1 盏宫灯（每 6 秒优先为无灯且护盾最低者补灯）。当持灯者遭遇破盾攻击时，宫灯化钟影抵消该次伤害、将护盾拉回至上限 40%，并在 2 秒内拦截飞向该机的直射弹丸（电磁脉冲不触发）。施援者自身破盾时，额外震退 5 格内敌人并回满护盾（冷却 1 天）。
 
-【点将台】向遭到至少 2 名敌人锁定或受击后护盾不高于 40% 的神机派出双剑影，持续 4 秒。守剑抵挡 1 次攻击。攻剑立即反击，造成 24 点切割伤害，并追加受援者下次普通武器命中的伤害。冷却 8 秒。同一神机每 8 秒最多受援 1 次。
-
-【重建屏障】本机破盾时恢复全部护盾，将 6 格内的敌人震退至多 4 格。冷却 1 天。</description>
+【慑魂扰阵】交战时每 6 秒隔空锁定 35 格内至多 2 名高威胁敌人（优先打断正在瞄准的重火力射手，其次拆火逼近后排的突袭者；同一敌人 10 秒内不重复打断），投射钟影与剑影强制打断其瞄准蓄力，施加持续 4 秒的「心神失准」（射击精度降低 40%、近战命中与移速降低 25%）；若其贴近友军，额外击退 2 格。</description>
     <descriptionHyperlinks>
       <ThingDef>YJZ_MilianFitting_CloudCommandChip</ThingDef>
     </descriptionHyperlinks>
@@ -69,4 +65,15 @@
     </renderNodeProperties>
   </HediffDef>
 
+  <HediffDef>
+    <defName>YJZ_Hediff_CloudDisrupt</defName>
+    <label>心神失准</label>
+    <description>遭慑魂钟影袭扰，神思紊乱。射击精度降低 40%，近战命中与移动速度各降低 25%。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>true</isBad><tendable>false</tendable><scenarioCanAdd>false</scenarioCanAdd>
+    <initialSeverity>1</initialSeverity>
+    <comps><li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>240</disappearsAfterTicks></li></comps>
+    <!-- Accuracy uses final probabilities after the vanilla stat curves. -->
+    <stages><li><statFactors><MoveSpeed>0.75</MoveSpeed></statFactors></li></stages>
+  </HediffDef>
 </Defs>

@@ -1,5 +1,4 @@
 #if NET10_0_OR_GREATER
-using System.Linq;
 using MilianModification;
 using RimWorld;
 using UnityEngine;
@@ -14,8 +13,8 @@ namespace Yunjianzi
         {
             base.Notify_PawnDamagedThing(thing, dinfo, result);
             if (SanyuanDamage.InsideEffect != 0 || result == null || result.totalDamageDealt <= 0 ||
-                !(thing is Pawn enemy) || !pawn.Spawned || pawn.Downed || !enemy.Spawned ||
-                enemy.Map != pawn.Map || !enemy.HostileTo(pawn) || dinfo.Weapon == null ||
+                thing is not Pawn enemy || !pawn.Spawned || pawn.Downed ||
+                (!enemy.Dead && enemy.Map != pawn.Map) || !enemy.HostileTo(pawn) || dinfo.Weapon == null ||
                 pawn.equipment?.Primary?.def != dinfo.Weapon) return;
             pawn.TryGetComp<CompYunjianziShenji>()?.OnChipHit(this, enemy, dinfo);
         }
@@ -25,7 +24,6 @@ namespace Yunjianzi
     {
         private const string WindChip = "YJZ_MilianFitting_Windstep";
         private const string StarChip = "YJZ_MilianFitting_Starseer";
-        private int chipReadyAt, guardUntil, guardCount, markTarget, markUntil, markHits;
         private static bool IsTactical(MilianComponentDef chip) =>
             chip?.defName == WindChip || chip?.defName == StarChip;
 
@@ -61,96 +59,49 @@ namespace Yunjianzi
 
         private void ExposeChips()
         {
-            Scribe_Values.Look(ref chipReadyAt, "yjzChipReadyAt");
-            Scribe_Values.Look(ref guardUntil, "yjzChipGuardUntil");
-            Scribe_Values.Look(ref guardCount, "yjzChipGuardCount");
-            Scribe_Values.Look(ref markTarget, "yjzChipTarget");
-            Scribe_Values.Look(ref markUntil, "yjzChipMarkUntil");
-            Scribe_Values.Look(ref markHits, "yjzChipHits");
-            ExposeRelics();
+            // New combat state has separate keys. Obsolete guards, stored blades,
+            // shared gates and mirror paths in older saves are intentionally inert.
+            Scribe_Deep.Look(ref wind, "yjzWindCharge");
+            Scribe_Deep.Look(ref stars, "yjzStarBattery");
+            Scribe_Deep.Look(ref ward, "yjzPalaceLamp");
         }
 
         internal void OnChipHit(Hediff chip, Pawn target, DamageInfo hit)
         {
-            int now = Find.TickManager.TicksGame;
             var active = ActiveChip;
             if (active == null || active.milianComponent.installHediff != chip.def) return;
+            int now = GenTicks.TicksGame;
             if (active.defName == WindChip)
             {
-                if (!hit.Weapon.IsMeleeWeapon || !Pawn.Position.AdjacentTo8WayOrInside(target.Position) ||
-                    hit.Def.isExplosive) return;
-                PlantFlag(target.Position, now);
-                WindStrike(target, now);
-                if (now < chipReadyAt) return;
-                guardUntil = now + 240;
-                guardCount = 3;
-                chipReadyAt = now + 600;
-                RaiseGate(target.Position, now);
+                if (wind != null && now < wind.ready && !wind.Moving && hit.Weapon.IsMeleeWeapon &&
+                    !hit.Def.isExplosive && Pawn.Position.AdjacentTo8WayOrInside(target.Position) && ++wind.hits >= 3)
+                    OpenGate(now);
                 return;
             }
-            if (resolvingBranch || !hit.Weapon.IsRangedWeapon || target.Dead || target.Downed) return;
-            if (now < chipReadyAt)
+            if (resolvingBranch || !hit.Weapon.IsRangedWeapon) return;
+            var battery = Battery;
+            battery.remaining = Mathf.Max(0, battery.remaining - 24);
+            if (battery.target != target.thingIDNumber)
             {
-                OnStarHit(target, now);
-                return;
+                battery.target = target.thingIDNumber;
+                battery.hits = 0;
             }
-            if (now >= markUntil || markTarget != target.thingIDNumber)
-            {
-                markUntil = now + 240;
-                markTarget = target.thingIDNumber;
-                markHits = 0;
-            }
-            if (++markHits < 3) return;
-            markHits = 0;
-            chipReadyAt = now + 600;
-            ApplySeal(target);
-            var anchors = new System.Collections.Generic.List<Pawn> { target };
-            foreach (var other in GenRadial.RadialDistinctThingsAround(target.Position, Pawn.Map, 5f, true)
-                .OfType<Pawn>().Where(p => p != target && !p.Dead && !p.Downed && p.HostileTo(Pawn)
-                    && GenSight.LineOfSight(target.Position, p.Position, Pawn.Map))
-                .OrderBy(p => p.Position.DistanceToSquared(target.Position)).ThenBy(p => p.thingIDNumber).Take(2))
-            {
-                ApplySeal(other);
-                anchors.Add(other);
-            }
-            WeaveStars(anchors, now);
-        }
-
-        private static void ApplySeal(Pawn target)
-        {
-            var def = DefDatabase<HediffDef>.GetNamed("YJZ_Hediff_JiuxiaoStarSeal");
-            var seal = target.health.hediffSet.GetFirstHediffOfDef(def);
-            if (seal == null) target.health.AddHediff(def);
-            else seal.TryGetComp<HediffComp_Disappears>().ticksToDisappear = 360;
-        }
-
-        private bool TryGuard(DamageInfo hit, int now)
-        {
-            if (guardCount <= 0 || now >= guardUntil || hit.Def == null || !hit.Def.harmsHealth ||
-                hit.Def == DamageDefOf.EMP || hit.Amount <= 0 || hit.Instigator == null ||
-                !Pawn.Spawned || Pawn.Downed || !hit.Instigator.HostileTo(Pawn) ||
-                ActiveChip?.defName != WindChip) return false;
-            guardCount--;
-            StoreAttack(hit);
-            RestoreWaterShield(ShieldMax * .03f);
-            lastShieldHitTick = now;
-            Trace(SkyFx.Parry,Pawn.DrawPos,hit.Instigator.DrawPos,16);
-            return true;
+            if (++battery.hits < 3) return;
+            battery.hits = 0;
+            Mark(target, now);
         }
 
         private string ChipStatus()
         {
             var active = ActiveChip;
             if (active == null) return CommandStatus();
-            int now = Find.TickManager.TicksGame;
-            string state = "就绪";
-            if (active.defName == WindChip && guardCount > 0 && now < guardUntil)
-                state = $"云罡 {guardCount}/3（{(guardUntil-now)/60f:0.0} 秒）";
-            else if (now < chipReadyAt) state = $"冷却 {(chipReadyAt-now)/60f:0.0} 秒";
-            else if (active.defName == StarChip && markHits > 0 && now < markUntil)
-                state = $"定轨 {markHits}/3（{(markUntil-now)/60f:0.0} 秒）";
-            return active.label + "：" + state + "\n";
+            int now = GenTicks.TicksGame;
+            if (active.defName == WindChip)
+                return $"踏云冲阵　{Remaining((wind?.ready ?? 0) - now)}　镇天门 {wind?.hits ?? 0}/3\n";
+            return $"星陨齐射　{Remaining(stars?.remaining ?? 480)}　定轨天秤 {stars?.hits ?? 0}/3\n";
         }
+
+        private static string Remaining(int ticks) => ticks > 0 ? $"{ticks/60f:0.0} 秒" : "就绪";
     }
 }
 #endif

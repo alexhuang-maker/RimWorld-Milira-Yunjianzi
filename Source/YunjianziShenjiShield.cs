@@ -35,7 +35,7 @@ namespace Yunjianzi
             if (!emp && gear != null)
             {
                 cost /= 1f + (melee ? .04f * gear.Weave(Stitch.Parry) : .03f * gear.Weave(Stitch.Deflect));
-                cost = gear.WindShieldCost(dinfo,now,cost,melee);
+                cost = gear.WindShieldCost(now,cost);
                 if (gear.ProtectShield(dinfo,now,cost,melee))
                 {
                     dinfo.SetAmount(0f);
@@ -56,14 +56,6 @@ namespace Yunjianzi
         {
             absorbed = false;
             int now = Find.TickManager.TicksGame;
-#if NET10_0_OR_GREATER
-            if (TryGuard(dinfo, now) || GuardProjection(dinfo,now) || TryFlagGuard(dinfo,now))
-            {
-                absorbed = true;
-                dinfo.SetAmount(0f);
-                return;
-            }
-#endif
             if (dinfo.Def == null || dinfo.Amount <= 0f) return;
             if (shield <= 0 || ShieldMax <= 0 || now < shieldBrokenUntil)
             {
@@ -80,7 +72,6 @@ namespace Yunjianzi
             {
                 shieldBrokenUntil = now + WeaveDelay(ShenjiDeflection.RebootTicks,Stitch.Reboot,.04f);
                 if(shieldBrokenUntil<now+ShenjiDeflection.RebootTicks)Cultivation?.TraceWeave(Pawn,Stitch.Reboot);
-                TryTriggerCloudCommandBurst();
             }
         }
     }

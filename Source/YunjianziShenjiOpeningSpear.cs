@@ -137,8 +137,6 @@ namespace Yunjianzi
             if(!blockedByShield)ShenjiSpearArt.EmitImpact(map,center.ToVector3Shifted(),dir,High,props.explosionRadius);
             base.Impact(hitThing,blockedByShield);
             if(blockedByShield || map==null)return;
-            if (High && instigator is Pawn { Spawned: true } general && general.Map == map)
-                general.TryGetComp<CompYunjianziShenji>()?.PlantFlag(center, GenTicks.TicksGame);
             // Snapshot before damaging destructible targets. The point target is hit by Bullet.Impact only.
             var spill=new System.Collections.Generic.List<Thing>();
             foreach(var t in GenRadial.RadialDistinctThingsAround(center,map,props.explosionRadius,true))
