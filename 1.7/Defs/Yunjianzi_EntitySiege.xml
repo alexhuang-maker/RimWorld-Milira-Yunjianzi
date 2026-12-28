@@ -3,6 +3,7 @@
   <ThingDef ParentName="BuildingBase" MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_EntityTombstone</defName>
     <label>葬星邪碑</label>
+    <description>葬星碑主立于战场的暗色石碑，粗糙碑面渗着冰冷血纹。压制周遭生灵的移速并加深承伤，同时增幅附近邪物；击碎邪碑或远离其覆盖范围即可解除压制。</description>
     <thingClass>Yunjianzi.Building_YunjianziTombstone</thingClass>
     <tickerType>Normal</tickerType>
     <size>(2,2)</size>
@@ -19,12 +20,12 @@
     <graphicData><texPath>Yunjianzi/Entities/Effects/Tombstone</texPath><graphicClass>Graphic_Single</graphicClass><shaderType>Cutout</shaderType><drawSize>(3.4,3.4)</drawSize></graphicData>
   </ThingDef>
   <HediffDef MayRequire="Ludeon.RimWorld.Anomaly">
-    <defName>YJZ_TombstoneWeaken</defName><label>邪碑压制</label><description>葬星邪碑散发的恶意侵蚀身躯，使移动迟缓，承受的伤害增加。离开邪碑影响范围后迅速消退。</description><hediffClass>HediffWithComps</hediffClass><isBad>true</isBad>
+    <defName>YJZ_TombstoneWeaken</defName><label>邪碑压制</label><description>葬星邪碑散出的阴冷恶意沉沉压在骨血之上，拖慢脚步并加深承伤。离开邪碑范围后很快消退。</description><hediffClass>HediffWithComps</hediffClass><isBad>true</isBad>
     <comps><li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>60~60</disappearsAfterTicks></li><li Class="HediffCompProperties_DisappearsOnDeath" /></comps>
     <stages><li><statFactors><MoveSpeed>0.85</MoveSpeed><IncomingDamageFactor>1.15</IncomingDamageFactor></statFactors></li></stages>
   </HediffDef>
   <HediffDef MayRequire="Ludeon.RimWorld.Anomaly">
-    <defName>YJZ_TombstoneEmpower</defName><label>邪碑共鸣</label><description>实体与葬星邪碑共鸣，移动更加迅捷，承受的伤害减少。离开邪碑影响范围后迅速消退。</description><hediffClass>HediffWithComps</hediffClass><isBad>false</isBad>
+    <defName>YJZ_TombstoneEmpower</defName><label>邪碑共鸣</label><description>与葬星邪碑产生共鸣，邪物行动更为迅疾，承受的伤害降低。离开邪碑范围后很快消退。</description><hediffClass>HediffWithComps</hediffClass><isBad>false</isBad>
     <comps><li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>60~60</disappearsAfterTicks></li><li Class="HediffCompProperties_DisappearsOnDeath" /></comps>
     <stages><li><statFactors><MoveSpeed>1.12</MoveSpeed><IncomingDamageFactor>0.85</IncomingDamageFactor></statFactors></li></stages>
   </HediffDef>

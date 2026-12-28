@@ -2,9 +2,14 @@
 <Defs>
   <ThingDef ParentName="ApparelNoQualityBase">
     <defName>YJZ_Apparel_WaterJade</defName><label>沧浪佩</label>
-    <description>走一步，玉里那两尾鱼就游一下。我停了，它们还绕了半圈。
+    <description>古时镇守沧溟水脉的「沧溟真君」耗时一甲子雕琢而成的得意之作。冷玉之中封着一缕不息暗潮，看似静水无波，临敌时却能瞬息召水成灵、踏浪护舟，以归潮逼退群敌。我循真君遗图以望舒花浸玉复现此佩——即便人已驻足，玉芯里的水影仍在无声回旋。
 
-沧浪佩能随浪护友，也能召来三只水灵。水灵初现时各披48点水衣，持续六秒。巡护时，三格内有可见敌人便自动起浪，每只独立冷却三秒。若被击溃，会以最后一道归潮驱散近敌。\n\n金丹境起，实修「潋滟诀」方可佩戴。洗去此道，法宝自行解下。\n\n与绑定的云麒麟同图时自动触发。\n「踏潮」云麒麟踏入佩戴者的水纹时，前方额外涌出一道横浪，击退 5 格内的敌人。每道水纹最多触发 1 次。</description>
+沧浪佩能随浪护友，也能召来三只水灵。水灵初现时各披 48 点水衣，持续 6 秒；巡护时，3 格内有可见敌人便自动起浪，每只独立冷却 3 秒。若被击溃，会以最后一道归潮驱散近敌。
+
+金丹境起，实修「潋滟诀」方可佩戴。洗去此道，法宝自行解下。
+
+与绑定的云麒麟同图时自动触发。
+「踏潮」云麒麟踏入佩戴者的水纹时，前方额外涌出一道横浪，击退 5 格内的敌人。每道水纹最多触发 1 次。</description>
     <modExtensions><li Class="Yunjianzi.YunjianziDaoArtifactExtension"><daoPath>water</daoPath></li></modExtensions>
     <techLevel>Ultra</techLevel><useHitPoints>false</useHitPoints><smeltable>false</smeltable><burnableByRecipe>false</burnableByRecipe>
     <graphicData><texPath>Yunjianzi/Lianyan/Jade</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>0.8</drawSize></graphicData>

@@ -16,42 +16,42 @@
   </ThingDef>
   <ThingDef ParentName="YJZ_OrbitalRelicBase">
     <defName>YJZ_Relic_AncientRing</defName><label>？？？残骸</label>
-    <description>我在拓片上写下「米莉安」，又划掉了。机环里连放职阶许可的地方都没有。</description>
+    <description>我在拓片上先写下了「米莉安」，仔细量过内径后又划掉了。这具残破机环里根本没有预留职阶许可接口——它比学院档案里最早的米莉安还要古老。</description>
     <size>(3,3)</size><graphicData><texPath>Yunjianzi/Buildings/OrbitalRelics/AncientRing</texPath><drawSize>(3.7,3.7)</drawSize></graphicData>
   </ThingDef>
   <ThingDef ParentName="YJZ_OrbitalRelicBase">
     <defName>YJZ_Relic_AncientBell</defName><label>？？？残骸</label>
-    <description>我在旧图录里找了一遍。末页倒是画着一副一模一样的护壳，旁边也只写了个问号。</description>
+    <description>我翻遍了随船带来的旧图录。末页角落里倒是画着一具轮廓一模一样的钟形护壳，旁注里什么也没写，只留了一个孤零零的问号。</description>
     <graphicData><texPath>Yunjianzi/Buildings/OrbitalRelics/AncientBell</texPath></graphicData>
   </ThingDef>
   <ThingDef ParentName="YJZ_OrbitalRelicBase">
     <defName>YJZ_Relic_AncientCrawler</defName><label>？？？残骸</label>
-    <description>一具低伏的六足机关横陈于此，苍白护壳从中断裂，铜色关节牢牢咬合。它不像任何现存米莉拉机械体。甲壳上依稀可见云纹，断肢却再也无法指明它守护过谁。</description>
+    <description>一具低伏的六足机关横死在廊道边。苍白护壳从正中劈裂，铜色关节却仍死死咬合着。它不属于任何现存的米莉安制式，残甲上依稀刻着云纹，断肢仍朝着殿外——只是它守过谁，已经没人能答了。</description>
     <size>(3,2)</size><graphicData><texPath>Yunjianzi/Buildings/OrbitalRelics/AncientCrawler</texPath><drawSize>(3.5,3.5)</drawSize></graphicData>
   </ThingDef>
   <ThingDef ParentName="YJZ_OrbitalRelicBase">
     <defName>YJZ_Relic_AncientCoil</defName><label>？？？残骸</label>
-    <description>数节厚重机环弯折成断续长链，末端的感知棱面已彻底熄灭。其形制仿佛某种失传的机关法器，和如今的机侍截然不同。它倒下的位置，仍横在旧殿与敌骸之间。</description>
+    <description>数节厚重机环弯折成一截断链，末端的感知棱面早已彻底熄灭。这像是某种彻底失传的旧世机关法器，和如今的青羽机侍截然不同。直到死前，它仍死死横在旧殿大门与那些界外残骸之间。</description>
     <size>(3,2)</size><graphicData><texPath>Yunjianzi/Buildings/OrbitalRelics/AncientCoil</texPath><drawSize>(3.5,3.5)</drawSize></graphicData>
   </ThingDef>
   <ThingDef ParentName="YJZ_OrbitalRelicBase">
     <defName>YJZ_Relic_DarkSkitter</defName><label>？？？残骸</label>
-    <description>黑暗智能驱使的小型伏行仆从，已经被斩碎。它没有像寻常邪物那样消散：断甲停在崩裂的瞬间，折肢与空壳一同被此地凝滞的时间封存。残骸没有生命，也不会自行苏醒。</description>
+    <description>一具被剑气劈碎的界外伏行仆从。古怪的是它并未像寻常邪物那样溃散——崩裂的暗甲与折肢被此地凝滞的时间硬生生定在了死亡那一瞬。我拿探针碰了碰，里头毫无活性，不会再醒。</description>
     <graphicData><texPath>Yunjianzi/Buildings/OrbitalRelics/DarkSkitter</texPath></graphicData>
   </ThingDef>
   <ThingDef ParentName="YJZ_OrbitalRelicBase">
     <defName>YJZ_Relic_DarkWatcher</defName><label>？？？残骸</label>
-    <description>暗色棱甲围着一枚破灭的窥视核心。它曾替黑暗智能搜寻猎物，如今连最后一次破裂都未能完成。裂隙间的碎片被时间定住，微弱余色只是当年那一瞬的残留。</description>
+    <description>暗色棱甲合围着一枚被洞穿的窥视核心。它曾替界外那东西搜寻猎物，如今连彻底炸碎都来不及完成，飞溅的碎屑连同那点冷光一并凝固在半空，只剩一具彻底死透的空壳。</description>
     <graphicData><texPath>Yunjianzi/Buildings/OrbitalRelics/DarkWatcher</texPath></graphicData>
   </ThingDef>
   <ThingDef ParentName="YJZ_OrbitalRelicBase">
     <defName>YJZ_Relic_DarkReaper</defName><label>？？？残骸</label>
-    <description>长刃与三足机壳纠缠成一堆，斩痕贯穿其躯。黑暗智能的一具刃仆就此败亡；散开的碎刃却未落尽，而是与残躯一同凝固在漫长岁月里。它已经失去了行动能力。</description>
+    <description>三足机壳与畸形长刃绞成一团，一道笔直的斩痕从头贯到尾。当年劈碎它的那一剑极快，连震散的刃片都还没来得及落地，便和残躯一同被封死在漫长岁月里。它已彻底失去行动能力。</description>
     <graphicData><texPath>Yunjianzi/Buildings/OrbitalRelics/DarkReaper</texPath></graphicData>
   </ThingDef>
   <ThingDef ParentName="YJZ_OrbitalRelicBase">
     <defName>YJZ_Relic_DarkCore</defName><label>？？？残骸</label>
-    <description>一具低等黑暗仆从的核心被震裂，厚甲向外翻开。碎片之间还留着尚未散尽的间隙，仿佛毁灭这一刻被从时间中截下。它只是失去活性的残骸，并非魔神节点。</description>
+    <description>一具低阶界外仆从的核心被硬生生震裂，厚甲向外翻卷，裂片之间还留着将散未散的空隙，像把毁灭那一刹那直接从时间里截了下来。探不出任何邪引波动——它只是死透的战骸，并非魔神节点。</description>
     <graphicData><texPath>Yunjianzi/Buildings/OrbitalRelics/DarkCore</texPath></graphicData>
   </ThingDef>
 </Defs>

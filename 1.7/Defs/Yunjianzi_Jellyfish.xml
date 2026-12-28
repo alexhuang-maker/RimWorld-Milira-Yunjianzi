@@ -2,13 +2,13 @@
 <Defs>
   <HediffDef MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_JellyBond</defName><label>浮母共生印</label>
-    <description>与缚生浮母相连的伴生个体。三枚紫白共生结与连线标明其身份。移动速度提高15%，承受伤害降低20%，近战伤害提高20%。</description>
+    <description>以紫白脉络与缚生浮母相连的伴生邪物，三枚共生结标明其牵连关系。移动速度提高 15%，承受伤害降低 20%，近战伤害提高 20%。</description>
     <hediffClass>HediffWithComps</hediffClass><isBad>false</isBad><initialSeverity>1</initialSeverity><maxSeverity>1</maxSeverity>
     <stages><li><statFactors><MoveSpeed>1.15</MoveSpeed><IncomingDamageFactor>0.8</IncomingDamageFactor><MeleeDamageFactor>1.2</MeleeDamageFactor></statFactors></li></stages>
   </HediffDef>
   <HediffDef MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_JellyCollapse</defName><label>共生断绝</label>
-    <description>三只伴生邪物均已死亡。浮母永久失去悬浮和无敌能力，眩晕瘫倒，无法移动或行动。</description>
+    <description>三只伴生邪物悉数毙命，共生脉络骤然崩断。浮母永久失去悬浮与无敌护持，坠地瘫倒，再无还手之力。</description>
     <hediffClass>HediffWithComps</hediffClass><isBad>true</isBad><initialSeverity>1</initialSeverity><maxSeverity>1</maxSeverity>
     <canApplyDodChanceForCapacityChanges>false</canApplyDodChanceForCapacityChanges>
     <stages><li><capMods><li><capacity>Moving</capacity><setMax>0</setMax></li><li><capacity>Consciousness</capacity><setMax>0.2</setMax></li><li><capacity>Manipulation</capacity><setMax>0</setMax></li></capMods></li></stages>
@@ -22,7 +22,9 @@
   </ThinkTreeDef>
   <ThingDef ParentName="YJZ_EntityBase" MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_Entity_Jellyfish</defName><label>缚生浮母</label>
-    <description>M级伴生邪物。水母状的本体始终悬浮且无敌，几乎没有攻击能力。它伴生三只被共生印强化的小邪物，每只独立从裂刃侍、负碑卫、钩肢猎、穿髓眸、缝心祟中随机产生，种类可重复。击杀全部三只后，浮母坠地眩晕、永久瘫痪并失去无敌；脆弱本体此时才可被击杀。</description>
+    <description>漂浮在战场低空的半透明邪物母体。本体脆弱却始终悬空无敌，几乎没有直接攻击手段，而是垂下三道紫白共生丝，借伴生爪牙维系自身。
+
+伴生的三只强化邪物各自独立从裂刃侍、负碑卫、钩肢猎、穿髓眸、缝心祟中随机生成（种类可重复）。唯有将三只伴生体全部斩杀，浮母才会坠地瘫痪并失去无敌，此时方可击杀本体。</description>
     <race><baseBodySize>1.4</baseBodySize><baseHealthScale>0.45</baseHealthScale><renderTree>YJZ_JellyfishRenderTree</renderTree><thinkTreeMain>YJZ_JellyfishThink</thinkTreeMain><canFlyInVacuum>true</canFlyInVacuum><flightSpeedFactor>1</flightSpeedFactor><flightStartChanceOnJobStart>1</flightStartChanceOnJobStart><canLeaveMapFlying>false</canLeaveMapFlying></race>
     <statBases><MoveSpeed>2.6</MoveSpeed><MarketValue>14000</MarketValue><ArmorRating_Sharp>0</ArmorRating_Sharp><ArmorRating_Blunt>0</ArmorRating_Blunt><ArmorRating_Heat>0</ArmorRating_Heat><Flammability>0</Flammability><MaxFlightTime>1000000</MaxFlightTime><FlightCooldown>0</FlightCooldown></statBases>
     <comps><li Class="Yunjianzi.CompProperties_YunjianziEntity"><role>9</role></li><li Class="Yunjianzi.CompProperties_Jellyfish" /></comps>

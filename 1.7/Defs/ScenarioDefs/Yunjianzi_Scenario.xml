@@ -78,7 +78,7 @@
   <ScenPartDef>
     <defName>YJZ_StartingShenji</defName>
     <label>随行青羽机侍</label>
-    <description>一位曾陪前代远行的青羽机侍。地表开局时随行。孤云遗冢开局时，先接受传承，再手动打开六座方舟中仍有人沉睡的那一座。机侍醒来后会接入云间灵脉的控制组。</description>
+    <description>一台曾随前代远行的改制米莉安，代号青羽机侍。地表开局时随行在侧；孤云遗冢开局时，须先完成承名，再手动开启两侧六座休眠方舟中唯一仍有生命信号的那一座。苏醒后它将自动接入云间灵脉控制组。</description>
     <category>Rule</category>
     <scenPartClass>Yunjianzi.ScenPart_YunjianziStartingShenji</scenPartClass>
     <selectionWeight>0</selectionWeight>
@@ -89,11 +89,11 @@
   <ScenarioDef ParentName="ScenarioBase" MayRequire="Ludeon.RimWorld.Anomaly">
     <defName>YJZ_YunjianziAnomalyStart</defName>
     <label>云中仙途</label>
-    <description>我循着星图上的圈记，寻到了师门手记中那座巨石。石上异纹逐一亮起，一股阴寒之气自地底升腾而出。
+    <description>循着星图上反复核对出的坐标，我找到了前代手记里记着的那座黑色巨石。尚未靠近，石面上的异纹便已逐一亮起，一股不属于这颗星球的阴寒气息正顺着地层渗出。
 
-巨石已经苏醒。要查清这场异变的源头，须先研读《问道录》，修习云间一脉的御剑之法。</description>
+沉睡的东西醒了。要查清异变的来路、活过接下来的追猎，唯有先展开身旁的《问道录》，习得云间一脉的御剑之法。</description>
     <scenario>
-      <summary>西娅循星图抵达地表遗址。巨石已苏醒，须研读《问道录》开启修行。
+      <summary>西娅循古星图抵达地表遗址。黑色巨石已经苏醒，须研读《问道录》开启修行。
 
 【起步】选中西娅，右键身旁的《问道录》研读。</summary>
       <playerFaction Inherit="false">

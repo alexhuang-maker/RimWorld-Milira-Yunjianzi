@@ -4,13 +4,11 @@
     <defName>YJZ_Backstory_Childhood</defName>
     <title>旧史求知者</title>
     <titleShort>旧史求知者</titleShort>
-    <description>我年少时在卡利多学院的标本室编录古物。有一日，三处相隔千里的遗址送来了三幅石刻星图。
+    <description>年少时我在卡利多学院的标本室编录古物。有一回，三处相隔千里的废墟先后送来三块石刻星图，每块都比学院的标准星表多出一颗星。档案员按惯例将它们一概注为「误刻」。
 
-图上都比学院的星图多了一颗星。古物目录将它们一概记作「误刻」。
+那天夜里，我把三张拓片叠在检视灯上。三处所谓误刻，分毫不差地落在了同一片虚空里。
 
-我把三幅拓片覆在灯下。三颗星，分毫不差地落在了同一处。
-
-——[PAWN_nameDef]，标本室值日记</description>
+——[PAWN_nameDef]，标本室值班录</description>
     <slot>Childhood</slot>
     <skillGains>
       <Crafting>3</Crafting>
@@ -27,13 +25,11 @@
     <defName>YJZ_Backstory_Adulthood</defName>
     <title>云间传人</title>
     <titleShort>云间传人</titleShort>
-    <description>我循古星图寻到孤云遗冢，在白玉碑前得授《问道录》，承了云间子的道号。
+    <description>我循着三幅古星图寻到孤云遗冢，在白玉碑前展开《问道录》，承下了「云间子」这道名号。
 
-师尊授剑时曾嘱我，行侠仗义，扫除奸邪。如今魔神的邪引重现世间，我当持诛邪剑，去查清当年那一战留下的祸患。
+伴随剑意而来的并非清修岁月。前代陨落时斩断的那缕魔神邪引，如今顺着我的灵气重新亮了起来。既然接了诛邪，这笔旧账便只能由我去清。
 
-师尊每次远行，都在卷中画下回山的路。唯独最后一程，手记只写到了启程那日。
-
-我在卷末缝入一页白纸，提笔写下两字。
+翻到《问道录》卷末时我才留意到，前代每次远行，都会在纸上画下返程星路；唯独最后一趟，手记停在启程那日，后面空无一字。我在卷尾补缝了一页白纸，只写下两字：
 
 「归途」</description>
     <slot>Adulthood</slot>
@@ -52,9 +48,9 @@
   <AlienRace.AlienBackstoryDef>
     <defName>YJZ_Backstory_Explorer</defName>
     <title>遗迹探索者</title><titleShort>探索者</titleShort>
-    <description>我叫西娅，在卡利多研究古代遗迹。二十年来，我一直在追寻三幅石刻星图上那颗失载的孤星。
+    <description>我叫西娅，在卡利多学院做了二十年旧世遗迹考据，翻遍档案，始终放不下三幅石刻星图里那颗被删去的孤星。
 
-离开学院前，我又借出了当年的星图集。书里还夹着年少时落下的那根白羽，羽尖所指，恰是那片无人标记的星空。</description>
+离开学院前，我最后一次借出了当年的旧星图集。夹在书页间的那根白羽已经发黄，羽尖所指的位置，在所有航图上依旧是一片死寂的空白。</description>
     <slot>Adulthood</slot>
     <spawnCategories><li>YJZ_Backstory_Explorer_Category</li></spawnCategories>
     <bodyTypeFemale>Female</bodyTypeFemale><bodyTypeMale>Female</bodyTypeMale>

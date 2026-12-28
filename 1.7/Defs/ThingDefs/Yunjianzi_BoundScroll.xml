@@ -3,9 +3,9 @@
   <ThingDef ParentName="ResourceBase">
     <defName>YJZ_Item_BoundImmortalScroll</defName>
     <label>问道录</label>
-    <description>云间一脉的传承宝卷。卷首绘有星图，星宿之间隐约可见一道剑痕。卷中记载引气入体、御剑和驱使神机之法。
+    <description>云间一脉的传承宝卷。纸页边缘已有经年摩挲的毛边，卷首绘着一幅与现行航图格格不入的星图，星宿之间隐隐划过一道剑痕。其后依次记着引气、御剑与改制神机之法，末页则停在某次远行的启程日期。
 
-选中西娅，右键研读《问道录》，即可开启修行。研读后可从人物修行条继续参悟功法。</description>
+选中西娅，右键研读《问道录》即可开启修行；承名后可经由人物修行条继续参悟功法。</description>
     <thingClass>ThingWithComps</thingClass>
     <category>Item</category>
     <stackLimit>1</stackLimit>
