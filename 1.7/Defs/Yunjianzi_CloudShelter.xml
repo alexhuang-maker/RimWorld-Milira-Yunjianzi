@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <QuestScriptDef MayRequire="Ludeon.Rimworld.Ideology">
+    <defName>YJZ_CloudShelter</defName>
+    <randomlySelectable>false</randomlySelectable>
+    <everAcceptableInSpace>false</everAcceptableInSpace>
+    <root Class="QuestNode_Sequence"><nodes /></root>
+  </QuestScriptDef>
+</Defs>

@@ -462,6 +462,8 @@ namespace Yunjianzi
                 if (Pawn.jobs?.curDriver is JobDriver_YunjianziBreakthrough retreat && CanLeaveRetreat(retreat))
                     yield return LeaveRetreatCommand(retreat);
                 if (HasOpenedBoundScroll && Pawn.Spawned) yield return SpiritControl();
+                if (Pawn.Spawned && ModsConfig.IdeologyActive && CloudFaith.Instance is { Active:true } f && f.founder==Pawn)
+                    yield return f.RestoreCommand();
                 if (Praying)
                 {
                     yield return PrayerCommand();

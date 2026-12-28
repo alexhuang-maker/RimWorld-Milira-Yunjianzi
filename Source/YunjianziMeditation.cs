@@ -92,7 +92,7 @@ namespace Yunjianzi
             CompYunjianziCultivation comp = selPawn.TryGetComp<CompYunjianziCultivation>();
             if (comp == null || !comp.IsYunjianzi || selPawn.Dead) yield break;
 
-            string actionLabel = comp.CanBreakthrough ? "闭关突破" : "打坐修行";
+            string actionLabel = comp.AtRetreatCap ? "闭关突破" : "打坐修行";
             FloatMenuOption meditation = new FloatMenuOption(actionLabel, delegate
             {
                 comp.BeginMeditationOrBreakthrough(parent as Building);
@@ -100,7 +100,8 @@ namespace Yunjianzi
             string disabledReason = null;
             if (selPawn.Downed) disabledReason = "云间子已倒地";
             else if (!comp.HasOpenedBoundScroll) disabledReason = "尚未研读《问道录》";
-            if (comp.CanBreakthrough && comp.Realm >= 3 && parent.def != YunjianziOptionalBuildingDefs.WhiteJadePlatform)
+            if (comp.AtRetreatCap && comp.RetreatBlock is string block) disabledReason=block;
+            else if (comp.CanBreakthrough && comp.Realm >= 3 && parent.def != YunjianziOptionalBuildingDefs.WhiteJadePlatform)
                 disabledReason = "突破金丹及之后必须使用白玉修行台";
             else if (!selPawn.CanReserveAndReach(parent, PathEndMode.OnCell, Danger.Deadly))
                 disabledReason = "无法抵达或设施已被占用";

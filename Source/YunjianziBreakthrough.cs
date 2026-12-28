@@ -97,7 +97,9 @@ namespace Yunjianzi
         {
             get { return Find.TickManager != null && Find.TickManager.TicksGame < autoCultivationResumeTick; }
         }
-        public bool CanBreakthrough
+        public bool CanBreakthrough => AtRetreatCap && RetreatBlock==null;
+        internal string RetreatBlock => Realm is 3 or 4 ? CloudFaith.Instance?.HallBlock(Pawn) : null;
+        internal bool AtRetreatCap
         {
             get
             {
@@ -341,8 +343,13 @@ namespace Yunjianzi
             }
 
             JobDef jobDef = YJZDefOf.YJZ_Meditate;
-            if (CanBreakthrough)
+            if (AtRetreatCap)
             {
+                if(RetreatBlock is string reason)
+                {
+                    Messages.Message(reason,Pawn,MessageTypeDefOf.RejectInput,false);
+                    return;
+                }
                 if (Realm >= 3 && seat.def != YunjianziOptionalBuildingDefs.WhiteJadePlatform)
                 {
                     Messages.Message("突破金丹及之后的境界必须使用白玉修行台。", Pawn,
@@ -360,7 +367,7 @@ namespace Yunjianzi
         private bool CanLeaveRetreat(JobDriver_YunjianziBreakthrough retreat) =>
             Pawn.Spawned && Pawn.Faction==Faction.OfPlayer && !Pawn.Dead && !Pawn.Downed &&
             !Pawn.InMentalState && Pawn.drafter!=null && Pawn.jobs?.curDriver==retreat &&
-            retreat.IsInRetreat(Realm) && CanBreakthrough;
+            retreat.IsInRetreat(Realm) && AtRetreatCap;
 
         private Command_Action LeaveRetreatCommand(JobDriver_YunjianziBreakthrough retreat)
         {
@@ -401,6 +408,9 @@ namespace Yunjianzi
 
         public bool CompleteBreakthrough(int expectedRealm)
         {
+            // Already-started retreats (including legacy saves) keep their original contract.
+            if(RetreatBlock!=null && !(Pawn.jobs?.curDriver is JobDriver_YunjianziBreakthrough d &&
+                d.Entered(expectedRealm)))return false;
             // Revalidate only the identity of the breakthrough being completed.
             // The job already checked the cultivation cap before it began; using
             // CanBreakthrough again at the finish can strand a completed,
@@ -524,7 +534,7 @@ namespace Yunjianzi
             }
             if (charge && (stage!=f.Realm || !f.CanPay(p,guard)))
             {
-                Messages.Message(!f.Active?f.Quote(p):"入定前香火已不足，本次未扣香火，也未启用休整。",p,MessageTypeDefOf.RejectInput,false);
+                Messages.Message(f.HallBlock(p)??"入定前护法香火不足，本次未扣香火，也未启用休整。",p,MessageTypeDefOf.RejectInput,false);
                 return false;
             }
             if (rest && !story.BeginRespite(p,notify:false)) return false;
@@ -532,9 +542,11 @@ namespace Yunjianzi
             {
                 paid=f.Price(p,guard);
                 f.faith-=paid;
+                if(guard)f.Record("入定 · 万家护法",-paid);
             }
             return true;
         }
+        internal bool Entered(int realm)=>startingRealm==realm && initialWork>0f;
         internal bool Guarded => guarded;
         internal float RetainedFraction => guarded ? CloudFaith.GuardRetention : .5f;
         private int startingRealm;
@@ -590,7 +602,7 @@ namespace Yunjianzi
             retreat.initAction = delegate
             {
                 CompYunjianziCultivation cultivation = pawn.TryGetComp<CompYunjianziCultivation>();
-                if (cultivation == null || !cultivation.CanBreakthrough)
+                if (cultivation == null || !cultivation.AtRetreatCap)
                 {
                     EndJobWith(JobCondition.Incompletable);
                     return;
@@ -618,7 +630,7 @@ namespace Yunjianzi
                 Building seat = Seat;
                 CompYunjianziMeditationSeat seatComp = seat == null ? null : seat.TryGetComp<CompYunjianziMeditationSeat>();
                 CompYunjianziCultivation cultivation = pawn.TryGetComp<CompYunjianziCultivation>();
-                if (seatComp == null || cultivation == null || !cultivation.CanBreakthrough ||
+                if (seatComp == null || cultivation == null || !cultivation.AtRetreatCap ||
                     cultivation.Realm != startingRealm)
                 {
                     EndJobWith(JobCondition.Incompletable);
@@ -654,9 +666,12 @@ namespace Yunjianzi
                     try
                     {
                         completed = cultivation.CompleteBreakthrough(startingRealm);
-                        if (completed && paidIncense>0)
+                        if (completed && (paidIncense>0 || startingRealm is 3 or 4 && CloudFaith.Instance?.founder==pawn))
+                        {
+                            CloudFaith.Instance.OpenSky();
                             Find.LetterStack.ReceiveLetter(startingRealm==3?"一炷香":"万家灯火",
                                 startingRealm==3?CloudText.Golden:CloudText.Spirit,LetterDefOf.PositiveEvent,pawn);
+                        }
                     }
                     catch (Exception exception)
                     {

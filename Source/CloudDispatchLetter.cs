@@ -54,6 +54,7 @@ namespace Yunjianzi
             if (giveAway)
             {
                 CloudFaith.Instance.faith += incense;
+                CloudFaith.Instance.Record("旧信谢礼",incense);
                 Messages.Message($"{share}，香火 +{incense}。",MessageTypeDefOf.PositiveEvent,false);
             }
             else

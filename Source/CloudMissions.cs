@@ -116,6 +116,8 @@ namespace Yunjianzi
             if (!Shrine(altar) || !altar.Map.IsPlayerHome) return "须在殖民地外派";
             if (!Colonist(p) || p.Map != altar.Map) return "须为本图成年自由殖民者";
             if (p == founder || p.TryGetComp<CompYunjianziCultivation>()?.IsYunjianzi == true) return "云间子主持道统";
+            if (rescue?.State==QuestState.Ongoing && rescue.GetFirstPartOfType<QuestPart_CloudShelter>()?.maid==p)
+                return "请先击退追兵";
             if (p == Teacher || ideo.GetRole(p) != null) return "请先卸任";
             if (!Devout(p)) return "须信奉本教且确信度达到 100%";
             if (p.Downed || p.InMentalState || p.Drafted || !p.Awake() || p.health.hediffSet.BleedRateTotal > 0)
@@ -131,7 +133,7 @@ namespace Yunjianzi
             var map = p.Map;
             var cell = p.Position;
             var m = new CloudMission { target=target, duty=duty, home=map.uniqueID,
-                due=Now + CloudHarvest.Days(Realm)*GenDate.TicksPerDay };
+                due=Now + TripDays(missions.Count)*GenDate.TicksPerDay };
             p.jobs.StopAll();
             p.DeSpawn();
             if (!m.holder.TryAdd(p,false))
@@ -139,7 +141,7 @@ namespace Yunjianzi
                 GenSpawn.Spawn(p,cell,map);
                 return false;
             }
-            if (nextSummary <= Now) nextSummary = Now + SummaryInterval;
+            if (nextSummary == 0) RestartBatch();
             missions.Add(m);
             RefreshMembership();
             return true;
@@ -161,6 +163,7 @@ namespace Yunjianzi
                 nearPlaceValidator:c => c.Standable(map) && !c.Fogged(map) && !c.GetTerrain(map).exposesToVacuum &&
                     c.GetFirstPawn(map) == null && !c.ContainsStaticFire(map))) return false;
             missions.Remove(m);
+            ReconcileKin();
             RefreshMembership();
             if (notify) Messages.Message($"{p.LabelShort}已应召归来。",p,MessageTypeDefOf.PositiveEvent,false);
             return true;
@@ -171,9 +174,10 @@ namespace Yunjianzi
             if (!missions.Contains(m) || !Active || !CloudHarvest.Valid(target) || Realm < CloudHarvest.Cost(duty)) return false;
             if (m.target != target || m.duty != duty)
             {
-                m.due = Now + CloudHarvest.Days(Realm)*GenDate.TicksPerDay;
+                m.due = Now + TripDays(missions.IndexOf(m))*GenDate.TicksPerDay;
                 m.target = target;
                 m.duty = duty;
+                ReconcileKin();
             }
             return true;
         }
@@ -191,12 +195,13 @@ namespace Yunjianzi
             if (m.due > Now || !missions.Contains(m) || !Active || !CloudHarvest.Valid(m.target)) return;
             int realm = Realm;
             var duty = CloudHarvest.Cost(m.duty) <= realm ? m.duty : CloudDuty.Gather;
-            int count = CloudHarvest.Yield(m.Member,m.target,realm,duty);
+            int count = CloudHarvest.Yield(m.Member,m.target,realm,HarvestDuty(duty));
             // Tenths are shared across all people and trips, with no floating point drift.
             int credit = remainder + CloudHarvest.Incense(realm,duty)*12;
-            int earned = credit / 10;
+            int earned = credit / 10 + RoadBonus(m) + Spread(m);
             remainder = credit % 10;
             faith += earned;
+            Record($"{m.Member.LabelShort} · {CloudHarvest.Name(duty)}",earned);
             QueueGoods(m.home,m.target,count);
             string cargo = $"{m.target.LabelCap} ×{count}";
             if (duty == CloudDuty.Explore || Rand.Chance(.25f+.2f*(realm-3)))
@@ -207,7 +212,7 @@ namespace Yunjianzi
                 cargo += $"，另得{reward.label} ×{extra}";
             }
             m.trips++;
-            m.due = Now + GenDate.TicksPerDay*CloudHarvest.Days(realm);
+            m.due = Now + GenDate.TicksPerDay*TripDays(missions.IndexOf(m));
             m.opportunity = new EnvoyReport(m,duty);
             reports.Add(new CloudReport {
                 name=m.opportunity.name, id=m.opportunity.id, home=m.home, incense=earned,

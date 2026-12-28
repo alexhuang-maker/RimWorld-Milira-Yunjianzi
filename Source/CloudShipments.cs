@@ -96,10 +96,15 @@ namespace Yunjianzi
                 freight ??= new();
             }
         }
+        void RestartBatch()
+        {
+            lastBatch=Now;
+            nextSummary=Now+BatchPeriod;
+        }
         internal void QueueGoods(int home, ThingDef product,int amount)
         {
             if (product==null || amount<=0) return;
-            if (nextSummary==0) nextSummary=Now+SummaryInterval;
+            if (nextSummary==0) RestartBatch();
             var pack=freight.FirstOrDefault(p=>!p.ready && p.home==home && p.product==product);
             if (pack==null) freight.Add(pack=new CloudCargo {home=home,product=product});
             pack.count+=amount;
@@ -138,13 +143,13 @@ namespace Yunjianzi
 
         internal void CheckShipments()
         {
-            if (nextSummary==0) nextSummary=Now+SummaryInterval;
+            if (nextSummary==0) RestartBatch();
             if (Now<nextSummary)
             {
                 if (nextRetry!=0 && Now>=nextRetry) Ship();
                 return;
             }
-            nextSummary=Now+SummaryInterval;
+            RestartBatch();
             var report=reports.RandomElementWithFallback();
             int paid=reports.Sum(r=>r.incense);
             string tale="";
@@ -159,6 +164,7 @@ namespace Yunjianzi
                     int gift=3*Realm;
                     paid+=gift;
                     faith+=gift;
+                    Record("谢礼留给当地",gift);
                     tale+=$"\n留给当地 · 香火 +{gift}";
                 }
                 else QueueGoods(report.home,item,Math.Max(1,(int)(25*Realm/item.BaseMarketValue)));
@@ -169,7 +175,8 @@ namespace Yunjianzi
             if (report==null) return;
             int people=reports.Select(r=>r.id).Distinct().Count();
             var note=freight.Count==0 ? "物资已发运。" : "暂无安全落点，待运物资将择日再送。";
-            string text=$"这五日共有 {people} 位在外门人回报，合计入账香火 {paid} 点。{cargo}。{note}\n\n{tale}";
+            string period=BatchPeriod==SummaryInterval?"这五日":$"这 {BatchPeriod/GenDate.TicksPerDay} 日";
+            string text=$"{period}共有 {people} 位在外门人回报，合计入账香火 {paid} 点。{cargo}。{note}\n\n{tale}";
             lastReport=text+"\n\n"+string.Join("\n",reports.Select(r=>r.detail));
             reports.Clear();
             Find.LetterStack.ReceiveLetter("门人近况",text,LetterDefOf.NeutralEvent);

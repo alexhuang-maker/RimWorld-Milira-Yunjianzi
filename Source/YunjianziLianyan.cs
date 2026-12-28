@@ -185,7 +185,8 @@ namespace Yunjianzi
             else nextWave = HolyLight.Now + ElementDelay(720);
             for (int i = 0; i < sources.Count; i++)
                 effects.CrestAt(sources[i], WaveRadius(i==0,high), i == 0 ? 2 : 1);
-            foreach (var ally in shielded) WaterSurge.Refill(ally);
+            int refill=48+4*CloudFaith.Bless(Pawn,"water");
+            foreach (var ally in shielded) WaterSurge.Refill(ally,refill);
             foreach(var hit in hits)
             {
                 if(!hit.target.Spawned) continue;
@@ -254,22 +255,22 @@ namespace Yunjianzi
                     if (item.TryGetComp<CompShield>() is CompShield worn) return worn;
             return p.TryGetComp<CompShield>();
         }
-        internal static void Refill(Pawn p)
+        internal static void Refill(Pawn p,int amount=48)
         {
             var cultivator=p.TryGetComp<CompYunjianziCultivation>();
-            if(cultivator?.ShieldMax>0) { cultivator.Shield+=48; return; }
+            if(cultivator?.ShieldMax>0) { cultivator.Shield+=amount; return; }
             var mech=p.TryGetComp<CompYunjianziShenji>();
-            if(mech?.ShieldMax>0) { mech.RestoreWaterShield(48); return; }
-            if(p.TryGetComp<CompSummonShield>()?.Refill(48)==true) return;
+            if(mech?.ShieldMax>0) { mech.RestoreWaterShield(amount); return; }
+            if(p.TryGetComp<CompSummonShield>()?.Refill(amount)==true) return;
             var shield=PersonalShield(p);
             if(shield!=null)
             {
                 float max=shield.parent.GetStatValue(StatDefOf.EnergyShieldEnergyMax);
-                if(max>0) { Energy(shield)=Mathf.Min(max,shield.Energy+48*shield.Props.energyLossPerDamage); Reset(shield)=-1; return; }
+                if(max>0) { Energy(shield)=Mathf.Min(max,shield.Energy+amount*shield.Props.energyLossPerDamage); Reset(shield)=-1; return; }
             }
-            GiveWaterWard(p);
+            GiveWaterWard(p,amount);
         }
-        internal static void GiveWaterWard(Pawn p) => HolyLight.SetTimed(p,WaterDefs.YJZ_WaterWard,48,360);
+        internal static void GiveWaterWard(Pawn p,int amount=48) => HolyLight.SetTimed(p,WaterDefs.YJZ_WaterWard,amount,360);
         internal static bool Push(Pawn target,IntVec3 from,int steps)
         {
             if (PairedMelee.Active(target)) return false;

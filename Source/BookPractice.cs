@@ -25,6 +25,7 @@ namespace Yunjianzi
                 pawn.stances.stunner.Stunned || comp.Praying || !pawn.jobs.IsCurrentJobPlayerInterruptible())
                 return (null,"暂不可修行","需要清醒、行动自如，且当前事务可以中断。");
 
+            if(comp.AtRetreatCap && comp.RetreatBlock is string block)return (null,"破境条件",block);
             bool closing = comp.CanBreakthrough;
             if (!closing && pawn.CurJobDef == YJZDefOf.YJZ_Meditate)
                 return (null,"正在打坐","已安排打坐。悬停灵力条可查看修行估时。");

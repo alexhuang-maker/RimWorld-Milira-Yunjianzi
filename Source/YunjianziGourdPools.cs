@@ -185,7 +185,7 @@ namespace Yunjianzi
                     if(burst && ignited.Add(cell))eruption.cells.Add(cell);
                     foreach(var thing in cell.GetThingList(map))
                         if((thing is Pawn pawn && !pawn.Dead || thing is Building_Turret) && thing.HostileTo(p.source) && inPool.Add(thing))
-                            hits.Add((p.source,thing,burst ? BurstDamage : Burn));
+                            hits.Add((p.source,thing,burst ? BurstDamage*(1f+.05f*CloudFaith.Bless(p.source,"fire")) : Burn));
                 }
                 if(!burst)continue;
                 pools.RemoveAt(i);

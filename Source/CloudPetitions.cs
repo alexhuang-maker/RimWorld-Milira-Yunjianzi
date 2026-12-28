@@ -262,6 +262,7 @@ namespace Yunjianzi
             if (Rescue) f.completed.Add(kind);
             var r=Reward(waive);
             f.faith+=r.pay;
+            f.Record("山下来信",r.pay);
             if (issuer?.CanChangeGoodwillFor(Faction.OfPlayer,r.goodwill)==true)
                 issuer.TryAffectGoodwillWith(Faction.OfPlayer,r.goodwill,reason:HistoryEventDefOf.QuestGoodwillReward);
             if (r.silver>0) f.QueueGoods(home,ThingDefOf.Silver,r.silver);
@@ -325,6 +326,16 @@ namespace Yunjianzi
     [HarmonyPatch(typeof(MainTabWindow_Quests),"DoAcceptButton")]
     internal static class CloudActions
     {
+        private static void Postfix(Rect innerRect,ref float curY,Quest ___selected)
+        {
+            if (___selected?.State==QuestState.NotYetAccepted &&
+                ___selected.GetFirstPartOfType<QuestPart_CloudShelter>() is { } shelter)
+            {
+                if(Widgets.ButtonText(new Rect(innerRect.x,curY,154,32),"谢绝收留"))
+                    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("谢绝后，这次求援不会再出现。确定谢绝？",shelter.Decline));
+                curY+=39;
+            }
+        }
         private static bool Prefix(Rect innerRect,ref float curY,Quest ___selected)
         {
             if (___selected?.GetFirstPartOfType<QuestPart_CloudPetition>() is not { } action) return true;

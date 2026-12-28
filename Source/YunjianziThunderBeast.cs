@@ -46,7 +46,7 @@ namespace Yunjianzi
 
         public void Initialize(Pawn caster = null, float paidLightningCost = 0f)
         {
-            vanishTick = Find.TickManager.TicksGame + ((CompProperties_ThunderBeast)props).lifetimeTicks;
+            vanishTick = Find.TickManager.TicksGame + ((CompProperties_ThunderBeast)props).lifetimeTicks + 120*CloudFaith.Bless(caster,"thunder");
             energyOwner = caster;
             refundableEnergy = Mathf.Max(0f, paidLightningCost * .8f);
         }

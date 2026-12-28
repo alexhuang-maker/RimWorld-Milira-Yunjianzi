@@ -52,8 +52,10 @@ namespace Yunjianzi
         internal string HistoryText => string.Concat(ideo.PreceptsListForReading.OfType<Precept_Relic>()
             .Where(p => p.GeneratedRelic != null).Select(p => "\n\n历史遗物 · "+p.ThingDef.label));
         internal string LedgerTitle => $"香火 {faith} · 每日供奉 +{Daily}" +
-            (Realm is 3 or 4 ? $" · {(Realm == 3 ? "结丹" : "化神")}尚缺 {System.Math.Max(0,BasePrice(Realm)-faith)}" : "");
-        internal static int BasePrice(int realm) => realm switch { 3 => 30, 4 => 150, _ => 0 };
+            (!Active||Realm>=5 ? "" : Level(Palace.Heart)==0 ? " · 待建紫薇殿" :
+                Level(Palace.Heart)<Realm-1 ? $" · 升殿尚缺 {System.Math.Max(0,HallPrice(Level(Palace.Heart))-faith)}" :
+                $" · {(Realm==3?"结丹":"化神")}殿级已足");
+        internal static int HallPrice(int rank) => rank switch { 1 => 30, 2 => 150, _ => 0 };
 
         internal void RetireUnclaimed()
         {

@@ -150,7 +150,7 @@ namespace Yunjianzi
             }
             if(total>0)
             {
-                HolyLight.Restore(target,total*12); HolyLight.Show(target.Map,target.DrawPos,HolyDefs.YJZ_HolyLotus,1.8f);
+                HolyLight.Restore(target,total*12*(1f+.05f*CloudFaith.Bless(Wearer,"holy"))); HolyLight.Show(target.Map,target.DrawPos,HolyDefs.YJZ_HolyLotus,1.8f);
                 target.Map.GetComponent<HolyMap>().Shine(Radiance.Mend,target.DrawPos,58,target);
                 borrowReady=HolyLight.Now+600;
             }

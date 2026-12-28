@@ -49,7 +49,7 @@ namespace Yunjianzi
                 .OrderBy(e=>e.Position.DistanceToSquared(p.Position)).FirstOrDefault();
             facing=foe!=null ? (foe.DrawPos-p.DrawPos) : p.Rotation.FacingCell.ToVector3();
             facing.y=0;facing=facing.sqrMagnitude>.001f?facing.normalized:Vector3.forward;
-            ward=p;shooters.Clear();until=HolyLight.Now+240;ready=HolyLight.Now+1440;
+            ward=p;shooters.Clear();until=HolyLight.Now+240+15*CloudFaith.Bless(Wearer,"wind");ready=HolyLight.Now+1440;
             Wearer.Drawer.renderer.SetAllGraphicsDirty();
             p.Map.GetComponent<WindMap>().Carry(Wearer.DrawPos,Center);
         }

@@ -20,6 +20,11 @@ namespace Yunjianzi
             };
             if (!faith.Founded && CloudFaith.FoundingBlock(parent) is string reason) command.Disable(reason);
             yield return command;
+            if(faith.Active) yield return new Command_Action {
+                defaultLabel = "内景星图", icon = CloudStarWindow.Crest,
+                defaultDesc = "进入云间子的内景，点亮星宫、施展神通、供奉法宝或照看山下信众。",
+                action = () => Find.WindowStack.Add(new CloudStarWindow(parent))
+            };
         }
 
         public override string CompInspectStringExtra()
@@ -64,6 +69,7 @@ namespace Yunjianzi
             Scribe_Values.Look(ref teachReady,"teachReady");
             ExposeReports();
             ExposeRequests();
+            ExposeStars();
             Scribe_Collections.Look(ref missions,"missions",LookMode.Deep);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
@@ -154,17 +160,32 @@ namespace Yunjianzi
         }
 
         internal bool Devout(Pawn p) => Founded && p?.Ideo == ideo && p.ideo.Certainty >= 1f;
-        internal int Daily => !Active ? 0 : PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists
-            .Where(p => p != founder && !missions.Any(m => m.Member == p) && p.IsFreeNonSlaveColonist && !p.IsQuestLodger() && Devout(p))
-            .Sum(p => p == Teacher ? 3 : 1);
+        internal int Daily
+        {
+            get
+            {
+                if (!Active) return 0;
+                var locals = PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists
+                    .Where(p => p != founder && !missions.Any(m => m.Member == p) && p.IsFreeNonSlaveColonist && !p.IsQuestLodger() && Devout(p)).ToList();
+                return locals.Sum(p => p == Teacher ? 3 : 1) + StarDaily(locals.Count);
+            }
+        }
 
         public override void GameComponentTick()
         {
             if (!Founded || Now % 2500 != 0) return;
+            CheckRescue();
+            if (Active)
+            {
+                OpenSky();
+                ValidateOffering();
+            }
             if (Now >= nextDaily)
             {
                 nextDaily = Now + GenDate.TicksPerDay;
-                faith += Daily;
+                int income=Daily;
+                faith += income;
+                if (income>0) Record("每日供奉",income);
                 RetireUnclaimed();
                 SeatLeader();
             }
@@ -214,21 +235,31 @@ namespace Yunjianzi
         {
             var before = p.ideo.Certainty;
             bool believer = p.Ideo == ideo;
-            if (believer) p.ideo.Reassure(power);
+            if (believer)
+            {
+                p.ideo.Reassure(power);
+                int rank=Level(Palace.Harmony);
+                if(rank>0) AdjustBelief(p,.05f*(rank+1));
+            }
             else p.ideo.IdeoConversionAttempt(power,ideo);
             string result = !believer && p.Ideo == ideo ? $"改信了{ideo.name}。" :
                 $"对{p.Ideo?.name}的确信度从 {before:P1} 变为 {p.ideo.Certainty:P1}。";
             Messages.Message($"{p.LabelShort}"+result,p,MessageTypeDefOf.NeutralEvent,false);
         }
 
-        internal bool CanRestore => Active && faith >= 10 &&
+        internal int RestorePrice => stored>0 ? 0 : 10;
+        internal int RestorePercent => 25+(founder.TryGetComp<CompYunjianziCultivation>() is {} c &&
+            c.Energy<=c.EnergyMax*.25f ? 5*Level(Palace.Moon) : 0);
+        internal bool CanRestore => Active && faith >= RestorePrice &&
             founder.TryGetComp<CompYunjianziCultivation>() is { } c && c.Energy < c.EnergyMax;
         internal void Restore()
         {
             if (!CanRestore) return;
             var c = founder.TryGetComp<CompYunjianziCultivation>();
-            c.Energy += c.EnergyMax * .25f;
-            faith -= 10;
+            int cost=RestorePrice;
+            c.Energy += c.EnergyMax * (RestorePercent/100f);
+            if (cost==0) stored--; else faith -= cost;
+            Record(cost==0?"百川归元 · 储备":"百川归元",-cost);
         }
     }
 }

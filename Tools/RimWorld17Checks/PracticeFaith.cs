@@ -29,28 +29,35 @@ namespace Yunjianzi
         static void Prices(CloudFaith f)
         {
             var original=f.faith;
+            f.OpenSky();
+            f.faith=30;
+            Check(!f.CanPay(pawn,false)&&f.Build(f.sky[0],Palace.Heart)&&f.faith==0&&f.Level(Palace.Heart)==1,
+                "new hall is rank one");
             foreach(int realm in new[]{3,4})
             {
-                WardRealm(realm);
-                int plain=realm==3?30:150,total=realm==3?50:210;
-                foreach(int budget in new[]{plain-1,plain,total-1,total})
-                foreach(bool protect in new[]{false,true})
-                {
-                    f.faith=budget;
-                    int price=protect?total:plain;
-                    var code=JobDriver_YunjianziBreakthrough.OrderCode(realm,false,protect);
-                    bool afford=budget>=price;
-                    Check(f.CanPay(pawn,protect)==afford && f.Price(pawn,protect)==price && f.faith==budget,
-                        $"quote {realm} balance {budget} guard {protect}");
-                    Check(JobDriver_YunjianziBreakthrough.Entry(pawn,code,realm,out int paid,out _,out _)==afford &&
-                        paid==(afford?price:0) && f.faith==budget-paid,"atomic entry "+paid);
-                }
-                f.faith=total;
-                int quoted=JobDriver_YunjianziBreakthrough.OrderCode(realm,false,true);
-                f.faith--;
-                Check(!JobDriver_YunjianziBreakthrough.Entry(pawn,quoted,realm,out _,out _,out _) && f.faith==total-1,"spent en route");
-                Check(!JobDriver_YunjianziBreakthrough.Entry(pawn,1,realm,out _,out _,out _) && f.faith==total-1,"stale unpaid quote rejected");
+                WardRealm(realm);f.OpenSky();
+                int fee=realm==3?30:150,protect=realm==3?20:60;
+                int plain=JobDriver_YunjianziBreakthrough.OrderCode(realm,false,false);
+                int guard=JobDriver_YunjianziBreakthrough.OrderCode(realm,false,true);
+                f.faith=1000;
+                Check(!f.CanPay(pawn,false)&&!JobDriver_YunjianziBreakthrough.Entry(pawn,plain,realm,out _,out _,out _)&&f.faith==1000,
+                    "funds cannot bypass hall requirement "+realm);
+                f.faith=fee-1;
+                Check(!f.Improve(f.sky[0])&&f.faith==fee-1,"insufficient upgrade fee");
+                f.faith++;
+                Check(f.Improve(f.sky[0])&&f.faith==0&&f.Level(Palace.Heart)==realm-1&&f.Capacity==3*(realm-2),
+                    "manual hall payment "+fee);
+                Check(JobDriver_YunjianziBreakthrough.Entry(pawn,plain,realm,out int paid,out _,out _)&&paid==0&&f.faith==0,
+                    "ordinary entry at zero balance");
+                f.faith=protect-1;
+                Check(!JobDriver_YunjianziBreakthrough.Entry(pawn,guard,realm,out _,out _,out _)&&f.faith==protect-1,
+                    "guard rechecks funds on arrival");
+                f.faith++;
+                Check(JobDriver_YunjianziBreakthrough.Entry(pawn,guard,realm,out paid,out _,out _)&&paid==protect&&f.faith==0,
+                    "guard-only charge "+protect);
+                Check(!JobDriver_YunjianziBreakthrough.Entry(pawn,1,realm,out _,out _,out _),"stale unpaid quote rejected");
             }
+            f.sky.Clear();
             f.faith=original;WardRealm(3);
         }
         static bool FaithAudit()
@@ -276,18 +283,20 @@ namespace Yunjianzi
                 }
                 Approach(false);Approach(true);
                 StartAttempt(platform);
-                Check(f.faith==270 && pawn.jobs.curDriver is JobDriver_YunjianziBreakthrough {paidIncense:30,Guarded:false},"normal entry 30");
+                Check(f.faith==300 && pawn.jobs.curDriver is JobDriver_YunjianziBreakthrough {paidIncense:0,Guarded:false},"normal entry zero");
                 ConfirmExit()();
-                Check(Math.Abs(c.EnergyMax-cap*.5f)<.01f && f.faith==270,"paid early exit retains half with no refund");
+                Check(Math.Abs(c.EnergyMax-cap*.5f)<.01f && f.faith==300 && f.Level(Palace.Heart)==2,"early exit retains half and hall rank");
                 pawn.drafter.Drafted=false;
-                foreach (int cost in new[]{50,210})
+                foreach (int cost in new[]{20,60})
                 {
                     c.AddCultivation(c.Missing,false);
                     int balance=f.faith,begin=Now;
                     float length=c.RetreatHours(seat)*2f/3f;
-                    bool rest=cost==210;
+                    bool rest=cost==60;
                     if(rest)
                     {
+                        Check(!c.CanBreakthrough && f.Improve(f.sky[0]) && c.CanBreakthrough && f.faith==balance-150,"spirit requires hall tier three");
+                        balance=f.faith;
                         story.nodes.Add(new(){index=1,complete=true});
                         story.nodes.Add(new(){index=2,complete=true});
                         Check(story.CanRest,"rest available before guarded spirit retreat");
@@ -348,9 +357,10 @@ namespace Yunjianzi
             Check(f.Daily==4,"only teacher and one member contribute");
             WardRealm(3);
             c.AddCultivation(c.Missing,false);
-            f.faith=23;
-            Check(!f.CanPay(pawn,true) && f.faith==23 && !f.CanPay(person,true),"insufficient incense and wrong founder");
-            f.faith=150;
+            f.OpenSky();f.faith=79;
+            Check(!c.CanBreakthrough && f.Build(f.sky[0],Palace.Heart) && !c.CanBreakthrough && f.Improve(f.sky[0]) && c.CanBreakthrough,"manual construction and upgrade before golden retreat");
+            Check(!f.CanPay(pawn,true) && f.faith==19 && !f.CanPay(person,true),"insufficient incense and wrong founder");
+            f.faith=120;
             StartAttempt(platform,true);
             Check(f.faith==100,"golden guard charged only at entry");
             GameDataSaveLoader.SaveGame("FaithGuard");

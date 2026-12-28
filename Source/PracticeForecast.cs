@@ -241,7 +241,7 @@ namespace Yunjianzi
             var faith=CloudFaith.Instance;
             int cost=faith?.GuardCost(Pawn) ?? 0;
             int basic=faith?.Price(Pawn,false)??0;
-            if(basic>0 && !faith.Active) { Messages.Message(faith.Quote(Pawn),Pawn,MessageTypeDefOf.RejectInput,false);return; }
+            if(faith?.HallBlock(Pawn) is string block) { Messages.Message(block,Pawn,MessageTypeDefOf.RejectInput,false);return; }
             bool canRest=home && story.CanRest && expected==4;
             void Order(bool rest,bool guard)
             {
@@ -258,7 +258,7 @@ namespace Yunjianzi
             void Option(bool rest,bool guard)
             {
                 string label=canRest ? (rest ? "启用休整  ·  " : "保留休整  ·  ") : "";
-                label+=guard ? $"万家护法  /  {basic+cost} 香火  ·  {hours*CloudFaith.GuardWork:0.##} 小时" : $"照常闭关  ·  {basic} 香火  ·  {hours:0.##} 小时";
+                label+=guard ? $"万家护法  /  {basic+cost} 香火  ·  {hours*CloudFaith.GuardWork:0.##} 小时" : $"照常闭关  ·  不耗香火  ·  {hours:0.##} 小时";
                 bool available=faith==null || faith.CanPay(Pawn,guard);
                 if (!available) label+="  "+faith.Shortfall(basic+(guard?cost:0));
                 options.Add(new FloatMenuOption(label,available ? ()=>Confirm(rest,guard) : null));
@@ -272,7 +272,7 @@ namespace Yunjianzi
                 float duration=guard ? hours*CloudFaith.GuardWork : hours;
                 float keep=guard ? CloudFaith.GuardRetention : .5f;
                 string desc=$"闭关至{RealmName(expected+1)}约需 {duration:0.##} 小时。\n"+RetreatDefense(building,seat,home);
-                if (basic>0) desc+="\n"+faith.Quote(Pawn)+$"\n将焚香 {basic+(guard?cost:0)} 点，入定后不退。预计闭关 {duration:0.##} 小时，强行出关保留 {keep:P0} 修为。";
+                if (cost>0) desc+="\n"+faith.Quote(Pawn)+(guard?$"\n入定时仅收护法费 {cost} 点，中断不退。":"\n本次不扣香火。");
                 desc+=$"\n入定后可强行出关迎敌。本次突破会失败，境界保留，修为保留 {keep:P0}，余 {EnergyMax*keep:0.##}。";
                 if (rest) desc+="\n入定时启用一次 96 小时休整，仅阻止新的驻地追兵。";
                 if (home) desc+="\n"+story.RetreatForecast(duration,rest);

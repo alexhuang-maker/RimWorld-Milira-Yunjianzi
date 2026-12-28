@@ -91,6 +91,7 @@ namespace Yunjianzi
             f.completed.Add(StoryId);
             f.rewarded.Add(quest.id);
             f.faith+=prize;
+            f.Record("门人来信",prize);
             paid=true;
         }
 
