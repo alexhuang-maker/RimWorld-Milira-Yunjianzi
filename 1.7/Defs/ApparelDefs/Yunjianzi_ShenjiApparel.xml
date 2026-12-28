@@ -5,9 +5,7 @@
   <ThingDef ParentName="Milian_MiddleBase">
     <defName>YJZ_Apparel_ShenjiArmor_Base</defName>
     <label>青羽玉甲</label>
-    <description>听说舰队里有人爱给米莉安打扮。我还笑过人家。
-
-这副腕甲的青边，我已经拆了三回了。</description>
+    <description>在标准米莉安轻甲上重排了护板接缝与青色封边。为压住关节处的摩擦杂音，光这副腕甲就返工拆装了三回。</description>
     <tradeability>None</tradeability>
     <smeltable>false</smeltable>
     <recipeMaker Inherit="False" IsNull="True" />
@@ -43,9 +41,9 @@
   <ThingDef ParentName="Milian_MiddleBase">
     <defName>YJZ_Apparel_ShenjiArmor_Intermediate</defName>
     <label>玄翎灵铠</label>
-    <description>我在肩甲上试了好几次卸力的阵纹。最后这一锤落下去，底下的木架总算没倒。
+    <description>我在肩甲内侧试刻了数套卸力符纹，直到最后一次重锤试打落下去，底下的试架才总算没散。
 
-以日盘钢承接冲击，关节处给举铳和转身留足了余地。</description>
+以日盘钢承接冲击，关节处为举铳与转身留足了活动余量。</description>
     <tradeability>None</tradeability>
     <smeltable>false</smeltable>
     <recipeMaker Inherit="False" IsNull="True" />
@@ -81,9 +79,7 @@
   <ThingDef ParentName="Milian_MiddleBase">
     <defName>YJZ_Apparel_ShenjiArmor_Final</defName>
     <label>九霄天铠</label>
-    <description>这身甲到底该归在哪一册？我想了半天，还是填了两张卡片。
-
-一张放在护甲里，一张夹进器图。都写上「九霄天将专用」。</description>
+    <description>建档时我拿不准这身铠甲该归在军械还是法器名下，索性填了两张卡片——一张入甲库，一张夹进器图，都注上「九霄天将专用」。</description>
     <tradeability>None</tradeability>
     <smeltable>false</smeltable>
     <recipeMaker Inherit="False" IsNull="True" />
@@ -121,9 +117,9 @@
   <ThingDef ParentName="Milian_OverheadBase">
     <defName>YJZ_Apparel_ShenjiVisor</defName>
     <label>神机战术目镜</label>
-    <description>我戴了一回才明白，灵卫开火前为什么总要偏一下头。镜片边上正好有一点反光。
+    <description>亲自戴上试过一回我才明白，灵卫开火前为什么总要微偏半寸头——旧镜片边缘有一道恼人的斜反光。
 
-如今镜片能滤去战场上的杂光，便于辨认敌影。它挡不住迎面飞来的刀刃。</description>
+重镀后的镜片可滤去战场杂光，便于在烟尘中锁定敌影；但它挡不住迎面劈来的利刃。</description>
     <tradeability>None</tradeability>
     <smeltable>false</smeltable>
     <recipeMaker Inherit="False" IsNull="True" />
@@ -158,9 +154,9 @@
   <ThingDef ParentName="Milian_OverheadBase">
     <defName>YJZ_Apparel_JiuxiaoImmortalCrown</defName>
     <label>九霄仙冠</label>
-    <description>我把冠图和甲图拼在一起。接缝上的灵纹刚好相连，日凌晶的光顺着纹路一直亮到冠顶。
+    <description>将冠图与天铠甲图拼在一处，接缝上的灵纹分毫不差地连成闭合回路，日凌晶的冷光顺着纹路直抵冠顶。
 
-配合铠甲，帮助九霄天将分辨烟尘中的敌人。</description>
+与铠甲联动，协助九霄天将在混乱火场与烟尘中分辨目标。</description>
     <tradeability>None</tradeability>
     <smeltable>false</smeltable>
     <recipeMaker Inherit="False" IsNull="True" />

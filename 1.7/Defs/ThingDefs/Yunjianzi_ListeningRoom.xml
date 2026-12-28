@@ -58,7 +58,7 @@
   <ThingDef ParentName="YJZ_SideTableBase">
     <defName>YJZ_Decor_Tea</defName>
     <label>听雨小几 · 对酌</label>
-    <description>壶嘴偏向空着的那只杯子。若是有客人循着雨声来，挪一挪蒲团就能坐下。
+    <description>壶嘴微偏，正对着空出的那只茶盏。山中常年冷清，真有谁循着雨声找上门，挪过蒲团便能坐下喝口热的。
 
 辉钢錾成的一壶双盏。右键点击建造图标可选款式，同向并排能拼成长案。仅供陈设。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Tea</texPath></graphicData>
@@ -67,7 +67,7 @@
   <ThingDef ParentName="YJZ_SideTableBase">
     <defName>YJZ_Decor_Ink</defName>
     <label>听雨小几 · 笔墨</label>
-    <description>抄到第三页，雨点就敲起了窗。笔搁了，书还摊在案上。
+    <description>书卷摊在第三页，笔就搁在砚沿，像是记到一半被外头的风声打断，起身出去看了一眼便没再落墨。
 
 辉钢刻出的书卷与笔筒。与对酌、疏梅小几同向并排，可拼成长案。仅供陈设。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Ink</texPath></graphicData>
@@ -76,7 +76,7 @@
   <ThingDef ParentName="YJZ_SideTableBase">
     <defName>YJZ_Decor_Plum</defName>
     <label>听雨小几 · 疏梅</label>
-    <description>折一枝梅，插进小口瓶里。过了三场大雪，花瓣也没落一片。
+    <description>照旧世画谱打出的寒梅斜枝，插在小口瓶里。边缘星的寒潮过境几轮，瓶里的枝头始终不落一瓣。
 
 瓶与梅枝都由辉钢制成。可置于床边或长案两端，无需照料。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Plum</texPath></graphicData>
@@ -86,7 +86,7 @@
   <ThingDef ParentName="YJZ_SideTableBase">
     <defName>YJZ_Decor_Chess</defName>
     <label>听雨小几 · 残局</label>
-    <description>黑子刚落下，执白的人却睡着了。
+    <description>照前代手记末页的一盘未终棋谱铸成。黑子已经落下，执白的那一手却永远空在盘面上。
 
 棋盘、两罐棋子和小几铸成一体，棋子挪不动。仅供陈设。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Chess</texPath></graphicData>
@@ -95,7 +95,7 @@
   <ThingDef ParentName="YJZ_SideTableBase">
     <defName>YJZ_Decor_Pine</defName>
     <label>听雨小几 · 松影</label>
-    <description>矮松斜倚在浅盆里，针叶一层一层，像远山上积着的云。
+    <description>矮松斜出浅盆，金属针叶一层层叠出冷硬的棱角，倒有几分像高空俯瞰荒原云层的模样。
 
 整株松树都由辉钢錾成，无需浇水。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Pine</texPath></graphicData>
@@ -104,7 +104,7 @@
   <ThingDef ParentName="YJZ_SideTableBase">
     <defName>YJZ_Decor_Incense</defName>
     <label>听雨小几 · 篆香</label>
-    <description>小巧的双耳香炉，炉盖上嵌了一粒青珠。
+    <description>双耳小香炉，盖顶嵌着一粒切面利落的青珠。仿旧仪制式打制，只取形意，不燃烟火。
 
 炉内没有点火，放在书卷旁也无妨。仅供陈设。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Incense</texPath></graphicData>
@@ -113,7 +113,7 @@
   <ThingDef ParentName="YJZ_SideTableBase">
     <defName>YJZ_Decor_Mending</defName>
     <label>听雨小几 · 补天石</label>
-    <description>相传女娲炼五色石补天。匠人把五种颜色都留在了鼎里，说屋顶漏雨时，或许用得上。
+    <description>古卷里记着旧世「炼五色石补天」的残篇。照图打成这尊云耳小鼎，将五色矿石嵌在鼎心，权当留个补缺的念想。
 
 辉钢錾成的云耳小鼎。五色石嵌在鼎中，仅供陈设。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Mending</texPath></graphicData>
@@ -122,7 +122,7 @@
   <ThingDef ParentName="YJZ_SideTableBase">
     <defName>YJZ_Decor_Mulberry</defName>
     <label>听雨小几 · 扶桑载日</label>
-    <description>九轮小日歇在低枝上，最上面那一轮里，乌鸟已经展翅。再过一刻，便是天明。
+    <description>依古星志残图铸出的扶桑枝干，九轮金属小日停在低枝，最顶上一轮刻着展翅的乌影。冷铁无光，却透着几分肃穆。
 
 辉钢铸成的扶桑树。枝头的太阳不会发光，适合摆在窗边或案头。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Mulberry</texPath></graphicData>
@@ -154,7 +154,7 @@
   <ThingDef ParentName="YJZ_HangingBase">
     <defName>YJZ_Decor_Lamp</defName>
     <label>听雨壁挂 · 留灯</label>
-    <description>夜里归来，廊下那一点暖光正好照见门槛。
+    <description>星野与荒原的夜都很冷。廊下留这一星暖光，夜归收翼时，恰好能照见门槛。
 
 辉钢小宫灯。选中墙边的一格，朝墙安装。只照亮近处，无需接电，可与下方小几共用一格。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Lamp</texPath></graphicData>
@@ -171,7 +171,7 @@
   <ThingDef ParentName="YJZ_HangingBase">
     <defName>YJZ_Decor_Pendant</defName>
     <label>听雨壁挂 · 结月</label>
-    <description>金线悬着一枚青璧，璧心缀着金梅，下垂三穗朱红。挂在两盏宫灯之间，便像一轮小月亮。
+    <description>细金丝悬着一枚镂空青璧，璧心嵌梅，下垂三缕朱穗。悬在冷铁墙面上，恰好压住几分空旷。
 
 辉钢镂成的挂饰。选中墙边的一格，朝墙安装。下方仍可放置小几。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Pendant</texPath></graphicData>
@@ -182,7 +182,7 @@
   <ThingDef ParentName="YJZ_HangingBase">
     <defName>YJZ_Decor_Peak</defName>
     <label>听雨壁挂 · 叠岫</label>
-    <description>把雪峰、松树和山脚的几团青苔，都收进一掌宽的小景里。
+    <description>将雪岭、孤松与岩脚苔痕一并压进一掌宽的浮雕里，像是从旧世地理志里拓下来的一角山影。
 
 辉钢制成的山石摆件。贴墙安装，下方仍可摆放小几。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Peak</texPath></graphicData>
@@ -192,7 +192,7 @@
   <ThingDef ParentName="YJZ_HangingBase">
     <defName>YJZ_Decor_Coral</defName>
     <label>听雨壁挂 · 海藏</label>
-    <description>一枝朱红的珊瑚旁，蚌壳微张，露出一颗金珠。
+    <description>一枝朱红金属珊瑚斜出，旁侧蚌壳微张，露出里头一颗打磨得极亮的冷金珠。
 
 珊瑚与珠蚌均由辉钢制成。贴墙安装，下方仍可摆放小几。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Coral</texPath></graphicData>
@@ -202,7 +202,7 @@
   <ThingDef ParentName="YJZ_HangingBase">
     <defName>YJZ_Decor_Hare</defName>
     <label>听雨壁挂 · 玉兔捣药</label>
-    <description>白兔抱着朱杵，正往青玉臼里捣药。小徒弟每次经过丹房，都会踮起脚往臼里瞧。
+    <description>照古丹经扉页刻出的月宫旧纹：白兔执朱杵、对青玉臼。挂在丹炉边，多少冲淡了些炼炉里的焦苦味。
 
 辉钢铸成的月宫小景。可挂在丹炉旁，仅供观赏。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Hare</texPath></graphicData>
@@ -212,7 +212,7 @@
   <ThingDef ParentName="YJZ_HangingBase">
     <defName>YJZ_Decor_Jingwei</defName>
     <label>听雨壁挂 · 精卫衔石</label>
-    <description>精卫白喙赤足，衔着西山的一颗小石子。东海的浪又高了一寸，她仍旧往前飞。
+    <description>白喙赤足的旧世孤鸟衔着一点碎石，顶着浪头仍往前飞。明知填不平，却偏不肯停。
 
 辉钢錾成的海上小景。与海藏并排朝墙安装，珊瑚便在浪花下。</description>
     <graphicData><texPath>Yunjianzi/Buildings/ListeningRoom/Jingwei</texPath></graphicData>
@@ -234,7 +234,7 @@
   <ThingDef ParentName="YJZ_InlayBase">
     <defName>YJZ_Decor_Crane</defName>
     <label>听雨地纹 · 云鹤团花</label>
-    <description>丹顶鹤掠过一轮落日。占两格见方，宜铺在厅心。
+    <description>白鹤掠过一轮沉日，以辉钢冷线嵌在地面，占两格见方，宜铺于厅堂正中。
 
 紫府起可铺设。选中团花打开「云中道统」，奉云间子为现世神明，册立传道者，收取香火，派遣或召回虔信的门人。各地团花共用一册。
 

@@ -2,9 +2,14 @@
 <Defs>
   <ThingDef ParentName="ApparelNoQualityBase">
     <defName>YJZ_Apparel_WishNecklace</defName><label>应愿璎珞</label>
-    <description>若赶不及把人拉开，就让我和他换个位置。
+    <description>昔年正道大能「渡厄真君」毕生心血所凝的护道法宝。真君当年行于乱世，立誓「若赶不及将人从死地拉开，便以自身与之换位」，遂以愿力织成此串璎珞，聚十方善念换位救厄、降圣光庇护同袍。我以云间织锦与望舒花重续古纹，戴上它的那一刻，才真切觉得肩上多了一分沉甸甸的旧愿。
 
-应愿璎珞可与友方换位、聚愿疗伤。集齐十愿时降下圣光。\n\n金丹境起，实修「明圣诀」方可佩戴。洗去此道，法宝自行解下。\n\n与绑定的云麒麟同图时自动触发。\n「同祷」云麒麟为友军拦截敌弹时，该友军额外获得 1 层锋颂。同一友军每秒最多触发 1 次。</description>
+应愿璎珞可与友方换位、聚愿疗伤，集齐十愿时降下圣光。
+
+金丹境起，实修「明圣诀」方可佩戴。洗去此道，法宝自行解下。
+
+与绑定的云麒麟同图时自动触发。
+「同祷」云麒麟为友军拦截敌弹时，该友军额外获得 1 层锋颂。同一友军每秒最多触发 1 次。</description>
     <modExtensions><li Class="Yunjianzi.YunjianziDaoArtifactExtension"><daoPath>holy</daoPath></li></modExtensions>
     <techLevel>Ultra</techLevel><useHitPoints>false</useHitPoints><smeltable>false</smeltable><burnableByRecipe>false</burnableByRecipe>
     <graphicData><texPath>Yunjianzi/Mingsheng/Necklace</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>0.8</drawSize></graphicData>

@@ -3,7 +3,9 @@
   <ThingDef ParentName="Milian_MiddleBase">
     <defName>YJZ_Apparel_ShenjiMeleeArmor_Lingwei</defName>
     <label>玄翎阵甲</label>
-    <description>为持矛临阵而炼的近战甲。前甲以中轴列阵，背甲沿灵脊卸力；披挂后，已解锁的机体能量护盾容量提升至原本的 3 倍，按原有比例逐步恢复。换甲不会立即补满护盾。</description>
+    <description>专供玄翎灵卫持矛突阵的近战重甲。前甲沿中轴叠厚承锋，背甲借灵脊分流冲击。
+
+披挂后，已解锁的机体能量护盾容量提升至原本的 3 倍，按原有比例逐步恢复。换甲不会立即补满护盾。</description>
     <tradeability>None</tradeability>
     <smeltable>false</smeltable>
     <recipeMaker Inherit="False" IsNull="True" />
@@ -57,7 +59,9 @@
   <ThingDef ParentName="Milian_ShieldBase">
     <defName>YJZ_Apparel_ShenjiShield_Lingwei</defName>
     <label>玄翎云盾</label>
-    <description>以玉钢叠成实体盾面，沿米莉安原有盾机举盾与格挡。基础盾牌耐力 600，破盾后须重整，能量屏障耗尽后仍可凭盾面承击。仅供对应型号神机使用。</description>
+    <description>以真玉钢叠锻的实体战盾，沿用米莉安盾机框架格挡近远袭杀。
+
+基础盾牌耐力 600，破盾后须重整；即便能量屏障耗尽，仍可凭厚重盾面硬承正面重击。仅供对应型号神机使用。</description>
     <tickerType>Normal</tickerType>
     <graphicData>
       <texPath>Yunjianzi/Apparel/ShenjiMelee/Shield_Lingwei</texPath>
@@ -171,7 +175,9 @@
     <defName>YJZ_Weapon_ShenjiSpear_Lingwei</defName>
     <smeltable>false</smeltable>
     <label>穿云灵矛</label>
-    <description>以玉锋承灵流，以长柄贯阵线。战技「穿云灵投」在近战冲锋途中凝出一支青玉光矛，投向目标并波及其身后。投距4至14格，每次接敌至多一投，冷却10秒。仅供对应型号神机使用。</description>
+    <description>以真玉钢为锋、借灵流贯通枪杆的破阵长矛。
+
+战技「穿云灵投」可在近战冲锋途中凝出一支青玉光矛，贯向目标并波及其身后。投距 4 至 14 格，每次接敌至多一投，冷却 10 秒。仅供对应型号神机使用。</description>
     <tradeability>None</tradeability>
     <generateCommonality>0</generateCommonality>
     <techLevel>Spacer</techLevel>
@@ -337,7 +343,9 @@
   <ThingDef ParentName="Milian_MiddleBase">
     <defName>YJZ_Apparel_ShenjiMeleeArmor_Tianjiang</defName>
     <label>九霄镇岳铠</label>
-    <description>为持矛临阵而炼的近战甲。前甲以中轴列阵，背甲沿灵脊卸力；披挂后，已解锁的机体能量护盾容量提升至原本的 5 倍，按原有比例逐步恢复。换甲不会立即补满护盾。</description>
+    <description>为九霄天将独挡一面而铸的终阶重铠。整副甲胄以长生藤甲片衬底、真玉钢覆外，重若山岳而转身不滞。
+
+披挂后，已解锁的机体能量护盾容量提升至原本的 5 倍，按原有比例逐步恢复。换甲不会立即补满护盾。</description>
     <tradeability>None</tradeability>
     <smeltable>false</smeltable>
     <recipeMaker Inherit="False" IsNull="True" />
@@ -391,7 +399,9 @@
   <ThingDef ParentName="Milian_ShieldBase">
     <defName>YJZ_Apparel_ShenjiShield_Tianjiang</defName>
     <label>九霄镇天盾</label>
-    <description>以玉钢叠成实体盾面，沿米莉安原有盾机举盾与格挡。基础盾牌耐力 1500，破盾后须重整，能量屏障耗尽后仍可凭盾面承击。仅供对应型号神机使用。</description>
+    <description>九霄天将所持的巨型实体重盾，盾面内嵌多道卸力符路，立于阵前便如一堵移动铁壁。
+
+基础盾牌耐力 1500，破盾后须重整；能量屏障耗尽后仍可凭盾面死守火线。仅供对应型号神机使用。</description>
     <tickerType>Normal</tickerType>
     <graphicData>
       <texPath>Yunjianzi/Apparel/ShenjiMelee/Shield_Tianjiang</texPath>
@@ -509,7 +519,9 @@
     <defName>YJZ_Weapon_ShenjiSpear_Tianjiang</defName>
     <smeltable>false</smeltable>
     <label>镇岳天矛</label>
-    <description>战技「镇岳天投」在近战冲锋途中将霞光凝作长矛，贯入目标，余威向其身后展开。投距4至18格，每次接敌至多一投，冷却10秒。仅供对应型号神机使用。</description>
+    <description>嵌有天工机簧与日凌晶的重型战矛，蓄势之时锋刃如压境霞光。
+
+战技「镇岳天投」可在近战冲锋途中将霞光凝作长矛贯入目标，余威向其身后猛烈展开。投距 4 至 18 格，每次接敌至多一投，冷却 10 秒。仅供对应型号神机使用。</description>
     <tradeability>None</tradeability>
     <generateCommonality>0</generateCommonality>
     <techLevel>Spacer</techLevel>

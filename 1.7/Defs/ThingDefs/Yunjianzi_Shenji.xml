@@ -2,7 +2,7 @@
 <Defs>
   <ThingDef Name="YJZ_Shenji_RaceBase" ParentName="Milira_MilianBase_Pawn" Abstract="True">
     <label>青羽机侍</label>
-    <description>旧机侍每回替我收好考察簿，都会把夹在里面的羽毛抚平。我翻遍了米莉安的指令，也没找到这一条。
+    <description>旧机侍每回替我收好考察簿，都会顺手把夹在页间的羽毛抚平。我翻遍了米莉安的底层指令表，始终没找到这一条。
 
 云间神机由米莉安改制，靠云间灵脉维系，不占常规带宽。可在米莉安培育器培育新机。紫府参悟「日轮炼光」可将青羽机侍改装为玄翎灵卫，金丹参悟「天工曜世」可将玄翎灵卫改装为九霄天将。选中神机，右键点击下一阶核心即可改装。神机工作和待机会耗电，可在米莉安能源站充电，或在胸部安装反应炉。初始机侍自带破损炉，后续机体需自行装配。</description>
     <statBases><BandwidthCost MayRequire="Ludeon.Rimworld.Biotech">0</BandwidthCost><MechEnergyLossPerHP MayRequire="Ludeon.Rimworld.Biotech">0</MechEnergyLossPerHP></statBases>
@@ -115,9 +115,7 @@
     <generateCommonality>0</generateCommonality>
     <weaponTags Inherit="False" />
     <label>青芒灵铳</label>
-    <description>我拆开青芒灵铳，在熟悉的米莉拉机括里看见了前代刻的符路。
-
-拆装图画好了。最后那颗小螺钉，我也画上了。旁边注了两个字，「桌底」。
+    <description>拆开青芒灵铳的机匣时，我在熟悉的米莉拉传动机括里认出了前代手刻的符路。整套拆装图已重新测绘归档，连最易松脱的尾端闭锁销也标了公差。
 
 青羽机侍使用的点射灵铳。</description>
     <graphicData>
@@ -138,7 +136,7 @@
     <label>连星机括</label>
     <!-- 将 75 刻预热转到射后冷却。每轮仍为 75 + 2*5 + 158 = 243 刻，面板基础持续伤害 33.33/秒。 -->
     <statBases><RangedWeapon_Cooldown>2.633333333</RangedWeapon_Cooldown></statBases>
-    <description>试射那回，我只听见一声响。走到靶前一看，竟有三处焦痕。
+    <description>头一回试射只听见一声沉闷连响，走近钢靶细看，靶心周围竟并排炸出了三处焦坑。
 
 连星机括每轮打出三发离子弹，在落点附近炸开，适合压制聚在一起的敌人。</description>
     <graphicData>
@@ -219,9 +217,9 @@
     <generateCommonality>0</generateCommonality>
     <weaponTags Inherit="False" />
     <label>贯日光铳</label>
-    <description>我把日凌晶转了一点，靶上的光斑就缩到了针尖大小。
+    <description>将镜筒里的日凌晶旋过半格刻度，远端靶板上的光斑骤然收束成一枚刺眼针尖。
 
-贯日光铳利用日凌晶束光，适合攻击远处的装甲目标。</description>
+贯日光铳利用日凌晶束光，适合击穿远处的重甲目标。</description>
     <graphicData>
       <texPath>Yunjianzi/Weapons/ShenjiCannon_Gauss</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -245,7 +243,7 @@
     <defName>YJZ_Weapon_Shenji_Legendary</defName>
     <recipeMaker Inherit="False" IsNull="True" />
     <label>九霄神光仪</label>
-    <description>我把九霄神光仪的光路全画了下来。最后那张纸摊开，比我展开双翼还宽。
+    <description>我把九霄神光仪的全部折射光路展开画完，最后那张图纸铺在地上，比我完全展开双翼还要宽。
 
 九霄天将举铳时，光仪随之转向。参透「流光千折」后，每束辉光还能依次折向最多 3 个其他敌人。折射的辉光命中敌人时也会造成伤害。</description>
     <graphicData>

@@ -17,7 +17,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>YJZ_Item_CloudBrocade</defName>
     <label>云间织锦</label>
-    <description>我拿羽仿布作经，金线作纬。迎着光抖一抖，云雷纹就出来了。\n\n紫府起，在《问道录》「丹器」中参悟后，由云间子在仙器炼制台亲手织造。炼制应愿璎珞、九霄仙絮各用一匹。纳入礼装或均衡道袍可得4800点淬炼值及一次绝品三选一。\n\n织锦是炼材，不能穿戴或换形。开局道袍在青云纳物匣中。</description>
+    <description>以羽仿布作经、金丝作纬织成的灵锦。迎着冷光轻抖，织面里隐伏的云雷暗纹便会浮现。\n\n紫府起，在《问道录》「丹器」中参悟后，由云间子在仙器炼制台亲手织造。炼制应愿璎珞、九霄仙絮各用一匹；纳入礼装或均衡道袍可得 4800 点淬炼值及一次绝品三选一。\n\n织锦是炼材，不能穿戴或换形。开局道袍在青云纳物匣中。</description>
     <thingClass>ThingWithComps</thingClass>
     <category>Item</category>
     <stackLimit>1</stackLimit>
@@ -34,7 +34,7 @@
   <ThingDef ParentName="ResourceBase">
     <defName>YJZ_Item_FoldedCloudRobe</defName>
     <label>云间道袍（折叠）</label>
-    <description>一件仔细叠好的道袍。只有亲自研读《问道录》并接受传承的云间子才能展开和穿戴。展开后，原有衣式、衣纹、凝神和换形冷却都会保留。初次展开可自选衣式。\n\n折叠道袍属于衣物，不能作炼材，也不能纳入灵宝鉴淬炼。</description>
+    <description>一件折得方正齐整的道袍，边缘还留着旧世封存的微凉气息。\n\n只有亲自研读《问道录》并接受传承的云间子才能展开和穿戴。展开后，原有衣式、衣纹、凝神和换形冷却都会保留；初次展开可自选衣式。\n\n折叠道袍属于衣物，不能作炼材，也不能纳入灵宝鉴淬炼。</description>
     <thingClass>ThingWithComps</thingClass>
     <category>Item</category>
     <stackLimit>1</stackLimit>

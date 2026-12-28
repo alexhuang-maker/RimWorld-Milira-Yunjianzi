@@ -2,9 +2,14 @@
 <Defs>
   <ThingDef ParentName="ApparelNoQualityBase">
     <defName>YJZ_Apparel_FireGourd</defName><label>栖霞葫芦</label>
-    <description>试了几回，才摸准葫芦该往哪边倾。差一点就烧着了羽尖。
+    <description>源自古籍中善御地火的正道先贤「丹霞真君」晚年封炉前所炼的得意之作。昔年真君常佩此器独守险隘，一葫芦火液倾下便能化作连绵火泊，焚尽邪潮之余还能以余烬反哺剑罡。我照旧图以云粳米酿酒温器、重锻腔室，试倾三回险些燎焦翼梢，才总算驯服了里头这股烈性。
 
-系于腰间的燧焰法宝。葫芦巡飞三处，将火液斜斜倾下。每片地火宽3格、长5格，前两处横向铺开，第三处向前纵向铺开。墙后和灭火地形除外。葫芦飞往下一处时，先前的火泊仍会蔓延。每处留地二十四秒，灼伤踏入其中的敌人。火泊消散前，覆盖的每一格都会窜起地火，对仍在其中的敌人造成一次爆发伤害。多片火泊的伤害可叠加，余火熄灭时为主人回补剑罡。\n\n金丹境起，实修「燧焰诀」方可佩戴。洗去此道，法宝自行解下。\n\n与绑定的云麒麟同图时自动触发。\n「燎原蹄」云麒麟爪击命中燃烧的敌人时，目标周围 5 格内尚未燃烧的敌人各受到 1 次额外飞焰攻击。每次爪击最多触发 1 次。</description>
+系于腰间的燧焰法宝。葫芦巡飞三处，将火液斜斜倾下。每片地火宽 3 格、长 5 格，前两处横向铺开，第三处向前纵向铺开（墙后和灭火地形除外）。葫芦飞往下一处时，先前的火泊仍会蔓延。每处留地 24 秒，灼伤踏入其中的敌人；火泊消散前，覆盖的每一格都会窜起地火，对仍在其中的敌人造成一次爆发伤害。多片火泊的伤害可叠加，余火熄灭时为主人回补剑罡。
+
+金丹境起，实修「燧焰诀」方可佩戴。洗去此道，法宝自行解下。
+
+与绑定的云麒麟同图时自动触发。
+「燎原蹄」云麒麟爪击命中燃烧的敌人时，目标周围 5 格内尚未燃烧的敌人各受到 1 次额外飞焰攻击。每次爪击最多触发 1 次。</description>
     <modExtensions><li Class="Yunjianzi.YunjianziDaoArtifactExtension"><daoPath>fire</daoPath></li></modExtensions>
     <techLevel>Ultra</techLevel><useHitPoints>false</useHitPoints><smeltable>false</smeltable><burnableByRecipe>false</burnableByRecipe>
     <graphicData><texPath>Yunjianzi/Suiming/Gourd</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>0.8</drawSize></graphicData>
