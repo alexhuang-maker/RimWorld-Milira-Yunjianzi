@@ -7,17 +7,13 @@
     <match Class="PatchOperationSequence"><operations>
       <li Class="PatchOperationReplace">
         <xpath>Defs/ScenarioDef[defName="YJZ_YunjianziAnomalyStart"]/description</xpath>
-        <value><description>我叫西娅，在卡利多研究古代遗迹。
+        <value><description>我叫西娅，原在卡利多学院考据旧世遗迹。三处废墟出土的石刻星图指向同一颗孤星，而学院的现行航图上，那里什么也没有。
 
-我在三处遗址找到了三幅刻在石片上的星图。三幅图都标着同一颗星，可我借来的星图集上，那个位置一片空白。
-
-循着石刻指引的方位，我乘飞船越过星海，终于望见了那颗孤星。
-
-孤星之畔，悬着一座古冢。冢门深处，一盏长明灯至今未熄。</description></value>
+循着拓片算出的航向，我驾船越过星海，最终在一片冷寂轨道上望见了那座不该存在的古冢。重重封死的舱门深处，一盏长明灯至今未熄。</description></value>
       </li>
       <li Class="PatchOperationReplace">
         <xpath>Defs/ScenarioDef[defName="YJZ_YunjianziAnomalyStart"]/scenario/summary</xpath>
-        <value><summary>西娅循古星图乘飞船抵达孤云遗冢。白玉碑前，云间一脉的传承宝卷《问道录》已静候多年。</summary></value>
+        <value><summary>西娅循古星图驾船抵达轨道古冢「孤云遗冢」。白玉碑前，前代留下的《问道录》与未完旧账已静候多年。</summary></value>
       </li>
       <li Class="PatchOperationReplace">
         <xpath>Defs/ScenarioDef[defName="YJZ_YunjianziAnomalyStart"]/scenario/parts/li[@Class="ScenPart_PlayerPawnsArriveMethod"]</xpath>
@@ -38,19 +34,17 @@
           <li Class="ScenPart_StartingThing_Defined"><def>StartingThing_Defined</def><thingDef>Plasteel</thingDef><count>240</count></li>
           <li Class="ScenPart_StartingThing_Defined"><def>StartingThing_Defined</def><thingDef>ComponentSpacer</thingDef><count>2</count></li>
           <li Class="ScenPart_StartingThing_Defined"><def>StartingThing_Defined</def><thingDef>GravlitePanel</thingDef><count>100</count></li>
-          <li Class="ScenPart_GameStartDialog"><def>GameStartDialog</def><text>我将三幅拓片叠在舷窗上。隔着薄纸，三处星痕恰好重合，一点星光从纸背透了过来。
+          <li Class="ScenPart_GameStartDialog"><def>GameStartDialog</def><text>我把三张石刻拓片叠在舷窗玻璃上。星光穿过薄纸，三处被学院标作误刻的星痕分毫不差地重合在了一起。
 
-循着这点星光，我望见了孤云遗冢。重重殿门深处，一盏长明灯静静地燃着。
+舷窗之外，孤云遗冢静静悬在冰冷的轨道上。外廊遍布早已定格的旧战残骸，唯有殿室深处那盏长明灯仍亮着微弱的青白光。我将拓片夹回星图集，以那根旧白羽作记，起身走向气密舱门。
 
-我把拓片夹回星图集，以一根白羽作记，起身向舱门走去。
+【研读】沿中廊穿过两列休眠方舟，行至白玉碑前。选中西娅，右键香案上的《问道录》，选择「研读传承宝卷」。
 
-【研读】沿通道穿过两列方舟，走到白玉碑前。选中西娅，右键香案上的《问道录》，选择「研读传承宝卷」。
+【承名后】打开香案左侧的青云纳物匣，取出折叠的云间道袍与 75 枚翡翠（展开道袍时可择衣式）。两侧六座碎片方舟中仍有一台青羽机侍沉睡，手动开舱即可唤醒。
 
-【承名后】打开香案左侧的青云纳物匣，取出折叠的云间道袍和 75 枚翡翠。展开道袍时可选衣式。两侧六座碎片方舟里有一位青羽机侍，手动开舱可唤醒它。
+【离开前】右键开启四间偏殿的密封宝箱，将钢铁、塑钢、零部件、翡翠、真玉钢、2 个高级零部件与 100 个逆重板搬上船；蒲团与开过的纳物匣也可卸下带走。香案右侧的奇宝树世间仅此一株，若船舱局促，可先连树带栏卸下装船，待腾出 2×2 空位后再安放。
 
-【离开前】右键打开四间偏殿的密封宝箱，把钢铁、塑钢、零部件、翡翠、真玉钢、2 个高级零部件和 100 个逆重板搬上船。蒲团和开过的纳物匣也能卸下带走。香案右侧的奇宝树世间仅此一株。船舱拥挤，可以先连树带栏卸下，搬上船，等腾出 2×2 的空位再安装。
-
-米莉拉材料、燃料、食物和药品都在船上。船里有床，清洁和搬运各有一台无人机帮忙。</text><closeSound>GameStartSting</closeSound></li>
+米莉拉基础材料、燃料、口粮与药品均已在船上备妥，舱内配有床铺及清洁、搬运无人机各一台。</text><closeSound>GameStartSting</closeSound></li>
         </value>
       </li>
     </operations></match>
