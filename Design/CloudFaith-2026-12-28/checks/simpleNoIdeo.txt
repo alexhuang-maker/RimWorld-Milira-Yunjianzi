@@ -1,0 +1,13 @@
+Practice audit loaded
+PASS initial inheritance 10/100
+PASS own residence
+离练气圆满还差 90 修为。
+白玉修行台 ×3　按静坐还需约 15 小时。
+白玉修行台闭关全程约 8 小时。
+驻地追兵最早约 480 小时后抵达。
+PASS new route
+PASS no ideology
+PASS active retreat has an emergency command
+PASS no ideology free retreat
+PASS confirmation has both choices
+COMPLETE

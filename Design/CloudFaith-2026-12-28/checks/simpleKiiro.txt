@@ -1,0 +1,84 @@
+Practice audit loaded
+PASS initial inheritance 10/100
+PASS own residence
+离练气圆满还差 90 修为。
+白玉修行台 ×3　按静坐还需约 15 小时。
+白玉修行台闭关全程约 8 小时。
+驻地追兵最早约 480 小时后抵达。
+PASS new route
+PASS founded
+PASS empty sky and no unpaid build
+PASS independent raw quest, non-expiring prefix
+PASS world maid Kiiro_BackstoryAdult_38
+PASS 60 days pending, no income, expiry or guards
+PASS town invitation concurrent
+PASS pending reload and preview
+PASS decline and no re-roll
+PASS same applicant joins first
+PASS death denies gift
+PASS same applicant joins first
+PASS no early chase
+PASS private fighters with independent hostility
+PASS pursuit persists
+PASS original person, exact +7, Major, devout, 60 once, goodwill unchanged
+PASS new believer eligible:
+PASS reward never repeated after reload
+PASS one initial disciple, eight-day cycle
+PASS retired palaces absent
+PASS starter 30+10+10 and stage gates
+PASS exactly 10 percent never fires
+PASS 9 percent becomes 59 exactly once
+PASS no partial payment
+PASS automatic emergency restore in live pawn tick
+PASS 5 10 15 capacity
+PASS conversion preserves prisoner status, failed cast free
+PASS faith points
+PASS repeat sermon
+PASS targeted first aid
+PASS rank two before golden core, no extra seats or early rank three
+PASS seven-day settlement, thousand followers
+PASS under one hundred
+PASS one per hundred, no recursive growth
+PASS away disciple still spreads without daily offering
+PASS passive 7 6 5 with one deadline
+PASS voyage survives change
+PASS no early payout
+PASS only trip income, full goods
+PASS same tick shipment and one award
+PASS first ordinary cap
+PASS only two ordinary tiers
+PASS two thousand without pawn generation
+PASS rank three before spirit, no direct advancement
+PASS nine seats and per person limit
+PASS placed Watch
+PASS upgrade Watch
+PASS upgrade Watch
+PASS placed Harmony
+PASS upgrade Harmony
+PASS upgrade Harmony
+PASS placed Mind
+PASS upgrade Mind
+PASS upgrade Mind
+PASS study discount
+PASS placed Rain
+PASS upgrade Rain
+PASS upgrade Rain
+PASS rain discount
+PASS placed Balance
+PASS upgrade Balance
+PASS upgrade Balance
+PASS balance discount
+PASS placed Treasure
+PASS upgrade Treasure
+PASS upgrade Treasure
+PASS only one artifact
+PASS original physical item
+PASS all slots distinct after rearrangement
+PASS in-game sky visible
+PASS 9 seats, balance, disciples, population, offering, positions restored
+PASS removal clears original binding
+PASS P3 sample retains roles, envoy, incumbent balance and fractions
+PASS P3 sample opens without grant or charge
+PASS P3 sample retains roles, envoy, incumbent balance and fractions
+PASS P3 sample opens without grant or charge
+COMPLETE

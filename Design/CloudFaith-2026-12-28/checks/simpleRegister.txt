@@ -1,0 +1,147 @@
+Practice audit loaded
+PASS initial inheritance 10/100
+PASS own residence
+离练气圆满还差 90 修为。
+白玉修行台 ×3　按静坐还需约 15 小时。
+白玉修行台闭关全程约 8 小时。
+驻地追兵最早约 480 小时后抵达。
+PASS new route
+PASS cloud fixture
+Royalty=True, points=1043.88, score=20.7687, depart=True, towns=6
+PASS reachable sender
+PASS ordinary quest with zero disciples
+PASS one pending letter only
+PASS no refusal penalty
+PASS plan 山下大旱
+PASS no premature site
+PASS accepted 山下大旱
+PASS no partial withdrawal
+PASS factionless supply and one gift
+PASS plan 山下大旱
+PASS no premature site
+PASS accepted 山下大旱
+PASS rain remains pending
+PASS waiver and single rain debit
+PASS plan 草药告急
+PASS no premature site
+PASS accepted 草药告急
+PASS expired request
+PASS plan 夜路
+PASS no premature site
+PASS accepted 夜路
+PASS separate night site after acceptance
+PASS unvisited site cleaned
+PASS original sword
+PASS ground sword
+PASS caravan owns the sword
+CENSUS home pawns,wealth,points=(36, 218278.2, 3278.536) daily=1
+PASS 30 retained, one active without palace
+PASS hauling blocks
+PASS bleeding blocks
+CENSUS away 1 pawns,wealth,points=(35, 216534.7, 3188.019) daily=0
+PASS census and daily 1
+CENSUS away 5 pawns,wealth,points=(31, 209060.6, 2850.359) daily=0
+PASS census and daily 5
+CENSUS away 30 pawns,wealth,points=(6, 167690, 1043.899) daily=0
+PASS census and daily 30
+PASS summary day 1
+PASS summary day 2
+PASS summary day 3
+PASS summary day 4
+PASS summary day 5
+PASS summary day 6
+PASS summary day 7
+PASS summary day 8
+PASS summary day 9
+PASS summary day 10
+PASS summary day 11
+PASS summary day 12
+PASS summary day 13
+PASS summary day 14
+PASS summary day 15
+PASS summary day 16
+PASS preserve performed duty on transfer
+PASS sword id, XP and seal reloaded in caravan
+PASS same object summoned
+PASS all holders and trip reports reloaded
+PASS summary day 17
+PASS summary day 18
+PASS summary day 19
+PASS summary day 20
+PASS summary day 21
+PASS summary day 22
+PASS summary day 23
+PASS summary day 24
+PASS 90 trips, 1728 incense, no duplicates
+PASS only the low-skill mining report qualifies
+PASS select among thirty, including two identical names
+SIGNATURE Z01 writer=37385 expected=37385 order=120 sent=0/5340000 now=5340000
+PASS same-name author identified by pawn id and completed duty
+PASS new assignment while quest is active
+PASS one outstanding quest and stable signature after reassignment
+PASS rebuild shrine and recall exactly once
+CENSUS returned pawns,wealth,points=(36, 248067.1, 3687.469) daily=1
+PASS second roundtrip
+PASS accepted order survives recall and reload
+PASS native order Z01 L5 Steel x120
+PASS wrong settlement never settles this order
+PASS partial, trading and gifts pay nothing
+PASS vanilla caravan command enabled
+PASS caravan consumed only net order
+RESULT Z01 state=EndedSuccess observed=True paid=True delta=6
+PASS one payment Z01
+PASS duplicate blocked
+PASS passive skill loss reduced by a quarter
+PASS explicit skill loss unaffected
+PASS known hostile faction at death
+PASS known hostile faction at death
+PASS death of spouse still gives the vanilla grief memory
+PASS known hostile faction at death
+SIGHT enemy= outsider=ObservedLayingCorpse friend=ObservedLayingCorpse captive=ObservedLayingCorpse prisoner=True fighter=True hostile=True
+PASS enemy only, other observer, friendly and captive
+PASS missing sword never forged again
+PASS exclude summoned pawn from native mech cluster YJZ_WaterSpirit
+PASS exclude summoned pawn from native mech cluster YJZ_HolyGuard
+PASS nearby town for field cases
+PASS valid map and enemies 夜路
+PASS start 夜路
+PASS temporary site 夜路
+PASS playable encounter 夜路
+PASS no forced map removal or reward
+PASS valid map and enemies 地底有声
+PASS start 地底有声
+PASS temporary site 地底有声
+PASS playable encounter 地底有声
+PASS hive spawned in intended site
+PASS one payment for designated hive
+PASS valid map and enemies 铁雨
+PASS start 铁雨
+PASS temporary site 铁雨
+PASS playable encounter 铁雨
+PASS arrival is not victory
+PASS valid map and enemies 商路断绝
+PASS start 商路断绝
+PASS temporary site 商路断绝
+PASS valid map and enemies 山门之外
+PASS start 山门之外
+PASS temporary site 山门之外
+PASS valid map and enemies 一炷香
+PASS start 一炷香
+PASS temporary site 一炷香
+PASS playable encounter 一炷香
+PASS specified prisoner on map
+PASS prisoner death fails rescue
+PASS valid map and enemies 一炷香
+PASS start 一炷香
+PASS rescue offer and no premature medicine
+PASS one rescue settlement, 50 incense and 3 industrial medicine, no forced recruitment
+PASS valid map and enemies 山下大旱
+PASS start 山下大旱
+PASS hostile sender withdraws with no payment
+PASS valid map and enemies 山下大旱
+PASS start 山下大旱
+PASS lost town safe cancellation
+PASS all nearby senders unavailable
+PASS no reachable friendly town uses local aid without goodwill
+PASS missing home redirects to surviving colony
+COMPLETE

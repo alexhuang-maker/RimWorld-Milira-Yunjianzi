@@ -1,0 +1,127 @@
+Practice audit loaded
+PASS initial inheritance 10/100
+PASS own residence
+离练气圆满还差 90 修为。
+白玉修行台 ×3　按静坐还需约 15 小时。
+白玉修行台闭关全程约 8 小时。
+驻地追兵最早约 480 小时后抵达。
+PASS new route
+PASS crane pre-purple gate
+PASS purple unlock
+Founding:  classic=False home=True
+PASS founding command
+PASS two exclusive memes and crane crest
+PASS mandatory charity, ordinary corpse rule, strict precepts
+PASS all three qilin stages venerated
+PASS no new relic hunts
+PASS two signed doctrine names
+PASS two exclusive memes and crane crest
+PASS mandatory charity, ordinary corpse rule, strict precepts
+PASS all three qilin stages venerated
+PASS no new relic hunts
+PASS two signed doctrine names
+PASS actual culture, god, leader, no mass conversion
+PASS old leader released, no duplicate creation or nonbeliever dispatch
+PASS new hall is rank one
+PASS funds cannot bypass hall requirement 3
+PASS insufficient upgrade fee
+PASS manual hall payment 30
+PASS ordinary entry at zero balance
+PASS guard rechecks funds on arrival
+PASS guard-only charge 20
+PASS stale unpaid quote rejected
+PASS funds cannot bypass hall requirement 4
+PASS insufficient upgrade fee
+PASS manual hall payment 150
+PASS ordinary entry at zero balance
+PASS guard rechecks funds on arrival
+PASS guard-only charge 60
+PASS stale unpaid quote rejected
+TRADE 0.09->0.19 price=1.2426->1.3566
+PASS negotiator gains 10 percentage points
+PASS vanilla price cap
+PASS invalid target no charge
+PASS pool guided conversion
+PASS pool guided conversion
+PASS below 100% ineligible
+PASS pool guided conversion
+PASS 99 percent barred
+PASS full faith stops further charges
+PASS retired combat factors absent on ordinary convert
+PASS pool faith alone never bypasses personal transmission
+PASS personal transmission takes free slot
+PASS cannot teach beyond cap
+PASS more disciples after building
+PASS sermon cooldown
+PASS founder admits teacher
+PASS moral guide available with 3 believers:
+PASS leader and preacher stay home
+minerals=Milira_SunPlateSteel,Plasteel,Silver,Jade,Steel,Uranium,ComponentIndustrial,Gold crops=YJZ_CloudGrain,WoodLog,RawHops,RawPotatoes,SmokeleafLeaves,Chocolate,Cloth,Hay,Milira_SunLightFruit,YJZ_MoonBloom,Dye,RawToxipotato,YJZ_Lingzhi,RawCorn,RawRice,PsychoidLeaves,MedicineHerbal,RawBerries,RawFungus,DevilstrandCloth
+PASS scan, crops and realm limits
+PASS wash leaves prisoner and resistance intact
+PASS rain heals prisoner and colonist together
+PASS no duplicate purchase or decay at low energy
+PASS one effective hour of prayer
+PASS forecast stacks three durations
+PASS eligible to depart:
+PASS dispatch
+PASS one holder, 8 days, teacher retained
+PASS sealed map credits one trip and holds freight
+PASS one retry without duplicate production or return
+PASS one aggregate report replaces per-pawn choice
+PASS two exclusive memes and crane crest
+PASS mandatory charity, ordinary corpse rule, strict precepts
+PASS all three qilin stages venerated
+PASS no new relic hunts
+PASS two signed doctrine names
+PASS prayer survives save
+PASS pre-upgrade relic hunt keeps its target
+PASS end of old hunt retires ungenerated relic
+PASS roles survive reload
+PASS deep owner, equipment, ideology and schedule survive reload
+PASS saved aggregate balance and report
+PASS golden core base 8 days
+now=1080000 due=1560000 trips=2 faith=99 active=True realm=4 target=RawRice duty=Preach home=True
+PASS preaching adds incense
+PASS divine base 8 days
+now=1560000 due=2040000 trips=3 faith=108 active=True realm=5 target=RawRice duty=Explore home=True
+PASS continued off-map until recall
+PASS mined and harvested products physically landed
+PASS faith replenishes energy
+PASS removing shrine preserves member
+PASS same person recalled once at new shrine
+PASS only teacher and one member contribute
+PASS manual construction and upgrade before golden retreat
+PASS insufficient incense and wrong founder
+PASS active retreat has an emergency command
+PASS golden guard charged only at entry
+PASS guard preserved across save, no second charge
+PASS confirmation has both choices
+PASS guarded exit retains 90 percent
+PASS walk to platform without debit
+PASS no charge on cancellation
+PASS walk to platform without debit
+PASS no charge on destroyed seat
+PASS active retreat has an emergency command
+PASS normal entry zero
+PASS confirmation has both choices
+PASS early exit retains half and hall rank
+PASS retreat 3 in 18.286h (current Wait_MaintainPosture (Job_8))
+PASS guarded breakthrough price and duration 20
+PASS spirit requires hall tier three
+PASS rest available before guarded spirit retreat
+PASS retreat 4 in 36.572h (current Wait_MaintainPosture (Job_10))
+PASS respite and guard work together
+PASS guarded breakthrough price and duration 60
+PASS two exclusive memes and crane crest
+PASS mandatory charity, ordinary corpse rule, strict precepts
+PASS all three qilin stages venerated
+PASS no new relic hunts
+PASS two signed doctrine names
+PASS legacy save keeps name, roles, incense, letter and envoy
+PASS old reply dispatches gift only once
+PASS legacy disciples preserved with one active teacher and no relic income
+PASS legacy meditation preserved without charging
+PASS legacy disciples preserved with one active teacher and no relic income
+PASS legacy meditation preserved without charging
+COMPLETE

@@ -1,0 +1,74 @@
+Practice audit loaded
+PASS initial inheritance 10/100
+PASS own residence
+离练气圆满还差 90 修为。
+白玉修行台 ×3　按静坐还需约 15 小时。
+白玉修行台闭关全程约 8 小时。
+驻地追兵最早约 480 小时后抵达。
+PASS new route
+PASS cloud fixture
+Royalty=True, points=1035.817, score=20.62798, depart=True, towns=5
+PASS no empire variant with Royalty enabled
+PASS violence disabled
+PASS opt-in H01
+PASS declining creates no site or visitors H01
+PASS opt-in J01
+PASS declining creates no site or visitors J01
+TRY J01 Beggars 1035.817
+PASS generate J01
+PASS signed offer, no unresolved text J01
+PASS invitation before site/visitors J01
+PASS accepted and rechecked J01
+J01 D Ongoing objective=Quest3.ItemsReceived reward=
+PASS ongoing J01
+PASS empty-handed departures do not pay
+TRY H01 OpportunitySite_AncientComplex 1035.817
+PASS generate H01
+PASS signed offer, no unresolved text H01
+PASS invitation before site/visitors H01
+PASS accepted and rechecked H01
+H01 H Ongoing objective=Quest5.site.NoActiveThreats reward=
+PASS ongoing H01
+PASS leaving ancient complex is not success
+TRY Z03 OpportunitySite_BanditCamp 1035.817
+PASS generate Z03
+PASS signed offer, no unresolved text Z03
+Z03 B Ongoing objective=Quest6.site.AllEnemiesDefeated reward=
+PASS ongoing Z03
+TRY J04 OpportunitySite_BanditCamp 1035.817
+PASS generate J04
+PASS signed offer, no unresolved text J04
+J04 B Ongoing objective=Quest7.site.AllEnemiesDefeated reward=
+PASS ongoing J04
+PASS wrong bandit camp and destruction alone
+TRY J05 ThreatReward_Raid_MiscReward 1035.817
+PASS generate J05
+PASS signed offer, no unresolved text J05
+PASS no premature visitors or raids
+J05 G Ongoing objective=Quest8.OuterNodeCompleted4 reward=Quest8.OuterNodeCompleted5
+PASS ongoing J05
+PASS reward without clearance and unknown end J05
+TRY H02 ThreatReward_MechPods_MiscReward 1035.817
+PASS generate H02
+PASS signed offer, no unresolved text H02
+PASS no premature visitors or raids
+H02 I Ongoing objective=Quest9.OuterNodeCompleted5 reward=Quest9.OuterNodeCompleted6
+PASS ongoing H02
+PASS reward without clearance and unknown end H02
+TRY J05 ThreatReward_Raid_MiscReward 1035.817
+PASS generate J05
+PASS signed offer, no unresolved text J05
+PASS no premature visitors or raids
+J05 G Ongoing objective=Quest10.OuterNodeCompleted4 reward=Quest10.OuterNodeCompleted5
+PASS ongoing J05
+PASS not yet cleared final lord
+PASS same story identity after load
+PASS mid-raid state
+PASS reward pending after final lord
+PASS same story identity after load
+PASS restored delayed payment
+PASS same story identity after load
+PASS reward deduplicated after completed save
+PASS same story identity after load
+PASS reward deduplicated after completed save
+COMPLETE

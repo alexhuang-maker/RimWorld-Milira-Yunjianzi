@@ -1,0 +1,258 @@
+Practice audit loaded
+PASS initial inheritance 10/100
+PASS own residence
+离练气圆满还差 90 修为。
+白玉修行台 ×3　按静坐还需约 15 小时。
+白玉修行台闭关全程约 8 小时。
+驻地追兵最早约 480 小时后抵达。
+PASS new route
+PASS cloud fixture
+Royalty=True, points=985.132, score=20.26222, depart=True, towns=3
+PASS disabled skills Z01
+TRY Z01 TradeRequest 985.132
+PASS generate Z01
+PASS signed offer, no unresolved text Z01
+PASS third-draft discount tier
+ORDER Z01 level=5 n=120 price=228 reward=323.8538 factor=0.9309928
+PASS net card, valuation and reward
+Z01 A Ongoing objective=Quest0.settlement.TradeRequestFulfilled reward=
+PASS ongoing Z01
+PASS native order Z01 L5 Steel x120
+PASS wrong settlement never settles this order
+PASS partial, trading and gifts pay nothing
+PASS vanilla caravan command enabled
+PASS caravan consumed only net order
+RESULT Z01 state=EndedSuccess observed=True paid=True delta=6
+PASS one payment Z01
+PASS duplicate blocked
+TRY Z01 TradeRequest 985.132
+PASS generate Z01
+PASS signed offer, no unresolved text Z01
+PASS third-draft discount tier
+ORDER Z01 level=6 n=90 price=171 reward=320.2638 factor=0.9309928
+PASS net card, valuation and reward
+Z01 A Ongoing objective=Quest1.settlement.TradeRequestFulfilled reward=
+PASS ongoing Z01
+PASS native order Z01 L6 Steel x90
+PASS wrong settlement never settles this order
+PASS partial, trading and gifts pay nothing
+PASS vanilla caravan command enabled
+PASS caravan consumed only net order
+RESULT Z01 state=EndedSuccess observed=True paid=True delta=6
+PASS one payment Z01
+PASS duplicate blocked
+TRY Z01 TradeRequest 985.132
+PASS generate Z01
+PASS signed offer, no unresolved text Z01
+PASS third-draft discount tier
+ORDER Z01 level=11 n=90 price=171 reward=250.2466 factor=0.9309928
+PASS net card, valuation and reward
+Z01 A Ongoing objective=Quest2.settlement.TradeRequestFulfilled reward=
+PASS ongoing Z01
+PASS native order Z01 L11 Steel x90
+PASS wrong settlement never settles this order
+PASS partial, trading and gifts pay nothing
+PASS vanilla caravan command enabled
+PASS caravan consumed only net order
+RESULT Z01 state=EndedSuccess observed=True paid=True delta=6
+PASS one payment Z01
+PASS duplicate blocked
+TRY Z01 TradeRequest 985.132
+PASS generate Z01
+PASS signed offer, no unresolved text Z01
+PASS third-draft discount tier
+ORDER Z01 level=12 n=60 price=114 reward=173.8898 factor=0.9309928
+PASS net card, valuation and reward
+Z01 A Ongoing objective=Quest3.settlement.TradeRequestFulfilled reward=
+PASS ongoing Z01
+PASS native order Z01 L12 Steel x60
+PASS wrong settlement never settles this order
+PASS partial, trading and gifts pay nothing
+PASS vanilla caravan command enabled
+PASS caravan consumed only net order
+RESULT Z01 state=EndedSuccess observed=True paid=True delta=6
+PASS one payment Z01
+PASS duplicate blocked
+PASS disabled skills Z02
+TRY Z02 TradeRequest 985.132
+PASS generate Z02
+PASS signed offer, no unresolved text Z02
+PASS third-draft discount tier
+ORDER Z02 level=5 n=300 price=330 reward=603.925 factor=0.9309928
+PASS net card, valuation and reward
+Z02 A Ongoing objective=Quest4.settlement.TradeRequestFulfilled reward=
+PASS ongoing Z02
+PASS native order Z02 L5 RawRice x300
+PASS wrong settlement never settles this order
+PASS partial, trading and gifts pay nothing
+PASS vanilla caravan command enabled
+PASS caravan consumed only net order
+RESULT Z02 state=EndedSuccess observed=True paid=True delta=6
+PASS one payment Z02
+PASS duplicate blocked
+TRY Z02 TradeRequest 985.132
+PASS generate Z02
+PASS signed offer, no unresolved text Z02
+PASS third-draft discount tier
+ORDER Z02 level=6 n=225 price=247.5 reward=353.452 factor=0.9309928
+PASS net card, valuation and reward
+Z02 A Ongoing objective=Quest5.settlement.TradeRequestFulfilled reward=
+PASS ongoing Z02
+PASS native order Z02 L6 RawRice x225
+PASS wrong settlement never settles this order
+PASS partial, trading and gifts pay nothing
+PASS vanilla caravan command enabled
+PASS caravan consumed only net order
+RESULT Z02 state=EndedSuccess observed=True paid=True delta=6
+PASS one payment Z02
+PASS duplicate blocked
+TRY Z02 TradeRequest 985.132
+PASS generate Z02
+PASS signed offer, no unresolved text Z02
+PASS third-draft discount tier
+ORDER Z02 level=11 n=225 price=247.5 reward=472.7017 factor=0.9309928
+PASS net card, valuation and reward
+Z02 A Ongoing objective=Quest6.settlement.TradeRequestFulfilled reward=
+PASS ongoing Z02
+PASS native order Z02 L11 RawRice x225
+PASS wrong settlement never settles this order
+PASS partial, trading and gifts pay nothing
+PASS vanilla caravan command enabled
+PASS caravan consumed only net order
+RESULT Z02 state=EndedSuccess observed=True paid=True delta=6
+PASS one payment Z02
+PASS duplicate blocked
+TRY Z02 TradeRequest 985.132
+PASS generate Z02
+PASS signed offer, no unresolved text Z02
+PASS third-draft discount tier
+ORDER Z02 level=12 n=150 price=165 reward=257.1837 factor=0.9309928
+PASS net card, valuation and reward
+Z02 A Ongoing objective=Quest7.settlement.TradeRequestFulfilled reward=
+PASS ongoing Z02
+PASS native order Z02 L12 RawRice x150
+PASS wrong settlement never settles this order
+PASS partial, trading and gifts pay nothing
+PASS vanilla caravan command enabled
+PASS caravan consumed only net order
+RESULT Z02 state=EndedSuccess observed=True paid=True delta=6
+PASS one payment Z02
+PASS duplicate blocked
+PASS disabled skills Z03
+TRY Z03 OpportunitySite_BanditCamp 985.132
+PASS generate Z03
+PASS signed offer, no unresolved text Z03
+Z03 B Ongoing objective=Quest8.site.AllEnemiesDefeated reward=
+PASS ongoing Z03
+PASS bandit map generated
+RESULT Z03 state=EndedSuccess observed=True paid=True delta=15
+PASS one payment Z03
+PASS duplicate blocked
+PASS disabled skills Z04
+TRY Z04 BuildMonument_Basic 985.132
+PASS generate Z04
+PASS signed offer, no unresolved text Z04
+Z04 C Ongoing objective=Quest9.monumentMarker.MonumentCompleted reward=
+PASS ongoing Z04
+RESULT Z04 state=EndedSuccess observed=True paid=True delta=10
+PASS one payment Z04
+PASS duplicate blocked
+PASS disabled skills J01
+TRY J01 Beggars 985.132
+PASS generate J01
+PASS signed offer, no unresolved text J01
+PASS invitation before site/visitors J01
+PASS accepted and rechecked J01
+J01 D Ongoing objective=Quest12.ItemsReceived reward=
+PASS ongoing J01
+PASS medicine only and same count
+RESULT J01 state=EndedSuccess observed=True paid=True delta=10
+PASS one payment J01
+PASS duplicate blocked
+PASS disabled skills J02
+TRY J02 Hospitality_Animals 985.132
+PASS generate J02
+PASS signed offer, no unresolved text J02
+PASS no premature visitors or raids
+J02 E Ongoing objective=Quest13.pickupShipThing.SentSatisfied reward=
+PASS ongoing J02
+RESULT J02 state=EndedSuccess observed=True paid=True delta=18
+PASS one payment J02
+PASS duplicate blocked
+PASS disabled skills J03
+TRY J03 ThreatReward_Manhunters_ItemPod 985.132
+PASS generate J03
+PASS signed offer, no unresolved text J03
+PASS no premature visitors or raids
+J03 F Ongoing objective=Quest14.OuterNodeCompleted5 reward=
+PASS ongoing J03
+PASS waiting for Quest14.ManhuntersArrived
+PASS waiting for Quest14.ManhuntersNeutralized
+PASS clearance before native delay J03
+PASS reward still pending at 299
+RESULT J03 state=EndedSuccess observed=True paid=True delta=15
+PASS one payment J03
+PASS duplicate blocked
+PASS disabled skills J04
+TRY J04 OpportunitySite_BanditCamp 985.132
+PASS generate J04
+PASS signed offer, no unresolved text J04
+J04 B Ongoing objective=Quest15.site.AllEnemiesDefeated reward=
+PASS ongoing J04
+PASS bandit map generated
+RESULT J04 state=EndedSuccess observed=True paid=True delta=20
+PASS one payment J04
+PASS duplicate blocked
+PASS disabled skills J05
+TRY J05 ThreatReward_Raid_MiscReward 985.132
+PASS generate J05
+PASS signed offer, no unresolved text J05
+PASS no premature visitors or raids
+J05 G Ongoing objective=Quest16.OuterNodeCompleted2 reward=Quest16.OuterNodeCompleted3
+PASS ongoing J05
+PASS waiting for Quest16.AllRaidsSent
+PASS waiting for Quest16.raid0/lord.AllEnemiesDefeated
+PASS clearance before native delay J05
+PASS reward still pending at 299
+RESULT J05 state=EndedUnknownOutcome observed=True paid=True delta=24
+PASS one payment J05
+PASS duplicate blocked
+PASS disabled skills H01
+TRY H01 OpportunitySite_AncientComplex 985.132
+PASS generate H01
+PASS signed offer, no unresolved text H01
+PASS invitation before site/visitors H01
+PASS accepted and rechecked H01
+H01 H Ongoing objective=Quest18.site.NoActiveThreats reward=
+PASS ongoing H01
+RESULT H01 state=EndedSuccess observed=True paid=True delta=35
+PASS one payment H01
+PASS duplicate blocked
+PASS disabled skills H02
+TRY H02 ThreatReward_MechPods_MiscReward 985.132
+PASS generate H02
+PASS signed offer, no unresolved text H02
+PASS no premature visitors or raids
+H02 I Ongoing objective=Quest19.OuterNodeCompleted2 reward=Quest19.OuterNodeCompleted3
+PASS ongoing H02
+PASS waiting for Quest19.cluster.AllEnemiesDefeated
+PASS clearance before native delay H02
+PASS reward still pending at 299
+RESULT H02 state=EndedUnknownOutcome observed=True paid=True delta=45
+PASS one payment H02
+PASS duplicate blocked
+PASS disabled skills H03
+TRY H03 ShuttleCrash_Rescue 985.132
+PASS generate H03
+PASS signed offer, no unresolved text H03
+PASS native shuttle deadline
+PASS no premature visitors or raids
+H03 K Ongoing objective=Quest21.QuestSuccess reward=
+PASS ongoing H03
+PASS commander aboard without escort
+PASS native partial-rescue success branch
+RESULT H03 state=EndedSuccess observed=True paid=True delta=40
+PASS one payment H03
+PASS duplicate blocked
+PASS all twelve story ids
+COMPLETE

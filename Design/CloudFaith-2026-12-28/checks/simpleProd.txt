@@ -1,0 +1,31 @@
+PASS 1 clean runtime, no audit classes
+PASS 1 pre-stars P3 balance, no defaults charged
+PASS 1 no manual restoration action
+PASS 2 unexpired ordinary quest
+PASS 3 Kiiro reward flag
+PASS 3 correct starting balance
+PASS 3 crane menu action and crest
+PASS 4 open via genuine gizmo
+PASS 4 open via genuine gizmo
+PASS 4 open via genuine gizmo
+PASS 4 open via genuine gizmo
+PASS 4 open via genuine gizmo
+PASS 4 open via genuine gizmo
+PASS 4 open via genuine gizmo
+PASS 4 captured
+PASS 6 Kiiro reward flag
+PASS 6 nine palaces, 15 disciples max, 2000 followers, five-day trips
+PASS 6 crane menu action and crest
+PASS 7 open via genuine gizmo
+PASS 7 open via genuine gizmo
+PASS 7 open via genuine gizmo
+PASS 7 open via genuine gizmo
+PASS 7 open via genuine gizmo
+PASS 7 open via genuine gizmo
+PASS 7 captured
+PASS 8 production save and reload, no additional payment
+migrated: 2087 seats=7 followers=1
+PASS 9 retired seats and charges refunded once, legacy follower and relic retained
+migrated: 2087 seats=7 followers=1
+PASS 10 retired seats and charges refunded once, legacy follower and relic retained
+COMPLETE
