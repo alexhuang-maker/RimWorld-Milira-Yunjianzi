@@ -15,16 +15,43 @@ namespace Yunjianzi
         {
             Check(culture.HasMeme(CloudFaith.Mercy) && culture.HasMeme(CloudFaith.Sword) &&
                 culture.memes.Count==3 && culture.iconDef.defName=="YJZ_CloudSeal","two exclusive memes and crane crest");
-            Check(new[]{"Charity_Essential","Corpses_DontCare","ChildLabor_Disapproved","Slavery_Abhorrent",
+            Check(new[]{"Charity_Essential","Corpses_Ugly","ChildLabor_Disapproved","Slavery_Abhorrent",
                 "OrganUse_HorribleNoSell","DrugUse_MedicalOnly","Cannibalism_Abhorrent","Execution_HorribleIfInnocent",
                 "HAR_AlienSlavery_Abhorrent","HAR_AlienRaces_Respected","HAR_EatingAliens_Abhorrent",
                 "YJZ_PreceptMercy","YJZ_PreceptSword"}.All(id=>culture.HasPrecept(DefDatabase<PreceptDef>.GetNamed(id))),
-                "mandatory charity, indifference to corpses, strict precepts");
+                "mandatory charity, ordinary corpse rule, strict precepts");
             Check(new[]{"Purple","Golden","Spirit"}.All(id=>culture.IsVeneratedAnimal(Def("YJZ_SkyWyvern_Race_"+id))),
                 "all three qilin stages venerated");
             var relics=culture.PreceptsListForReading.OfType<Precept_Relic>().ToArray();
-            Check(new[]{"YJZ_RelicPetition","YJZ_RelicMirror","YJZ_RelicBell"}.All(id=>relics.Count(r=>r.ThingDef==Def(id) && r.nameLocked)==1),
-                "three named relics");
+            Check(relics.All(r=>!r.CanGenerateRelic || r.TryGetLostByReformingWarning(out _)), "no new relic hunts");
+            Check(CloudFaith.Mercy.label=="人间烟火" && CloudFaith.Sword.label=="天工开物","two signed doctrine names");
+        }
+        static void Prices(CloudFaith f)
+        {
+            var original=f.faith;
+            foreach(int realm in new[]{3,4})
+            {
+                WardRealm(realm);
+                int plain=realm==3?30:150,total=realm==3?50:210;
+                foreach(int budget in new[]{plain-1,plain,total-1,total})
+                foreach(bool protect in new[]{false,true})
+                {
+                    f.faith=budget;
+                    int price=protect?total:plain;
+                    var code=JobDriver_YunjianziBreakthrough.OrderCode(realm,false,protect);
+                    bool afford=budget>=price;
+                    Check(f.CanPay(pawn,protect)==afford && f.Price(pawn,protect)==price && f.faith==budget,
+                        $"quote {realm} balance {budget} guard {protect}");
+                    Check(JobDriver_YunjianziBreakthrough.Entry(pawn,code,realm,out int paid,out _,out _)==afford &&
+                        paid==(afford?price:0) && f.faith==budget-paid,"atomic entry "+paid);
+                }
+                f.faith=total;
+                int quoted=JobDriver_YunjianziBreakthrough.OrderCode(realm,false,true);
+                f.faith--;
+                Check(!JobDriver_YunjianziBreakthrough.Entry(pawn,quoted,realm,out _,out _,out _) && f.faith==total-1,"spent en route");
+                Check(!JobDriver_YunjianziBreakthrough.Entry(pawn,1,realm,out _,out _,out _) && f.faith==total-1,"stale unpaid quote rejected");
+            }
+            f.faith=original;WardRealm(3);
         }
         static bool FaithAudit()
         {
@@ -76,9 +103,27 @@ namespace Yunjianzi
                 CheckDoctrine(draft);
                 float Stat(string id)=>agent.GetStatValue(DefDatabase<StatDef>.GetNamed(id));
                 float incoming=Stat("IncomingDamageFactor"),healing=Stat("InjuryHealingFactor");
+                var dealer=PawnGenerator.GeneratePawn(new PawnGenerationRequest(PawnKindDefOf.Colonist,Faction.OfPlayer,
+                    forceGenerateNewPawn:true,validatorPreGear:p=>!p.skills.GetSkill(SkillDefOf.Social).TotallyDisabled,
+                    developmentalStages:DevelopmentalStage.Adult));
+                GenSpawn.Spawn(dealer,Cell(8,4),map);
+                float Benefit()=>dealer.GetStatValue(StatDefOf.TradePriceImprovement);
+                var lot=ThingMaker.MakeThing(ThingDefOf.Steel);
+                float Price()=>TradeUtility.GetPricePlayerSell(lot,1f,1f,Benefit(),0,0,0);
+                var social=dealer.skills.GetSkill(SkillDefOf.Social);
+                social.Level=6;
+                float oldPrice=Price(),oldBenefit=Benefit();
                 Check(f.Found(altar,pawn,draft,"鹤鸣道") && f.Active && Faction.OfPlayer.leader==pawn &&
                     draft.GetRole(pawn).def.leaderRole && agent.Ideo==previous && (draft.foundation as IdeoFoundation_Deity).DeitiesListForReading.Single().name=="云间子","actual culture, god, leader, no mass conversion");
                 Check(oldLeader?.ChosenPawnValue==null && !f.Found(altar,pawn,draft,"重试") && !f.Dispatch(agent,altar,ThingDefOf.Steel,CloudDuty.Gather),"old leader released, no duplicate creation or nonbeliever dispatch");
+                Prices(f);
+                dealer.ideo.SetIdeo(draft);
+                Note($"TRADE {oldBenefit}->{Benefit()} price={oldPrice}->{Price()}");
+                Check(Math.Abs(Benefit()-Math.Min(.395f,oldBenefit+.10f))<.0001f && Price()>oldPrice,"negotiator gains 10 percentage points");
+                social.Level=20;
+                Check(Benefit()<=.39501f,"vanilla price cap");
+                dealer.DeSpawn();
+                lot.Destroy();
                 var spring=Place<Building>("YJZ_Building_SpiritConvergencePool",3,7);
                 spring.TryGetComp<CompPowerPlant>().UpdateDesiredPowerOutput();
                 var pool=spring.TryGetComp<CompJadeSpring>();
@@ -89,8 +134,11 @@ namespace Yunjianzi
                     Check(SpringBelief.Cast(pool,agent,false),"pool guided conversion");
                     if(agent.Ideo==draft && !f.Devout(agent)) Check(f.AwayBlock(agent,altar)!=null,"below 100% ineligible");
                 }
+                agent.ideo.OffsetCertainty(-.01f);
+                Check(!f.Devout(agent) && f.AwayBlock(agent,altar)!=null,"99 percent barred");
+                agent.ideo.Reassure(1f);
                 Check(f.Devout(agent) && pool.reserve<1200 && !SpringBelief.Cast(pool,agent,false),"full faith stops further charges");
-                Check(Math.Abs(Stat("IncomingDamageFactor")-incoming*.75f)<.001f && Math.Abs(Stat("InjuryHealingFactor")-healing*2)<.001f,"both meme factors on ordinary convert");
+                Check(Math.Abs(Stat("IncomingDamageFactor")-incoming)<.001f && Math.Abs(Stat("InjuryHealingFactor")-healing)<.001f,"retired combat factors absent on ordinary convert");
                 f.Teach(guide);
                 Check(f.teachReady==Now+GenDate.TicksPerDay && f.TeachBlock(guide)!=null,"sermon cooldown");
                 guide.ideo.SetIdeo(draft);
@@ -100,7 +148,7 @@ namespace Yunjianzi
                 Check(f.Teacher==guide && f.AwayBlock(guide,altar)!=null && f.AwayBlock(pawn,altar)!=null,"leader and preacher stay home");
                 Note("minerals="+string.Join(",",CloudHarvest.Minerals.Select(d=>d.defName))+" crops="+string.Join(",",CloudHarvest.Crops.Select(d=>d.defName)));
                 Check(CloudHarvest.Minerals.Contains(ThingDefOf.Steel) && CloudHarvest.Crops.Contains(Def("RawRice")) &&
-                    !CloudHarvest.Valid(Def("Gun_BoltActionRifle")) && !f.Dispatch(agent,altar,ThingDefOf.Steel,CloudDuty.Preach),"scan, crops and realm limits");
+                    !CloudHarvest.Valid(Def("Gun_BoltActionRifle")) && CloudHarvest.Cost(CloudDuty.Preach)==3 && !f.Dispatch(agent,altar,ThingDefOf.Steel,CloudDuty.Explore),"scan, crops and realm limits");
                 var rifle=(ThingWithComps)ThingMaker.MakeThing(Def("Gun_BoltActionRifle"));
                 agent.equipment.DestroyAllEquipment();
                 agent.equipment.AddEquipment(rifle);
@@ -152,13 +200,13 @@ namespace Yunjianzi
                 var hidden = CellRect.CenteredOn(altar.Position,72).ClipInsideMap(map)
                     .Where(cell=>!cell.Roofed(map)).ToList();
                 foreach(var cell in hidden) map.roofGrid.SetRoof(cell,RoofDefOf.RoofConstructed);
-                At(m.due);f.GameComponentTick();
-                Check(m.trips==0 && m.due==Now,"no roof punching or lost shipment");
+                f.nextRequest=int.MaxValue;
+                At((m.due+2499)/2500*2500);f.GameComponentTick();
+                Check(m.trips==1 && m.due>Now && f.freight.Count>0 && f.remainder==6,"sealed map credits one trip and holds freight");
                 foreach(var cell in hidden) map.roofGrid.SetRoof(cell,null);
-                At(Now+2500);f.GameComponentTick(); f.GameComponentTick();
-                Check(m.trips==1 && f.faith>=3 && !agent.Spawned && map.listerThings.ThingsOfDef(ThingDefOf.DropPodIncoming).Count>0,"one physical pod on schedule, no return");
-                var letter=Find.LetterStack.LettersListForReading.OfType<CloudDispatchLetter>().Single();
-                Check(letter.Choices.Count()>=3,"interactive dispatch letter");
+                At(f.nextRetry);f.GameComponentTick(); f.GameComponentTick();
+                Check(m.trips==1 && f.freight.Count==0 && !agent.Spawned && map.listerThings.ThingsOfDef(ThingDefOf.DropPodIncoming).Count>0,"one retry without duplicate production or return");
+                Check(f.lastReport.Contains("这五日共有 1 位") && !Find.LetterStack.LettersListForReading.OfType<CloudDispatchLetter>().Any(),"one aggregate report replaces per-pawn choice");
                 lastDue=m.due;
                 faithBook.away=true;Next();return false;
             }
@@ -172,6 +220,14 @@ namespace Yunjianzi
             {
                 Find.WindowStack.WindowOfType<CloudFaithWindow.Prayers>().Close();
                 faithBook.Close();
+                // Synthetic pre-upgrade hunt in addition to the real OldGuard sample.
+                var old=(Precept_Relic)PreceptMaker.MakePrecept(DefDatabase<PreceptDef>.GetNamed("IdeoRelic"));
+                old.ideo=f.ideo;old.ThingDef=Def("YJZ_RelicMirror");
+                f.ideo.AddPrecept(old,true,Faction.OfPlayer.def);
+                old.SetName(old.ThingDef.label);old.nameLocked=true;
+                var hunt=f.Invitation(map,"Legacy hunt","Legacy hunt",new QuestPart_SubquestGenerator_RelicHunt{relic=old,relicSlateName="relic"});
+                Find.QuestManager.Add(hunt);
+                HarmonyLib.AccessTools.Field(typeof(CloudFaith),"doctrineVersion").SetValue(f,1);
                 GameDataSaveLoader.SaveGame("FaithRoundtrip");
                 Reload(7,"FaithRoundtrip");return false;
             }
@@ -182,6 +238,17 @@ namespace Yunjianzi
                 Check(f.Active && f.ideo.name=="鹤鸣道" && f.Teacher!=null && f.missions.Single().Member.Ideo==f.ideo &&
                     f.faith==6 && Faction.OfPlayer.leader==pawn && Find.LetterStack.LettersListForReading.OfType<CloudDispatchLetter>().Any(),
                     "legacy save keeps name, roles, incense, letter and envoy");
+                var response=Find.LetterStack.LettersListForReading.OfType<CloudDispatchLetter>().Single();
+                int pods=map.listerThings.ThingsOfDef(ThingDefOf.DropPodIncoming).Count;
+                response.Resolve(false); response.Resolve(false);
+                Check(response.ArchivedOnly && map.listerThings.ThingsOfDef(ThingDefOf.DropPodIncoming).Count==pods+1,"old reply dispatches gift only once");
+                Reload(10,"OldGuard");return false;
+            }
+            if(phase==10 || phase==11)
+            {
+                Check(f.ideo.PreceptsListForReading.OfType<Precept_Relic>().Count(r=>r.GeneratedRelic!=null)==3 && f.Daily==4,"three historical objects kept without relic income");
+                Check(pawn.jobs.curDriver is JobDriver_YunjianziBreakthrough {Guarded:true,paidIncense:24} && f.faith==100,"legacy meditation preserved without charging");
+                if(phase==10){GameDataSaveLoader.SaveGame("OldAgain");Reload(11,"OldAgain");return false;}
                 return true;
             }
             if (phase==9)
@@ -193,12 +260,32 @@ namespace Yunjianzi
                 pawn.drafter.Drafted=false;
                 c.AddCultivation(c.Missing,false);
                 var seat=platform.TryGetComp<CompYunjianziMeditationSeat>();
-                foreach (int cost in new[]{24,60})
+                f.faith=300;
+                void Approach(bool destroy)
+                {
+                    var spare=Place<Building>("YJZ_Building_WhiteJadePlatform",-15,-8);
+                    var job=JobMaker.MakeJob(YJZDefOf.YJZ_Breakthrough,spare.Position,spare);
+                    job.playerForced=true;
+                    job.count=JobDriver_YunjianziBreakthrough.OrderCode(3,false,false);
+                    pawn.jobs.StartJob(job,Verse.AI.JobCondition.InterruptForced);
+                    Check(pawn.CurJob==job && f.faith==300,"walk to platform without debit");
+                    if(destroy) {spare.Destroy();pawn.jobs.curDriver.DriverTick();}
+                    pawn.jobs.StopAll();
+                    if(!spare.Destroyed)spare.Destroy();
+                    Check(f.faith==300 && c.CanBreakthrough,"no charge on "+(destroy?"destroyed seat":"cancellation"));
+                }
+                Approach(false);Approach(true);
+                StartAttempt(platform);
+                Check(f.faith==270 && pawn.jobs.curDriver is JobDriver_YunjianziBreakthrough {paidIncense:30,Guarded:false},"normal entry 30");
+                ConfirmExit()();
+                Check(Math.Abs(c.EnergyMax-cap*.5f)<.01f && f.faith==270,"paid early exit retains half with no refund");
+                pawn.drafter.Drafted=false;
+                foreach (int cost in new[]{50,210})
                 {
                     c.AddCultivation(c.Missing,false);
                     int balance=f.faith,begin=Now;
                     float length=c.RetreatHours(seat)*2f/3f;
-                    bool rest=cost==60;
+                    bool rest=cost==210;
                     if(rest)
                     {
                         story.nodes.Add(new(){index=1,complete=true});
@@ -214,15 +301,19 @@ namespace Yunjianzi
             }
             CheckDoctrine(f.ideo);
             Check(c.PrayerLeft==12500,"prayer survives save");
+            var pending=f.ideo.PreceptsListForReading.OfType<Precept_Relic>().Single();
+            var protectedQuest=Find.QuestManager.QuestsListForReading.Single(q=>q.GetFirstPartOfType<QuestPart_SubquestGenerator_RelicHunt>()?.relic==pending);
+            f.RetireUnclaimed();
+            Check(!protectedQuest.Historical && f.ideo.PreceptsListForReading.Contains(pending),"pre-upgrade relic hunt keeps its target");
+            protectedQuest.End(QuestEndOutcome.InvalidPreAcceptance,false);
+            f.RetireUnclaimed();
+            Check(!f.ideo.PreceptsListForReading.Contains(pending),"end of old hunt retires ungenerated relic");
             var a=map.listerThings.ThingsOfDef(crane).First();
             var mission=f.missions.Single();
             Check(f.founder==pawn && f.Teacher?.thingIDNumber==guideId && Faction.OfPlayer.leader==pawn && f.Active,"roles survive reload");
             Check(mission.Member.thingIDNumber==awayId && mission.due==lastDue && mission.Member.equipment.Primary.thingIDNumber==weaponId &&
                 mission.Member.Ideo==f.ideo && !mission.Member.Spawned,"deep owner, equipment, ideology and schedule survive reload");
-            var response=Find.LetterStack.LettersListForReading.OfType<CloudDispatchLetter>().Single();
-            int pods=map.listerThings.ThingsOfDef(ThingDefOf.DropPodIncoming).Count;
-            response.Resolve(false); response.Resolve(false);
-            Check(response.ArchivedOnly && map.listerThings.ThingsOfDef(ThingDefOf.DropPodIncoming).Count==pods+1,"reply dispatches gift only once");
+            Check(f.remainder==6 && f.lastReport!=null,"saved aggregate balance and report");
             c.RealmHediff.Severity=4;
             Check(f.Change(mission,Def("RawRice"),CloudDuty.Preach) && mission.due==Now+240000,"golden core 4 days");
             int faithBefore=f.faith;
@@ -254,19 +345,12 @@ namespace Yunjianzi
             Check(f.missions.Single().Member==person && !f.Recall(mission,a),"removing shrine preserves member");
             var replacement=Place<Building>(crane.defName,3,3);
             Check(f.Recall(mission,replacement) && !f.Recall(mission,replacement) && f.missions.Count==0 && person.Spawned && person.Map==map && person.equipment.Primary.thingIDNumber==weaponId,"same person recalled once at new shrine");
-            int income=f.Daily;
-            foreach (var relic in f.ideo.PreceptsListForReading.OfType<Precept_Relic>())
-            {
-                var item=relic.GenerateRelic();
-                GenSpawn.Spawn(item,Cell(8,1+f.RelicIncome),map);
-                Check(item.StyleSourcePrecept==relic && relic.RelicInPlayerPossession,"spawned relic "+item.Label);
-            }
-            Check(f.Daily==income+6,"relic income");
+            Check(f.Daily==4,"only teacher and one member contribute");
             WardRealm(3);
             c.AddCultivation(c.Missing,false);
             f.faith=23;
-            Check(!f.TryGuard(pawn,3) && f.faith==23 && !f.TryGuard(person,3),"insufficient incense and wrong founder");
-            f.faith=124;
+            Check(!f.CanPay(pawn,true) && f.faith==23 && !f.CanPay(person,true),"insufficient incense and wrong founder");
+            f.faith=150;
             StartAttempt(platform,true);
             Check(f.faith==100,"golden guard charged only at entry");
             GameDataSaveLoader.SaveGame("FaithGuard");

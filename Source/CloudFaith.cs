@@ -10,7 +10,7 @@ namespace Yunjianzi
     {
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {
-            if (!parent.Spawned || parent.Faction != Faction.OfPlayer) yield break;
+            if (!ModsConfig.IdeologyActive || !parent.Spawned || parent.Faction != Faction.OfPlayer) yield break;
             var faith = CloudFaith.Instance;
             var command = new Command_Action {
                 defaultLabel = "云中道统",
@@ -25,7 +25,7 @@ namespace Yunjianzi
         public override string CompInspectStringExtra()
         {
             var faith = CloudFaith.Instance;
-            if (parent.Faction != Faction.OfPlayer || faith == null) return null;
+            if (!ModsConfig.IdeologyActive || parent.Faction != Faction.OfPlayer || faith == null) return null;
             return faith.Founded ? $"{faith.ideo.name}　香火 {faith.faith}　外派 {faith.missions.Count} 人"
                 : CloudFaith.FoundingBlock(parent) ?? "可在此开宗立教";
         }
@@ -58,9 +58,12 @@ namespace Yunjianzi
             Scribe_References.Look(ref founder,"cloudFounder");
             Scribe_Values.Look(ref faith,"incense");
             Scribe_Values.Look(ref prayerTicks,"cloudPrayerTicks");
+            Scribe_Values.Look(ref swordId, "cloudZhuxieId");
             Scribe_Values.Look(ref doctrineVersion,"cloudDoctrineVersion");
             Scribe_Values.Look(ref nextDaily,"nextDaily");
             Scribe_Values.Look(ref teachReady,"teachReady");
+            ExposeReports();
+            ExposeRequests();
             Scribe_Collections.Look(ref missions,"missions",LookMode.Deep);
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
@@ -123,12 +126,14 @@ namespace Yunjianzi
             ideo = draft;
             doctrineVersion = CurrentDoctrine;
             founder = god;
+            LocateSword(god);
+            nextRequest=Now+2*GenDate.TicksPerDay;
             nextDaily = Now + GenDate.TicksPerDay;
             founder.ideo.SetIdeo(ideo);
             founder.ideo.Reassure(1f);
             SeatLeader();
-            Find.LetterStack.ReceiveLetter("白鹤衔书 · "+ideo.name,
-                $"{founder.LabelShort}以云间子之名开宗，受奉为现世神明，执掌派系。\n\n选中云鹤团花，在「云中道统」讲道、册封和外派。青灵聚元池可助人改信。信奉本教且确信度达到 100% 的成年自由殖民者可出山。\n\n当{ideo.name}成为主流文化，便有机会接到寻访圣物的任务。每件寻回的圣物每日增添 2 点香火。香火可用于祈愿，亦可在白玉修行台结丹、化神时请万家护法。", LetterDefOf.PositiveEvent,new TargetInfo(altar.Position,altar.Map));
+            Find.LetterStack.ReceiveLetter("云中开宗", CloudText.Founding.Replace("{道统名}", ideo.name),
+                LetterDefOf.PositiveEvent,new TargetInfo(altar.Position,altar.Map));
             return true;
         }
 
@@ -149,8 +154,8 @@ namespace Yunjianzi
         }
 
         internal bool Devout(Pawn p) => Founded && p?.Ideo == ideo && p.ideo.Certainty >= 1f;
-        internal int Daily => !Active ? 0 : RelicIncome + PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists
-            .Where(p => p != founder && p.IsFreeNonSlaveColonist && !p.IsQuestLodger() && Devout(p))
+        internal int Daily => !Active ? 0 : PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists
+            .Where(p => p != founder && !missions.Any(m => m.Member == p) && p.IsFreeNonSlaveColonist && !p.IsQuestLodger() && Devout(p))
             .Sum(p => p == Teacher ? 3 : 1);
 
         public override void GameComponentTick()
@@ -160,11 +165,18 @@ namespace Yunjianzi
             {
                 nextDaily = Now + GenDate.TicksPerDay;
                 faith += Daily;
+                RetireUnclaimed();
                 SeatLeader();
             }
-            if (!Active) return;
+            if (!Active)
+            {
+                if (HasRequest) request.GetFirstPartOfType<QuestPart_CloudPetition>()?.Check();
+                return;
+            }
             foreach (var m in missions)
                 if (m.due <= Now && m.Member != null && m.target != null) Deliver(m);
+            CheckShipments();
+            CheckRequests();
         }
 
         internal string GuideBlock(Pawn p)

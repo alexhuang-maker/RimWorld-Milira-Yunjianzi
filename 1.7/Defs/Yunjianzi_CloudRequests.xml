@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- Only created by the doctrine clock. No global random selection. -->
+  <QuestScriptDef MayRequire="Ludeon.Rimworld.Ideology">
+    <defName>YJZ_CloudInvitation</defName>
+    <randomlySelectable>false</randomlySelectable>
+    <everAcceptableInSpace>true</everAcceptableInSpace>
+    <expireDaysRange>5</expireDaysRange>
+    <root Class="QuestNode_Sequence"><nodes /></root>
+  </QuestScriptDef>
+  <SitePartDef>
+    <defName>YJZ_CloudHive</defName>
+    <label>旧矿道</label>
+    <description>旧矿道深处传出异响，摧毁指定虫巢。</description>
+    <expandingIconTexture>World/WorldObjects/Expanding/Sites/Manhunters</expandingIconTexture>
+    <siteTexture>World/WorldObjects/Sites/GenericSite</siteTexture>
+    <workerClass>Yunjianzi.SitePartWorker_CloudHive</workerClass>
+    <wantsThreatPoints>true</wantsThreatPoints>
+  </SitePartDef>
+</Defs>

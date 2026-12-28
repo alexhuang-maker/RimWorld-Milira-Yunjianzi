@@ -159,7 +159,7 @@ namespace Yunjianzi
                     int cost=CloudFaith.Instance?.GuardCost(Pawn) ?? 0;
                     if(guarded) s+="万家护法中，强行出关保留九成修为。";
                     else if(cost>0 && Pawn.CurJobDef!=YJZDefOf.YJZ_Breakthrough)
-                        s+=$"\n入定前可用 {cost} 香火请万家护法，约需 {hours*CloudFaith.GuardWork:0.##} 小时。";
+                        s+="\n"+CloudFaith.Instance.Quote(Pawn)+$"。护法约需 {hours*CloudFaith.GuardWork:0.##} 小时。";
                 }
                 else if(Realm>=3 || Missing<=.001f || seat!=null) s+="\n"+MissingPracticeSpot(true).tip;
             }
@@ -240,11 +240,14 @@ namespace Yunjianzi
             float hours=RetreatHours(seat);
             var faith=CloudFaith.Instance;
             int cost=faith?.GuardCost(Pawn) ?? 0;
+            int basic=faith?.Price(Pawn,false)??0;
+            if(basic>0 && !faith.Active) { Messages.Message(faith.Quote(Pawn),Pawn,MessageTypeDefOf.RejectInput,false);return; }
             bool canRest=home && story.CanRest && expected==4;
             void Order(bool rest,bool guard)
             {
                 if(!CanBreakthrough || Realm!=expected || !Pawn.Spawned || !building.Spawned ||
                     building.Map!=Pawn.Map || building.Faction!=Pawn.Faction || !Pawn.CanReserveAndReach(building,PathEndMode.OnCell,Danger.Deadly))return;
+                if (faith!=null && (faith.Price(Pawn,false)!=basic || !faith.CanPay(Pawn,guard))) return;
                 var job=JobMaker.MakeJob(YJZDefOf.YJZ_Breakthrough,building.Position,building);
                 // This job has no item count. Persist opt-in only on this order, never on the pawn.
                 job.count=JobDriver_YunjianziBreakthrough.OrderCode(expected,rest,guard);
@@ -255,9 +258,9 @@ namespace Yunjianzi
             void Option(bool rest,bool guard)
             {
                 string label=canRest ? (rest ? "启用休整  ·  " : "保留休整  ·  ") : "";
-                label+=guard ? $"万家护法  /  {cost} 香火  ·  {hours*CloudFaith.GuardWork:0.##} 小时" : $"照常闭关  ·  {hours:0.##} 小时";
-                bool available=!guard || faith.faith>=cost;
-                if (!available) label+=$"（现有 {faith.faith}）";
+                label+=guard ? $"万家护法  /  {basic+cost} 香火  ·  {hours*CloudFaith.GuardWork:0.##} 小时" : $"照常闭关  ·  {basic} 香火  ·  {hours:0.##} 小时";
+                bool available=faith==null || faith.CanPay(Pawn,guard);
+                if (!available) label+="  "+faith.Shortfall(basic+(guard?cost:0));
                 options.Add(new FloatMenuOption(label,available ? ()=>Confirm(rest,guard) : null));
             }
             Option(false,false);
@@ -269,7 +272,7 @@ namespace Yunjianzi
                 float duration=guard ? hours*CloudFaith.GuardWork : hours;
                 float keep=guard ? CloudFaith.GuardRetention : .5f;
                 string desc=$"闭关至{RealmName(expected+1)}约需 {duration:0.##} 小时。\n"+RetreatDefense(building,seat,home);
-                if (guard) desc+=$"\n万家护法在入定时扣除 {cost} 香火，闭关时间缩短三分之一。中途出关不退香火。";
+                if (basic>0) desc+="\n"+faith.Quote(Pawn)+$"\n将焚香 {basic+(guard?cost:0)} 点，入定后不退。预计闭关 {duration:0.##} 小时，强行出关保留 {keep:P0} 修为。";
                 desc+=$"\n入定后可强行出关迎敌。本次突破会失败，境界保留，修为保留 {keep:P0}，余 {EnergyMax*keep:0.##}。";
                 if (rest) desc+="\n入定时启用一次 96 小时休整，仅阻止新的驻地追兵。";
                 if (home) desc+="\n"+story.RetreatForecast(duration,rest);

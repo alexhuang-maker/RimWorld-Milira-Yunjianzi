@@ -17,7 +17,8 @@ namespace Yunjianzi
         internal ThingOwner<Pawn> holder;
         internal ThingDef target;
         internal CloudDuty duty;
-        internal int home, due, trips;
+        internal int home, due, trips, lastLetter;
+        internal EnvoyReport opportunity;
         internal Pawn Member => holder.Count == 0 ? null : holder[0];
         public CloudMission() => holder = new ThingOwner<Pawn>(this,true);
         public IThingHolder ParentHolder => null;
@@ -33,6 +34,8 @@ namespace Yunjianzi
             Scribe_Values.Look(ref home,"homeMapId");
             Scribe_Values.Look(ref due,"nextShipment");
             Scribe_Values.Look(ref trips,"trips");
+            Scribe_Values.Look(ref lastLetter,"lastCloudLetter");
+            Scribe_Deep.Look(ref opportunity,"opportunity");
         }
     }
 
@@ -48,21 +51,25 @@ namespace Yunjianzi
             .Where(d => d.plant is { Sowable:true, Harvestable:true }).Select(d => d.plant.harvestedThingDef));
         internal static bool Valid(ThingDef target) => Minerals.Contains(target) || Crops.Contains(target);
         internal static int Days(int realm) => Mathf.Clamp(8-realm,3,5);
-        internal static int Cost(CloudDuty duty) => 3+(int)duty;
+        internal static int Cost(CloudDuty duty) => duty == CloudDuty.Explore ? 5 : 3;
         internal static string Name(CloudDuty duty) => duty switch {
-            CloudDuty.Preach => "沿途布道", CloudDuty.Explore => "探访遗迹", _ => "专心采集"
+            CloudDuty.Preach => "游方传道", CloudDuty.Explore => "探访遗迹", _ => "专心采集"
         };
         internal static string Details(CloudDuty duty) => duty switch {
-            CloudDuty.Preach => "金丹 · 收成七成，额外收取 12 香火",
+            CloudDuty.Preach => "紫府 · 收成七成，各境基础香火 6 / 16 / 30",
             CloudDuty.Explore => "化神 · 收成七成，必得额外珍物",
             _ => "紫府 · 全额收成，按境界有机会得到珍物"
         };
+        internal static int Level(Pawn p,SkillDef skill) =>
+            p.skills?.GetSkill(skill) is { TotallyDisabled:false } record ? record.Level : -1;
+        internal static int Incense(int realm,CloudDuty duty) => duty == CloudDuty.Preach
+            ? (realm switch { 3=>6,4=>16,_=>30 }) : realm;
         internal static int Yield(Pawn p,ThingDef target,int realm,CloudDuty duty)
         {
             var skill = Minerals.Contains(target) ? SkillDefOf.Mining : SkillDefOf.Plants;
-            float ability = 1f + (p.skills?.GetSkill(skill)?.Level ?? 0)*.025f;
+            float ability = 1f + Math.Max(0,Level(p,skill))*.025f;
             float budget = (180 + 90*(realm-3))*ability*(duty == CloudDuty.Gather ? 1f : .7f);
-            return Mathf.Clamp(Mathf.RoundToInt(budget/Mathf.Max(.5f,target.BaseMarketValue)),1,
+            return Mathf.Clamp(Mathf.RoundToInt(budget*1.15f/Mathf.Max(.5f,target.BaseMarketValue)),1,
                 Math.Min(600,Math.Max(1,target.stackLimit)*12));
         }
 
@@ -125,12 +132,14 @@ namespace Yunjianzi
             var cell = p.Position;
             var m = new CloudMission { target=target, duty=duty, home=map.uniqueID,
                 due=Now + CloudHarvest.Days(Realm)*GenDate.TicksPerDay };
+            p.jobs.StopAll();
             p.DeSpawn();
             if (!m.holder.TryAdd(p,false))
             {
                 GenSpawn.Spawn(p,cell,map);
                 return false;
             }
+            if (nextSummary <= Now) nextSummary = Now + SummaryInterval;
             missions.Add(m);
             RefreshMembership();
             return true;
@@ -143,7 +152,7 @@ namespace Yunjianzi
             Find.ColonistBar.MarkColonistsDirty();
         }
 
-        internal bool Recall(CloudMission m,Thing altar)
+        internal bool Recall(CloudMission m,Thing altar,bool notify=true)
         {
             if (!Shrine(altar) || !altar.Map.IsPlayerHome || !missions.Contains(m)) return false;
             var map = altar.Map;
@@ -153,7 +162,7 @@ namespace Yunjianzi
                     c.GetFirstPawn(map) == null && !c.ContainsStaticFire(map))) return false;
             missions.Remove(m);
             RefreshMembership();
-            Messages.Message($"{p.LabelShort}已应召归来。",p,MessageTypeDefOf.PositiveEvent,false);
+            if (notify) Messages.Message($"{p.LabelShort}已应召归来。",p,MessageTypeDefOf.PositiveEvent,false);
             return true;
         }
 
@@ -177,34 +186,33 @@ namespace Yunjianzi
             return extras.RandomElement();
         }
 
-        private void Deliver(CloudMission m)
+        internal void Deliver(CloudMission m)
         {
-            if (!CloudHarvest.Valid(m.target) || !CloudHarvest.Landing(m.home,out Map map,out var spot)) return;
+            if (m.due > Now || !missions.Contains(m) || !Active || !CloudHarvest.Valid(m.target)) return;
             int realm = Realm;
             var duty = CloudHarvest.Cost(m.duty) <= realm ? m.duty : CloudDuty.Gather;
             int count = CloudHarvest.Yield(m.Member,m.target,realm,duty);
-            int incense = realm + (duty == CloudDuty.Preach ? 12 : 0);
-            var pod = new ActiveTransporterInfo();
-            CloudHarvest.Pack(pod,m.target,count);
+            // Tenths are shared across all people and trips, with no floating point drift.
+            int credit = remainder + CloudHarvest.Incense(realm,duty)*12;
+            int earned = credit / 10;
+            remainder = credit % 10;
+            faith += earned;
+            QueueGoods(m.home,m.target,count);
             string cargo = $"{m.target.LabelCap} ×{count}";
             if (duty == CloudDuty.Explore || Rand.Chance(.25f+.2f*(realm-3)))
             {
                 var reward = Bonus(realm);
                 int extra = Math.Max(1,Mathf.RoundToInt(30*realm/reward.BaseMarketValue));
-                CloudHarvest.Pack(pod,reward,extra);
+                QueueGoods(m.home,reward,extra);
                 cargo += $"，另得{reward.label} ×{extra}";
             }
-            DropPodUtility.MakeDropPodAt(spot,map,pod);
-            faith += incense;
             m.trips++;
             m.due = Now + GenDate.TicksPerDay*CloudHarvest.Days(realm);
-            string title = m.Member.LabelShort + "来信";
-            string report = $"{CloudHarvest.Name(duty)}第 {m.trips} 次回报。\n{cargo}，已由空投舱送往{map.Parent.Label}。香火 +{incense}。";
-            if ((m.trips == 1 || Rand.Chance(.4f)) && !Find.LetterStack.LettersListForReading
-                .OfType<CloudDispatchLetter>().Any(l => l.envoyId == m.Member.thingIDNumber))
-                CloudDispatchLetter.Send(m,map,spot,title,report,realm,duty);
-            else
-                Find.LetterStack.ReceiveLetter(title+" · "+m.target.label,report,LetterDefOf.PositiveEvent,new TargetInfo(spot,map));
+            m.opportunity = new EnvoyReport(m,duty);
+            reports.Add(new CloudReport {
+                name=m.opportunity.name, id=m.opportunity.id, home=m.home, incense=earned,
+                detail=$"{m.opportunity.name} · {CloudHarvest.Name(duty)} 第 {m.trips} 趟 · 香火 +{earned} · {cargo}"
+            });
         }
     }
 }

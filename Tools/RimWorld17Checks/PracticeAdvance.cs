@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using HarmonyLib;
 using System.Linq;
 using RimWorld;
 using Verse;
@@ -15,6 +16,67 @@ namespace Yunjianzi
     internal static partial class PracticeRuntime
     {
         static int refitId, refitBond;
+        static void Industry(Pawn unit)
+        {
+            var link=unit.GetComp<CompYunjianziShenji>();
+            var work=StatDefOf.WorkSpeedGlobal;
+            var yield=StatDefOf.PlantHarvestYield;
+            var recipe=DefDatabase<RecipeDef>.GetNamed("Make_ComponentIndustrial");
+            var steel=ThingMaker.MakeThing(ThingDefOf.Steel);
+            steel.stackCount=12;
+            var bench=Place<Building_ResearchBench>("SimpleResearchBench",-8,-7,ThingDefOf.WoodLog);
+            var research=Find.ResearchManager;
+            var project=DefDatabase<ResearchProjectDef>.AllDefsListForReading.First(p=>p.baseCost>=3000 && !p.IsFinished && p.knowledgeCategory==null);
+            research.SetCurrentProject(project);
+            var driver=new JobDriver_Research { pawn=unit, job=JobMaker.MakeJob(JobDefOf.Research,bench) };
+            var tick=AccessTools.Method(typeof(YunjianziShenjiResearch),"ResearchTick");
+            float Progress()
+            {
+                float start=research.GetProgress(project);
+                tick.Invoke(null,new object[]{driver,unit,60});
+                return research.GetProgress(project)-start;
+            }
+            float Global()=>unit.GetStatValue(work);
+            int Output()
+            {
+                var result=GenRecipe.MakeRecipeProducts(recipe,unit,new List<Thing>{steel},steel,null).Single();
+                int n=result.stackCount;result.Destroy();return n;
+            }
+            float Time()=>recipe.workAmount/unit.GetStatValue(recipe.workSpeedStat);
+            var armor=(Apparel)ThingMaker.MakeThing(Def("YJZ_Apparel_ShenjiArmor_Final"));
+            float naked=Global();
+            unit.apparel.Wear(armor,true);
+            float geared=Global(),points=Progress(),duration=Time(),food=unit.GetStatValue(yield);
+            int output=Output();
+            var altar=Place<Building>(ListeningRoomDefs.YJZ_Decor_Crane.defName,-12,1);
+            var f=CloudFaith.Instance;
+            Check(f.Found(altar,pawn,CloudFaith.Draft(pawn),"鹤鸣道"),"post-upgrade doctrine");
+            float equipped=Global(),after=Progress();
+            Note($"INDUSTRY bare={naked} armor={geared} doctrine={equipped} research={points}->{after} manufacture={duration}->{Time()} yield={food}->{unit.GetStatValue(yield)}");
+            Check(Math.Abs(geared-naked-.30f)<.001f && Math.Abs(equipped/geared-1.1f)<.001f,"armor before global factor");
+            Check(Math.Abs(after/points-1.375f)<.002f,"research bench and active project");
+            Check(Math.Abs(duration/Time()-1.1f)<.002f && output==1 && Output()==1,"manufacturing time changes, component count unchanged");
+            Check(Math.Abs(unit.GetStatValue(yield)-Math.Min(1.5f,food*1.25f))<.001f,"harvest factor and vanilla limit");
+            string Explain()=>work.Worker.GetExplanationFull(StatRequest.For(unit),ToStringNumberSense.Absolute,Global());
+            Check(Explain().Split("百工传习").Length==2,"one stat explanation");
+            link.BindTo(null);
+            Check(!Explain().Contains("百工传习"),"no doctrine when unbound");
+            link.BindTo(pawn);
+            Check(Explain().Split("百工传习").Length==2,"restored once on rebind");
+            steel.Destroy();
+            unit.drafter.Drafted=false;
+            Move(unit,Cell(-16,-4));
+            var plant=Place<Plant>("Plant_Rice",-16,-4);
+            plant.Growth=1f;
+            int Rice()=>map.listerThings.ThingsOfDef(Def("RawRice")).Sum(t=>t.stackCount);
+            int before=Rice();
+            float expected=plant.YieldNow()*unit.GetStatValue(yield);
+            var job=JobMaker.MakeJob(JobDefOf.Harvest,plant);job.playerForced=true;
+            unit.jobs.StartJob(job,JobCondition.InterruptForced);
+            for(int i=0;i<600 && unit.CurJob==job;i++) Find.TickManager.DoSingleTick();
+            Note($"RICE expected={expected} gained={Rice()-before} job={unit.CurJob} harvested={plant.Destroyed}");
+            Check(Rice()>before && Math.Abs(Rice()-before-expected)<1f,"actual rice harvest quantity");
+        }
         static bool AdvanceAudit()
         {
             var unit=story.companion;
@@ -28,8 +90,14 @@ namespace Yunjianzi
                 Note("MENU "+string.Join(" | ",options.Select(o=>o.Label)));
                 return options.SingleOrDefault(o=>o.Label.Contains("改装为"));
             }
+            void FixedSkill(int level)
+            {
+                Check(unit.RaceProps.mechFixedSkillLevel==level && YunjianziShenjiResearch.CanResearch(unit)==(level==14),
+                    "fixed skill and research gate "+level);
+            }
             void State(PawnKindDef kind)
             {
+                FixedSkill(kind==YJZDefOf.YJZ_Shenji_Tianjiang?14:12);
                 Check(unit.kindDef==kind && unit.def==kind.race && unit.Name.ToStringShort=="青鸾" &&
                     unit.thingIDNumber==refitId && link.BoundTick==refitBond && link.Owner==pawn && unit.GetOverseer()==pawn &&
                     MechanitorUtility.GetMechControlGroup(unit)!=null && link.ReactorPerDay==25 &&
@@ -47,6 +115,7 @@ namespace Yunjianzi
                 Tick(250);
                 Check(second.kindDef==YJZDefOf.YJZ_Shenji_Lingwei && target.Destroyed &&
                     c.BoundShenjiCount==2,"second non-starter upgrades in full team after load");
+                Industry(unit);
                 if(GenCommandLine.CommandLineArgPassed("YJZCoreAudit")){Reload(4100);return false;}
                 return true;
             }
@@ -62,6 +131,7 @@ namespace Yunjianzi
                 Check(!core.Destroyed && another.CurJob?.def==ShenjiRefitDefOf.YJZ_RefitShenji,"mid-refit before save");
                 Save(4202,"PracticeAdvanceInProgress");return false;
             }
+            FixedSkill(10);
             Realm(3);Perk(YunjianziSkills.ShenjiSummon);
             link.EnsureStarterReactor();
             Check(link.ReactorPerDay==25,"damaged reactor installed before refit");

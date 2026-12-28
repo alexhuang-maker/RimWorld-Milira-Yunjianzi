@@ -7,31 +7,39 @@
     <displayInStylingStationUI>false</displayInStylingStationUI>
     <randomlyPickable>false</randomlyPickable>
   </ColorDef>
-  <IdeoIconDef>
+  <IdeoIconDef MayRequire="Ludeon.RimWorld.Ideology">
     <defName>YJZ_CloudSeal</defName>
     <iconPath>Yunjianzi/UI/Faith/Crest</iconPath>
     <memes><li>YJZ_MemeMercy</li><li>YJZ_MemeSword</li></memes>
   </IdeoIconDef>
 
-  <MemeDef Name="YJZ_CloudVow" Abstract="True">
+  <MemeDef MayRequire="Ludeon.RimWorld.Ideology" Name="YJZ_CloudVow" Abstract="True">
     <impact>3</impact>
     <hiddenInChooseMemes>true</hiddenInChooseMemes>
     <randomizationSelectionWeightFactor>0</randomizationSelectionWeightFactor>
     <factionWhitelist />
     <preventApparelRequirements>true</preventApparelRequirements>
   </MemeDef>
-  <MemeDef ParentName="YJZ_CloudVow">
+  <MemeDef MayRequire="Ludeon.RimWorld.Ideology" ParentName="YJZ_CloudVow">
     <defName>YJZ_MemeMercy</defName>
-    <label>悬壶济世</label>
-    <description>边缘星上缺医少粮，活下来比讲道理要紧。云中道门人行于世间，见伤者先止血，再问来路。\n\n门人的医疗照料质量提高 50%，手术成功率乘以 135%，伤口自愈速度翻倍，作物收获量提高 30%。</description>
-    <iconPath>Yunjianzi/UI/Faith/Mercy</iconPath>
+    <label>人间烟火</label>
+    <description>自入紫府以来，云间子便很少感到饥饿了。
+
+然而洞府里的灶台依然每日生火，院中的果树年年修剪，青羽机侍也始终保留着一份烹制甜点的程序。
+
+有一回，门人问她，既已辟谷，为何还要费心料理这些琐事。
+
+云间子放下手里的茶盏，想了许久。
+
+「因为好吃呀。」</description>
+    <iconPath>Yunjianzi/Buildings/ListeningRoom/Crane_south</iconPath>
     <veneratedAnimalsCountOverride>0</veneratedAnimalsCountOverride>
     <worshipRoomLabel>听愿堂</worshipRoomLabel>
     <generalRules>
       <rulesStrings>
-        <li>memeAdjective->济世</li>
+        <li>memeAdjective->人间烟火</li>
         <li>memeCreed->云中道</li>
-        <li>memeConcept->仁心</li>
+        <li>memeConcept->医食同施</li>
         <li>memeLeaderNoun->云间子</li>
         <li>memeMoralist->传道者</li>
       </rulesStrings>
@@ -50,23 +58,41 @@
       <li><li>IdeoDiversity_Standard</li></li>
     </requireOne>
   </MemeDef>
-  <MemeDef ParentName="YJZ_CloudVow">
+  <MemeDef MayRequire="Ludeon.RimWorld.Ideology" ParentName="YJZ_CloudVow">
     <defName>YJZ_MemeSword</defName>
-    <label>仗剑护生</label>
-    <description>山门悬剑，剑锋朝外。凡执刃来犯者，斩于阵前；若其弃械伏首，便收剑而去，不立首级，不辱尸骨。\n\n门人受到的伤害降低 25%，近战与射击冷却缩短 25%，移动速度提高 15%。</description>
-    <iconPath>Yunjianzi/UI/Faith/Sword</iconPath>
+    <label>天工开物</label>
+    <description>拆开青羽机侍的胸甲时，西娅一眼便认出了米莉拉制式的正阳电子脑。
+
+再往下看，就不大认识了。
+
+辉钢骨架上密密麻麻地刻着符纹，几枚打磨得极薄的玉片嵌在反应炉周围，连线路的排布都隐约合着某种阵法。
+
+她花了整整七天，才将这套精巧的构造誊在自己的考察簿上。又花了三个月，在旁边添上了自己的改进方案。
+
+装回最后一块胸甲时，青羽机侍照例将工具递到了她的右手边。
+
+西娅忽然有些好奇。
+
+「师尊当年也常常拆开你吗？」
+
+「是的。」
+
+「她也拆得这么慢？」
+
+「起初比您慢些。」</description>
+    <iconPath>Yunjianzi/Buildings/Production/TrueJadeForge_Icon</iconPath>
     <generalRules>
       <rulesStrings>
-        <li>memeAdjective->仗剑</li>
+        <li>memeAdjective->天工开物</li>
         <li>memeCreed->云中道</li>
-        <li>memeConcept->护生</li>
+        <li>memeConcept->百工传习</li>
         <li>memeLeaderNoun->云间子</li>
         <li>memeMoralist->传道者</li>
       </rulesStrings>
     </generalRules>
     <requireOne>
       <li><li>YJZ_PreceptSword</li></li>
-      <li><li>Corpses_DontCare</li></li>
+      <li><li>Corpses_Ugly</li></li>
       <li><li>Execution_HorribleIfInnocent</li></li>
       <li><li>Skullspike_Disapproved</li></li>
       <li><li>Lovin_SpouseOnly_Strict</li></li>
@@ -77,63 +103,66 @@
     </requireOne>
   </MemeDef>
 
-  <IssueDef>
+  <IssueDef MayRequire="Ludeon.RimWorld.Ideology">
     <defName>YJZ_Mercy</defName>
-    <label>济世</label>
-    <iconPath>Yunjianzi/UI/Faith/Mercy</iconPath>
+    <label>人间烟火</label>
+    <iconPath>Yunjianzi/Buildings/ListeningRoom/Crane_south</iconPath>
   </IssueDef>
-  <PreceptDef>
+  <PreceptDef MayRequire="Ludeon.RimWorld.Ideology">
     <defName>YJZ_PreceptMercy</defName>
     <issue>YJZ_Mercy</issue>
     <label>医食同施</label>
-    <description>行医的不空谈仁义，箱里总备着实在的绷带与药剂；垦荒的不只顾眼前收成，仓底总留着救急的粮与草药。先让活人熬过今夜，再论道统。</description>
+    <description>在边缘星上，活下来比讲道理要紧。行医的不空谈仁义，药箱里总得备着实在的绷带和药剂；垦荒的不只顾一季收成，粮仓见底前便要留出救急的口粮与药草。先让活人熬过今夜，再论道统。</description>
     <impact>High</impact>
     <requiredMemes><li>YJZ_MemeMercy</li></requiredMemes>
     <statFactors>
-      <MedicalTendQuality>1.5</MedicalTendQuality>
-      <MedicalSurgerySuccessChance>1.35</MedicalSurgerySuccessChance>
-      <InjuryHealingFactor>2</InjuryHealingFactor>
-      <PlantHarvestYield>1.3</PlantHarvestYield>
+      <PlantHarvestYield>1.25</PlantHarvestYield>
+      <PlantWorkSpeed>1.15</PlantWorkSpeed>
+      <CookSpeed>1.20</CookSpeed>
+      <ButcheryFleshEfficiency>1.15</ButcheryFleshEfficiency>
+      <MedicalTendQuality>1.15</MedicalTendQuality>
     </statFactors>
   </PreceptDef>
-  <IssueDef>
+  <IssueDef MayRequire="Ludeon.RimWorld.Ideology">
     <defName>YJZ_Sword</defName>
-    <label>护生</label>
-    <iconPath>Yunjianzi/UI/Faith/Sword</iconPath>
+    <label>天工开物</label>
+    <iconPath>Yunjianzi/Buildings/Production/TrueJadeForge_Icon</iconPath>
   </IssueDef>
-  <PreceptDef>
+  <PreceptDef MayRequire="Ludeon.RimWorld.Ideology">
     <defName>YJZ_PreceptSword</defName>
     <issue>YJZ_Sword</issue>
-    <label>以身为盾</label>
-    <description>撤离时，持剑者断后。只要还有人落在火线之外，便不能先关上撤离的门。</description>
+    <label>百工传习</label>
+    <description>器物会坏，人也会走，唯独手艺与图纸不能断在半路。工坊里拆解旧机、校定符纹，原样须记实，改动须留注——后人接手时，不该从一堆废铁重新摸索。</description>
     <impact>High</impact>
     <requiredMemes><li>YJZ_MemeSword</li></requiredMemes>
     <statFactors>
-      <IncomingDamageFactor>0.75</IncomingDamageFactor>
-      <RangedCooldownFactor>0.75</RangedCooldownFactor>
-      <MeleeCooldownFactor>0.75</MeleeCooldownFactor>
-      <MoveSpeed>1.15</MoveSpeed>
+      <WorkSpeedGlobal>1.10</WorkSpeedGlobal>
+      <ResearchSpeed>1.25</ResearchSpeed>
+      <MiningYield>1.15</MiningYield>
+      <ConstructionSpeed>1.15</ConstructionSpeed>
+      <MechRepairSpeed MayRequire="Ludeon.RimWorld.Biotech">1.25</MechRepairSpeed>
+      <GlobalLearningFactor>1.25</GlobalLearningFactor>
     </statFactors>
   </PreceptDef>
 
-  <ThingDef Name="YJZ_CloudRelic" ParentName="RelicInertBase" Abstract="True">
+  <ThingDef MayRequire="Ludeon.RimWorld.Ideology" Name="YJZ_CloudRelic" ParentName="RelicInertBase" Abstract="True">
     <relicChance>0</relicChance>
     <randomStyleChance>0</randomStyleChance>
     <graphicData><graphicClass>Graphic_Single</graphicClass></graphicData>
   </ThingDef>
-  <ThingDef ParentName="YJZ_CloudRelic">
+  <ThingDef MayRequire="Ludeon.RimWorld.Ideology" ParentName="YJZ_CloudRelic">
     <defName>YJZ_RelicPetition</defName>
     <label>济世愿书</label>
     <description>白鹤衔回的第一封书信。纸上还有几点雨痕，背面记着修屋所需的木料。后来有人在末尾补了一句，屋顶已好，余木给了邻家。</description>
     <graphicData><texPath>Yunjianzi/Items/BoundImmortalScroll</texPath></graphicData>
   </ThingDef>
-  <ThingDef ParentName="YJZ_CloudRelic">
+  <ThingDef MayRequire="Ludeon.RimWorld.Ideology" ParentName="YJZ_CloudRelic">
     <defName>YJZ_RelicMirror</defName>
     <label>照心鉴</label>
     <description>云间子曾将此镜交给第一位传道者。他问镜中为何尽是旁人的面孔。云间子说，那是你昨日许诺要去看望的人。</description>
     <graphicData><texPath>Yunjianzi/UI/Abilities/TreasureMirror</texPath></graphicData>
   </ThingDef>
-  <ThingDef ParentName="YJZ_CloudRelic">
+  <ThingDef MayRequire="Ludeon.RimWorld.Ideology" ParentName="YJZ_CloudRelic">
     <defName>YJZ_RelicBell</defName>
     <label>归云铃</label>
     <description>云中灵麟幼时颈下的铜铃。雾起时，守山人在村口摇铃，山中迷路的人总能循声回家。</description>

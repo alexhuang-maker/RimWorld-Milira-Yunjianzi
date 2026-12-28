@@ -500,9 +500,41 @@ namespace Yunjianzi
         private float workLeft = -1f;
         private float initialWork;
         private bool guarded;
-        private const int RestOnly=1, GuardGold=2, GuardSpirit=3, GuardSpiritWithRest=4;
-        internal static int OrderCode(int realm,bool rest,bool guard) => !guard ? (rest ? RestOnly : -1)
-            : realm==3 ? GuardGold : rest ? GuardSpiritWithRest : GuardSpirit;
+        // Persist the quoted realm, fee applicability and both independent options
+        // on the queued job. The old -1/1/2/3/4 codes never confirmed a base fee.
+        internal int paidIncense;
+        internal static int OrderCode(int realm,bool rest,bool guard) => 100+realm*10+
+            (rest?1:0)+(guard?2:0)+(ModsConfig.IdeologyActive && realm is 3 or 4 && CloudFaith.Instance?.Founded==true?4:0);
+        internal static bool Entry(Pawn p,int code,int stage,out int paid,out bool guard,out bool rest)
+        {
+            var f=CloudFaith.Instance;
+            var story=GameComponent_YunjianziPursuit.Instance;
+            bool charge=f?.Charges(p)==true;
+            bool modern=code>=100;
+            int bits=modern?code%10:0;
+            guard=(bits&2)!=0;
+            rest=(bits&1)!=0 || code==1;
+            paid=0;
+            if ((modern && (code/10!=10+stage || bits>7 || charge!=((bits&4)!=0))) ||
+                (!modern && (charge || code is 2 or 3 or 4)) || guard && !charge ||
+                rest && (stage!=4 || story?.CanRest!=true || !story.Home(p)))
+            {
+                Messages.Message("闭关条件或香火报价已变，请重新确认。",p,MessageTypeDefOf.RejectInput,false);
+                return false;
+            }
+            if (charge && (stage!=f.Realm || !f.CanPay(p,guard)))
+            {
+                Messages.Message(!f.Active?f.Quote(p):"入定前香火已不足，本次未扣香火，也未启用休整。",p,MessageTypeDefOf.RejectInput,false);
+                return false;
+            }
+            if (rest && !story.BeginRespite(p,notify:false)) return false;
+            if (charge)
+            {
+                paid=f.Price(p,guard);
+                f.faith-=paid;
+            }
+            return true;
+        }
         internal bool Guarded => guarded;
         internal float RetainedFraction => guarded ? CloudFaith.GuardRetention : .5f;
         private int startingRealm;
@@ -566,24 +598,16 @@ namespace Yunjianzi
                 if (workLeft < 0f)
                 {
                     startingRealm = cultivation.Realm;
-                    if (Seat?.Spawned!=true || Seat.TryGetComp<CompYunjianziMeditationSeat>()==null ||
+                    if (Seat?.Spawned!=true || Seat.Map!=pawn.Map || Seat.Faction!=pawn.Faction || pawn.Position!=Seat.Position || Seat.TryGetComp<CompYunjianziMeditationSeat>()==null ||
                         (startingRealm>=3 && Seat.def!=YunjianziOptionalBuildingDefs.WhiteJadePlatform))
                     {
                         EndJobWith(JobCondition.Incompletable);return;
                     }
-                    // Guard orders pin the quoted price to the original realm even if the pawn is delayed.
-                    if (job.count is GuardGold or GuardSpirit or GuardSpiritWithRest)
+                    if (!Entry(pawn,job.count,startingRealm,out paidIncense,out guarded,out bool respiteStarted))
                     {
-                        if (CloudFaith.Instance?.TryGuard(pawn,job.count==GuardGold ? 3 : 4)!=true)
-                        {
-                            Messages.Message("未能请来万家护法，请检查境界、香火与道统状态。本次未入定。",pawn,MessageTypeDefOf.RejectInput,false);
-                            EndJobWith(JobCondition.Incompletable);
-                            return;
-                        }
-                        guarded=true;
+                        EndJobWith(JobCondition.Incompletable);
+                        return;
                     }
-                    bool respiteStarted = (job.count is RestOnly or GuardSpiritWithRest) &&
-                        GameComponent_YunjianziPursuit.Instance?.BeginRespite(pawn, notify: false) == true;
                     initialWork = CompYunjianziCultivation.RetreatWork(startingRealm)*(guarded ? CloudFaith.GuardWork : 1f);
                     workLeft = initialWork;
                     AnnounceRetreat(respiteStarted);
@@ -630,6 +654,9 @@ namespace Yunjianzi
                     try
                     {
                         completed = cultivation.CompleteBreakthrough(startingRealm);
+                        if (completed && paidIncense>0)
+                            Find.LetterStack.ReceiveLetter(startingRealm==3?"一炷香":"万家灯火",
+                                startingRealm==3?CloudText.Golden:CloudText.Spirit,LetterDefOf.PositiveEvent,pawn);
                     }
                     catch (Exception exception)
                     {
@@ -659,6 +686,9 @@ namespace Yunjianzi
             Scribe_Values.Look(ref workLeft, "yjz_breakthroughWorkLeft", -1f);
             Scribe_Values.Look(ref initialWork, "yjz_breakthroughInitialWork", 0f);
             Scribe_Values.Look(ref guarded,"yjz_incenseGuard");
+            Scribe_Values.Look(ref paidIncense,"yjz_paidIncense");
+            if (Scribe.mode==LoadSaveMode.PostLoadInit && guarded && paidIncense==0 && workLeft>=0)
+                paidIncense=startingRealm==3 ? 24 : 60;
             Scribe_Values.Look(ref startingRealm, "yjz_breakthroughStartingRealm", 0);
             Scribe_Values.Look(ref elapsedTicks, "yjz_breakthroughElapsedTicks", 0);
             Scribe_Values.Look(ref stormCalled, "yjz_breakthroughStormCalled", false);

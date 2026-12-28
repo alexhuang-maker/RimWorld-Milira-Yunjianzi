@@ -16,7 +16,7 @@ namespace Yunjianzi
             Move(pawn,seat.Position);
             var job=JobMaker.MakeJob(YJZDefOf.YJZ_Breakthrough,seat.Position,seat);
             job.playerForced=true;
-            if(guard) job.count=JobDriver_YunjianziBreakthrough.OrderCode(c.Realm,false,true);
+            job.count=JobDriver_YunjianziBreakthrough.OrderCode(c.Realm,false,guard);
             pawn.jobs.StartJob(job,JobCondition.InterruptForced);
             for(int n=0;n<12;n++){At(Now+1);pawn.jobs.curDriver.DriverTick();}
             Check(pawn.CurJob==job && ExitCommand()!=null,"active retreat has an emergency command");
@@ -59,7 +59,9 @@ namespace Yunjianzi
                 Perk(YunjianziSkills.BlinkStrike);
                 c.Energy=c.EnergyMax;
                 Flags();
+                Check(CloudFaith.Instance.Price(pawn,false)==0 && !CloudFaith.Instance.Founded,"unfounded spirit attempt is free");
                 StartAttempt(platform);
+                Check(((JobDriver_YunjianziBreakthrough)pawn.jobs.curDriver).paidIncense==0,"free entry pays zero");
                 Check(((JobDriver_YunjianziBreakthrough)pawn.jobs.curDriver).GuardBanners==4,"ward active before leaving");
                 Save(56,"PracticeEmergency");
                 return false;

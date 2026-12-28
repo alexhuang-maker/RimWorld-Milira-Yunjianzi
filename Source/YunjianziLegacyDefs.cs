@@ -11,6 +11,7 @@ namespace Yunjianzi
     {
         public YunjianziLegacyDefLoader(ModContentPack content) : base(content)
         {
+            CloudOptionalRoyalty.Install();
             YunjianziStrength.Settings = GetSettings<YunjianziStrengthSettings>();
             new Harmony("alex.miliraprivateexpansion.yunjianzi.legacydefs").Patch(
                 AccessTools.Method(typeof(ThingDefGenerator_Corpses), "ImpliedCorpseDefs"),

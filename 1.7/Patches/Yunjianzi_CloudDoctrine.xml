@@ -1,7 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Patch>
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/StatDef[defName="PlantHarvestYield" or defName="PlantWorkSpeed" or defName="CookSpeed" or defName="ButcheryFleshEfficiency" or defName="MedicalTendQuality" or defName="WorkSpeedGlobal" or defName="ResearchSpeed" or defName="MiningYield" or defName="ConstructionSpeed"][not(parts)]</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/StatDef[defName="PlantHarvestYield" or defName="PlantWorkSpeed" or defName="CookSpeed" or defName="ButcheryFleshEfficiency" or defName="MedicalTendQuality" or defName="WorkSpeedGlobal" or defName="ResearchSpeed" or defName="MiningYield" or defName="ConstructionSpeed"][not(parts)]</xpath>
+      <value><parts /></value>
+    </match>
+  </Operation>
   <Operation Class="PatchOperationAdd">
-    <xpath>Defs/PreceptDef[defName="Corpses_DontCare"]/requiredMemes</xpath>
-    <value><li>YJZ_MemeSword</li></value>
+    <xpath>Defs/StatDef[defName="PlantHarvestYield" or defName="PlantWorkSpeed" or defName="CookSpeed" or defName="ButcheryFleshEfficiency" or defName="MedicalTendQuality" or defName="WorkSpeedGlobal" or defName="ResearchSpeed" or defName="MiningYield" or defName="ConstructionSpeed"]/parts</xpath>
+    <value><li Class="Yunjianzi.StatPart_BoundDoctrine" /></value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/StatDef[defName="TradePriceImprovement"]/parts</xpath>
+    <value><li Class="Yunjianzi.StatPart_CloudNegotiator"><offset>0.10</offset></li></value>
+  </Operation>
+  <!-- 铁雨使用原版机械集群。临时召唤物没有休眠组件，不能参与集群抽选。 -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/PawnKindDef[defName="YJZ_WaterSpirit" or defName="YJZ_HolyGuard"]</xpath>
+    <value><allowInMechClusters>false</allowInMechClusters></value>
   </Operation>
 </Patch>

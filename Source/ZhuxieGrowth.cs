@@ -17,9 +17,15 @@ namespace Yunjianzi
     public sealed class CompLegacySword : ThingComp
     {
         internal CompZhuxie book;
+        public override void PostPostMake()
+        {
+            base.PostPostMake();
+            CloudFaith.Instance?.RecordSword(parent);
+        }
         public override void PostExposeData()
         {
             base.PostExposeData();
+            if(Scribe.mode==LoadSaveMode.PostLoadInit) CloudFaith.Instance?.RecordSword(parent);
             if(Scribe.mode==LoadSaveMode.LoadingVars)book=new CompZhuxie();
             book?.ExposeData();
             if(Scribe.mode==LoadSaveMode.PostLoadInit && book!=null && book.kills==0 && book.path.Level==0 && book.slots.All(i=>i==-1))book=null;

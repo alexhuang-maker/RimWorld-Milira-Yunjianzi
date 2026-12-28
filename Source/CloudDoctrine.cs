@@ -6,16 +6,16 @@ namespace Yunjianzi
 {
     public sealed partial class CloudFaith
     {
-        private const int CurrentDoctrine = 1;
+        private const int CurrentDoctrine = 2;
         private int doctrineVersion;
         internal static MemeDef Mercy => DefDatabase<MemeDef>.GetNamed("YJZ_MemeMercy");
         internal static MemeDef Sword => DefDatabase<MemeDef>.GetNamed("YJZ_MemeSword");
-        internal int RelicIncome => ideo.PreceptsListForReading.OfType<Precept_Relic>()
-            .Count(r => r.RelicInPlayerPossession) * 2;
-
         public override void LoadedGame()
         {
-            if (!Founded || doctrineVersion >= CurrentDoctrine) return;
+            if (!Founded) return;
+            LocateSword(founder);
+            if (nextRequest==0) nextRequest=Now+2*GenDate.TicksPerDay;
+            if (doctrineVersion >= CurrentDoctrine) return;
             // Keep the original Ideo, its role assignments and every pawn reference, including envoys.
             SetDoctrine(ideo);
             doctrineVersion = CurrentDoctrine;
@@ -32,6 +32,7 @@ namespace Yunjianzi
             culture.descriptionLocked = true;
             culture.description = "紫府初开之夜，白鹤从团花里飞出，衔走了一封求雨的信。次日雨至，信也回来了。背面添了一行小字，问田边那户人家的屋顶补好了没有。\n\n后来兵祸临村。云间子在桥头守了一夜，天亮时，村里人看见她正给一个敌兵包扎。那人问她的剑呢。她指了指桥头，说，剑还在那里。";
 
+            culture.description += "\n\n悬壶济世、仗剑护生。遇见伤者先止血，来犯者放下武器便收剑。";
             var precepts = culture.PreceptsListForReading;
             foreach (var old in precepts.Where(p => p.GetType() == typeof(Precept) &&
                 !p.def.requiredMemes.NullOrEmpty() && !p.def.requiredMemes.Any(culture.HasMeme)).ToList())
@@ -54,11 +55,6 @@ namespace Yunjianzi
                 sacred.ideo = culture;
                 sacred.ThingDef = thing;
                 culture.AddPrecept(sacred,true,Faction.OfPlayer.def);
-                if (sacred is Precept_Relic)
-                {
-                    sacred.SetName(thing.label);
-                    sacred.nameLocked = true;
-                }
             }
 
             foreach (var animal in precepts.Where(p => p.def.defName == "AnimalVenerated").ToList())
@@ -70,8 +66,6 @@ namespace Yunjianzi
             foreach (var relic in precepts.OfType<Precept_Relic>().ToList())
                 if (relic.CanGenerateRelic && !relic.TryGetLostByReformingWarning(out _))
                     culture.RemovePrecept(relic,true);
-            foreach (string id in new[]{"YJZ_RelicPetition","YJZ_RelicMirror","YJZ_RelicBell"})
-                Consecrate("IdeoRelic",id);
             culture.RecachePrecepts();
         }
     }

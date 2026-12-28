@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Remove expansion-only references from the combined XML when Royalty
+       is missing. Keep the base sword sounds and the original package files. -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName="BroadshieldCore"]</xpath>
+    <nomatch Class="PatchOperationSequence">
+      <operations>
+        <li Class="PatchOperationRemove">
+          <xpath>
+            Defs/ThingDef[defName="YJZ_Building_Guzheng"]/soundPlayInstrument[.="Harp_Play"] |
+            Defs/ThingDef[defName="YJZ_Weapon_Zhuxie"]/soundInteract[.="Interact_MonoSword"] |
+            Defs/ThingDef[defName="YJZ_Weapon_Zhuxie"]/meleeHitSound[.="MeleeHit_MonoSword"] |
+            Defs/RoyalTitlePermitDef[@ParentName="DropResourcesBase" and starts-with(defName,"Milira_")] |
+            Defs/RoyalTitleDef[@Name="Milira_BaseChurchTitle"]/*[self::awardThought or self::lostThought] |
+            Defs/*[defName="Milira_AngelismChurch"]/raidLootMaker |
+            Defs/*[defName="Milira_AngelismChurch"]/backstoryFilters/li[categories/li="ImperialCommon"] |
+            Defs/*[defName="Milira_AngelismChurch"]//options/*[starts-with(name(),"Empire_Fighter_")] |
+            Defs/*[defName="Milira_Base_Church_Standard" or @Name="Milira_Base_Church_Standard"]//li[slaveKindDef="Slave_Empire"] |
+            Defs/*[starts-with(defName,"Milira_Church_")]//li[.="Apparel_ArmorCataphract" or .="Apparel_ArmorHelmetCataphract" or .="ArmorskinGland"] |
+            Defs/*[defName="Milira_Race"]//li[.="Apparel_PackBroadshield" or .="OrbitalTargeterMechCluster"] |
+            Defs/ThingDef[defName="Milira_FloatUnitPack_Shield"] |
+            Defs/*[starts-with(defName,"Milira_")]//li[.="Milira_FloatUnitPack_Shield"] |
+            Defs/*[defName="MilianFitting_Broadshield"]/recipeMaker |
+            Defs/*[defName="Milira_ShieldGeneratorBullet" or defName="Milira_ShieldGeneratorMortar" or defName="MilianFitting_Broadshield"]/costList/BroadshieldCore |
+            Defs/*[defName="Milira_Booster" or defName="MilianAbility_ShortJump"]//*[self::JumpRange or .="JumpWarmupEffect" or .="JumpFlightEffect"] |
+            Defs/*[defName="Milira_BroadshieldActivation"]//li[fleckDef="BroadshieldActivation"] |
+            Defs/*[defName="MilianAbility_PlaceBroadshield"]//fleckOnPlace[.="BroadshieldActivation"] |
+            Defs/*[defName="Milira_BroadshieldProjector"]//destroyEffecter[.="Broadshield_Burnout"]
+          </xpath>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/PawnKindDef[starts-with(@Name,"Milira_Church") or starts-with(defName,"Milira_Church")]/backstoryFiltersOverride/li/categories/li[.="ImperialRoyal" or .="ImperialFighter"]</xpath>
+          <value><li>Outlander</li></value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/CultureDef[defName="Milira_ChurchCulture"]/allowedPlaceTags/li[.="OriginTechnoFeudal"]</xpath>
+          <value><li>OriginSpacer</li></value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/CultureDef[defName="Milira_ChurchCulture"]/pawnNameMaker</xpath>
+          <value><pawnNameMaker>NamerPersonCorunan</pawnNameMaker></value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/CultureDef[defName="Milira_ChurchCulture"]/pawnNameMakerFemale</xpath>
+          <value><pawnNameMakerFemale>NamerPersonCorunan</pawnNameMakerFemale></value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/ThingDef[defName="Milira_Mote_ProximityScannerRadius"]/graphicData</xpath>
+          <value>
+            <graphicData>
+              <texPath>Yunjianzi/Mingsheng/GraceHalo</texPath>
+              <shaderType>TransparentPostLight</shaderType>
+              <color>(0.98,0.98,0.82,0.15)</color>
+              <drawSize>30</drawSize>
+            </graphicData>
+          </value>
+        </li>
+      </operations>
+    </nomatch>
+  </Operation>
+</Patch>

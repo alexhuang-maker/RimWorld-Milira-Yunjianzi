@@ -17,6 +17,7 @@ namespace Yunjianzi
         private string name = "云中道";
         private Vector2 pageScroll, rosterScroll;
         internal bool away;
+        private readonly HashSet<int> chosen=new();
         protected override float Margin => 0;
         public override Vector2 InitialSize => new(Mathf.Min(876,UI.screenWidth-16),Mathf.Min(578,UI.screenHeight-16));
 
@@ -102,12 +103,12 @@ namespace Yunjianzi
                 Line(new Rect(left+82,188,box.width-86,33),motto,Walnut);
                 TooltipHandler.TipRegion(box,meme.description);
             }
-            Vow(x,CloudFaith.Mercy,"行医济困，广种良田");
-            Vow(x+(w+12)/2,CloudFaith.Sword,"执剑御敌，护人归家");
+            Vow(x,CloudFaith.Mercy,"医食同施");
+            Vow(x+(w+12)/2,CloudFaith.Sword,"百工传习");
             Rule(new Rect(x,242,w,1),Fade(Umber,.55f));
-            Line(new Rect(x,257,w,34),"门规    仁善必须，漠视尸体。禁蓄奴、食人、摘取器官。",Ink);
+            Line(new Rect(x,257,w,34),"门规    仁善必须，漠视来犯敌兵的尸体。禁蓄奴、食人、摘取器官。",Ink);
             Line(new Rect(x,294,w,34),"圣兽    云中灵麟、负霆瑞兽、九天麟主",Walnut);
-            Line(new Rect(x,331,w,34),"圣物    济世愿书、照心鉴、归云铃",Walnut);
+            Line(new Rect(x,331,w,34),"本门圣物    诛邪",Walnut);
             Line(new Rect(x,368,w,34),"香火    可祈愿济伤、助修回灵，亦可在结丹和化神时护法。",Umber);
             float y = r.height-84;
             Rule(new Rect(25,y-18,r.width-50,1),Fade(Umber,.55f));
@@ -128,9 +129,9 @@ namespace Yunjianzi
         private void Register(Rect r)
         {
             float w = r.width;
-            Line(new Rect(173,19,w-558,37),faith.ideo.name+"   /   "+(faith.Active ? faith.founder.TryGetComp<CompYunjianziCultivation>().RealmLabel : "暂歇"),Umber);
-            Line(new Rect(w-401,16,210,42),$"香火  {faith.faith}    每日 +{faith.Daily}",Jade,true);
-            TooltipHandler.TipRegion(new Rect(w-401,16,210,42),$"每位未外派的虔信者每日贡献 1 点，虔信的传道者贡献 3 点。外派门人在寄回物资时另计。\n\n本教成为主流文化后，有机会接到寻访圣物的任务。每件寻回并持有的圣物每日另加 2 点（当前 +{faith.RelicIncome}）。");
+            Line(new Rect(168,19,w-720,37),faith.ideo.name,Umber);
+            Line(new Rect(w-555,16,351,42),faith.LedgerTitle,Jade,true);
+            TooltipHandler.TipRegion(new Rect(w-555,16,351,42),"每位未外派的虔信者每日贡献 1 点，虔信的传道者贡献 3 点。外派和山下来信按实际到账另计。");
             if (Button(new Rect(w-200,18,131,38),"香火祈愿","回灵、静修、疗伤与破境护法。"))
                 Find.WindowStack.Add(new Prayers(shrine));
             Widgets.DrawTextureFitted(new Rect(26,73,70,70),faith.ideo.Icon,1f);
@@ -139,7 +140,10 @@ namespace Yunjianzi
             string state = !faith.Active ? "道统暂歇，仍可在家园召回门人。" :
                 faith.teachReady > CloudFaith.Now ? "距下次讲道  "+(faith.teachReady-CloudFaith.Now).ToStringTicksToPeriod() :
                 teacher != null ? "今日可讲道，传道者可代为主持。" : "今日可由云间子讲道一次。";
-            Line(new Rect(105,105,w-453,32),state,Walnut);
+            var sword = new Rect(105,105,w-453,32);
+            Line(sword,"本门圣物  ·  "+faith.SwordStatus,Jade);
+            TooltipHandler.TipRegion(sword,CloudText.Relic+faith.HistoryText);
+            TooltipHandler.TipRegion(new Rect(105,74,w-453,31),state);
             if (ActionButton(new Rect(w-330,88,120,37),"查阅戒律",Walnut)) Find.WindowStack.Add(new FaithDetails(faith.ideo));
             if (Button(new Rect(w-200,88,158,37),"传道者卸任","卸任后，可以另行册立或外派。",teacher == null ? "未册立传道者" : null))
                 Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("让"+teacher.LabelShort+"卸任传道者？",() => faith.Appoint(null)));
@@ -150,7 +154,7 @@ namespace Yunjianzi
                 var rect = new Rect(x,148,155,39);
                 SelectLine(rect,Jade,field == away,Mouse.IsOver(rect));
                 Line(rect,label,field == away ? Jade : Walnut,true);
-                if (Widgets.ButtonInvisible(rect) && field != away) { away=field; rosterScroll=Vector2.zero; }
+                if (Widgets.ButtonInvisible(rect) && field != away) { chosen.Clear(); away=field; rosterScroll=Vector2.zero; }
             }
             Tab(28,false,$"本地名册  {locals.Count}");
             Tab(188,true,$"在外门人  {faith.missions.Count}");
@@ -166,13 +170,66 @@ namespace Yunjianzi
                 if (i*65+65<rosterScroll.y || i*65>rosterScroll.y+area.height) continue;
                 var row = new Rect(0,i*65,list.width,64);
                 if (Mouse.IsOver(row)) Widgets.DrawBoxSolid(row,Wash);
+                var member=away ? faith.missions[i].Member : locals[i];
+                bool on=chosen.Contains(member.thingIDNumber);
+                Widgets.Checkbox(9,row.y+20,ref on,23);
+                if (on) chosen.Add(member.thingIDNumber); else chosen.Remove(member.thingIDNumber);
                 if (away) AwayRow(row,faith.missions[i]); else LocalRow(row,locals[i]);
                 Rule(new Rect(5,row.yMax,list.width-10,1),Fade(Umber,.28f));
             }
             Widgets.EndScrollView();
-            Line(new Rect(30,r.height-60,w-60,40),away ?
-                "紫府每五日寄回物资。金丹每四日，可布道。化神每三日，可探遗迹。外派者只应召而归。" :
-                "本教信众满三人后可册立一名传道者。神明与在任者留守。青灵聚元池可为囚犯洗去死忠。",Walnut,true);
+            var roster=away ? faith.missions.Select(m=>m.Member).ToList() : locals;
+            float y=r.height-54;
+            if (Button(new Rect(28,y,94,35),chosen.Count==0?"全选":"清空","在当前名册中多选。"))
+            {
+                if (chosen.Count>0) chosen.Clear();
+                else foreach (var p in roster) chosen.Add(p.thingIDNumber);
+            }
+            var group=roster.Where(p=>chosen.Contains(p.thingIDNumber)).ToList();
+            if (Button(new Rect(128,y,147,35),(away?"改派":"遣徒下山")+$"  {group.Count}","只处理合格者。",group.Count==0?"请先选择门人":null))
+                ChooseBatch(group);
+            if (away && Button(new Rect(281,y,126,35),"召归山门",RecallText,group.Count==0?"请先选择门人":null))
+                Confirm(group,null,CloudDuty.Gather);
+            if (Button(new Rect(w-394,y,184,35),faith.donate?"谢礼 · 留给当地":"谢礼 · 收下物资","切换五日汇报中普通谢礼的处置方法。留给当地可获得香火。"))
+                faith.donate=!faith.donate;
+            if (Button(new Rect(w-203,y,171,35),"门人近况  ·  明细","查阅上次五日汇报与当前待运物资。"))
+                Find.WindowStack.Add(new Dialog_MessageBox((faith.lastReport??"暂无回报。")+"\n\n待运物资  "+(faith.freight.Count==0?"无":string.Join("、",faith.freight))));
+        }
+        private const string RecallText="本趟差事尚未结清，此时召归不计本趟收获；此前已发运的物资仍会送达。";
+
+        private void ChooseBatch(List<Pawn> group)
+        {
+            void Products(List<ThingDef> defs) => Find.WindowStack.Add(new FloatMenu(defs.Select(target=>
+                new FloatMenuOption(target.LabelCap,()=>Find.WindowStack.Add(new FloatMenu(Enum.GetValues<CloudDuty>().Select(d=>
+                    new FloatMenuOption(CloudHarvest.Name(d)+" · "+CloudHarvest.Details(d),
+                        faith.Realm>=CloudHarvest.Cost(d) ? ()=>Confirm(group,target,d) : null)).ToList())),target.uiIcon,Color.white)).ToList()));
+            Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>{
+                new("寻矿",()=>Products(CloudHarvest.Minerals)),new("耕作",()=>Products(CloudHarvest.Crops))}));
+        }
+
+        private void Confirm(List<Pawn> group, ThingDef target,CloudDuty duty)
+        {
+            bool recall=target==null, external=away;
+            CloudMission Mission(Pawn p)=>faith.missions.FirstOrDefault(m=>m.Member==p);
+            string Block(Pawn p)=>!external ? faith.AwayBlock(p,shrine) : Mission(p)==null ? "已离开名册" :
+                !CloudFaith.Shrine(shrine) || !shrine.Map.IsPlayerHome ? "请在家园团花处办理" :
+                recall ? null : !faith.Active ? "道统暂歇" : faith.Realm<CloudHarvest.Cost(duty) ? "境界不足" : null;
+            var valid=group.Where(p=>Block(p)==null).ToList();
+            string body=recall ? RecallText : (CloudHarvest.Name(duty)+" · "+target.label+"\n"+
+                (external ? "仅更换差事或物资时重新计时。" : $"每 {CloudHarvest.Days(faith.Realm)} 天回报一次，非经召归，不会自行返山。"));
+            body+=$"\n\n可办理 {valid.Count} / {group.Count} 人\n"+string.Join("\n",group.Select(p=>p.LabelShort+" · "+
+                (Block(p)??(recall?"召归山门":target.label+" ×"+CloudHarvest.Yield(p,target,faith.Realm,duty)))));
+            Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(body,()=>{
+                var failed=new List<string>();
+                foreach (var p in valid)
+                {
+                    bool ok=Block(p)==null && (recall ? faith.Recall(Mission(p),shrine,false) : external ?
+                        faith.Change(Mission(p),target,duty) : faith.Dispatch(p,shrine,target,duty));
+                    if (!ok) failed.Add(p.LabelShort+" · "+(Block(p)??"暂无安全落点"));
+                }
+                chosen.Clear();
+                if (failed.Count>0) Reject(string.Join("\n",failed));
+            }));
         }
 
         private void LocalRow(Rect r,Pawn p)
@@ -180,9 +237,9 @@ namespace Yunjianzi
             float w = r.width,y = r.y;
             bool own = p.Ideo == faith.ideo;
             string role = p == faith.founder ? "现世神明" : p == faith.Teacher ? "传道者" : faith.Devout(p) ? "虔信" : own ? "入门" : "未入教";
-            Line(new Rect(16,y+4,175,30),p.LabelShort,Ink);
-            Line(new Rect(16,y+31,175,27),role,own ? Jade : Umber);
-            if (Widgets.ButtonInvisible(new Rect(10,y,175,60))) { Close(); CameraJumper.TryJumpAndSelect(p); }
+            Line(new Rect(40,y+4,145,30),p.LabelShort,Ink);
+            Line(new Rect(40,y+31,145,27),role,own ? Jade : Umber);
+            if (Widgets.ButtonInvisible(new Rect(37,y,148,60))) { Close(); CameraJumper.TryJumpAndSelect(p); }
             float bar = w-546;
             Line(new Rect(198,y+5,bar-79,30),p.Ideo?.name ?? "无文化",Walnut);
             Line(new Rect(198+bar-79,y+5,79,30),Mathf.FloorToInt(p.ideo.Certainty*100)+"%",own ? Jade : Umber,true);
@@ -196,17 +253,17 @@ namespace Yunjianzi
         private void AwayRow(Rect r,CloudMission m)
         {
             float w=r.width,y=r.y;
-            Line(new Rect(16,y+3,164,30),m.Member.LabelShort,Ink);
-            Line(new Rect(16,y+31,164,27),$"已寄回 {m.trips} 次",Walnut);
+            Line(new Rect(40,y+3,137,30),m.Member.LabelShort,Ink);
+            Line(new Rect(40,y+31,137,27),$"已寄回 {m.trips} 次",Walnut);
             if (m.target != null) Widgets.DrawTextureFitted(new Rect(181,y+10,42,42),m.target.uiIcon,1f);
             Line(new Rect(232,y+4,w-575,30),CloudHarvest.Name(m.duty)+" · "+(m.target?.label ?? "请改派"),Ink);
             int left = m.due-CloudFaith.Now;
-            Line(new Rect(232,y+31,w-575,27),!faith.Active ? "暂歇" : left > 0 ? "下次  "+left.ToStringTicksToPeriod() : "等候空投落点",Jade);
+            Line(new Rect(232,y+31,w-575,27),!faith.Active ? "暂歇" : left > 0 ? "下次  "+left.ToStringTicksToPeriod() : "等候回报",Jade);
             var letter = Find.LetterStack.LettersListForReading.OfType<CloudDispatchLetter>().FirstOrDefault(l => l.envoyId == m.Member.thingIDNumber);
             if (Button(new Rect(w-326,y+14,96,36),"回信","处理门人在外的见闻。",letter == null ? "暂无来信" : null)) letter.OpenLetter();
             if (Button(new Rect(w-222,y+14,98,36),"改派","更改目标或行动时重新计时。",!faith.Active ? "道统暂歇" : null)) ChooseProduct(m.Member,m);
-            if (Button(new Rect(w-116,y+14,108,36),"召回","门人回到此处团花旁，未寄出的收成作废。",!shrine.Map.IsPlayerHome ? "请在殖民地召回" : null,true))
-                Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation($"召回{m.Member.LabelShort}？本期尚未寄出的收成将作废。",() => {
+            if (Button(new Rect(w-116,y+14,108,36),"召回","门人回到此处团花旁，本趟未结收成作废。",!shrine.Map.IsPlayerHome ? "请在殖民地召回" : null,true))
+                Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation($"召回{m.Member.LabelShort}？"+RecallText,() => {
                     if (!faith.Recall(m,shrine)) Reject("团花附近没有安全的空位，门人仍在外。");
                 }));
         }
@@ -233,9 +290,9 @@ namespace Yunjianzi
                 int count = CloudHarvest.Yield(p,target,faith.Realm,duty);
                 string label = CloudHarvest.Name(duty)+"  ｜  "+CloudHarvest.Details(duty)+(can ? $"  ·  {target.label} ×{count}" : "");
                 options.Add(new FloatMenuOption(label,can ? () => {
-                    string terms = m == null ? "门人将携原装备离开地图，暂停日常活动。只有在殖民地的云鹤团花召回时才会返回。" : "更换行动或资源将从今天起重新计算收成。";
+                    string terms = m == null ? $"{p.LabelShort}将携随身行装离山，长期在外立足。每 {CloudHarvest.Days(faith.Realm)} 天回报一次，非经召归，不会自行返山。" : "更换行动或资源将从今天起重新计算收成。";
                     Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(
-                        $"{p.LabelShort}  ·  {CloudHarvest.Name(duty)}\n\n当前境界下，每 {CloudHarvest.Days(faith.Realm)} 天由空投舱送回{target.label} ×{count}。\n{CloudHarvest.Details(duty)}。\n\n{terms}",() => {
+                        $"{p.LabelShort}  ·  {CloudHarvest.Name(duty)}\n\n当前境界下，每趟采得{target.label} ×{count}，基础香火 {CloudHarvest.Incense(faith.Realm,duty)} × 1.20。每五日合并发运。\n{CloudHarvest.Details(duty)}。\n\n{terms}",() => {
                             if (!(m == null ? faith.Dispatch(p,shrine,target,duty) : faith.Change(m,target,duty)))
                             { Reject("人选或目标已变化，未派出。"); return; }
                             away = true;
@@ -262,8 +319,20 @@ namespace Yunjianzi
                 if (!CloudFaith.Shrine(altar) || altar.Map != Find.CurrentMap) { Close(); return; }
                 var f = CloudFaith.Instance;
                 Page(r);
-                Line(new Rect(31,18,215,41),"香火祈愿",Ink,false,true);
-                Line(new Rect(219,18,335,41),f.Active ? $"香火  {f.faith}    每日 +{f.Daily}（含圣物 +{f.RelicIncome}）" : $"香火  {f.faith}    道统暂歇",Jade,true);
+                Line(new Rect(31,18,142,41),"香火祈愿",Ink,false,true);
+                Line(new Rect(169,18,74,37),"施术",Jade,true);
+                if (Button(new Rect(253,18,130,37),"山下来信","查看山下祈愿与门人任务。"))
+                {
+                    if (f.HasRequest)
+                    {
+                        Close();
+                        Find.WindowStack.WindowOfType<CloudFaithWindow>()?.Close();
+                        Find.MainTabsRoot.SetCurrentTab(MainButtonDefOf.Quests);
+                        ((MainTabWindow_Quests)MainButtonDefOf.Quests.TabWindow).Select(f.request);
+                    }
+                    else Messages.Message("暂无山下来信。",MessageTypeDefOf.NeutralEvent,false);
+                }
+                Line(new Rect(390,18,182,41),f.Active ? $"香火  {f.faith}    每日 +{f.Daily}" : $"香火  {f.faith}    道统暂歇",Jade,true);
                 var close = new Rect(r.width-55,21,31,31);
                 Disc(close,Mouse.IsOver(close) ? Walnut : Cinnabar);
                 Line(close,"×",Cream,true,true);
@@ -274,7 +343,7 @@ namespace Yunjianzi
                     var disabled = !f.Active ? "道统暂歇" : f.faith < cost ? "香火不足" : block;
                     Line(new Rect(33,y,410,29),title,Jade);
                     Line(new Rect(33,y+28,414,29),text,Walnut);
-                    if (Button(new Rect(465,y+9,142,39),$"祈愿  ·  {cost}",text,disabled)) act();
+                    if (Button(new Rect(465,y+9,142,39),$"祈愿  ·  {cost}",text,disabled)) f.WarnBefore(cost,act);
                 }
                 Wish(80,"百川归元",10,"为云间子回复灵力上限的四分之一。",f.CanRestore ? null : "灵力已满",f.Restore);
                 string remaining = f.prayerTicks > 0 ? $"    余 {f.prayerTicks/2500f:0.##} 小时" : "";
@@ -285,7 +354,7 @@ namespace Yunjianzi
                 Rule(new Rect(25,294,r.width-50,1),Fade(Umber,.55f));
                 Widgets.DrawBoxSolid(new Rect(110,300,502,105),Fade(Cream,.63f));
                 Widgets.DrawTextureFitted(new Rect(32,318,70,70),CloudFaith.Sword.Icon,1f);
-                Line(new Rect(118,302,498,35),$"万家护法    /    结丹 {CloudFaith.GoldCost} 香火    ·    化神 {CloudFaith.SpiritCost} 香火",Jade);
+                Line(new Rect(118,302,498,35),$"焚香  ·  结丹 {CloudFaith.BasePrice(3)}  /  化神 {CloudFaith.BasePrice(4)}    万家护法另需 {CloudFaith.GoldCost}  /  {CloudFaith.SpiritCost}",Jade);
                 Line(new Rect(118,338,498,30),"在白玉修行台选择闭关时启用，入定才扣香火。",Ink);
                 Line(new Rect(118,369,498,30),"闭关时间缩短三分之一。强行出关仍可保留九成修为。",Walnut);
             }

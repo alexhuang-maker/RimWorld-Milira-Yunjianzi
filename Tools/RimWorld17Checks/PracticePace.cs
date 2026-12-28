@@ -102,6 +102,29 @@ namespace Yunjianzi
             float removed=Measure();
             Note($"BUILD 60 ticks outside={outside:F3} near={inside:F3} removed={removed:F3} ratio={inside/outside:F3}");
             Check(Speed(mech)==basic && outside>0 && Math.Abs(inside/outside-1.15f)<.001f && Math.Abs(removed-outside)<.01f,"construction benefits only while worn and in range");
+            var altar=Place<Building>(ListeningRoomDefs.YJZ_Decor_Crane.defName,6,6);
+            Check(CloudFaith.Instance.Found(altar,pawn,CloudFaith.Draft(pawn),"鹤鸣道"),"production doctrine");
+            GenSpawn.Spawn(vanilla,Cell(1,13),map);
+            Check(Math.Abs(Speed(mech)/basic-1.1f)<.001f && Math.Abs(Speed(vanilla)-other)<.001f,"doctrine only on bonded machine");
+            float doctrine=Measure();
+            Note($"DOCTRINE work={Speed(mech)} baseline={basic} build={doctrine} ratio={doctrine/outside}");
+            Check(Math.Abs(doctrine/outside-1.1f*1.15f)<.005f,"construction combines global and construction stats once");
+            pawn.apparel.Wear(art,true);
+            float aura=Speed(mech);
+            Check(Math.Abs(aura/basic-1.1f*1.15f)<.001f,"Sanyuan stacks with doctrine");
+            var partner=PawnGenerator.GeneratePawn(PawnKindDef.Named("YJZ_Yunjianzi"),Faction.OfPlayer);
+            GenSpawn.Spawn(partner,Cell(3,14),map);
+            partner.apparel.Wear((Apparel)ThingMaker.MakeThing(art.def),true);
+            Check(partner.TryGetComp<CompYunjianziCultivation>().Sanyuan.Active && Math.Abs(Speed(mech)-aura)<.001f,"two instruments never stack");
+            partner.DeSpawn();
+            var drive=mech.health.AddHediff(DefDatabase<HediffDef>.GetNamed("YJZ_ShenjiDrive"));
+            Note($"OVERDRIVE before={aura} after={Speed(mech)} drive={drive} "+work.Worker.GetExplanationFull(StatRequest.For(mech),ToStringNumberSense.Absolute,Speed(mech)));
+            // Hediff factors precede vanilla StatPart_OverseerStatOffset. The
+            // overseer's flat bonus is not multiplied by the overdrive hediff.
+            float offset=pawn.GetStatValue(DefDatabase<StatDef>.GetNamed("WorkSpeedGlobalOffsetMech"));
+            Check(Math.Abs(Speed(mech)-((basic-offset)*1.5f+offset)*1.15f*1.1f)<.001f,"overdrive stacks once before overseer offset");
+            mech.health.RemoveHediff(drive);
+            Check(Math.Abs(Speed(mech)-aura)<.001f,"overdrive end");
             if(GenCommandLine.CommandLineArgPassed("YJZSigilAudit")){Reload(45);return false;}
             if(GenCommandLine.CommandLineArgPassed("YJZRallyAudit")){Reload(2000);return false;}
             return true;

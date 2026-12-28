@@ -68,4 +68,49 @@ namespace Yunjianzi
         public override string ExplanationPart(StatRequest req) =>
             Boosted(req) ? "三垣秘仪斗 · 百工同调 ×115%" : null;
     }
+    // A precept offset is multiplied by Social in GetValueUnfinalized. Apply
+    // percentage points after that skill factor and before the usual clamp.
+    public sealed class StatPart_CloudNegotiator : StatPart
+    {
+        public float offset;
+        private static bool Applies(StatRequest req)=>req.Thing is Pawn p && p.Ideo!=null &&
+            p.Ideo==CloudFaith.Instance?.ideo && p.Ideo.HasMeme(CloudFaith.Mercy);
+        public override void TransformValue(StatRequest req,ref float val)
+        {
+            if (Applies(req)) val+=offset;
+        }
+        public override string ExplanationPart(StatRequest req)=>Applies(req) ?
+            $"{CloudFaith.Mercy.label} +{offset.ToStringPercent()}" : null;
+    }
+
+    // Human believers already get the precept through StatWorker. A bound
+    // machine has no Ideo. Use the same factors before vanilla clamps the stat.
+    public sealed class StatPart_BoundDoctrine : StatPart
+    {
+        private float Factor(StatRequest req, out string name)
+        {
+            name = null;
+            if (req.Thing is not Pawn p || !p.RaceProps.IsMechanoid || p.Faction != Faction.OfPlayer ||
+                p.Dead || p.TryGetComp<CompYunjianziShenji>() is not { } machine ||
+                CloudFaith.Instance is not { Active:true } faith || !machine.IsBoundTo(faith.founder) ||
+                p.Ideo == faith.ideo) return 1f;
+            if (parentStat == StatDefOf.ResearchSpeed && !YunjianziShenjiResearch.CanResearch(p)) return 1f;
+            if (parentStat == StatDefOf.MedicalTendQuality &&
+                !p.RaceProps.mechEnabledWorkTypes.NotNullAndContains(WorkTypeDefOf.Doctor)) return 1f;
+            foreach (var rule in faith.ideo.PreceptsListForReading)
+            {
+                if (rule.def.defName != "YJZ_PreceptMercy" && rule.def.defName != "YJZ_PreceptSword") continue;
+                float n = rule.def.statFactors.GetStatFactorFromList(parentStat);
+                if (n != 1f) { name = rule.def.label; return n; }
+            }
+            return 1f;
+        }
+
+        public override void TransformValue(StatRequest req, ref float val) => val *= Factor(req, out _);
+        public override string ExplanationPart(StatRequest req)
+        {
+            var f = Factor(req, out string name);
+            return name == null ? null : $"{name} ×{f.ToStringPercent()}";
+        }
+    }
 }

@@ -597,19 +597,26 @@ namespace Yunjianzi
                 Messages.Message("我低头一看，诛邪还握在手里。它轻轻震了一下。", Pawn, MessageTypeDefOf.NeutralEvent);
                 return;
             }
+            var registry = CloudFaith.Instance;
+            var sword = registry.LocateSword(Pawn);
+            if (sword == null && registry.SwordKnown)
+            {
+                Messages.Message("诛邪 · 行踪未明", Pawn, MessageTypeDefOf.RejectInput,false);
+                return;
+            }
             if (!CastWithRobe(10f)) return;
-            ThingWithComps sword = FindExistingZhuxie();
-            if (sword == null) sword = (ThingWithComps)ThingMaker.MakeThing(YJZDefOf.YJZ_Weapon_Zhuxie);
+            // Only the first-ever summon can create a sword. Never recreate a missing relic.
+            sword ??= (ThingWithComps)ThingMaker.MakeThing(YJZDefOf.YJZ_Weapon_Zhuxie);
             if (sword.Spawned) sword.DeSpawn();
-            Pawn previousOwner = Find.Maps.SelectMany(m => m.mapPawns.AllPawns).FirstOrDefault(p => p.equipment != null && p.equipment.Primary == sword);
-            if (previousOwner != null && previousOwner.equipment != null) previousOwner.equipment.Remove(sword);
+            else if (sword.holdingOwner != null && !sword.holdingOwner.Remove(sword)) return;
             if (Pawn.equipment.Primary != null)
             {
                 ThingWithComps dropped;
                 Pawn.equipment.TryDropEquipment(Pawn.equipment.Primary, out dropped, Pawn.Position, false);
             }
             Pawn.equipment.AddEquipment(sword);
-            RemoveDuplicateZhuxie(sword);
+            registry.RecordSword(sword);
+            registry.LocateSword(Pawn);
             Messages.Message("心念一动，诛邪随即破空而来。", Pawn, MessageTypeDefOf.PositiveEvent);
         }
 
@@ -728,79 +735,6 @@ namespace Yunjianzi
                 else swordRainNextChargeTick=rainEarliest=0;
             }
             swordRainReadyTick = swordRainNextChargeTick;
-        }
-
-        private ThingWithComps FindExistingZhuxie()
-        {
-            foreach (Map map in Find.Maps)
-            {
-                ThingWithComps loose = map.listerThings.ThingsOfDef(YJZDefOf.YJZ_Weapon_Zhuxie).OfType<ThingWithComps>().FirstOrDefault();
-                if (loose != null) return loose;
-                foreach (Pawn pawn in map.mapPawns.AllPawns)
-                {
-                    ThingWithComps held = ZhuxieOwnedBy(pawn);
-                    if (held != null) return held;
-                }
-            }
-            foreach (Pawn pawn in Find.WorldPawns.AllPawnsAliveOrDead)
-            {
-                ThingWithComps held = ZhuxieOwnedBy(pawn);
-                if (held != null) return held;
-            }
-            return null;
-        }
-
-        private static ThingWithComps ZhuxieOwnedBy(Pawn pawn)
-        {
-            if (pawn == null) return null;
-            ThingWithComps primary = pawn.equipment == null ? null : pawn.equipment.Primary;
-            if (primary != null && primary.def == YJZDefOf.YJZ_Weapon_Zhuxie) return primary;
-            if (pawn.inventory != null)
-                return pawn.inventory.innerContainer.OfType<ThingWithComps>().FirstOrDefault(t => t.def == YJZDefOf.YJZ_Weapon_Zhuxie);
-            return null;
-        }
-
-        private void RemoveDuplicateZhuxie(ThingWithComps keep)
-        {
-            foreach (Map map in Find.Maps)
-            {
-                foreach (Thing thing in map.listerThings.ThingsOfDef(YJZDefOf.YJZ_Weapon_Zhuxie).ToList())
-                    if (thing != keep) thing.Destroy(DestroyMode.Vanish);
-                foreach (Pawn pawn in map.mapPawns.AllPawns)
-                {
-                    ThingWithComps weapon = pawn.equipment == null ? null : pawn.equipment.Primary;
-                    if (weapon != null && weapon != keep && weapon.def == YJZDefOf.YJZ_Weapon_Zhuxie)
-                    {
-                        pawn.equipment.Remove(weapon);
-                        weapon.Destroy(DestroyMode.Vanish);
-                    }
-                    if (pawn.inventory != null)
-                    {
-                        foreach (ThingWithComps carried in pawn.inventory.innerContainer.OfType<ThingWithComps>().Where(t => t != keep && t.def == YJZDefOf.YJZ_Weapon_Zhuxie).ToList())
-                        {
-                            pawn.inventory.innerContainer.Remove(carried);
-                            carried.Destroy(DestroyMode.Vanish);
-                        }
-                    }
-                }
-            }
-            foreach (Pawn pawn in Find.WorldPawns.AllPawnsAliveOrDead)
-            {
-                ThingWithComps weapon = pawn.equipment == null ? null : pawn.equipment.Primary;
-                if (weapon != null && weapon != keep && weapon.def == YJZDefOf.YJZ_Weapon_Zhuxie)
-                {
-                    pawn.equipment.Remove(weapon);
-                    weapon.Destroy(DestroyMode.Vanish);
-                }
-                if (pawn.inventory != null)
-                {
-                    foreach (ThingWithComps carried in pawn.inventory.innerContainer.OfType<ThingWithComps>().Where(t => t != keep && t.def == YJZDefOf.YJZ_Weapon_Zhuxie).ToList())
-                    {
-                        pawn.inventory.innerContainer.Remove(carried);
-                        carried.Destroy(DestroyMode.Vanish);
-                    }
-                }
-            }
         }
 
         private string BlinkDescription

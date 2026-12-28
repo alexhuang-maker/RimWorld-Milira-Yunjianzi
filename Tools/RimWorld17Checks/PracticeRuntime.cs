@@ -44,7 +44,7 @@ namespace Yunjianzi
             // Numeric regression fixtures written before the strength menu use the original bases.
             if(GenCommandLine.CommandLineArgPassed("YJZOriginalStrength"))YunjianziStrength.Settings.SetAll(100);
             var h=new Harmony("local.yjz.practice.runtime");
-            if(GenCommandLine.CommandLineArgPassed("YJZJiuxiaoAudit") || GenCommandLine.CommandLineArgPassed("YJZWindAudit") || GenCommandLine.CommandLineArgPassed("YJZCombatCompatAudit") || GenCommandLine.CommandLineArgPassed("YJZStrengthAudit") || GenCommandLine.CommandLineArgPassed("YJZSlotAudit") || GenCommandLine.CommandLineArgPassed("YJZGrowthAudit") || GenCommandLine.CommandLineArgPassed("YJZBladePacing") || GenCommandLine.CommandLineArgPassed("YJZSigilAudit") || GenCommandLine.CommandLineArgPassed("YJZPaceAudit") || GenCommandLine.CommandLineArgPassed("YJZShareAudit") || GenCommandLine.CommandLineArgPassed("YJZBlinkAudit"))
+            if(GenCommandLine.CommandLineArgPassed("YJZFaithAudit") || GenCommandLine.CommandLineArgPassed("YJZCloudAudit") || GenCommandLine.CommandLineArgPassed("YJZRegisterAudit") || GenCommandLine.CommandLineArgPassed("YJZEdgesAudit") || GenCommandLine.CommandLineArgPassed("YJZJiuxiaoAudit") || GenCommandLine.CommandLineArgPassed("YJZWindAudit") || GenCommandLine.CommandLineArgPassed("YJZCombatCompatAudit") || GenCommandLine.CommandLineArgPassed("YJZStrengthAudit") || GenCommandLine.CommandLineArgPassed("YJZSlotAudit") || GenCommandLine.CommandLineArgPassed("YJZGrowthAudit") || GenCommandLine.CommandLineArgPassed("YJZBladePacing") || GenCommandLine.CommandLineArgPassed("YJZSigilAudit") || GenCommandLine.CommandLineArgPassed("YJZPaceAudit") || GenCommandLine.CommandLineArgPassed("YJZShareAudit") || GenCommandLine.CommandLineArgPassed("YJZBlinkAudit"))
                 h.Patch(AccessTools.Method(typeof(TickManager),"TickManagerUpdate"),
                     prefix:new HarmonyMethod(typeof(PracticeRuntime),nameof(HoldSigilClock)));
             h.Patch(AccessTools.Method(typeof(UIRoot_Entry),"UIRootUpdate"),postfix:new HarmonyMethod(typeof(PracticeRuntime),nameof(Entry)));
@@ -64,6 +64,21 @@ namespace Yunjianzi
             {
                 Find.TickManager.CurTimeSpeed=TimeSpeed.Paused;
                 if(Find.CurrentMap==null||frame++<(phase>=100?1:12))return;
+                if(GenCommandLine.CommandLineArgPassed("YJZEdgesAudit"))
+                {
+                    if(!EdgesAudit())return;
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
+                if(GenCommandLine.CommandLineArgPassed("YJZRegisterAudit"))
+                {
+                    if(!RegisterAudit())return;
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
+                if(GenCommandLine.CommandLineArgPassed("YJZCloudAudit"))
+                {
+                    if(!CloudAudit())return;
+                    Note("COMPLETE");done=true;Application.Quit();return;
+                }
                 if(GenCommandLine.CommandLineArgPassed("YJZFaithAudit"))
                 {
                     if(!FaithAudit())return;
@@ -364,7 +379,7 @@ namespace Yunjianzi
             int old=c.Realm;
             Move(pawn,b.Position);
             var j=JobMaker.MakeJob(YJZDefOf.YJZ_Breakthrough,b.Position,b);j.playerForced=true;
-            if(use || guard) j.count=JobDriver_YunjianziBreakthrough.OrderCode(old,use,guard);
+            j.count=JobDriver_YunjianziBreakthrough.OrderCode(old,use,guard);
             pawn.jobs.StartJob(j,JobCondition.InterruptForced);
             int begin=Now;
             for(int k=0;k<500010 && pawn.CurJob==j && c.Realm==old;k++)
